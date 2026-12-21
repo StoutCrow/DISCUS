@@ -48,6 +48,7 @@ import org.moire.ultrasonic.lyrics.LyricsDoc
 import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.lyrics.sungFraction
 import org.moire.ultrasonic.model.PlayerViewModel
+import org.moire.ultrasonic.util.PowerProfiles
 import org.moire.ultrasonic.util.RefreshableFragment
 import org.moire.ultrasonic.util.ThemeSettings
 import org.moire.ultrasonic.util.UiModes
@@ -207,7 +208,7 @@ class LyricsFragment :
             if (smooth) {
                 awaitFrame()
             } else {
-                delay(if (playing) UiModes.profile.lyricsTickMs else PAUSED_TICK_MS)
+                delay(if (playing) PowerProfiles.ui().lyricsTickMs else PAUSED_TICK_MS)
             }
         }
     }

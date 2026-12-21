@@ -38,8 +38,8 @@ import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.util.CoroutinePatterns
 import org.moire.ultrasonic.util.FileUtil
+import org.moire.ultrasonic.util.PowerProfiles
 import org.moire.ultrasonic.util.SdCoverArt
-import org.moire.ultrasonic.util.UiModes
 import timber.log.Timber
 
 /**
@@ -60,7 +60,7 @@ class ImageLoader(
     }
 
     private fun loadCoverArt(request: ImageRequest.CoverArt) {
-        val profile = UiModes.profile
+        val profile = PowerProfiles.ui()
         request.imageView?.load(
             CoverArtRequest(
                 request.entityId,

@@ -46,4 +46,26 @@
     <string name="widget_open_player">Open player</string>
     <string name="widget_preview_title">Track title</string>
     <string name="widget_preview_artist">Artist</string>
+    <string name="settings.power_title">Power</string>
+    <string name="settings.power_profile_title">Power profile</string>
+    <string name="settings.power_performance">Performance</string>
+    <string name="settings.power_balanced">Balanced</string>
+    <string name="settings.power_saver">Battery saver</string>
+    <string name="settings.power_auto_title">Automatic battery saver</string>
+    <string name="settings.power_auto_summary">Do less when the battery is low, Android saves power or the phone is hot</string>
+    <string name="settings.power_status_title">In use now</string>
+    <string name="settings.power_reason_chosen">%1$s, your choice</string>
+    <string name="settings.power_reason_system">%1$s, because Android battery saver is on</string>
+    <string name="settings.power_reason_battery">%1$s, because the battery is low</string>
+    <string name="settings.power_reason_thermal">%1$s, because the phone is warm</string>
+    <string-array name="powerProfileNames">
+        <item>@string/settings.power_performance</item>
+        <item>@string/settings.power_balanced</item>
+        <item>@string/settings.power_saver</item>
+    </string-array>
+    <string-array name="powerProfileValues" translatable="false">
+        <item>performance</item>
+        <item>balanced</item>
+        <item>battery_saver</item>
+    </string-array>
 </resources>

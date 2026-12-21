@@ -117,6 +117,7 @@ import org.moire.ultrasonic.util.CoroutinePatterns
 import org.moire.ultrasonic.util.CoverColor
 import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.util.FormatUtil
+import org.moire.ultrasonic.util.PowerProfiles
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.ThemeSettings
 import org.moire.ultrasonic.util.UiMode
@@ -573,7 +574,7 @@ class PlayerFragment :
                 } catch (error: Exception) {
                     Timber.w(error, "Unable to refresh playback progress")
                 }
-                delay(UiModes.profile.progressIntervalMs)
+                delay(PowerProfiles.ui().progressIntervalMs)
             }
         }
 
@@ -1238,7 +1239,7 @@ class PlayerFragment :
         }
         val from = appliedAccent ?: target
         appliedAccent = target
-        if (UiModes.profile.animations && from != target) {
+        if (PowerProfiles.ui().animations && from != target) {
             tintAnimator = ValueAnimator.ofArgb(from, target).apply {
                 duration = TINT_FADE_MS
                 addUpdateListener { applyAccent(it.animatedValue as Int) }

@@ -45,6 +45,10 @@ import org.moire.ultrasonic.util.FileUtil.albumArtDirectory
 import org.moire.ultrasonic.util.FileUtil.ultrasonicDirectory
 import org.moire.ultrasonic.util.FormatUtil.formatBytes
 import org.moire.ultrasonic.util.InfoDialog
+import org.moire.ultrasonic.util.PowerProfile
+import org.moire.ultrasonic.util.PowerProfiles
+import org.moire.ultrasonic.util.PowerReason
+import org.moire.ultrasonic.util.PowerSettings
 import org.moire.ultrasonic.util.SdCardLibraryScanner
 import org.moire.ultrasonic.util.SelectCacheActivityContract
 import org.moire.ultrasonic.util.Settings
@@ -123,6 +127,7 @@ class SettingsFragment :
         }
         // The mode has a two-line summary even before it was ever changed.
         updatePreferenceSummaries(getString(R.string.setting_key_ui_mode))
+        updatePreferenceSummaries(PowerSettings.KEY_PROFILE)
 
         updateCustomPreferences()
     }
@@ -130,6 +135,7 @@ class SettingsFragment :
     override fun onResume() {
         super.onResume()
         preferences.registerOnSharedPreferenceChangeListener(this)
+        updatePowerStatus()
         // Only offered while the permission is missing; rechecked on return from Android settings.
         findPreference<Preference>(getString(R.string.setting_key_sd_card_permission))
             ?.isVisible = !SdCardLibraryScanner.hasPermission(requireContext())
@@ -149,6 +155,8 @@ class SettingsFragment :
         updatePreferenceSummaries(key)
 
         when (key) {
+            PowerSettings.KEY_PROFILE, PowerSettings.KEY_AUTO -> updatePowerStatus()
+
             getString(R.string.setting_key_hide_media) -> {
                 setHideMedia(sharedPreferences.getBoolean(key, false))
             }
@@ -180,6 +188,25 @@ class SettingsFragment :
                 }
             }
         }
+    }
+
+    /** The profile in force, which the auto rules may lower below the chosen one, and why. */
+    private fun updatePowerStatus() {
+        val resolution = PowerProfiles.resolution()
+        val name = getString(
+            when (resolution.profile) {
+                PowerProfile.PERFORMANCE -> R.string.settings_power_performance
+                PowerProfile.BALANCED -> R.string.settings_power_balanced
+                PowerProfile.BATTERY_SAVER -> R.string.settings_power_saver
+            }
+        )
+        val reason = when (resolution.reason) {
+            PowerReason.CHOSEN -> R.string.settings_power_reason_chosen
+            PowerReason.SYSTEM_SAVER -> R.string.settings_power_reason_system
+            PowerReason.LOW_BATTERY -> R.string.settings_power_reason_battery
+            PowerReason.THERMAL -> R.string.settings_power_reason_thermal
+        }
+        findPreference<Preference>("power_status")?.summary = getString(reason, name)
     }
 
     /**
