@@ -77,11 +77,37 @@
     <string-array name="swipeActionNames">
         <item>@string/common.play_next</item>
         <item>@string/sheet.add_to_queue</item>
+        <item>@string/settings.swipe_star</item>
         <item>@string/settings.swipe_off</item>
     </string-array>
     <string-array name="swipeActionValues" translatable="false">
         <item>play_next</item>
         <item>add_to_queue</item>
+        <item>star</item>
         <item>off</item>
+    </string-array>
+    <string name="settings.swipe_star">Star or unstar</string>
+    <string name="swipe.starred">Starred</string>
+    <string name="swipe.unstarred">Star removed</string>
+    <string name="settings.lists_title">Lists</string>
+    <string name="settings.song_row_covers">Covers on song rows</string>
+    <string name="settings.song_row_covers_auto">Follow the mode</string>
+    <string name="settings.song_row_covers_show">Show</string>
+    <string name="settings.song_row_covers_hide">Hide</string>
+    <string name="settings.album_grid_columns">Albums per row in grid view</string>
+    <string-array name="songCoverNames">
+        <item>@string/settings.song_row_covers_auto</item>
+        <item>@string/settings.song_row_covers_show</item>
+        <item>@string/settings.song_row_covers_hide</item>
+    </string-array>
+    <string-array name="songCoverValues" translatable="false">
+        <item>auto</item>
+        <item>show</item>
+        <item>hide</item>
+    </string-array>
+    <string-array name="albumColumnValues" translatable="false">
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
     </string-array>
 </resources>

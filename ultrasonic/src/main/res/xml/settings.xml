@@ -102,6 +102,24 @@
             app:iconSpaceReserved="false"/>
     </PreferenceCategory>
     <PreferenceCategory
+        a:title="@string/settings.lists_title"
+        app:iconSpaceReserved="false">
+        <ListPreference
+            a:defaultValue="auto"
+            a:entries="@array/songCoverNames"
+            a:entryValues="@array/songCoverValues"
+            a:key="song_row_covers"
+            a:title="@string/settings.song_row_covers"
+            app:iconSpaceReserved="false"/>
+        <ListPreference
+            a:defaultValue="3"
+            a:entries="@array/albumColumnValues"
+            a:entryValues="@array/albumColumnValues"
+            a:key="album_grid_columns"
+            a:title="@string/settings.album_grid_columns"
+            app:iconSpaceReserved="false"/>
+    </PreferenceCategory>
+    <PreferenceCategory
         a:title="@string/settings.gestures_title"
         app:iconSpaceReserved="false">
         <ListPreference

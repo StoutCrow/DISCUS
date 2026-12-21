@@ -10,6 +10,7 @@ package org.moire.ultrasonic.util
 enum class SwipeAction(val key: String) {
     PLAY_NEXT("play_next"),
     ADD_TO_QUEUE("add_to_queue"),
+    STAR("star"),
     OFF("off");
 
     companion object {

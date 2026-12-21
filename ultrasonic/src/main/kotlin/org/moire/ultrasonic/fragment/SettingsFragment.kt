@@ -130,6 +130,8 @@ class SettingsFragment :
         updatePreferenceSummaries(PowerSettings.KEY_PROFILE)
         updatePreferenceSummaries("swipe_song_right")
         updatePreferenceSummaries("swipe_song_left")
+        updatePreferenceSummaries("song_row_covers")
+        updatePreferenceSummaries("album_grid_columns")
 
         updateCustomPreferences()
     }

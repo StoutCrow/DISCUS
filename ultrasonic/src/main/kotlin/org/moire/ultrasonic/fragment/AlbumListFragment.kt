@@ -32,6 +32,7 @@ import org.moire.ultrasonic.model.GenrePicker
 import org.moire.ultrasonic.service.QueueInsertionMode
 import org.moire.ultrasonic.util.LayoutType
 import org.moire.ultrasonic.util.Settings
+import org.moire.ultrasonic.util.ViewSettings
 import org.moire.ultrasonic.view.FilterButtonBar
 import org.moire.ultrasonic.view.SortOrder
 import org.moire.ultrasonic.view.ViewCapabilities
@@ -110,7 +111,7 @@ class AlbumListFragment :
         viewManager = if (layoutType == LayoutType.LIST) {
             LinearLayoutManager(this.context)
         } else {
-            GridLayoutManager(this.context, ROWS)
+            GridLayoutManager(this.context, ViewSettings.albumColumns)
         }
 
         listView!!.layoutManager = viewManager
@@ -365,7 +366,6 @@ class AlbumListFragment :
     }
 
     companion object {
-        private const val ROWS = 3
         private const val ALBUM_VISIBLE_THRESHOLD = 20
 
         /** Key for the initial [LayoutType], stored in the arguments by the creator. */

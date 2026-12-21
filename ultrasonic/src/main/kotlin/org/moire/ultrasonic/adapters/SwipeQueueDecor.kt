@@ -34,6 +34,13 @@ class SwipeQueueDecor(view: View) {
     private val nextIcon = icon(view, R.drawable.ic_play_next, nextColorOn(view))
     private val lastIcon = icon(view, R.drawable.ic_play_last, lastColorOn(view))
 
+    private val starColor = color(view, com.google.android.material.R.attr.colorTertiaryContainer)
+    private val starIcon = icon(
+        view,
+        R.drawable.rating_star_full,
+        color(view, com.google.android.material.R.attr.colorOnTertiaryContainer)
+    )
+
     private fun nextColorOn(view: View) =
         color(view, com.google.android.material.R.attr.colorOnPrimaryContainer)
 
@@ -48,8 +55,11 @@ class SwipeQueueDecor(view: View) {
     fun draw(canvas: Canvas, row: View, dX: Float, isActive: Boolean) {
         val toRight = dX > 0
         val action = if (toRight) GestureSettings.songRight else GestureSettings.songLeft
-        val playsNext = action == SwipeAction.PLAY_NEXT
-        paint.color = if (playsNext) nextColor else lastColor
+        paint.color = when (action) {
+            SwipeAction.PLAY_NEXT -> nextColor
+            SwipeAction.STAR -> starColor
+            else -> lastColor
+        }
         if (toRight) {
             canvas.drawRect(
                 row.left.toFloat(),
@@ -68,7 +78,11 @@ class SwipeQueueDecor(view: View) {
             )
         }
         if (abs(dX) >= iconSize + iconMargin) {
-            val icon = if (playsNext) nextIcon else lastIcon
+            val icon = when (action) {
+                SwipeAction.PLAY_NEXT -> nextIcon
+                SwipeAction.STAR -> starIcon
+                else -> lastIcon
+            }
             val top = row.top + (row.height - iconSize) / 2
             val left = if (toRight) row.left + iconMargin else row.right - iconMargin - iconSize
             icon.setBounds(left, top, left + iconSize, top + iconSize)

@@ -51,6 +51,7 @@ import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.UiMode
 import org.moire.ultrasonic.util.UiModes
 import org.moire.ultrasonic.util.UiUtil.themeColor
+import org.moire.ultrasonic.util.ViewSettings
 
 const val INDICATOR_THICKNESS_INDEFINITE = 5
 const val INDICATOR_THICKNESS_DEFINITE = 10
@@ -136,7 +137,7 @@ class TrackViewHolder(
     /** What the mode changes in a row: Complex shows a small cover, Simple stays text-only. */
     private fun applyMode(song: Track, mode: UiMode) {
         boundMode = mode
-        val showCover = mode.profile.rowThumbnails && !song.isVideo
+        val showCover = ViewSettings.showSongCovers(mode.profile.rowThumbnails) && !song.isVideo
         cover.isVisible = showCover
         if (showCover) {
             // The thumbnail is 40dp: decode it near that size (48dp), not at the 200dp default.

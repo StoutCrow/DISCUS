@@ -42,6 +42,7 @@ import org.moire.ultrasonic.adapters.SwipeQueueDecor
 import org.moire.ultrasonic.adapters.TrackViewBinder
 import org.moire.ultrasonic.adapters.TrackViewHolder
 import org.moire.ultrasonic.adapters.aboveBottomBar
+import org.moire.ultrasonic.adapters.starFromSwipe
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.isLocalPlaylistId
 import org.moire.ultrasonic.data.isOverlayPlaylistId
@@ -470,14 +471,18 @@ open class TrackCollectionFragment :
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
                 val position = viewHolder.bindingAdapterPosition
                 val track = (viewHolder as? TrackViewHolder)?.entry
+                val action = if (direction == ItemTouchHelper.RIGHT) {
+                    GestureSettings.songRight
+                } else {
+                    GestureSettings.songLeft
+                }
+                // Before the redraw below, so the row shows the new star.
+                if (track != null && action == SwipeAction.STAR) {
+                    starFromSwipe(track, viewAdapter::notifyDataSetChanged)
+                }
                 // Spring the row back: it is only a gesture, nothing leaves the list.
                 if (position != RecyclerView.NO_POSITION) viewAdapter.notifyItemChanged(position)
-                if (track != null) {
-                    val action = if (direction == ItemTouchHelper.RIGHT) {
-                        GestureSettings.songRight
-                    } else {
-                        GestureSettings.songLeft
-                    }
+                if (track != null && action != SwipeAction.STAR) {
                     queueFromSwipe(track, next = action == SwipeAction.PLAY_NEXT)
                 }
             }
