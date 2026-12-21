@@ -102,6 +102,34 @@
             app:iconSpaceReserved="false"/>
     </PreferenceCategory>
     <PreferenceCategory
+        a:title="@string/settings.gestures_title"
+        app:iconSpaceReserved="false">
+        <ListPreference
+            a:defaultValue="play_next"
+            a:entries="@array/swipeActionNames"
+            a:entryValues="@array/swipeActionValues"
+            a:key="swipe_song_right"
+            a:title="@string/settings.swipe_song_right"
+            app:iconSpaceReserved="false"/>
+        <ListPreference
+            a:defaultValue="add_to_queue"
+            a:entries="@array/swipeActionNames"
+            a:entryValues="@array/swipeActionValues"
+            a:key="swipe_song_left"
+            a:title="@string/settings.swipe_song_left"
+            app:iconSpaceReserved="false"/>
+        <CheckBoxPreference
+            a:defaultValue="true"
+            a:key="swipe_mini_player"
+            a:title="@string/settings.swipe_mini_player"
+            app:iconSpaceReserved="false"/>
+        <CheckBoxPreference
+            a:defaultValue="true"
+            a:key="swipe_cover"
+            a:title="@string/settings.swipe_cover"
+            app:iconSpaceReserved="false"/>
+    </PreferenceCategory>
+    <PreferenceCategory
         a:title="@string/settings.playback_control_title"
         app:iconSpaceReserved="false">
         <CheckBoxPreference

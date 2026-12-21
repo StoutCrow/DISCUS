@@ -69,7 +69,9 @@ import org.moire.ultrasonic.util.ContextMenuUtil
 import org.moire.ultrasonic.util.DownloadAction
 import org.moire.ultrasonic.util.DownloadUtil
 import org.moire.ultrasonic.util.EntryByDiscAndTrackComparator
+import org.moire.ultrasonic.util.GestureSettings
 import org.moire.ultrasonic.util.Settings
+import org.moire.ultrasonic.util.SwipeAction
 import org.moire.ultrasonic.util.UiUtil.navigateToCurrent
 import org.moire.ultrasonic.util.UiUtil.toast
 import org.moire.ultrasonic.util.toastingExceptionHandler
@@ -432,7 +434,11 @@ open class TrackCollectionFragment :
                 val track = (viewHolder as? TrackViewHolder)?.entry
                 val swipeable = track != null && !track.isDirectory && !track.isVideo &&
                     trackBinder?.selectMode != true
-                return if (swipeable) super.getSwipeDirs(recyclerView, viewHolder) else 0
+                if (!swipeable) return 0
+                var dirs = 0
+                if (GestureSettings.songRight != SwipeAction.OFF) dirs = ItemTouchHelper.RIGHT
+                if (GestureSettings.songLeft != SwipeAction.OFF) dirs = dirs or ItemTouchHelper.LEFT
+                return dirs
             }
 
             override fun getSwipeThreshold(viewHolder: RecyclerView.ViewHolder): Float =
@@ -467,7 +473,12 @@ open class TrackCollectionFragment :
                 // Spring the row back: it is only a gesture, nothing leaves the list.
                 if (position != RecyclerView.NO_POSITION) viewAdapter.notifyItemChanged(position)
                 if (track != null) {
-                    queueFromSwipe(track, next = direction == ItemTouchHelper.RIGHT)
+                    val action = if (direction == ItemTouchHelper.RIGHT) {
+                        GestureSettings.songRight
+                    } else {
+                        GestureSettings.songLeft
+                    }
+                    queueFromSwipe(track, next = action == SwipeAction.PLAY_NEXT)
                 }
             }
 

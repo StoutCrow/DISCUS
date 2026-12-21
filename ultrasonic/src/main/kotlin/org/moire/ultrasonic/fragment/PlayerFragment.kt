@@ -117,6 +117,7 @@ import org.moire.ultrasonic.util.CoroutinePatterns
 import org.moire.ultrasonic.util.CoverColor
 import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.util.FormatUtil
+import org.moire.ultrasonic.util.GestureSettings
 import org.moire.ultrasonic.util.PowerProfiles
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.ThemeSettings
@@ -384,7 +385,13 @@ class PlayerFragment :
             },
             forward = gestureScanner::onTouchEvent
         )
-        albumArtImageView.setOnTouchListener { v, me -> coverSwipe?.onTouch(v, me) ?: false }
+        albumArtImageView.setOnTouchListener { v, me ->
+            if (GestureSettings.coverSkips) {
+                coverSwipe?.onTouch(v, me) ?: false
+            } else {
+                gestureScanner.onTouchEvent(me)
+            }
+        }
 
         albumArtImageView.setOnClickListener {
             toggleFullScreenAlbumArt()

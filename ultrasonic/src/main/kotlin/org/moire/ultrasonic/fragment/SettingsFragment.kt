@@ -128,6 +128,8 @@ class SettingsFragment :
         // The mode has a two-line summary even before it was ever changed.
         updatePreferenceSummaries(getString(R.string.setting_key_ui_mode))
         updatePreferenceSummaries(PowerSettings.KEY_PROFILE)
+        updatePreferenceSummaries("swipe_song_right")
+        updatePreferenceSummaries("swipe_song_left")
 
         updateCustomPreferences()
     }

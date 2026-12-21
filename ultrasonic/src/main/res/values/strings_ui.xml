@@ -68,4 +68,20 @@
         <item>balanced</item>
         <item>battery_saver</item>
     </string-array>
+    <string name="settings.gestures_title">Swipes</string>
+    <string name="settings.swipe_song_right">Swipe a song right</string>
+    <string name="settings.swipe_song_left">Swipe a song left</string>
+    <string name="settings.swipe_mini_player">Swipe the mini player to change song</string>
+    <string name="settings.swipe_cover">Swipe the cover to change song</string>
+    <string name="settings.swipe_off">Nothing</string>
+    <string-array name="swipeActionNames">
+        <item>@string/common.play_next</item>
+        <item>@string/sheet.add_to_queue</item>
+        <item>@string/settings.swipe_off</item>
+    </string-array>
+    <string-array name="swipeActionValues" translatable="false">
+        <item>play_next</item>
+        <item>add_to_queue</item>
+        <item>off</item>
+    </string-array>
 </resources>

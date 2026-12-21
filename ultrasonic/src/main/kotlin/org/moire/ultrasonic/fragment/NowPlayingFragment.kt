@@ -13,6 +13,7 @@ import android.os.SystemClock
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
@@ -52,6 +53,7 @@ import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.util.CoverColor
 import org.moire.ultrasonic.util.FileUtil
+import org.moire.ultrasonic.util.GestureSettings
 import org.moire.ultrasonic.util.RetryBackoff
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.ThemeSettings
@@ -259,41 +261,48 @@ class NowPlayingFragment : ScopeFragment() {
         }
     }
 
+    /** Tap opens the player, a swipe up dismisses, a sideways drag changes song. */
     private fun handleOnTouch(view: View, event: MotionEvent): Boolean {
-        when (event.action) {
+        // Raw coordinates: the pill moves under the finger.
+        val deltaX = event.rawX - downX
+        val deltaY = event.rawY - downY
+        val sideways = GestureSettings.miniPlayerSkips && abs(deltaX) > abs(deltaY)
+        when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                downX = event.x
-                downY = event.y
+                view.animate().cancel()
+                downX = event.rawX
+                downY = event.rawY
             }
+
+            MotionEvent.ACTION_MOVE ->
+                view.translationX = if (sideways) deltaX * DRAG_FOLLOW else 0f
 
             MotionEvent.ACTION_UP -> {
-                val upX = event.x
-                val upY = event.y
-                val deltaX = downX - upX
-                val deltaY = downY - upY
+                springBack(view)
+                val slop = ViewConfiguration.get(view.context).scaledTouchSlop
+                val far = SKIP_DISTANCE_DP * view.resources.displayMetrics.density
+                when {
+                    sideways && abs(deltaX) > far ->
+                        if (deltaX > 0) viewModel.seekToPrevious() else viewModel.seekToNext()
 
-                if (abs(deltaX) > MIN_DISTANCE) {
-                    // left or right
-                    if (deltaX < 0) {
-                        viewModel.seekToPrevious()
-                    }
-                    if (deltaX > 0) {
-                        viewModel.seekToNext()
-                    }
-                } else if (abs(deltaY) > MIN_DISTANCE) {
-                    if (deltaY < 0) {
-                        UltrasonicBus.publishDismissNowPlayingCommand()
-                    }
-                } else {
-                    view.performClick()
+                    deltaY > far -> UltrasonicBus.publishDismissNowPlayingCommand()
+
+                    abs(deltaX) <= slop && abs(deltaY) <= slop -> view.performClick()
                 }
             }
+
+            MotionEvent.ACTION_CANCEL -> springBack(view)
         }
         return true
     }
 
+    private fun springBack(view: View) {
+        view.animate().translationX(0f).setDuration(SPRING_MS)
+    }
     companion object {
-        private const val MIN_DISTANCE = 30
+        private const val SKIP_DISTANCE_DP = 48
+        private const val DRAG_FOLLOW = 0.5f
+        private const val SPRING_MS = 150L
         private const val PROGRESS_TICK_MS = 1_000L
         private const val PROGRESS_MAX = 1_000L
 

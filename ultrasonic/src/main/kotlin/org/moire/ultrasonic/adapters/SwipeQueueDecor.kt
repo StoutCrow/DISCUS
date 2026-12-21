@@ -10,6 +10,8 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.snackbar.Snackbar
 import kotlin.math.abs
 import org.moire.ultrasonic.R
+import org.moire.ultrasonic.util.GestureSettings
+import org.moire.ultrasonic.util.SwipeAction
 
 /** Keeps a snackbar (and its Undo) clear of the bottom tabs when they are showing. */
 fun Snackbar.aboveBottomBar(activity: Activity): Snackbar = apply {
@@ -17,8 +19,8 @@ fun Snackbar.aboveBottomBar(activity: Activity): Snackbar = apply {
 }
 
 /**
- * What a song row shows while it is swiped: a coloured background with an icon (right: play
- * next, left: add to the queue) and one haptic tick when the swipe passes the threshold.
+ * What a song row shows while it is swiped: a coloured background with the icon of the action
+ * set for that direction, and one haptic tick when the swipe passes the threshold.
  */
 class SwipeQueueDecor(view: View) {
     private val density = view.resources.displayMetrics.density
@@ -45,7 +47,9 @@ class SwipeQueueDecor(view: View) {
 
     fun draw(canvas: Canvas, row: View, dX: Float, isActive: Boolean) {
         val toRight = dX > 0
-        paint.color = if (toRight) nextColor else lastColor
+        val action = if (toRight) GestureSettings.songRight else GestureSettings.songLeft
+        val playsNext = action == SwipeAction.PLAY_NEXT
+        paint.color = if (playsNext) nextColor else lastColor
         if (toRight) {
             canvas.drawRect(
                 row.left.toFloat(),
@@ -64,7 +68,7 @@ class SwipeQueueDecor(view: View) {
             )
         }
         if (abs(dX) >= iconSize + iconMargin) {
-            val icon = if (toRight) nextIcon else lastIcon
+            val icon = if (playsNext) nextIcon else lastIcon
             val top = row.top + (row.height - iconSize) / 2
             val left = if (toRight) row.left + iconMargin else row.right - iconMargin - iconSize
             icon.setBounds(left, top, left + iconSize, top + iconSize)
