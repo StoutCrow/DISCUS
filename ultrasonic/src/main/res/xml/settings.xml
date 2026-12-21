@@ -29,8 +29,8 @@
             a:title="@string/settings.accent_title"
             app:iconSpaceReserved="false"/>
         <CheckBoxPreference
-            a:defaultValue="false"
-            a:key="accent_follows_cover"
+            a:defaultValue="true"
+            a:key="cover_colours"
             a:summary="@string/settings.accent_cover_summary"
             a:title="@string/settings.accent_cover_title"
             app:iconSpaceReserved="false"/>
@@ -53,6 +53,13 @@
             a:entryValues="@array/uiModeValues"
             a:key="@string/setting_key.ui_mode"
             a:title="@string/settings.ui_mode_title"
+            app:iconSpaceReserved="false"/>
+        <ListPreference
+            a:defaultValue="auto"
+            a:entries="@array/richMotionNames"
+            a:entryValues="@array/richMotionValues"
+            a:key="rich_motion"
+            a:title="@string/settings.rich_motion_title"
             app:iconSpaceReserved="false"/>
         <CheckBoxPreference
             a:defaultValue="false"
@@ -104,11 +111,9 @@
     <PreferenceCategory
         a:title="@string/settings.lists_title"
         app:iconSpaceReserved="false">
-        <ListPreference
-            a:defaultValue="auto"
-            a:entries="@array/songCoverNames"
-            a:entryValues="@array/songCoverValues"
-            a:key="song_row_covers"
+        <CheckBoxPreference
+            a:defaultValue="true"
+            a:key="song_covers"
             a:title="@string/settings.song_row_covers"
             app:iconSpaceReserved="false"/>
         <ListPreference
@@ -140,6 +145,11 @@
             a:defaultValue="true"
             a:key="swipe_mini_player"
             a:title="@string/settings.swipe_mini_player"
+            app:iconSpaceReserved="false"/>
+        <CheckBoxPreference
+            a:defaultValue="true"
+            a:key="swipe_tabs"
+            a:title="@string/settings.swipe_tabs"
             app:iconSpaceReserved="false"/>
         <CheckBoxPreference
             a:defaultValue="true"

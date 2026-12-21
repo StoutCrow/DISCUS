@@ -191,7 +191,7 @@
     <string name="settings.ui_mode_simple">Simple</string>
     <string name="settings.ui_mode_complex">Complex</string>
     <string name="settings.ui_mode_simple_hint">Light on battery</string>
-    <string name="settings.ui_mode_complex_hint">Large artwork and colour</string>
+    <string name="settings.ui_mode_complex_hint">Sharper artwork and moving colours</string>
     <string name="settings.sd_card_permission">Allow access to music files</string>
     <string name="settings.sd_card_permission_summary">Opens Android settings, so Discus can read the music on this device</string>
     <string name="sd_card.permission_denied">Discus can\'t read the music on this device. Allow access in Android settings to include it.</string>

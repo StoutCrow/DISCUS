@@ -9,13 +9,26 @@ package org.moire.ultrasonic.util
 import android.graphics.Bitmap
 import androidx.core.graphics.ColorUtils
 
-/** Colour taken from a cover (Complex mode, or Follow the cover). */
+/** Colour taken from a cover. */
 object CoverColor {
     /**
      * The cover's main colour, from a small copy of it: not an average, which turns a red,
      * yellow and black cover into brown-grey, but the strongest colour it is made of.
      */
-    fun dominant(bitmap: Bitmap): Int {
+    fun dominant(bitmap: Bitmap): Int = dominant(sample(bitmap))
+
+    /** Three of the cover's colours: its main one, then that of its top and bottom half. */
+    fun palette(bitmap: Bitmap): IntArray {
+        val pixels = sample(bitmap)
+        val half = pixels.size / 2
+        return intArrayOf(
+            dominant(pixels),
+            dominant(pixels.copyOfRange(0, half)),
+            dominant(pixels.copyOfRange(half, pixels.size))
+        )
+    }
+
+    private fun sample(bitmap: Bitmap): IntArray {
         val small = Bitmap.createScaledBitmap(bitmap, SAMPLE, SAMPLE, true)
         val readable = if (small.config == Bitmap.Config.HARDWARE) {
             small.copy(Bitmap.Config.ARGB_8888, false)
@@ -24,7 +37,7 @@ object CoverColor {
         }
         val pixels = IntArray(SAMPLE * SAMPLE)
         readable.getPixels(pixels, 0, SAMPLE, 0, 0, SAMPLE, SAMPLE)
-        return dominant(pixels)
+        return pixels
     }
 
     /**

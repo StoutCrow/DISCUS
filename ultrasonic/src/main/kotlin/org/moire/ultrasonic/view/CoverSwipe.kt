@@ -142,6 +142,11 @@ class CoverSwipe(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 cover.height
             )
+            // The player may show the cover smaller and rounded; its neighbours match it.
+            view.scaleX = cover.scaleX
+            view.scaleY = cover.scaleY
+            view.outlineProvider = cover.outlineProvider
+            view.clipToOutline = cover.clipToOutline
             val track = neighbour(dir)
             if (track != null && (view.drawable == null || view.tag != track.id)) {
                 show(view, track)

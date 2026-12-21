@@ -17,8 +17,8 @@
     <string name="settings.accent_title">Accent colour</string>
     <string name="settings.lyrics_sweep_title">Highlight words as they\'re sung</string>
     <string name="settings.lyrics_sweep_summary">Off lights the whole current line at once</string>
-    <string name="settings.accent_cover_title">Follow the cover</string>
-    <string name="settings.accent_cover_summary">The playing song\'s cover tints the player and its lyrics</string>
+    <string name="settings.accent_cover_title">Colours from the cover</string>
+    <string name="settings.accent_cover_summary">The playing song\'s cover tints the player, its lyrics and the mini player</string>
     <string name="settings.accent_default">Discus</string>
     <string name="settings.accent_green">Green</string>
     <string name="settings.accent_blue">Blue</string>
@@ -86,24 +86,31 @@
         <item>star</item>
         <item>off</item>
     </string-array>
+    <string name="settings.swipe_tabs">Swipe between the bottom tabs</string>
     <string name="settings.swipe_star">Star or unstar</string>
     <string name="swipe.starred">Starred</string>
     <string name="swipe.unstarred">Star removed</string>
     <string name="settings.lists_title">Lists</string>
     <string name="settings.song_row_covers">Covers on song rows</string>
-    <string name="settings.song_row_covers_auto">Follow the mode</string>
-    <string name="settings.song_row_covers_show">Show</string>
-    <string name="settings.song_row_covers_hide">Hide</string>
     <string name="settings.album_grid_columns">Albums per row in grid view</string>
-    <string-array name="songCoverNames">
-        <item>@string/settings.song_row_covers_auto</item>
-        <item>@string/settings.song_row_covers_show</item>
-        <item>@string/settings.song_row_covers_hide</item>
+    <string name="settings.rich_motion_title">Heavy animations</string>
+    <string name="settings.rich_motion_auto">Automatic</string>
+    <string name="settings.rich_motion_always">On slower phones too</string>
+    <string name="settings.rich_motion_off">Off</string>
+    <string name="settings.rich_motion_on">Running now</string>
+    <string name="settings.rich_motion_simple">Only in Complex mode</string>
+    <string name="settings.rich_motion_android">Not running: animations are turned off in Android</string>
+    <string name="settings.rich_motion_power">Not running: saving power</string>
+    <string name="settings.rich_motion_weak">Not running: this phone has little memory</string>
+    <string-array name="richMotionNames">
+        <item>@string/settings.rich_motion_auto</item>
+        <item>@string/settings.rich_motion_always</item>
+        <item>@string/settings.rich_motion_off</item>
     </string-array>
-    <string-array name="songCoverValues" translatable="false">
+    <string-array name="richMotionValues" translatable="false">
         <item>auto</item>
-        <item>show</item>
-        <item>hide</item>
+        <item>always</item>
+        <item>off</item>
     </string-array>
     <string-array name="albumColumnValues" translatable="false">
         <item>2</item>

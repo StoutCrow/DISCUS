@@ -49,6 +49,8 @@ import org.moire.ultrasonic.util.PowerProfile
 import org.moire.ultrasonic.util.PowerProfiles
 import org.moire.ultrasonic.util.PowerReason
 import org.moire.ultrasonic.util.PowerSettings
+import org.moire.ultrasonic.util.RichMotion
+import org.moire.ultrasonic.util.RichMotionState
 import org.moire.ultrasonic.util.SdCardLibraryScanner
 import org.moire.ultrasonic.util.SelectCacheActivityContract
 import org.moire.ultrasonic.util.Settings
@@ -130,7 +132,7 @@ class SettingsFragment :
         updatePreferenceSummaries(PowerSettings.KEY_PROFILE)
         updatePreferenceSummaries("swipe_song_right")
         updatePreferenceSummaries("swipe_song_left")
-        updatePreferenceSummaries("song_row_covers")
+        updatePreferenceSummaries(RichMotion.KEY)
         updatePreferenceSummaries("album_grid_columns")
 
         updateCustomPreferences()
@@ -159,7 +161,13 @@ class SettingsFragment :
         updatePreferenceSummaries(key)
 
         when (key) {
-            PowerSettings.KEY_PROFILE, PowerSettings.KEY_AUTO -> updatePowerStatus()
+            PowerSettings.KEY_PROFILE, PowerSettings.KEY_AUTO -> {
+                updatePowerStatus()
+                updatePreferenceSummaries(RichMotion.KEY)
+            }
+
+            // The heavy animations depend on the mode.
+            getString(R.string.setting_key_ui_mode) -> updatePreferenceSummaries(RichMotion.KEY)
 
             getString(R.string.setting_key_hide_media) -> {
                 setHideMedia(sharedPreferences.getBoolean(key, false))
@@ -222,10 +230,10 @@ class SettingsFragment :
         try {
             when (val pref: Preference? = findPreference(key)) {
                 is ListPreference -> {
-                    pref.summary = if (key == getString(R.string.setting_key_ui_mode)) {
-                        uiModeSummary(pref)
-                    } else {
-                        pref.entry
+                    pref.summary = when (key) {
+                        getString(R.string.setting_key_ui_mode) -> uiModeSummary(pref)
+                        RichMotion.KEY -> richMotionSummary(pref)
+                        else -> pref.entry
                     }
                 }
 
@@ -265,6 +273,19 @@ class SettingsFragment :
             (activity as? NavigationActivity)?.exitApp()
             true
         }
+    }
+
+    /** The choice, and whether the heavy animations run right now or why they don't. */
+    private fun richMotionSummary(pref: ListPreference): String {
+        val now = when (RichMotion.state()) {
+            RichMotionState.ON -> R.string.settings_rich_motion_on
+            RichMotionState.SIMPLE_MODE -> R.string.settings_rich_motion_simple
+            RichMotionState.TURNED_OFF -> return pref.entry.toString()
+            RichMotionState.ANDROID_OFF -> R.string.settings_rich_motion_android
+            RichMotionState.SAVING_POWER -> R.string.settings_rich_motion_power
+            RichMotionState.WEAK_PHONE -> R.string.settings_rich_motion_weak
+        }
+        return "${pref.entry}\n${getString(now)}"
     }
 
     /** The mode name, and its one-line hint underneath. */

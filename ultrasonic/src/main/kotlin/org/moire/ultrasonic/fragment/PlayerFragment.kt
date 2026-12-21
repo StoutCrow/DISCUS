@@ -14,7 +14,6 @@ import android.graphics.Canvas
 import android.graphics.Color.argb
 import android.graphics.Point
 import android.graphics.drawable.Drawable
-import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Build
 import android.os.Bundle
@@ -38,7 +37,6 @@ import android.widget.Toast
 import android.widget.ViewFlipper
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.res.ResourcesCompat
-import androidx.core.graphics.ColorUtils
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.core.view.ViewCompat
@@ -119,16 +117,16 @@ import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.util.FormatUtil
 import org.moire.ultrasonic.util.GestureSettings
 import org.moire.ultrasonic.util.PowerProfiles
+import org.moire.ultrasonic.util.RichMotion
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.ThemeSettings
-import org.moire.ultrasonic.util.UiMode
-import org.moire.ultrasonic.util.UiModes
 import org.moire.ultrasonic.util.UiUtil
 import org.moire.ultrasonic.util.UiUtil.themeColor
 import org.moire.ultrasonic.util.UiUtil.toast
 import org.moire.ultrasonic.util.toTrack
 import org.moire.ultrasonic.view.AutoRepeatButton
 import org.moire.ultrasonic.view.CoverSwipe
+import org.moire.ultrasonic.view.PlayerMotion
 import timber.log.Timber
 
 /**
@@ -210,12 +208,11 @@ class PlayerFragment :
     private lateinit var hollowHeartDrawable: Drawable
     private lateinit var fullHeartDrawable: Drawable
 
-    private var appliedMode: UiMode? = null
+    private var motion: PlayerMotion? = null
     private var tintJob: Job? = null
     private var tintAnimator: ValueAnimator? = null
     private var appliedAccent: Int? = null
     private var defaultIconTint: ColorStateList? = null
-    private var bleed: GradientDrawable? = null
     private var _binding: CurrentPlayingBinding? = null
 
     // This property is only valid between onCreateView and
@@ -373,6 +370,7 @@ class PlayerFragment :
                 imageLoaderProvider.executeOn { it.loadImage(target, track, true, 0) }
             },
             onCommit = { direction ->
+                motion?.coverWasSwiped()
                 networkAndStorageChecker.warnIfNetworkOrStorageUnavailable()
                 if (direction >
                     0
@@ -467,6 +465,9 @@ class PlayerFragment :
 
         initQueueActions(view)
 
+        // Before the player state is collected: its first value sets the cover in motion.
+        observeRichMotion()
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 playerViewModel.uiState.collect {
@@ -480,8 +481,6 @@ class PlayerFragment :
                 }
             }
         }
-
-        observeUiMode()
 
         val sleepLabel = view.findViewById<TextView>(R.id.current_sleep_timer)
         viewLifecycleOwner.lifecycleScope.launch {
@@ -615,8 +614,8 @@ class PlayerFragment :
         coverSwipe = null
         cancel("CoroutineScope cancelled because the view was destroyed")
         // The cover glow is painted on the activity's view: take it off with the player.
-        activity?.findViewById<View>(R.id.navigation_content)?.background = null
-        bleed = null
+        motion?.release()
+        motion = null
         _binding = null
         super.onDestroyView()
     }
@@ -1144,15 +1143,17 @@ class PlayerFragment :
         updateMediaButtonActivationState()
     }
 
-    // Simple/Complex: the mode flow is the only thing this screen reads. It is collected only
-    // while the screen is started, so nothing animates in the background.
-    private fun observeUiMode() {
+    // Collected only while the screen is started, so nothing animates in the background.
+    private fun observeRichMotion() {
+        val backdrop = activity?.findViewById<View>(R.id.navigation_content) ?: return
+        val playerMotion = PlayerMotion(albumArtImageView, backdrop).also { motion = it }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                UiModes.mode.collect { mode ->
-                    if (mode == appliedMode) return@collect
-                    appliedMode = mode
-                    reloadCover()
+                playerMotion.setVisible(true)
+                try {
+                    RichMotion.enabled.collect(playerMotion::setRich)
+                } finally {
+                    playerMotion.setVisible(false)
                 }
             }
         }
@@ -1194,39 +1195,40 @@ class PlayerFragment :
         return queue[target].mediaItem.toTrack()
     }
 
-    /** Loads the cover for the current song, and (Complex mode) tints the screen from it. */
+    /** Loads the cover for the current song, and tints the screen from it. */
     private fun reloadCover() {
         val song = currentSong
         imageLoaderProvider.executeOn {
             it.loadImage(albumArtImageView, song, true, 0)
         }
         coverSwipe?.preload()
+        motion?.setCover(song?.id)
         tintJob?.cancel()
         tintJob = null
-        val coverTint = UiModes.profile.coverColors || ThemeSettings.accentFollowsCover
-        if (song == null || !coverTint) {
+        if (song == null || !ThemeSettings.coverColours) {
             setScreenTint(null)
             return
         }
         tintJob = viewLifecycleOwner.lifecycleScope.launch {
-            val color = runCatching {
+            val colours = runCatching {
                 val image = imageLoaderProvider.getImageLoader().getImage(
                     song.coverArt,
                     FileUtil.getAlbumArtKey(song, true),
                     true,
                     0
                 )
-                CoverColor.dominant(image.await())
+                CoverColor.palette(image.await())
             }.onFailure {
                 if (it is CancellationException) throw it
                 Timber.w(it, "Could not read the cover colour")
             }.getOrNull()
-            setScreenTint(color)
+            setScreenTint(colours?.first())
+            colours?.let { motion?.setPalette(it) }
         }
     }
 
     /**
-     * Complex mode: the cover colour goes on the play/pause button and the progress bar only
+     * The cover colour goes on the play/pause button and the progress bar only
      * (DESIGN-SPEC); every other control stays neutral. Null puts the theme colours back.
      */
     private fun setScreenTint(cover: Int?) {
@@ -1269,30 +1271,7 @@ class PlayerFragment :
         }
         progressBar.progressTintList = tint
         progressBar.thumbTintList = tint
-        applyBleed(colour)
-    }
-
-    /**
-     * The cover's colour glows from the top of the screen (behind the toolbar and status bar)
-     * and fades into the background by the controls, as in Amperfy. Null takes it away.
-     */
-    private fun applyBleed(colour: Int?) {
-        val content = activity?.findViewById<View>(R.id.navigation_content) ?: return
-        if (colour == null) {
-            content.background = null
-            bleed = null
-            return
-        }
-        val base = MaterialColors.getColor(content, android.R.attr.colorBackground)
-        val top = ColorUtils.blendARGB(base, colour, BLEED_STRENGTH)
-        val drawable = bleed ?: GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(top, base, base)
-        ).also {
-            bleed = it
-            content.background = it
-        }
-        drawable.colors = intArrayOf(top, base, base)
+        motion?.setAccent(colour)
     }
 
     private fun updateMediaButtonActivationState() {
@@ -1367,6 +1346,7 @@ class PlayerFragment :
 
     private fun updateButtonStates(playbackState: Int) {
         val isPlaying = playerViewModel.uiState.value.isPlaying
+        motion?.setPlaying(isPlaying || playbackState == Player.STATE_BUFFERING)
         when (playbackState) {
             Player.STATE_READY -> {
                 pauseButton.isVisible = isPlaying
@@ -1586,8 +1566,6 @@ class PlayerFragment :
     companion object {
         private const val TINT_FADE_MS = 300L
 
-        // How much of the cover colour shows at the top of the player (0 = none).
-        private const val BLEED_STRENGTH = 0.3f
         private const val PERCENTAGE_OF_SCREEN_FOR_SWIPE = 5
         private const val ALPHA_FULL = 1f
         private const val ALPHA_HALF = 0.5f

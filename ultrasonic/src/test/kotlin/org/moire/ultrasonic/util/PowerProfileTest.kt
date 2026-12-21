@@ -57,11 +57,9 @@ class PowerProfileTest {
     }
 
     @Test
-    fun `battery saver keeps complex layout and colour but drops motion and slows timers`() {
+    fun `battery saver drops all motion of complex and slows its timers`() {
         val complex = UiMode.COMPLEX.profile.cappedBy(BATTERY_SAVER.budget)
-        complex.coverColors.shouldBeTrue()
-        complex.rowThumbnails.shouldBeTrue()
-        complex.lyricsLargeType.shouldBeTrue()
+        complex.richMotion.shouldBeFalse()
         complex.animations.shouldBeFalse()
         complex.maxCoverPx shouldBeEqualTo 512
         complex.progressIntervalMs shouldBeEqualTo 1000L
@@ -73,8 +71,7 @@ class PowerProfileTest {
         PowerProfile.entries.forEach { profile ->
             val simple = UiMode.SIMPLE.profile.cappedBy(profile.budget)
             simple.animations.shouldBeFalse()
-            simple.coverColors.shouldBeFalse()
-            simple.rowThumbnails.shouldBeFalse()
+            simple.richMotion.shouldBeFalse()
             (simple.maxCoverPx <= UiMode.SIMPLE.profile.maxCoverPx).shouldBeTrue()
             (simple.progressIntervalMs >= UiMode.SIMPLE.profile.progressIntervalMs).shouldBeTrue()
         }

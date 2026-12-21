@@ -57,7 +57,6 @@ import org.moire.ultrasonic.util.GestureSettings
 import org.moire.ultrasonic.util.RetryBackoff
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.ThemeSettings
-import org.moire.ultrasonic.util.UiModes
 import org.moire.ultrasonic.util.UiUtil.applyTheme
 import org.moire.ultrasonic.util.Util.getNotificationImageSize
 import org.moire.ultrasonic.util.toTrack
@@ -205,14 +204,14 @@ class NowPlayingFragment : ScopeFragment() {
     }
 
     /**
-     * With cover colours on (Complex mode, or Follow the cover), the pill takes a light wash
+     * With cover colours on, the pill takes a light wash
      * of the cover and its progress line and play button take the cover's accent, as the
      * player does. Otherwise the theme colours stay.
      */
     private fun tintFromCover(track: Track) {
         tintJob?.cancel()
         val card = view as? MaterialCardView ?: return
-        if (!(UiModes.profile.coverColors || ThemeSettings.accentFollowsCover)) {
+        if (!ThemeSettings.coverColours) {
             applyTint(card, null)
             return
         }

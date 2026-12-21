@@ -28,7 +28,6 @@ import org.moire.ultrasonic.receiver.UltrasonicIntentReceiver
 import org.moire.ultrasonic.util.Constants
 import org.moire.ultrasonic.util.CoverColor
 import org.moire.ultrasonic.util.ThemeSettings
-import org.moire.ultrasonic.util.UiModes
 import timber.log.Timber
 
 /**
@@ -98,8 +97,7 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        private fun coverTintEnabled() =
-            UiModes.profile.coverColors || ThemeSettings.accentFollowsCover
+        private fun coverTintEnabled() = ThemeSettings.coverColours
 
         /** Reads the cover off the main thread, then repaints the widgets with its colour. */
         private fun loadCoverColor(context: Context, song: Track) {

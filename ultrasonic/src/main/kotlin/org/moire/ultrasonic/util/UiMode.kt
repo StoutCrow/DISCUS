@@ -15,22 +15,21 @@ import org.moire.ultrasonic.R
  * What a mode changes. Screens read these fields instead of asking which mode is active, so
  * the difference between Simple and Complex lives in this one place (docs/PARITY-SPEC.md).
  *
- * @property animations crossfades and other transitions; also gates per-frame decorative work
- * @property coverColors colour taken from the cover art tints the now-playing screen
+ * Both modes show the same things (cover colours, song covers, large lyrics); each of those has
+ * its own setting. Simple is the light one, Complex adds motion.
+ *
+ * @property animations crossfades and other short transitions
+ * @property richMotion moving cover colours, cover and lyrics animations; see [RichMotion]
  * @property maxCoverPx upper bound for decoded cover bitmaps (the disk cache is unaffected)
  * @property progressIntervalMs refresh period of the now-playing progress while it is visible
- * @property rowThumbnails track rows show a small cover; Simple keeps rows flat (text only)
  * @property lyricsTickMs how often the synced lyrics check the playback position
- * @property lyricsLargeType large lyric type with smooth scrolling; Simple is plain and bold-only
  */
 data class UiProfile(
     val animations: Boolean,
-    val coverColors: Boolean,
+    val richMotion: Boolean,
     val maxCoverPx: Int,
     val progressIntervalMs: Long,
-    val rowThumbnails: Boolean,
-    val lyricsTickMs: Long = SIMPLE_LYRICS_TICK_MS,
-    val lyricsLargeType: Boolean = false
+    val lyricsTickMs: Long
 )
 
 enum class UiMode(val key: String, val profile: UiProfile) {
@@ -38,22 +37,20 @@ enum class UiMode(val key: String, val profile: UiProfile) {
         "simple",
         UiProfile(
             animations = false,
-            coverColors = false,
+            richMotion = false,
             maxCoverPx = SIMPLE_COVER_PX,
             progressIntervalMs = SIMPLE_PROGRESS_MS,
-            rowThumbnails = false
+            lyricsTickMs = SIMPLE_LYRICS_TICK_MS
         )
     ),
     COMPLEX(
         "complex",
         UiProfile(
             animations = true,
-            coverColors = true,
+            richMotion = true,
             maxCoverPx = COMPLEX_COVER_PX,
             progressIntervalMs = COMPLEX_PROGRESS_MS,
-            rowThumbnails = true,
-            lyricsTickMs = COMPLEX_LYRICS_TICK_MS,
-            lyricsLargeType = true
+            lyricsTickMs = COMPLEX_LYRICS_TICK_MS
         )
     );
 

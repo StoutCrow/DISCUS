@@ -48,8 +48,7 @@ import org.moire.ultrasonic.util.CoverColor
 import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.util.FormatUtil
 import org.moire.ultrasonic.util.Settings
-import org.moire.ultrasonic.util.UiMode
-import org.moire.ultrasonic.util.UiModes
+import org.moire.ultrasonic.util.ThemeSettings
 import org.moire.ultrasonic.util.UiUtil.themeColor
 import org.moire.ultrasonic.util.ViewSettings
 
@@ -120,8 +119,6 @@ class TrackViewHolder(
     private var playbackSubscription: Job? = null
 
     private var cover: ImageView = view.findViewById(R.id.song_cover)
-    private var modeSubscription: Job? = null
-    private var boundMode: UiMode? = null
     private var tintJob: Job? = null
     private val imageLoaderProvider by lazy {
         KoinJavaComponent.get<ImageLoaderProvider>(ImageLoaderProvider::class.java)
@@ -134,10 +131,8 @@ class TrackViewHolder(
         source.isVisible = local && !song.isVideo
     }
 
-    /** What the mode changes in a row: Complex shows a small cover, Simple stays text-only. */
-    private fun applyMode(song: Track, mode: UiMode) {
-        boundMode = mode
-        val showCover = ViewSettings.showSongCovers(mode.profile.rowThumbnails) && !song.isVideo
+    private fun bindCover(song: Track) {
+        val showCover = ViewSettings.songCovers && !song.isVideo
         cover.isVisible = showCover
         if (showCover) {
             // The thumbnail is 40dp: decode it near that size (48dp), not at the 200dp default.
@@ -154,16 +149,7 @@ class TrackViewHolder(
         if (isPlayingCached) tintPlayIcon(song)
     }
 
-    /** Applied now, then again whenever the mode changes: switching is live, no reload. */
-    private fun subscribeToMode(song: Track) {
-        modeSubscription?.cancel()
-        applyMode(song, UiModes.current)
-        modeSubscription = scope.launch(Dispatchers.Main) {
-            UiModes.mode.collect { if (it != boundMode) applyMode(song, it) }
-        }
-    }
-
-    // Fill is neutral in both modes; Complex puts the cover colour on the play icon (tintPlayIcon).
+    // The fill is neutral; the cover colour goes on the play icon only (tintPlayIcon).
     private fun currentRowColor(): Int = MaterialColors.getColor(view, COLOR_NEUTRAL)
 
     @Suppress("ComplexMethod")
@@ -186,7 +172,7 @@ class TrackViewHolder(
 
         // Create new Jobs for the new Subscriptions
         cancelSubscriptions()
-        subscribeToMode(song)
+        bindCover(song)
         playbackSubscription = scope.launch(Dispatchers.Main) {
             playback.snapshot.collect {
                 setPlayIcon(
@@ -280,7 +266,6 @@ class TrackViewHolder(
         busSubscription?.cancel()
         ratingSubscription?.cancel()
         playbackSubscription?.cancel()
-        modeSubscription?.cancel()
         tintJob?.cancel()
     }
 
@@ -321,13 +306,13 @@ class TrackViewHolder(
     }
 
     /**
-     * Complex mode: the current row's play icon takes the cover colour, kept at 3:1 contrast
-     * against the row (same rule as the player). Simple, or no cover, keeps the theme colour.
+     * The current row's play icon takes the cover colour, kept at 3:1 contrast against the row
+     * (same rule as the player). With cover colours off, or no cover, it keeps the theme colour.
      */
     private fun tintPlayIcon(song: Track) {
         tintJob?.cancel()
         playingIcon.setTintList(null)
-        if (!UiModes.profile.coverColors || song.isVideo) return
+        if (!ThemeSettings.coverColours || song.isVideo) return
         tintJob = scope.launch(Dispatchers.Main) {
             val cover = runCatching {
                 val key = withContext(Dispatchers.IO) { FileUtil.getAlbumArtKey(song, false) }

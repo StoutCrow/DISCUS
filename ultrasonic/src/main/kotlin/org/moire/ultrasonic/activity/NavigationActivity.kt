@@ -21,6 +21,7 @@ import android.provider.SearchRecentSuggestions
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
+import android.view.MotionEvent
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
@@ -75,6 +76,7 @@ import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.util.CacheCleaner
 import org.moire.ultrasonic.util.Constants
+import org.moire.ultrasonic.util.GestureSettings
 import org.moire.ultrasonic.util.InfoDialog
 import org.moire.ultrasonic.util.LocaleHelper
 import org.moire.ultrasonic.util.NotificationUtil
@@ -120,6 +122,26 @@ class NavigationActivity : ScopeActivity() {
     var searchQuery: String? = null
 
     private lateinit var appBarConfiguration: AppBarConfiguration
+
+    private val tabSwiper = TabSwiper(
+        content = { findViewById(R.id.nav_host_fragment) },
+        tabs = { findViewById(R.id.bottom_nav) },
+        enabled = {
+            GestureSettings.tabSwipes &&
+                currentFragmentId in appBarConfiguration.topLevelDestinations
+        },
+        onSwitch = { arrivedBySwipe = true }
+    )
+
+    // Swiping past Search must not open the keyboard: it would cover the next swipe. Stays true
+    // until the next touch, because the menu is prepared more than once per tab change.
+    private var arrivedBySwipe = false
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) arrivedBySwipe = false
+        val taken = tabSwiper.onTouch(event) { super.dispatchTouchEvent(it) }
+        return taken || super.dispatchTouchEvent(event)
+    }
 
     private val serverSettingsModel: ServerSettingsModel by viewModel()
     private val playback: PlaybackRepository by inject()
@@ -335,6 +357,7 @@ class NavigationActivity : ScopeActivity() {
             searchItem.expandActionView()
             if (searchQuery == null) searchView.requestFocus()
         }
+        if (arrivedBySwipe) searchView.clearFocus()
 
         if (searchQuery != null) {
             Timber.e("Found existing search query")

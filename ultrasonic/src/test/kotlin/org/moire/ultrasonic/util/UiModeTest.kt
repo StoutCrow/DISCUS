@@ -36,12 +36,10 @@ class UiModeTest {
         val complex = UiMode.COMPLEX.profile
 
         simple.animations.shouldBeFalse()
-        simple.coverColors.shouldBeFalse()
-        simple.rowThumbnails.shouldBeFalse()
+        simple.richMotion.shouldBeFalse()
         simple.progressIntervalMs shouldBeEqualTo 1000L
         complex.animations.shouldBeTrue()
-        complex.coverColors.shouldBeTrue()
-        complex.rowThumbnails.shouldBeTrue()
+        complex.richMotion.shouldBeTrue()
         (simple.maxCoverPx < complex.maxCoverPx).shouldBeTrue()
         // Spec: no progress timer faster than 1 Hz in Simple.
         (simple.progressIntervalMs >= 1000L).shouldBeTrue()

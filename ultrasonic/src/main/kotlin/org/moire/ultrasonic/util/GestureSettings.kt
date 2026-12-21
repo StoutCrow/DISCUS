@@ -29,4 +29,5 @@ object GestureSettings {
 
     var miniPlayerSkips by BooleanSetting("swipe_mini_player", true)
     var coverSkips by BooleanSetting("swipe_cover", true)
+    var tabSwipes by BooleanSetting("swipe_tabs", true)
 }

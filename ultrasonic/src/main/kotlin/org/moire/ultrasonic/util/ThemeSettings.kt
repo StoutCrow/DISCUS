@@ -17,7 +17,7 @@ import org.moire.ultrasonic.R
 object ThemeSettings {
     const val KEY_MATCH_PHONE = "colours_match_phone"
     const val KEY_ACCENT = "accent_colour"
-    const val KEY_ACCENT_FOLLOWS_COVER = "accent_follows_cover"
+    const val KEY_COVER_COLOURS = "cover_colours"
     const val KEY_LYRICS_WORD_SWEEP = "lyrics_word_sweep"
 
     /** Synced lyrics light up word by word as sung; off lights whole lines only. */
@@ -29,8 +29,8 @@ object ThemeSettings {
     /** The chosen accent ("default" keeps the theme's own). */
     var accent by StringSetting(KEY_ACCENT, "default")
 
-    /** The playing song's cover tints the player and its lyrics (Complex mode always does). */
-    var accentFollowsCover by BooleanSetting(KEY_ACCENT_FOLLOWS_COVER, false)
+    /** The playing song's cover tints the player, its lyrics, the mini player and the widget. */
+    var coverColours by BooleanSetting(KEY_COVER_COLOURS, true)
 
     /** The theme overlay for an accent key, or null for the theme's own colours. */
     @StyleRes

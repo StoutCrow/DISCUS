@@ -26,6 +26,8 @@ import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.children
+import androidx.core.view.doOnNextLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -35,6 +37,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.color.MaterialColors
 import kotlin.coroutines.resume
+import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -50,21 +53,25 @@ import org.moire.ultrasonic.lyrics.sungFraction
 import org.moire.ultrasonic.model.PlayerViewModel
 import org.moire.ultrasonic.util.PowerProfiles
 import org.moire.ultrasonic.util.RefreshableFragment
+import org.moire.ultrasonic.util.RichMotion
 import org.moire.ultrasonic.util.ThemeSettings
-import org.moire.ultrasonic.util.UiModes
 import org.moire.ultrasonic.util.UiUtil.applyTheme
 import org.moire.ultrasonic.util.toTrack
 
 private const val PAUSED_TICK_MS = 1000L
 private const val USER_SCROLL_HOLD_MS = 3000L
-private const val SIMPLE_TEXT_SP = 16f
-private const val COMPLEX_TEXT_SP = 22f
+private const val TEXT_SP = 22f
 private const val LINE_PADDING_DP = 10
 private const val MIN_ROW_DP = 48
 private const val CENTRE_DIVISOR = 12
 private const val LINE_SCROLL_MS = 350
 private const val REANCHOR_MS = 250L
 private const val MIN_SWEEP_SATURATION = 0.25f
+
+// Heavy animations: how far the lines at the edges fade, and how much the current one grows.
+private const val FADE = 0.55f
+private const val CURRENT_SCALE = 1.08f
+private const val GROW_MS = 300L
 
 private const val HSL_PARTS = 3
 
@@ -73,8 +80,8 @@ private fun hsl(colour: Int) = FloatArray(HSL_PARTS).also { ColorUtils.colorToHS
 /**
  * Shows the lyrics of the song that is playing. Synced lyrics keep the current line
  * highlighted and centred, and a tap on a line seeks to it; unsynced lyrics are plain text.
- * The look follows [UiModes]: Simple is a plain list that bolds the current line and checks
- * the position at most four times a second, Complex uses larger type and smooth scrolling.
+ * With [RichMotion] on, the current line grows and the others fade with their distance from
+ * the middle.
  */
 class LyricsFragment :
     Fragment(),
@@ -127,12 +134,18 @@ class LyricsFragment :
                         lastUserScroll = SystemClock.elapsedRealtime()
                     }
                 }
+
+                // Also called after a layout that changed which rows are on screen.
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    if (adapter.rich) fadeByDistance(recyclerView)
+                }
             })
         }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { followTrack() }
                 launch { followPosition() }
+                launch { RichMotion.enabled.collect(::setRich) }
             }
         }
     }
@@ -173,6 +186,7 @@ class LyricsFragment :
         } else {
             messageView?.visibility = View.GONE
             adapter.submit(newDoc.lines.map { it.text }, newDoc.synced)
+            listView?.doOnNextLayout { if (adapter.rich) fadeByDistance(it as RecyclerView) }
         }
     }
 
@@ -182,12 +196,39 @@ class LyricsFragment :
         messageView?.visibility = View.VISIBLE
     }
 
+    private fun setRich(on: Boolean) {
+        if (adapter.rich == on) return
+        adapter.rich = on
+        val list = listView ?: return
+        if (on) {
+            fadeByDistance(list)
+        } else {
+            list.children.forEach {
+                it.animate().cancel()
+                it.scaleX = 1f
+                it.scaleY = 1f
+                it.alpha = 1f
+            }
+        }
+    }
+
+    private fun fadeByDistance(list: RecyclerView) {
+        val middle = list.height / 2f
+        if (middle <= 0f) return
+        list.children.forEach {
+            val distance = abs((it.top + it.bottom) / 2f - middle) / middle
+            it.alpha = 1f - FADE * distance.coerceIn(0f, 1f)
+        }
+    }
+
     private suspend fun followPosition() {
         var anchorPos = 0L
         var anchorAt = 0L
+        var frames = false
         while (true) {
             val playing = playerViewModel.uiState.value.isPlaying
-            val smooth = playing && doc.synced && ThemeSettings.lyricsWordSweep
+            // Battery saver keeps the sweep but moves it in steps instead of on every frame.
+            val smooth = frames && playing && doc.synced && ThemeSettings.lyricsWordSweep
             if (doc.synced) {
                 // Frames in between are extrapolated from the last read, so the sweep is
                 // smooth without asking the player for its position 60 times a second.
@@ -195,6 +236,7 @@ class LyricsFragment :
                 if (!smooth || now - anchorAt >= REANCHOR_MS) {
                     anchorPos = playerViewModel.readProgress().currentPositionMs
                     anchorAt = SystemClock.elapsedRealtime()
+                    frames = PowerProfiles.resolution().profile.budget.animations
                 }
                 val position = if (smooth) {
                     anchorPos + SystemClock.elapsedRealtime() - anchorAt
@@ -271,6 +313,8 @@ class LyricsFragment :
 
     private class LyricsAdapter(private val onClick: (Int) -> Unit) :
         RecyclerView.Adapter<LyricsAdapter.Holder>() {
+        /** The current line grows into place instead of only turning bold. */
+        var rich = false
         private var lines: List<String> = emptyList()
         private var synced = false
         private var current = -1
@@ -280,7 +324,9 @@ class LyricsFragment :
         private var doneSpan: ForegroundColorSpan? = null
         private val frontSpan = SweepSpan()
 
-        class Holder(val text: TextView) : RecyclerView.ViewHolder(text)
+        class Holder(val text: TextView) : RecyclerView.ViewHolder(text) {
+            var line = RecyclerView.NO_POSITION
+        }
 
         /** Paints the sweep's moving edge: a hard-stop gradient across one visual line. */
         private class SweepSpan : CharacterStyle() {
@@ -409,13 +455,9 @@ class LyricsFragment :
 
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val view = holder.text
-            val big = UiModes.profile.lyricsLargeType
             // Spannable, so the sweep can move its colour span in place.
             view.setText(lines[position], TextView.BufferType.SPANNABLE)
-            view.setTextSize(
-                TypedValue.COMPLEX_UNIT_SP,
-                if (big) COMPLEX_TEXT_SP else SIMPLE_TEXT_SP
-            )
+            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SP)
             val isCurrent = synced && position == current
             view.setTypeface(null, if (isCurrent) Typeface.BOLD else Typeface.NORMAL)
             // Colour only tells the current line apart; everything else stays muted.
@@ -429,6 +471,23 @@ class LyricsFragment :
             view.setTextColor(view.context.getColorStateList(tv.resourceId))
             view.isClickable = synced
             if (isCurrent) applySweep(view)
+            grow(holder, position, if (rich && isCurrent) CURRENT_SCALE else 1f)
+        }
+
+        /** Animated only when the row still shows the same line, not when it is recycled. */
+        private fun grow(holder: Holder, position: Int, scale: Float) {
+            val sameLine = holder.line == position
+            holder.line = position
+            val view = holder.text
+            view.animate().cancel()
+            if (rich && sameLine) {
+                view.animate().scaleX(scale).scaleY(scale).setDuration(GROW_MS)
+                    .setInterpolator(DecelerateInterpolator()).start()
+            } else {
+                view.scaleX = scale
+                view.scaleY = scale
+                view.alpha = 1f
+            }
         }
     }
 }
