@@ -147,8 +147,8 @@ class LibrarySync(
     fun run(activeServerId: Int, shouldStop: () -> Boolean): LibrarySyncRun {
         processor.runDue()
         var run = LibrarySyncRun()
-        if (mirrorOn() && activeServerId > 0) {
-            val result = mirrorFor(activeServerId).run(shouldStop)
+        val result = mirror(activeServerId, shouldStop)
+        if (result != null) {
             run = run.copy(mirror = result)
             if (!result.done) return run.copy(more = true)
         }
@@ -161,6 +161,18 @@ class LibrarySync(
         processor.runDue()
         return run
     }
+
+    /**
+     * Brings the device copy of the active server's library up to date; writes nothing to the
+     * server. The preview runs this too: planning on an older copy misses changes that [run]
+     * would then make. Null when the library is not mirrored.
+     */
+    fun mirror(activeServerId: Int, shouldStop: () -> Boolean): MirrorResult? =
+        if (mirrorOn() && activeServerId > 0) {
+            mirrorFor(activeServerId).run(shouldStop)
+        } else {
+            null
+        }
 
     @Suppress("TooGenericExceptionCaught") // one server failing must not stop the others
     private fun reconcile(serverId: Int, run: LibrarySyncRun): LibrarySyncRun = try {

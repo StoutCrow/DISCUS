@@ -15,13 +15,16 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceScreen
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
 import org.moire.ultrasonic.R
+import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.ServerSettingDao
 import org.moire.ultrasonic.data.overlay.OverlayDao
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
+import org.moire.ultrasonic.sync.LibrarySync
 import org.moire.ultrasonic.sync.MergeAction
 import org.moire.ultrasonic.sync.OpKind
 import org.moire.ultrasonic.sync.PendingModel
@@ -79,6 +82,8 @@ class SyncPreviewFragment : SyncListFragment() {
     private val overlay: OverlayDao by inject()
     private val engine: RatingSyncEngine by inject()
     private val snapshots: RemoteSnapshotSource by inject()
+    private val librarySync: LibrarySync by inject()
+    private val servers: ActiveServerProvider by inject()
     private var plans: List<SyncPlan> = emptyList()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -97,6 +102,10 @@ class SyncPreviewFragment : SyncListFragment() {
             }) {
                 if (SyncMode.parse(server.syncMode) == SyncMode.OFF) continue
                 try {
+                    // The same copy "Sync now" plans on, or the preview shows too little.
+                    if (server.id == servers.getSelectedServerId()) {
+                        librarySync.mirror(server.id) { !isActive }
+                    }
                     val plan = engine.plan(server.id, snapshots.fetch(server.id))
                     found += plan
                     previews += model.preview(server.name, plan)
