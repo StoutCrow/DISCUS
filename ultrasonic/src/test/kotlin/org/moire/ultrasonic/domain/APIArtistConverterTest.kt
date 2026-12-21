@@ -21,7 +21,15 @@ class APIArtistConverterTest : BaseTest() {
         with(convertedEntity) {
             id `should be equal to` entity.id
             name `should be equal to` entity.name
+            albumCount `should be equal to` null
         }
+    }
+
+    @Test
+    fun `Should keep the artist's album count`() {
+        val entity = Artist(id = "10", name = "artist-name", albumCount = 4)
+
+        entity.toDomainEntity(serverId).albumCount `should be equal to` 4L
     }
 
     @Test

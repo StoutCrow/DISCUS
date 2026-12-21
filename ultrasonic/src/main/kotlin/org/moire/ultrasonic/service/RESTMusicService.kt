@@ -15,6 +15,7 @@ import org.moire.ultrasonic.api.subsonic.ApiNotSupportedException
 import org.moire.ultrasonic.api.subsonic.SubsonicAPIClient
 import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.api.subsonic.models.JukeboxAction
+import org.moire.ultrasonic.api.subsonic.response.SubsonicResponse
 import org.moire.ultrasonic.api.subsonic.throwOnFailure
 import org.moire.ultrasonic.api.subsonic.toStreamResponse
 import org.moire.ultrasonic.data.ActiveServerProvider
@@ -43,6 +44,9 @@ import org.moire.ultrasonic.domain.toDomainEntityList
 import org.moire.ultrasonic.domain.toIndexList
 import org.moire.ultrasonic.domain.toMusicDirectoryDomainEntity
 import org.moire.ultrasonic.domain.toTrackEntity
+import org.moire.ultrasonic.domain.toTrackList
+import org.moire.ultrasonic.lyrics.LyricsDoc
+import org.moire.ultrasonic.lyrics.toLyricsDoc
 import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.util.Settings
 import timber.log.Timber
@@ -251,6 +255,27 @@ open class RESTMusicService(
     }
 
     @Throws(Exception::class)
+    override fun createPlaylistReturningId(
+        id: String?,
+        name: String?,
+        tracks: List<Track>
+    ): String? {
+        require(id != null || name != null) { "Either id or name is required." }
+        val response = API.createPlaylist(id, name, tracks.map { it.id }).execute().throwOnFailure()
+        return response.body()?.playlist?.id?.takeIf { it.isNotBlank() } ?: id
+    }
+
+    @Throws(Exception::class)
+    override fun getOpenSubsonicExtensions(): OpenSubsonicInfo {
+        val body = API.getOpenSubsonicExtensions().execute().throwOnFailure().body()!!
+        return OpenSubsonicInfo(
+            type = body.type,
+            serverVersion = body.serverVersion,
+            extensions = body.openSubsonicExtensions.map { it.name }
+        )
+    }
+
+    @Throws(Exception::class)
     override fun deletePlaylist(id: String) {
         API.deletePlaylist(id).execute().throwOnFailure()
     }
@@ -258,6 +283,12 @@ open class RESTMusicService(
     @Throws(Exception::class)
     override fun updatePlaylist(id: String, name: String?, comment: String?, pub: Boolean) {
         API.updatePlaylist(id, name, comment, pub, null, null)
+            .execute().throwOnFailure()
+    }
+
+    @Throws(Exception::class)
+    override fun removeSongFromPlaylist(playlistId: String, index: Int) {
+        API.updatePlaylist(playlistId, null, null, null, null, listOf(index))
             .execute().throwOnFailure()
     }
 
@@ -303,8 +334,30 @@ open class RESTMusicService(
     }
 
     @Throws(Exception::class)
-    override fun scrobble(id: String, submission: Boolean) {
-        API.scrobble(id, null, submission).execute().throwOnFailure()
+    override fun scrobble(id: String, submission: Boolean, timeMs: Long?) {
+        API.scrobble(id, timeMs, submission).execute().throwOnFailure()
+    }
+
+    @Throws(Exception::class)
+    override fun getStructuredLyrics(songId: String): LyricsDoc? {
+        val response = API.getLyricsBySongId(songId).execute()
+        // Servers without the OpenSubsonic extension answer with an error: no lyrics here.
+        if (!response.isSuccessful) return null
+        val lyrics = response.body()?.takeIf { it.status == SubsonicResponse.Status.OK }
+            ?.lyricsList?.structuredLyrics
+        return lyrics.orEmpty().toLyricsDoc()
+    }
+
+    @Throws(Exception::class)
+    override fun getSimilarSongs(id: String, count: Int): List<Track> {
+        val response = API.getSimilarSongs2(id, count).execute().throwOnFailure()
+        return response.body()!!.songsList.toTrackList(activeServerId)
+    }
+
+    @Throws(Exception::class)
+    override fun getTopSongs(artist: String, count: Int): List<Track> {
+        val response = API.getTopSongs(artist, count).execute().throwOnFailure()
+        return response.body()!!.songsList.toTrackList(activeServerId)
     }
 
     @Throws(Exception::class)

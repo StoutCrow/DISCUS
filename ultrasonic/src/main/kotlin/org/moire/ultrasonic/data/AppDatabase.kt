@@ -20,7 +20,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  */
 @Database(
     entities = [ServerSetting::class],
-    version = 6,
+    version = 7,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -296,5 +296,17 @@ val MIGRATION_6_5: Migration = object : Migration(6, 5) {
         )
         db.execSQL("DROP TABLE `ServerSetting`")
         db.execSQL("ALTER TABLE `_new_ServerSetting` RENAME TO `ServerSetting`")
+    }
+}
+
+/** 6 to 7: sync settings per server. Defaults keep today's behaviour (sync off until the user opts in). */
+val MIGRATION_6_7: Migration = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `ServerSetting` ADD COLUMN `ratingSupport` INTEGER")
+        db.execSQL("ALTER TABLE `ServerSetting` ADD COLUMN `openSubsonicExtensions` TEXT")
+        db.execSQL("ALTER TABLE `ServerSetting` ADD COLUMN `serverType` TEXT")
+        db.execSQL("ALTER TABLE `ServerSetting` ADD COLUMN `syncMode` TEXT NOT NULL DEFAULT 'OFF'")
+        db.execSQL("ALTER TABLE `ServerSetting` ADD COLUMN `isMaster` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `ServerSetting` ADD COLUMN `lastCapabilityCheck` INTEGER")
     }
 }

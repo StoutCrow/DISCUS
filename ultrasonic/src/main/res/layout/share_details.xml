@@ -23,7 +23,7 @@
             a:layout_marginTop="8dip"
             a:labelFor="@id/share_description"
             a:text="@string/share_comment"
-            a:theme="@style/Ultrasonic.AllCapsLabel" />
+            style="@style/Ultrasonic.Label" />
 
         <EditText
             a:id="@+id/share_description"
@@ -42,7 +42,7 @@
             a:layout_height="wrap_content"
             a:labelFor="@id/date_picker"
             a:text="@string/settings.share_expiration"
-            a:theme="@style/Ultrasonic.AllCapsLabel" />
+            style="@style/Ultrasonic.Label" />
 
 
         <org.moire.ultrasonic.util.TimeSpanPicker
@@ -58,7 +58,7 @@
             a:layout_marginTop="16dip"
             a:labelFor="@id/share_description"
             a:text="@string/settings.share_options"
-            a:theme="@style/Ultrasonic.AllCapsLabel" />
+            style="@style/Ultrasonic.Label" />
 
         <com.google.android.material.checkbox.MaterialCheckBox
             a:id="@+id/hide_dialog"

@@ -42,6 +42,18 @@
             tools:text="Title"
             tools:ignore="NestedWeights" />
 
+        <TextView
+            a:id="@+id/song_source"
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content"
+            a:layout_gravity="center_vertical"
+            a:layout_marginEnd="6dp"
+            a:singleLine="true"
+            a:textAppearance="?android:attr/textAppearanceSmall"
+            a:textColor="?attr/colorOnSurfaceVariant"
+            a:textSize="12sp"
+            tools:text="Local" />
+
         <ImageView
             a:id="@+id/song_status_image"
             a:layout_width="wrap_content"
@@ -51,19 +63,16 @@
             a:importantForAccessibility="no"
             a:visibility="gone" />
 
-        <com.google.android.material.progressindicator.CircularProgressIndicator
-            a:id="@+id/song_status_progress"
+        <!-- Inflated only for a track that is downloading: most rows never need it. -->
+        <ViewStub
+            a:id="@+id/song_status_progress_stub"
+            a:layout="@layout/list_item_track_progress"
+            a:inflatedId="@+id/song_status_progress"
             a:layout_width="wrap_content"
             a:layout_height="match_parent"
             a:layout_gravity="bottom|right"
             a:layout_marginTop="8dp"
-            a:layout_marginEnd="10dip"
-            a:indeterminate="true"
-            a:visibility="gone"
-            app:indicatorColor="?attr/colorOnSurface"
-            app:indicatorSize="20dp"
-            app:trackColor="?attr/colorSurfaceVariant"
-            tools:visibility="visible" />
+            a:layout_marginEnd="10dip" />
     </LinearLayout>
 
     <LinearLayout

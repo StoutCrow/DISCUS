@@ -136,6 +136,9 @@ class SearchFragment :
         super.onDestroyView()
     }
 
+    /** Called by the search field while typing; the model waits for a pause before searching. */
+    fun searchAsYouType(query: String) = listModel.searchAsYouType(query)
+
     private fun search(query: String, autoplay: Boolean) {
         listModel.launchWithLoadingIndicator {
             val result = listModel.search(query)

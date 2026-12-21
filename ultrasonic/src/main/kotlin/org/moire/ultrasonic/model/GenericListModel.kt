@@ -20,10 +20,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.ServerSetting
+import org.moire.ultrasonic.data.classifyTransportFailure
 import org.moire.ultrasonic.domain.MusicFolder
 import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.service.MusicServiceFactory
+import org.moire.ultrasonic.service.OfflineException
 import org.moire.ultrasonic.util.CommunicationError
+import timber.log.Timber
 
 /**
  * An abstract Model, which can be extended to retrieve a list of items from the API
@@ -83,6 +86,25 @@ open class GenericListModel(
      */
     fun launchWithLoadingIndicator(block: suspend () -> Unit): Job = launchWithErrorHandler {
         withDelayedLoadingIndicator { block() }
+    }
+
+    /**
+     * Runs a server call. When the server can't be reached (a transport failure, not an API or
+     * login error), it is reported, which switches browsing to the local catalog and tells the
+     * user, and null comes back so the list can still show the music on this device.
+     */
+    @Suppress("TooGenericExceptionCaught") // Classified below; everything else is rethrown.
+    fun <T> serverOrNull(block: () -> T): T? = try {
+        block()
+    } catch (e: OfflineException) {
+        // The offline service has no answer (e.g. Starred): say so, then show what is local.
+        Timber.i(e, "Offline service has no answer")
+        communicationError.announceOffline(context)
+        null
+    } catch (e: Exception) {
+        if (classifyTransportFailure(e) == null) throw e
+        communicationError.handleError(e, context, showToast = true)
+        null
     }
 
     /**

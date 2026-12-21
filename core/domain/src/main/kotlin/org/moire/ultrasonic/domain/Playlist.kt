@@ -9,7 +9,9 @@ data class Playlist @JvmOverloads constructor(
     val comment: String = "",
     val songCount: String = "",
     val created: String = "",
-    val public: Boolean? = null
+    val public: Boolean? = null,
+    /** The server's change stamp in ms, "" when it sends none (lets the mirror skip unchanged lists). */
+    val changed: String = ""
 ) : GenericEntry(),
     Serializable {
     companion object {

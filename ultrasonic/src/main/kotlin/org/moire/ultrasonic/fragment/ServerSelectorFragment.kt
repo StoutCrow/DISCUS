@@ -21,6 +21,7 @@ import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.ServerSetting
 import org.moire.ultrasonic.model.ServerSettingsModel
 import org.moire.ultrasonic.service.DownloadManager
+import org.moire.ultrasonic.sync.CapabilityChecker
 import org.moire.ultrasonic.util.ErrorDialog
 import org.moire.ultrasonic.util.UiUtil
 import timber.log.Timber
@@ -33,6 +34,7 @@ class ServerSelectorFragment : Fragment() {
     private var listView: ListView? = null
     private val serverSettingsModel: ServerSettingsModel by viewModel()
     private val activeServerProvider: ActiveServerProvider by inject()
+    private val capabilityChecker: CapabilityChecker by inject()
     private val downloadManager: DownloadManager by inject()
     private var serverRowAdapter: ServerRowAdapter? = null
 
@@ -68,6 +70,8 @@ class ServerSelectorFragment : Fragment() {
         listView?.onItemClickListener = AdapterView.OnItemClickListener { parent, _, position, _ ->
             val server = parent.getItemAtPosition(position) as ServerSetting
             activeServerProvider.setActiveServerById(server.id)
+            // Once a day at most, off the main thread: what the chosen server supports.
+            capabilityChecker.checkInBackground(server.id)
             findNavController().popBackStack(R.id.mainFragment, false)
         }
 

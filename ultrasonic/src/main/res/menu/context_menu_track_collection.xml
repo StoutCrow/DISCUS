@@ -25,5 +25,12 @@
     <item
         a:id="@+id/song_menu_share"
         a:title="@string/menu.share" />
+    <item
+        a:id="@+id/song_menu_start_radio"
+        a:title="@string/radio.start" />
+    <item
+        a:id="@+id/song_menu_remove_from_playlist"
+        a:visible="false"
+        a:title="@string/playlist.remove_track" />
 
 </menu>

@@ -13,6 +13,7 @@ import android.view.View
 import android.widget.ImageView
 import coil3.SingletonImageLoader
 import coil3.load
+import coil3.request.crossfade
 import coil3.request.error
 import coil3.request.placeholder
 import coil3.toBitmap
@@ -21,6 +22,7 @@ import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -29,11 +31,15 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.api.subsonic.SubsonicAPIClient
 import org.moire.ultrasonic.api.subsonic.throwOnFailure
 import org.moire.ultrasonic.api.subsonic.toStreamResponse
+import org.moire.ultrasonic.data.isSdCoverId
+import org.moire.ultrasonic.data.sdCoverPath
 import org.moire.ultrasonic.domain.Artist
 import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.util.CoroutinePatterns
 import org.moire.ultrasonic.util.FileUtil
+import org.moire.ultrasonic.util.SdCoverArt
+import org.moire.ultrasonic.util.UiModes
 import timber.log.Timber
 
 /**
@@ -54,9 +60,24 @@ class ImageLoader(
     }
 
     private fun loadCoverArt(request: ImageRequest.CoverArt) {
+        val profile = UiModes.profile
         request.imageView?.load(
-            CoverArtRequest(request.entityId, request.cacheKey, request.size)
+            CoverArtRequest(
+                request.entityId,
+                request.cacheKey,
+                request.size,
+                minOf(profile.maxCoverPx, request.decodeCap),
+                // Drawn in an ImageView and never read back: keep the pixels on the GPU only.
+                hardware = true
+            )
         ) {
+            crossfade(profile.animations)
+            request.onResult?.let { report ->
+                listener(
+                    onSuccess = { _, _ -> report(true) },
+                    onError = { _, _ -> report(false) }
+                )
+            }
             if (request.placeHolderDrawableRes != null) {
                 placeholder(request.placeHolderDrawableRes)
             }
@@ -109,16 +130,24 @@ class ImageLoader(
         entry: MusicDirectory.Child?,
         large: Boolean,
         size: Int,
-        defaultResourceId: Int = R.drawable.unknown_album
-    ) = launch {
-        val id = entry?.coverArt
-        val key: String?
+        defaultResourceId: Int = R.drawable.unknown_album,
+        decodeCap: Int = Int.MAX_VALUE,
+        onResult: ((Boolean) -> Unit)? = null
+    ): Job {
+        // A rebound row must not get the cover of its previous item when that load finishes late.
+        (view?.getTag(R.id.cover_load_job) as? Job)?.cancel()
+        val job = launch {
+            val id = entry?.coverArt
+            val key: String?
 
-        withContext(Dispatchers.IO) {
-            key = FileUtil.getAlbumArtKey(entry, large)
+            withContext(Dispatchers.IO) {
+                key = FileUtil.getAlbumArtKey(entry, large)
+            }
+
+            loadImage(view, id, key, large, size, defaultResourceId, decodeCap, onResult)
         }
-
-        loadImage(view, id, key, large, size, defaultResourceId)
+        view?.setTag(R.id.cover_load_job, job)
+        return job
     }
 
     /**
@@ -132,7 +161,9 @@ class ImageLoader(
         key: String?,
         large: Boolean,
         size: Int,
-        defaultResourceId: Int = R.drawable.unknown_album
+        defaultResourceId: Int = R.drawable.unknown_album,
+        decodeCap: Int = Int.MAX_VALUE,
+        onResult: ((Boolean) -> Unit)? = null
     ) {
         val requestedSize = resolveSize(size, large)
 
@@ -143,11 +174,15 @@ class ImageLoader(
                 view,
                 requestedSize,
                 placeHolderDrawableRes = defaultResourceId,
-                errorDrawableRes = defaultResourceId
+                errorDrawableRes = defaultResourceId,
+                decodeCap = decodeCap,
+                onResult = onResult
             )
             load(request)
         } else if (view is ImageView) {
+            // No cover id at all is normal, not a failure to retry.
             view.setImageResource(defaultResourceId)
+            onResult?.invoke(true)
         }
     }
 
@@ -209,6 +244,14 @@ class ImageLoader(
         // Return if have a cache hit
         if (File(file).exists()) return
 
+        // Music from the SD card: the cover is read from the file, never asked from the server.
+        if (isSdCoverId(id)) {
+            SdCoverArt.bytes(sdCoverPath(id))?.let {
+                runCatching { CoverArtFetcher.writeCoverArtFileAtomically(file, it) }
+            }
+            return
+        }
+
         // If another consumer (e.g. a list row fetcher) has started caching this file,
         // wait for it to finish instead of downloading it a second time
         val alreadyInProgress = CoverArtDownloadRegistry.tryStart(file)
@@ -263,7 +306,9 @@ sealed class ImageRequest(
         imageView: ImageView?,
         val size: Int,
         placeHolderDrawableRes: Int? = null,
-        errorDrawableRes: Int? = null
+        errorDrawableRes: Int? = null,
+        val decodeCap: Int = Int.MAX_VALUE,
+        val onResult: ((Boolean) -> Unit)? = null
     ) : ImageRequest(
         placeHolderDrawableRes,
         errorDrawableRes,

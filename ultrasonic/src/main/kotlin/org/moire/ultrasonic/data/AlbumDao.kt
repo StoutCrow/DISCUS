@@ -77,4 +77,19 @@ interface AlbumDao : GenericDao<Album> {
      */
     @Query("SELECT DISTINCT genre FROM albums ORDER BY genre ASC")
     fun getGenres(): List<String>
+
+    @Query("SELECT * FROM albums WHERE id IN (:ids)")
+    fun byIds(ids: List<String>): List<Album>
+
+    @Query("SELECT id FROM albums")
+    fun allIds(): List<String>
+
+    @Query("DELETE FROM albums WHERE id IN (:ids)")
+    fun deleteByIds(ids: List<String>)
+
+    @Query(
+        "SELECT * FROM albums WHERE title LIKE '%' || :query || '%' " +
+            "OR artist LIKE '%' || :query || '%' ORDER BY title COLLATE NOCASE LIMIT :limit"
+    )
+    fun search(query: String, limit: Int): List<Album>
 }

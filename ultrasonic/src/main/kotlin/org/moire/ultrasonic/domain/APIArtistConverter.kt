@@ -18,7 +18,9 @@ fun APIArtist.toDomainEntity(serverId: Int): Artist = Artist(
     id = this@toDomainEntity.id,
     serverId = serverId,
     coverArt = this@toDomainEntity.coverArt,
-    name = this@toDomainEntity.name
+    name = this@toDomainEntity.name,
+    // getArtists sends a count; getIndexes sends none (0), which stays unknown.
+    albumCount = this@toDomainEntity.albumCount.takeIf { it > 0 }?.toLong()
 )
 
 // When we like to convert to an index (eg. a single directory).

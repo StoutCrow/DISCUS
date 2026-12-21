@@ -37,7 +37,8 @@ fun APIPlaylist.toDomainEntity(): Playlist = Playlist(
     this.comment,
     this.songCount.toString(),
     this.created.ifNotNull { playlistDateFormat.format(it.time) } ?: "",
-    public
+    public,
+    this.changed?.timeInMillis?.toString() ?: ""
 )
 
 fun List<APIPlaylist>.toDomainEntitiesList(): List<Playlist> = this.map { it.toDomainEntity() }

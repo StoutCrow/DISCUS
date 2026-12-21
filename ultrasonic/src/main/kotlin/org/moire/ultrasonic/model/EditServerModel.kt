@@ -37,7 +37,9 @@ class EditServerModel(val app: Application) : AndroidViewModel(app) {
         function: suspend () -> SubsonicResponse
     ): FeatureSupport {
         val result = try {
-            function().falseOnFailure()
+            val response = function()
+            response.error?.let { Timber.i("%s probe failed: code %d", type, it.code) }
+            response.falseOnFailure()
         } catch (_: IOException) {
             false
         } catch (_: SubsonicRESTException) {
@@ -127,7 +129,13 @@ class EditServerModel(val app: Application) : AndroidViewModel(app) {
         Timber.i("Server minimum API version set to %s", restApiVersion)
 
         // Execute a ping to check the authentication, now using the correct API version.
-        client.api.pingSuspend()
+        // Surface a rejected login (wrong password, token auth unsupported) instead of
+        // letting every feature probe silently report "unsupported".
+        val authResponse = client.api.pingSuspend()
+        val authError = authResponse.error
+        if (authResponse.status === SubsonicResponse.Status.ERROR && authError != null) {
+            throw SubsonicRESTException(authError)
+        }
         return client
     }
 

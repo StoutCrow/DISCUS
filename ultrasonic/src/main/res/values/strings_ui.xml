@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bottom tabs, accent colour and the Settings rows that replaced the side drawer. -->
+<resources>
+    <string name="swipe.playing_next">Playing next</string>
+    <string name="swipe.added_to_queue">Added to queue</string>
+    <string name="swipe.undo">Undo</string>
+    <string name="queue.item_removed">Removed from queue</string>
+    <string name="sheet.play">Play</string>
+    <string name="sheet.add_to_queue">Add to queue</string>
+    <string name="sheet.more">More</string>
+    <string name="sheet.select">Select</string>
+    <string name="bottom_nav.library">Library</string>
+    <string name="library_edit.button">Edit</string>
+    <string name="library_edit.title">Library rows</string>
+    <string name="library_edit.reset">Reset</string>
+    <string name="library_edit.drag">Drag to move</string>
+    <string name="settings.accent_title">Accent colour</string>
+    <string name="settings.lyrics_sweep_title">Highlight words as they\'re sung</string>
+    <string name="settings.lyrics_sweep_summary">Off lights the whole current line at once</string>
+    <string name="settings.accent_cover_title">Follow the cover</string>
+    <string name="settings.accent_cover_summary">The playing song\'s cover tints the player and its lyrics</string>
+    <string name="settings.accent_default">Discus</string>
+    <string name="settings.accent_green">Green</string>
+    <string name="settings.accent_blue">Blue</string>
+    <string name="settings.accent_orange">Orange</string>
+    <string name="settings.accent_pink">Pink</string>
+    <string-array name="accentNames">
+        <item>@string/settings.accent_default</item>
+        <item>@string/settings.accent_green</item>
+        <item>@string/settings.accent_blue</item>
+        <item>@string/settings.accent_orange</item>
+        <item>@string/settings.accent_pink</item>
+    </string-array>
+    <string-array name="accentValues" translatable="false">
+        <item>default</item>
+        <item>green</item>
+        <item>blue</item>
+        <item>orange</item>
+        <item>pink</item>
+    </string-array>
+    <string name="widget_description">Now playing with cover, title and controls</string>
+    <string name="widget_nothing_playing">Nothing playing</string>
+    <string name="widget_play_pause">Play or pause</string>
+    <string name="widget_previous">Previous track</string>
+    <string name="widget_next">Next track</string>
+    <string name="widget_open_player">Open player</string>
+    <string name="widget_preview_title">Track title</string>
+    <string name="widget_preview_artist">Artist</string>
+</resources>

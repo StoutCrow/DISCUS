@@ -22,19 +22,54 @@ import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.util.Collections
 import okio.buffer
 import okio.source
 import org.moire.ultrasonic.api.subsonic.SubsonicAPIClient
+import org.moire.ultrasonic.data.isSdCoverId
+import org.moire.ultrasonic.data.sdCoverPath
+import org.moire.ultrasonic.util.ArtworkCache
 import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.util.FileUtil.SUFFIX_LARGE
 import org.moire.ultrasonic.util.FileUtil.SUFFIX_SMALL
+import org.moire.ultrasonic.util.SdCoverArt
 import org.moire.ultrasonic.util.Util
 import timber.log.Timber
 
-data class CoverArtRequest(val id: String, val cacheKey: String, val size: Int)
+/**
+ * @property decodeCap largest size the bitmap is decoded at (Simple mode keeps covers small).
+ * It never changes what is downloaded or stored on disk, only the decoded copy in memory.
+ * @property hardware decode into a GPU-only bitmap (no second copy in the native heap). Only for
+ * requests whose result is drawn in an ImageView: such bitmaps cannot be read back by code.
+ */
+data class CoverArtRequest(
+    val id: String,
+    val cacheKey: String,
+    val size: Int,
+    val decodeCap: Int = Int.MAX_VALUE,
+    val hardware: Boolean = false
+) {
+    val decodeSize: Int
+        get() = when {
+            decodeCap == Int.MAX_VALUE -> size
+            size > 0 -> minOf(size, decodeCap)
+            else -> decodeCap
+        }
+}
 
 class CoverArtKeyer : Keyer<CoverArtRequest> {
-    override fun key(data: CoverArtRequest, options: Options): String? = data.cacheKey
+    // The decode size is part of the key, so a mode switch doesn't reuse the other mode's bitmap.
+    // A hardware bitmap must never be served to code that reads pixels, so it has its own key.
+    override fun key(data: CoverArtRequest, options: Options): String? {
+        val capped = if (data.decodeCap ==
+            Int.MAX_VALUE
+        ) {
+            data.cacheKey
+        } else {
+            "${data.cacheKey}@${data.decodeCap}"
+        }
+        return if (data.hardware) "$capped#hw" else capped
+    }
 }
 
 class CoverArtFetcher(
@@ -43,6 +78,9 @@ class CoverArtFetcher(
     private val client: SubsonicAPIClient
 ) : Fetcher {
     override suspend fun fetch(): FetchResult {
+        // Music from the SD card has no server cover: read it from the file itself.
+        if (isSdCoverId(coverArtRequest.id)) return fetchLocal(sdCoverPath(coverArtRequest.id))
+
         // Check the cache before sending out a network request
         getCachedImage()?.let { return it }
 
@@ -97,6 +135,25 @@ class CoverArtFetcher(
         }
     }
 
+    private fun fetchLocal(path: String): FetchResult {
+        // Reading the picture out of the tags is slow (MediaMetadataRetriever), and it used to
+        // repeat each time a row scrolled back in: keep the extracted picture in the cover cache.
+        getCachedImage()?.let { return it }
+        val bytes = localPictureBytes(path) ?: throw IOException("No cover art for $path")
+        runCatching {
+            writeCoverArtFileAtomically(FileUtil.getAlbumArtFile(coverArtRequest.cacheKey), bytes)
+        }.onFailure { Timber.w(it, "Could not cache local cover art of %s", path) }
+        val bitmap = decodeSampled(bytes, coverArtRequest.decodeSize, coverArtRequest.hardware)
+            ?: throw IOException("Unreadable cover art for $path")
+        return ImageFetchResult(bitmap.asImage(), false, DataSource.DISK)
+    }
+
+    private fun localPictureBytes(path: String): ByteArray? {
+        val key = noCoverKey(path)
+        if (noLocalCover.containsKey(key)) return null
+        return SdCoverArt.bytes(path).also { if (it == null) noLocalCover[key] = true }
+    }
+
     /**
      * Waits for a download of [file] that is currently running in another consumer, if any.
      */
@@ -136,7 +193,7 @@ class CoverArtFetcher(
     }
 
     private fun getCachedImage(cacheKey: String): FetchResult? {
-        val bitmap = getAlbumArtBitmapFromDisk(cacheKey, coverArtRequest.size) ?: return null
+        val bitmap = getAlbumArtBitmapFromDisk(cacheKey, coverArtRequest.decodeSize) ?: return null
         return ImageFetchResult(
             bitmap.asImage(),
             false,
@@ -148,6 +205,7 @@ class CoverArtFetcher(
         val albumArtFile = FileUtil.getAlbumArtFile(filename)
         val bitmap: Bitmap? = null
         if (File(albumArtFile).exists()) {
+            ArtworkCache.touch(File(albumArtFile))
             return getBitmapFromDisk(albumArtFile, size, bitmap)
         }
         return null
@@ -156,6 +214,7 @@ class CoverArtFetcher(
     private fun getBitmapFromDisk(path: String, size: Int?, bitmap: Bitmap?): Bitmap? {
         var bitmap1 = bitmap
         val opt = BitmapFactory.Options()
+        if (coverArtRequest.hardware) opt.inPreferredConfig = Bitmap.Config.HARDWARE
         if (size != null && size > 0) {
             // With this flag we only calculate the size first
             opt.inJustDecodeBounds = true
@@ -175,6 +234,11 @@ class CoverArtFetcher(
         }
         try {
             bitmap1 = BitmapFactory.decodeFile(path, opt)
+            if (bitmap1 == null && coverArtRequest.hardware) {
+                // The GPU copy could not be made: decode the plain way instead of re-downloading.
+                opt.inPreferredConfig = Bitmap.Config.ARGB_8888
+                bitmap1 = BitmapFactory.decodeFile(path, opt)
+            }
         } catch (expected: Exception) {
             Timber.e(expected, "Exception in BitmapFactory.decodeFile()")
         }
@@ -195,6 +259,46 @@ class CoverArtFetcher(
     }
 
     companion object {
+        private const val NO_COVER_MEMORY = 512
+
+        /** Local files known to have no picture, so scrolling past them does not probe again. */
+        private val noLocalCover: MutableMap<String, Boolean> = Collections.synchronizedMap(
+            object : LinkedHashMap<String, Boolean>(NO_COVER_MEMORY, 0.75f, true) {
+                override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>) =
+                    size > NO_COVER_MEMORY
+            }
+        )
+
+        /**
+         * Identity of a "no picture" answer: the file and its folder with their modification
+         * times, so retagging the file or dropping a folder.jpg next to it asks again.
+         */
+        internal fun noCoverKey(path: String): String {
+            val file = File(path)
+            return "$path|${file.lastModified()}|${file.parentFile?.lastModified() ?: 0L}"
+        }
+
+        /** Decodes [bytes] at roughly [size] pixels (or full size when [size] is not positive). */
+        internal fun decodeSampled(
+            bytes: ByteArray,
+            size: Int,
+            hardware: Boolean = false
+        ): Bitmap? {
+            val opt = BitmapFactory.Options()
+            if (hardware) opt.inPreferredConfig = Bitmap.Config.HARDWARE
+            if (size > 0) {
+                opt.inJustDecodeBounds = true
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opt)
+                opt.inSampleSize = Util.calculateInSampleSize(
+                    opt,
+                    size,
+                    Util.getScaledHeight(opt.outHeight.toDouble(), opt.outWidth.toDouble(), size)
+                )
+                opt.inJustDecodeBounds = false
+            }
+            return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opt)
+        }
+
         /**
          * Writes [bytes] to a temporary file next to [targetPath] and then atomically
          * renames it over the target, so concurrent readers never see a partially written
@@ -211,6 +315,8 @@ class CoverArtFetcher(
                     // The target appeared in the meantime or the rename failed,
                     // don't leave the temporary file behind.
                     temp.delete()
+                } else {
+                    ArtworkCache.noteWrite(target.parentFile)
                 }
             } catch (e: IOException) {
                 temp.delete()

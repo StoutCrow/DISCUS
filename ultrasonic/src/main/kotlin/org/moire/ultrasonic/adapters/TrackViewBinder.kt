@@ -2,19 +2,23 @@ package org.moire.ultrasonic.adapters
 
 import android.annotation.SuppressLint
 import android.view.LayoutInflater
+import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.Observer
 import com.drakeet.multitype.ItemViewBinder
+import org.koin.java.KoinJavaComponent
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.PlaybackRepository
+import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 
 @Suppress("LongParameterList")
 class TrackViewBinder(
@@ -28,15 +32,26 @@ class TrackViewBinder(
     val activeServerProvider: ActiveServerProvider,
     val downloadManager: DownloadManager,
     val showPlayingInPlayOrder: Boolean = false,
-    val createContextMenu: (View, Track) -> PopupMenu = { view, _ ->
-        popupMenuFactory.createPopupMenu(
-            view,
-            R.menu.context_menu_track
-        )
-    }
+    val menuLayout: Int = R.menu.context_menu_track,
+    val prepareMenu: (Menu, Track) -> Unit = { _, _ -> },
+    /** Checkboxes and tap-to-select stay hidden until [selectMode] is switched on. */
+    val selectOnDemand: Boolean = false,
+    /** Called by the sheet's "Select" row; the owner turns [selectMode] on. */
+    val onSelectRequested: ((Track) -> Unit)? = null,
+    /** A screen with its own dropdown (the queue) supplies it here; others get the sheet. */
+    val createContextMenu: ((View, Track) -> PopupMenu)? = null
 ) : ItemViewBinder<Identifiable, TrackViewHolder>() {
 
     var startDrag: ((TrackViewHolder) -> Unit)? = null
+
+    var selectMode = false
+
+    private val checksShown: Boolean
+        get() = checkable && (!selectOnDemand || selectMode)
+
+    private val imageLoaderProvider by lazy {
+        KoinJavaComponent.get<ImageLoaderProvider>(ImageLoaderProvider::class.java)
+    }
 
     // Set our layout files
     val layout = R.layout.list_item_track
@@ -61,19 +76,31 @@ class TrackViewBinder(
 
         holder.setSong(
             song = track,
-            checkable = checkable,
+            checkable = checksShown,
             draggable = draggable,
             isSelected = diffAdapter.isSelected(track.longId),
             showPlayingInPlayOrder = showPlayingInPlayOrder
         )
 
         holder.itemView.setOnLongClickListener {
-            if (onContextMenuClick != null) {
-                val popup = createContextMenu(holder.itemView, track)
-
-                popup.setOnMenuItemClickListener { menuItem ->
-                    onContextMenuClick.invoke(menuItem, track)
-                }
+            if (onContextMenuClick != null && createContextMenu != null) {
+                createContextMenu.invoke(holder.itemView, track)
+                    .setOnMenuItemClickListener { menuItem ->
+                        onContextMenuClick.invoke(menuItem, track)
+                    }
+            } else if (onContextMenuClick != null) {
+                popupMenuFactory.showTrackSheet(
+                    view = holder.itemView,
+                    track = track,
+                    layout = menuLayout,
+                    loadCover = { cover ->
+                        imageLoaderProvider.getImageLoader().loadImage(cover, track, false, 0)
+                    },
+                    onSelect = onSelectRequested?.takeIf { checkable && !track.isVideo }
+                        ?.let { request -> { request(track) } },
+                    prepareMenu = { menu -> prepareMenu(menu, track) },
+                    onClick = { menuItem -> onContextMenuClick.invoke(menuItem, track) }
+                )
             } else {
                 // Minimize or maximize the Text view (if song title is very long)
                 if (!track.isDirectory) {
@@ -85,7 +112,7 @@ class TrackViewBinder(
         }
 
         holder.itemView.setOnClickListener {
-            if (checkable && !track.isVideo) {
+            if (checksShown && !track.isVideo) {
                 val nowChecked = !holder.check.isChecked
                 holder.isChecked = nowChecked
             } else {
@@ -112,16 +139,22 @@ class TrackViewBinder(
         }
 
         // Listen to changes in selection status and update ourselves
-        diffAdapter.selectionRevision.observe(
-            lifecycleOwner
-        ) {
+        // One observer per row: a rebind replaces it instead of piling up another one.
+        holder.selectionObserver?.let(diffAdapter.selectionRevision::removeObserver)
+        val selectionObserver = Observer<Int> {
             val newStatus = diffAdapter.isSelected(track.longId)
 
             if (newStatus != holder.check.isChecked) holder.check.isChecked = newStatus
         }
+        holder.selectionObserver = selectionObserver
+        diffAdapter.selectionRevision.observe(lifecycleOwner, selectionObserver)
     }
 
     override fun onViewRecycled(holder: TrackViewHolder) {
+        holder.selectionObserver?.let {
+            (adapter as? BaseAdapter<*>)?.selectionRevision?.removeObserver(it)
+        }
+        holder.selectionObserver = null
         holder.dispose()
         super.onViewRecycled(holder)
     }

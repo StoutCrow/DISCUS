@@ -14,12 +14,18 @@ import android.text.SpannableString
 import android.text.method.LinkMovementMethod
 import android.text.util.Linkify
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.MenuHost
+import androidx.core.view.MenuProvider
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -32,6 +38,8 @@ import org.moire.ultrasonic.NavigationGraphDirections
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.adapters.PopupMenuFactory
 import org.moire.ultrasonic.adapters.TextRowBinder
+import org.moire.ultrasonic.data.isLocalPlaylistId
+import org.moire.ultrasonic.data.isOverlayPlaylistId
 import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
 import org.moire.ultrasonic.model.PlaylistListModel
@@ -66,8 +74,36 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
     override fun getLiveData(refresh: Boolean, append: Boolean): LiveData<List<Playlist>> =
         listModel.getItems(refresh)
 
+    private val transfer = PlaylistTransferController(this) { listModel.getItems(true) }
+
+    // Registered as fields so they exist before the fragment starts.
+    private val importLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) {
+        it?.let(transfer::import)
+    }
+    private val exportLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("audio/x-mpegurl")
+    ) { it?.let(transfer::export) }
+
+    private val overflowMenu = object : MenuProvider {
+        override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+            menuInflater.inflate(R.menu.playlists_menu, menu)
+        }
+
+        override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+            if (menuItem.itemId != R.id.playlist_import) return false
+            importLauncher.launch(arrayOf("*/*"))
+            return true
+        }
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        (requireActivity() as MenuHost).addMenuProvider(
+            overflowMenu,
+            viewLifecycleOwner,
+            Lifecycle.State.RESUMED
+        )
 
         setTitle(this, R.string.playlist_label)
         emptyTextView.setText(R.string.select_playlist_empty)
@@ -75,13 +111,22 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
         viewAdapter.register(
             Playlist::class.java,
             TextRowBinder(
-                textResolver = { it.name },
+                textResolver = {
+                    if (isLocalPlaylistId(it.id) || isOverlayPlaylistId(it.id)) {
+                        getString(R.string.playlist_local_row, it.name)
+                    } else {
+                        it.name
+                    }
+                },
                 onItemClick = { onItemClick(it) },
                 onContextMenuItemClick = { menuItem, item ->
                     onContextMenuItemSelected(menuItem, item)
                 },
                 contextMenuLayout = {
-                    if (activeServerProvider.isOffline()) {
+                    // Local (M3U) lists are read-only: only play and shuffle.
+                    if (isOverlayPlaylistId(it.id)) {
+                        R.menu.select_playlist_context_device
+                    } else if (activeServerProvider.isOffline() || isLocalPlaylistId(it.id)) {
                         R.menu.select_playlist_context_offline
                     } else {
                         R.menu.select_playlist_context
@@ -125,6 +170,17 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
                 deletePlaylist(item)
             }
 
+            R.id.playlist_menu_export -> {
+                transfer.exportTarget = item
+                exportLauncher.launch(transfer.exportFileName(item))
+            }
+
+            R.id.playlist_menu_link -> transfer.link(item)
+
+            R.id.playlist_menu_undo_push -> transfer.undoLastPush(item)
+
+            R.id.playlist_menu_delete_local -> confirmDeleteLocal(item)
+
             R.id.playlist_info -> {
                 displayPlaylistInfo(item)
             }
@@ -152,6 +208,14 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
             isShare = false,
             isDirectory = false
         )
+    }
+
+    private fun confirmDeleteLocal(playlist: Playlist) {
+        ConfirmationDialog.Builder(requireContext()).setIcon(R.drawable.ic_baseline_warning)
+            .setTitle(R.string.common_confirm)
+            .setMessage(resources.getString(R.string.delete_playlist, playlist.name))
+            .setPositiveButton(R.string.common_ok) { _, _ -> transfer.deleteLocal(playlist) }
+            .setNegativeButton(R.string.common_cancel, null).show()
     }
 
     private fun deletePlaylist(playlist: Playlist) {

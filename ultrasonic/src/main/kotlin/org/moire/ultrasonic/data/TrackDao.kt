@@ -21,6 +21,10 @@ interface TrackDao : GenericDao<Track> {
     @Query("SELECT * FROM tracks")
     fun get(): List<Track>
 
+    /** Songs this database has seen with a rating of the user (cheap: no network, no crawl). */
+    @Query("SELECT * FROM tracks WHERE userRating IS NOT NULL AND userRating > 0 LIMIT :limit")
+    fun rated(limit: Int): List<Track>
+
     @Query("SELECT * FROM tracks WHERE id = :id AND serverId = :serverId LIMIT 1")
     fun byRef(serverId: Int, id: String): Track?
 
@@ -65,4 +69,34 @@ interface TrackDao : GenericDao<Track> {
      */
     @Query("SELECT * FROM tracks WHERE genre LIKE :id ORDER BY title ASC LIMIT :offset,:size")
     fun byGenre(id: String, size: Int, offset: Int = 0): List<Track>
+
+    /** Track rows per album, to see which mirrored albums are incomplete. */
+    @Query("SELECT albumId, COUNT(*) AS count FROM tracks WHERE albumId IN (:ids) GROUP BY albumId")
+    fun countsByAlbum(ids: List<String>): List<AlbumTrackCount>
+
+    @Query("DELETE FROM tracks WHERE albumId IN (:ids)")
+    fun deleteByAlbums(ids: List<String>)
+
+    @Query(
+        "SELECT * FROM tracks WHERE title LIKE '%' || :query || '%' " +
+            "OR artist LIKE '%' || :query || '%' OR album LIKE '%' || :query || '%' " +
+            "ORDER BY title COLLATE NOCASE LIMIT :limit"
+    )
+    fun search(query: String, limit: Int): List<Track>
+
+    @Query("SELECT * FROM tracks WHERE id IN (:ids)")
+    fun byIds(ids: List<String>): List<Track>
+
+    /** Songs the server reported as rated, starred or played: the rating sync's view of it. */
+    @Query("SELECT * FROM tracks WHERE starred = 1 OR userRating > 0 OR playCount > 0")
+    fun withUserData(): List<Track>
+
+    /** After the server accepted a rating: keeps the mirror equal to what the server holds. */
+    @Query("UPDATE tracks SET userRating = :rating WHERE id = :id")
+    fun setUserRating(id: String, rating: Int?)
+
+    @Query("UPDATE tracks SET starred = :starred WHERE id = :id")
+    fun setStarred(id: String, starred: Boolean)
 }
+
+data class AlbumTrackCount(val albumId: String?, val count: Int)

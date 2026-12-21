@@ -241,6 +241,18 @@
         android:id="@+id/settingsFragment"
         android:name="org.moire.ultrasonic.fragment.SettingsFragment" />
     <fragment
+        android:id="@+id/syncSettingsFragment"
+        android:name="org.moire.ultrasonic.fragment.SyncSettingsFragment" />
+    <fragment
+        android:id="@+id/syncPreviewFragment"
+        android:name="org.moire.ultrasonic.fragment.SyncPreviewFragment" />
+    <fragment
+        android:id="@+id/syncPendingFragment"
+        android:name="org.moire.ultrasonic.fragment.SyncPendingFragment" />
+    <fragment
+        android:id="@+id/syncUndoFragment"
+        android:name="org.moire.ultrasonic.fragment.SyncUndoFragment" />
+    <fragment
         android:id="@+id/aboutFragment"
         android:name="org.moire.ultrasonic.fragment.AboutFragment" />
     <fragment

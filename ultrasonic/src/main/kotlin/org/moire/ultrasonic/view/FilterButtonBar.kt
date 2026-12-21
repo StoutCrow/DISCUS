@@ -66,7 +66,8 @@ class FilterButtonBar : ConstraintLayout {
             }
 
             // Set the current SortOrder, fall back to the first in the list if none was specified.
-            val selected = currentSortOrder ?: translatedOrders.first().sortOrder
+            val selected = currentSortOrder?.takeIf { it in caps.supportedSortOrders }
+                ?: translatedOrders.first().sortOrder
             sortOrderOptions!!.setText(context.getString(getStringForSortOrder(selected)), false)
 
             adapter!!.clear()

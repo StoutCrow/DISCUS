@@ -2,6 +2,7 @@ package org.moire.ultrasonic.data
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.Ignore
 import androidx.room.PrimaryKey
 
 /**
@@ -38,10 +39,28 @@ data class ServerSetting(
     @ColumnInfo(name = "shareSupport") var shareSupport: Boolean? = null,
     @ColumnInfo(name = "podcastSupport") var podcastSupport: Boolean? = null,
     @ColumnInfo(name = "jukeboxSupport") var jukeboxSupport: Boolean? = null,
-    @ColumnInfo(name = "videoSupport") var videoSupport: Boolean? = null
+    @ColumnInfo(name = "videoSupport") var videoSupport: Boolean? = null,
+    // Sync (schema 7). ratingSupport is null until a server has been probed or has answered setRating.
+    @ColumnInfo(name = "ratingSupport") var ratingSupport: Boolean? = null,
+    @ColumnInfo(name = "openSubsonicExtensions") var openSubsonicExtensions: String? = null,
+    @ColumnInfo(name = "serverType") var serverType: String? = null,
+    // One of SyncMode: OFF, MIRROR, PULL_ONLY, PUSH_ONLY.
+    @ColumnInfo(name = "syncMode", defaultValue = "OFF") var syncMode: String = "OFF",
+    @ColumnInfo(name = "isMaster", defaultValue = "0") var isMaster: Boolean = false,
+    @ColumnInfo(name = "lastCapabilityCheck") var lastCapabilityCheck: Long? = null
 ) {
+
+    /** Not saved: true when the stored password could not be decrypted (the key is gone). */
+    @Ignore
+    var signInRequired: Boolean = false
 
     constructor() : this (
         0, 0, "", "", null, "", "", false, false, false, null, null
     )
+
+    /** Never prints the password: settings objects end up in logs (Timber, crash reports). */
+    override fun toString(): String =
+        "ServerSetting(id=$id, index=$index, name=$name, userName=$userName, " +
+            "password=${if (password.isEmpty()) "" else "<redacted>"}, " +
+            "forcePlainTextPassword=$forcePlainTextPassword, syncMode=$syncMode, isMaster=$isMaster)"
 }

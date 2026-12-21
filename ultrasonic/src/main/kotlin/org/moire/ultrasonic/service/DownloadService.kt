@@ -24,7 +24,7 @@ import org.moire.ultrasonic.util.Util
 import timber.log.Timber
 
 private const val NOTIFICATION_CHANNEL_ID = "org.moire.ultrasonic"
-private const val NOTIFICATION_CHANNEL_NAME = "Ultrasonic background service"
+private const val NOTIFICATION_CHANNEL_NAME = "Discus background service"
 private const val NOTIFICATION_ID = 3033
 
 /**

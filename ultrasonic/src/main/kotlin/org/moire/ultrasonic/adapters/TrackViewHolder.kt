@@ -5,6 +5,7 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Build
 import android.view.MenuInflater
 import android.view.View
+import android.view.ViewStub
 import android.widget.Checkable
 import android.widget.CheckedTextView
 import android.widget.ImageView
@@ -16,6 +17,7 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Observer
 import androidx.media3.common.HeartRating
 import androidx.media3.common.StarRating
 import androidx.recyclerview.widget.RecyclerView
@@ -26,24 +28,35 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.koin.java.KoinJavaComponent
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.RatingUpdate
+import org.moire.ultrasonic.data.isSdTrackId
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.DownloadState
 import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.service.PlaybackSnapshot
 import org.moire.ultrasonic.service.UltrasonicBus
+import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.util.CoroutinePatterns
+import org.moire.ultrasonic.util.CoverColor
+import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.util.FormatUtil
 import org.moire.ultrasonic.util.Settings
+import org.moire.ultrasonic.util.UiMode
+import org.moire.ultrasonic.util.UiModes
 import org.moire.ultrasonic.util.UiUtil.themeColor
 
 const val INDICATOR_THICKNESS_INDEFINITE = 5
 const val INDICATOR_THICKNESS_DEFINITE = 10
+
+// A little above the 40dp row thumbnail, so it stays sharp on dense screens.
+private const val THUMBNAIL_DECODE_DP = 48
 
 /**
  * Used to display songs and videos in a `ListView`.
@@ -61,7 +74,7 @@ class TrackViewHolder(
     private var scope: CoroutineScope = CoroutinePatterns.loggingScope(Dispatchers.IO)
 
     companion object {
-        val COLOR_HIGHLIGHT = com.google.android.material.R.attr.colorSecondaryContainer
+        val COLOR_NEUTRAL = com.google.android.material.R.attr.colorSurfaceContainerHighest
     }
 
     var entry: Track? = null
@@ -77,11 +90,25 @@ class TrackViewHolder(
     private var title: TextView = view.findViewById(R.id.song_title)
     private var artist: TextView = view.findViewById(R.id.song_artist)
     private var duration: TextView = view.findViewById(R.id.song_duration)
+    private var source: TextView = view.findViewById(R.id.song_source)
     private var statusImage: ImageView = view.findViewById(R.id.song_status_image)
-    private var progressIndicator: CircularProgressIndicator =
-        view.findViewById<CircularProgressIndicator>(R.id.song_status_progress).apply {
-            this.max = 100
+    private val progressStub: ViewStub = view.findViewById(R.id.song_status_progress_stub)
+
+    // Null until the row first shows a download in progress: see [progress].
+    private var progressIndicator: CircularProgressIndicator? = null
+
+    private fun progress(): CircularProgressIndicator = progressIndicator
+        ?: (progressStub.inflate() as CircularProgressIndicator).also {
+            it.max = 100
+            progressIndicator = it
         }
+
+    /** The selection observer this row added to the adapter, so a rebind can replace it. */
+    var selectionObserver: Observer<Int>? = null
+
+    private var ratingShown = false
+    private var shownRating: Int? = null
+    private var shownStarred = false
 
     private var isMaximized = false
     private var cachedStatus = DownloadState.UNKNOWN
@@ -90,6 +117,53 @@ class TrackViewHolder(
     private var busSubscription: Job? = null
     private var ratingSubscription: Job? = null
     private var playbackSubscription: Job? = null
+
+    private var cover: ImageView = view.findViewById(R.id.song_cover)
+    private var modeSubscription: Job? = null
+    private var boundMode: UiMode? = null
+    private var tintJob: Job? = null
+    private val imageLoaderProvider by lazy {
+        KoinJavaComponent.get<ImageLoaderProvider>(ImageLoaderProvider::class.java)
+    }
+
+    /** Tags only tracks that live on this device; server tracks are the default, so no tag. */
+    private fun bindSourceBadge(song: Track) {
+        val local = isSdTrackId(song.id)
+        if (local) source.setText(R.string.track_source_local)
+        source.isVisible = local && !song.isVideo
+    }
+
+    /** What the mode changes in a row: Complex shows a small cover, Simple stays text-only. */
+    private fun applyMode(song: Track, mode: UiMode) {
+        boundMode = mode
+        val showCover = mode.profile.rowThumbnails && !song.isVideo
+        cover.isVisible = showCover
+        if (showCover) {
+            // The thumbnail is 40dp: decode it near that size (48dp), not at the 200dp default.
+            imageLoaderProvider.getImageLoader().loadImage(
+                cover,
+                song,
+                false,
+                0,
+                decodeCap = (THUMBNAIL_DECODE_DP * view.resources.displayMetrics.density).toInt()
+            )
+        } else {
+            cover.setImageDrawable(null)
+        }
+        if (isPlayingCached) tintPlayIcon(song)
+    }
+
+    /** Applied now, then again whenever the mode changes: switching is live, no reload. */
+    private fun subscribeToMode(song: Track) {
+        modeSubscription?.cancel()
+        applyMode(song, UiModes.current)
+        modeSubscription = scope.launch(Dispatchers.Main) {
+            UiModes.mode.collect { if (it != boundMode) applyMode(song, it) }
+        }
+    }
+
+    // Fill is neutral in both modes; Complex puts the cover colour on the play icon (tintPlayIcon).
+    private fun currentRowColor(): Int = MaterialColors.getColor(view, COLOR_NEUTRAL)
 
     @Suppress("ComplexMethod")
     fun setSong(
@@ -106,13 +180,12 @@ class TrackViewHolder(
             // A recycled holder may still display the download state of the previously
             // bound song; reset it, so the new song never flashes a stale percentage.
             cachedStatus = DownloadState.UNKNOWN
-            progressIndicator.progress = 0
+            progressIndicator?.progress = 0
         }
 
         // Create new Jobs for the new Subscriptions
-        busSubscription?.cancel()
-        ratingSubscription?.cancel()
-        playbackSubscription?.cancel()
+        cancelSubscriptions()
+        subscribeToMode(song)
         playbackSubscription = scope.launch(Dispatchers.Main) {
             playback.snapshot.collect {
                 setPlayIcon(
@@ -147,6 +220,7 @@ class TrackViewHolder(
         artist.text = entryDescription.artist
         title.text = entryDescription.title
         duration.text = entryDescription.duration
+        bindSourceBadge(song)
 
         if (Settings.shouldShowTrackNumber && song.track != null && song.track!! > 0) {
             track.text = entryDescription.trackNumber
@@ -169,11 +243,9 @@ class TrackViewHolder(
         // the request is made on an IO thread; see queryDownloadState.
         queryDownloadState(song)
 
-        updateRatingDisplay(entry!!.userRating, entry!!.starred)
-
         if (song.isVideo) {
             artist.isGone = true
-            progressIndicator.isGone = true
+            progressIndicator?.isGone = true
         }
     }
 
@@ -203,16 +275,22 @@ class TrackViewHolder(
     }
 
     // This is called when the Holder is recycled and receives a new Song
-    fun dispose() {
+    private fun cancelSubscriptions() {
         busSubscription?.cancel()
         ratingSubscription?.cancel()
         playbackSubscription?.cancel()
+        modeSubscription?.cancel()
+        tintJob?.cancel()
+    }
+
+    fun dispose() {
+        cancelSubscriptions()
         scope.cancel()
         scope = CoroutinePatterns.loggingScope(Dispatchers.IO)
     }
 
     private val playingIcon by lazy {
-        ContextCompat.getDrawable(view.context, R.drawable.ic_stat_play)!!
+        ContextCompat.getDrawable(view.context, R.drawable.ic_stat_play)!!.mutate()
     }
 
     @Suppress("MagicNumber")
@@ -225,11 +303,12 @@ class TrackViewHolder(
                 null,
                 null
             )
-            val color = MaterialColors.getColor(view, COLOR_HIGHLIGHT)
-            songLayout.setBackgroundColor(color)
-            songLayout.elevation = 3F
+            // Flat: a fill only, no elevation.
+            songLayout.setBackgroundColor(currentRowColor())
+            entry?.let(::tintPlayIcon)
         } else if (!isPlaying && isPlayingCached) {
             isPlayingCached = false
+            tintJob?.cancel()
             title.setCompoundDrawablesWithIntrinsicBounds(
                 0,
                 0,
@@ -237,10 +316,38 @@ class TrackViewHolder(
                 0
             )
             songLayout.setBackgroundColor(Color.TRANSPARENT)
-            songLayout.elevation = 0F
         }
     }
 
+    /**
+     * Complex mode: the current row's play icon takes the cover colour, kept at 3:1 contrast
+     * against the row (same rule as the player). Simple, or no cover, keeps the theme colour.
+     */
+    private fun tintPlayIcon(song: Track) {
+        tintJob?.cancel()
+        playingIcon.setTintList(null)
+        if (!UiModes.profile.coverColors || song.isVideo) return
+        tintJob = scope.launch(Dispatchers.Main) {
+            val cover = runCatching {
+                val key = withContext(Dispatchers.IO) { FileUtil.getAlbumArtKey(song, false) }
+                val image = imageLoaderProvider.getImageLoader()
+                    .getImage(song.coverArt, key, false, 0).await()
+                CoverColor.dominant(image)
+            }.getOrNull() ?: return@launch
+            if (!isPlayingCached || entry?.id != song.id) return@launch
+            playingIcon.setTint(
+                CoverColor.accent(
+                    MaterialColors.getColor(view, COLOR_NEUTRAL),
+                    MaterialColors.getColor(
+                        view,
+                        com.google.android.material.R.attr.colorOnSurface
+                    ),
+                    cover
+                )
+            )
+            title.invalidate()
+        }
+    }
     private fun setupRating(track: Track) {
         star.isVisible = true
         updateRatingDisplay(track.userRating, track.starred)
@@ -253,7 +360,7 @@ class TrackViewHolder(
         track.starred = !track.starred
         updateRatingDisplay(track.userRating, track.starred)
         UltrasonicBus.publishRatingSubmitted(
-            RatingUpdate(track.id, HeartRating(track.starred))
+            RatingUpdate(track.id, HeartRating(track.starred), track = track)
         )
     }
 
@@ -276,7 +383,7 @@ class TrackViewHolder(
             track.userRating = rating
             updateRatingDisplay(track.userRating, track.starred)
             UltrasonicBus.publishRatingSubmitted(
-                RatingUpdate(track.id, StarRating(5, rating.toFloat()))
+                RatingUpdate(track.id, StarRating(5, rating.toFloat()), track = track)
             )
             true
         }
@@ -286,6 +393,12 @@ class TrackViewHolder(
 
     @Suppress("MagicNumber")
     private fun updateRatingDisplay(rating: Int?, starred: Boolean) {
+        // A recycled row often shows the same rating again: skip rebuilding the drawables.
+        if (ratingShown && shownRating == rating && shownStarred == starred) return
+        ratingShown = true
+        shownRating = rating
+        shownStarred = starred
+
         val ratingDrawable = when (rating) {
             1 -> R.drawable.rating_star_1
 
@@ -334,7 +447,7 @@ class TrackViewHolder(
         // Only definite progress values may move the indicator: state-only updates
         // (progress == null) must not reset the displayed percentage, otherwise the
         // circle flickers between values while the track keeps downloading.
-        if (progress != null) progressIndicator.progress = progress
+        if (progress != null) progressIndicator?.progress = progress
 
         if (status == cachedStatus) return
         cachedStatus = status
@@ -353,7 +466,7 @@ class TrackViewHolder(
             }
 
             DownloadState.DOWNLOADING -> {
-                showProgress()
+                showProgress(progress)
             }
 
             DownloadState.RETRYING,
@@ -371,7 +484,7 @@ class TrackViewHolder(
     }
 
     private fun showStatusImage(image: Int?) {
-        progressIndicator.isGone = true
+        progressIndicator?.isGone = true
         statusImage.isVisible = true
         if (image != null) {
             statusImage.setImageResource(image)
@@ -382,20 +495,22 @@ class TrackViewHolder(
 
     private fun showIndefiniteProgress() {
         statusImage.isGone = true
-        progressIndicator.isVisible = true
-        progressIndicator.isIndeterminate = true
-        progressIndicator.indicatorDirection =
+        val indicator = progress()
+        indicator.isVisible = true
+        indicator.isIndeterminate = true
+        indicator.indicatorDirection =
             CircularProgressIndicator.INDICATOR_DIRECTION_COUNTERCLOCKWISE
-        progressIndicator.trackThickness = INDICATOR_THICKNESS_INDEFINITE
+        indicator.trackThickness = INDICATOR_THICKNESS_INDEFINITE
     }
 
-    private fun showProgress() {
+    private fun showProgress(value: Int?) {
         statusImage.isGone = true
-        progressIndicator.isVisible = true
-        progressIndicator.isIndeterminate = false
-        progressIndicator.indicatorDirection =
-            CircularProgressIndicator.INDICATOR_DIRECTION_CLOCKWISE
-        progressIndicator.trackThickness = INDICATOR_THICKNESS_DEFINITE
+        val indicator = progress()
+        indicator.isVisible = true
+        indicator.isIndeterminate = false
+        indicator.indicatorDirection = CircularProgressIndicator.INDICATOR_DIRECTION_CLOCKWISE
+        indicator.trackThickness = INDICATOR_THICKNESS_DEFINITE
+        if (value != null) indicator.progress = value
     }
 
     /*

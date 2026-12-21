@@ -26,6 +26,7 @@ import org.moire.ultrasonic.util.Constants
 import org.moire.ultrasonic.util.CoroutinePatterns
 import org.moire.ultrasonic.util.FormatUtil
 import org.moire.ultrasonic.util.Settings
+import org.moire.ultrasonic.util.UiUtil
 import timber.log.Timber
 
 /**
@@ -215,6 +216,17 @@ class ActiveServerProvider(private val repository: ServerSettingDao) :
             val server = repository.findById(serverId)
             if (server != null) {
                 Timber.d("resolveSelectedServer retrieved from DataBase, id: %s", serverId)
+                // The saved password is unreadable: say so instead of silently connecting without.
+                if (server.signInRequired) {
+                    val context = UApp.applicationContext()
+                    withContext(Dispatchers.Main) {
+                        UiUtil.toast(
+                            context.getString(R.string.server_sign_in_again, server.name),
+                            shortDuration = false,
+                            context = context
+                        )
+                    }
+                }
                 return server
             }
 

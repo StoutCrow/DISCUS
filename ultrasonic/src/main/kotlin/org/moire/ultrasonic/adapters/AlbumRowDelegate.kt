@@ -46,11 +46,21 @@ open class AlbumRowDelegate(
         holder.details.setOnClickListener { onItemClick(item) }
         holder.coverArt.setOnClickListener { onItemClick(item) }
         holder.details.setOnLongClickListener {
-            val popup = popupMenuFactory.createPopupMenu(holder.itemView)
-
-            popup.setOnMenuItemClickListener { menuItem ->
-                onContextMenuClick(menuItem, item)
-            }
+            popupMenuFactory.showCollectionSheet(
+                view = holder.itemView,
+                title = item.title.orEmpty(),
+                subtitle = item.artist,
+                loadCover = { cover ->
+                    imageLoaderProvider.getImageLoader().loadImage(
+                        cover,
+                        item,
+                        false,
+                        0,
+                        R.drawable.unknown_album
+                    )
+                },
+                onClick = { menuItem -> onContextMenuClick(menuItem, item) }
+            )
 
             true
         }

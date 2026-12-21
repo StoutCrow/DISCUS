@@ -22,8 +22,8 @@ class UncaughtExceptionHandler(private val context: Context) : Thread.UncaughtEx
             file = File(FileUtil.ultrasonicDirectory, STACKTRACE_NAME)
             printWriter = PrintWriter(file)
             val logMessage = String.format(
-                "Android API level: %s\nUltrasonic version name: %s\n" +
-                    "Ultrasonic version code: %s\n\n",
+                "Android API level: %s\nDiscus version name: %s\n" +
+                    "Discus version code: %s\n\n",
                 Build.VERSION.SDK_INT,
                 Util.getVersionName(context),
                 Util.getVersionCode(context)

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Accent colours (Settings > Appearance > Accent colour), laid over the theme. Mid tones that
+  read on both the dark and the light palette; white text sits on the filled ones. Only the
+  accent roles change: surfaces and text stay the theme's neutrals.
+-->
+<resources>
+    <!-- Library shelf covers: softly rounded, like the mini player's pill. -->
+    <style name="ShelfCover" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
+    </style>
+
+    <!-- Song row thumbnails (Complex mode): same softness, scaled to 40dp. -->
+    <style name="RowCover" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">6dp</item>
+    </style>
+
+    <style name="Accent" parent="">
+        <item name="colorOnPrimary">#FFFFFF</item>
+    </style>
+
+    <style name="Accent.Green">
+        <item name="colorPrimary">#2E9A5C</item>
+        <item name="colorSecondary">#2E9A5C</item>
+        <item name="colorPrimaryContainer">#552E9A5C</item>
+        <item name="colorSecondaryContainer">#552E9A5C</item>
+    </style>
+
+    <style name="Accent.Blue">
+        <item name="colorPrimary">#3374E0</item>
+        <item name="colorSecondary">#3374E0</item>
+        <item name="colorPrimaryContainer">#553374E0</item>
+        <item name="colorSecondaryContainer">#553374E0</item>
+    </style>
+
+    <style name="Accent.Orange">
+        <item name="colorPrimary">#D06A22</item>
+        <item name="colorSecondary">#D06A22</item>
+        <item name="colorPrimaryContainer">#55D06A22</item>
+        <item name="colorSecondaryContainer">#55D06A22</item>
+    </style>
+
+    <style name="Accent.Pink">
+        <item name="colorPrimary">#CC4682</item>
+        <item name="colorSecondary">#CC4682</item>
+        <item name="colorPrimaryContainer">#55CC4682</item>
+        <item name="colorSecondaryContainer">#55CC4682</item>
+    </style>
+</resources>

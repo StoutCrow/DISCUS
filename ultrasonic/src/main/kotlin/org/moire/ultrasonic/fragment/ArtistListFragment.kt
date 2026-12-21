@@ -22,6 +22,7 @@ import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.domain.ArtistOrIndex
 import org.moire.ultrasonic.domain.Index
 import org.moire.ultrasonic.model.ArtistListModel
+import org.moire.ultrasonic.service.RadioStarter
 
 /**
  * Displays the list of Artists or Indexes (folders) from the media library
@@ -29,6 +30,7 @@ import org.moire.ultrasonic.model.ArtistListModel
 class ArtistListFragment : EntryListFragment<ArtistOrIndex>() {
 
     private val popupMenuFactory: PopupMenuFactory by inject()
+    private val radioStarter: RadioStarter by inject()
 
     /**
      * The ViewModel to use to get the data
@@ -61,6 +63,17 @@ class ArtistListFragment : EntryListFragment<ArtistOrIndex>() {
                 popupMenuFactory = popupMenuFactory
             )
         )
+    }
+
+    override fun onContextMenuItemSelected(
+        menuItem: android.view.MenuItem,
+        item: ArtistOrIndex
+    ): Boolean {
+        if (menuItem.itemId == R.id.menu_start_radio) {
+            radioStarter.startForArtist(this, item.id, item.name)
+            return true
+        }
+        return super.onContextMenuItemSelected(menuItem, item)
     }
 
     /**

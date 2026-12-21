@@ -17,6 +17,7 @@ import android.content.IntentFilter
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
@@ -59,6 +60,7 @@ import org.moire.ultrasonic.audiofx.EqualizerController
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.CachedDataSource
 import org.moire.ultrasonic.data.LibraryAccessState
+import org.moire.ultrasonic.data.isSdTrackId
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.imageloader.ArtworkBitmapLoader
 import org.moire.ultrasonic.provider.UltrasonicAppWidgetProvider
@@ -66,6 +68,8 @@ import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.RatingManager
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
+import org.moire.ultrasonic.sync.Outbox
+import org.moire.ultrasonic.sync.OutboxProcessor
 import org.moire.ultrasonic.util.Constants
 import org.moire.ultrasonic.util.CoroutinePatterns
 import org.moire.ultrasonic.util.NotificationUtil
@@ -78,9 +82,13 @@ import org.moire.ultrasonic.util.toTrack
 import timber.log.Timber
 
 private const val BOOKMARK_INTERVAL_MS = 30_000L
+private const val GAPLESS_PRELOAD_US = 10_000_000L
+private const val FADE_STEP_MS = 100L
+private const val IDLE_STEP_MS = 1000L
+private const val VOLUME_LOG_STEP = 0.1f
 
 @SuppressLint("UnsafeOptInUsageError")
-@Suppress("TooManyFunctions") // Service lifecycle and Player.Listener callbacks
+@Suppress("TooManyFunctions", "LargeClass") // Service lifecycle and Player.Listener callbacks
 class PlaybackService :
     MediaLibraryService(),
     KoinComponent,
@@ -98,7 +106,11 @@ class PlaybackService :
     private lateinit var librarySessionCallback: MediaLibrarySessionCallback
     private lateinit var playbackStateStore: PlaybackStateStore
     private var headsetReceiver: BroadcastReceiver? = null
-    private val scrobbler = Scrobbler(activeServerProvider, musicServiceFactory)
+    private val scrobbler = Scrobbler(
+        activeServerProvider,
+        musicServiceFactory,
+        outbox = ScrobbleOutbox(inject<Outbox>(), inject<OutboxProcessor>())
+    )
     private var previousMediaItem: MediaItem? = null
     private var lastAccessState: LibraryAccessState? = null
     private var backendSwitchGeneration = 0L
@@ -115,6 +127,16 @@ class PlaybackService :
     private var pendingRecovery: Runnable? = null
 
     private var isStarted = false
+
+    // The player volume is the product of three independent factors: ReplayGain, the sleep
+    // timer's fade-out and the fade between albums.
+    private var replayGainBase = 1f
+    private var sleepFade = 1f
+    private var crossFade = 1f
+    private var fadeInPending = false
+    private var sleepHeld = false
+    private var fadeJob: Job? = null
+    private var sleepWatch: Job? = null
 
     // The playback backend that is currently attached to the session; null until the
     // session and player have been initialized. Instance state on purpose: external
@@ -136,6 +158,16 @@ class PlaybackService :
 
         initializeSessionAndPlayer()
         setListener(MediaSessionServiceListener())
+        // Send scrobbles that an earlier offline session left in the queue.
+        scrobbler.retryQueued()
+        // A started or cancelled sleep timer wakes the fade loop. "End of track" makes the
+        // player pause at the end of the current song instead of starting the next one.
+        sleepWatch = launch(Dispatchers.Main) {
+            SleepTimer.shared.state.collect {
+                (player as? ExoPlayer)?.pauseAtEndOfMediaItems = SleepTimer.shared.stopsAtTrackEnd
+                ensureFadeLoop()
+            }
+        }
     }
 
     private fun getWakeModeFlag(): Int =
@@ -159,6 +191,9 @@ class PlaybackService :
     private fun releasePlayerAndSession() {
         Timber.i("Releasing player and session")
         stopPeriodicBookmarkSave()
+        fadeJob?.cancel()
+        sleepWatch?.cancel()
+        SleepTimer.shared.cancel()
         cancel()
         cancelPendingRecovery()
         backendSwitchGeneration++
@@ -446,6 +481,7 @@ class PlaybackService :
         player.release()
 
         player = createNewBackend(newBackend)
+        (player as? ExoPlayer)?.pauseAtEndOfMediaItems = SleepTimer.shared.stopsAtTrackEnd
 
         // Add fresh listeners
         player.addListener(listener)
@@ -526,6 +562,10 @@ class PlaybackService :
             .setSeekBackIncrementMs(Settings.seekInterval.toLong())
             .setSeekForwardIncrementMs(Settings.seekInterval.toLong())
             .build()
+
+        // Gapless: prepare the next song's decoder while the current one is still playing,
+        // so consecutive songs join without a pause.
+        player.preloadConfiguration = ExoPlayer.PreloadConfiguration(GAPLESS_PRELOAD_US)
 
         // Enable audio offload
         val useHwOffload = Settings.useHwOffload
@@ -727,11 +767,20 @@ class PlaybackService :
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            Timber.d(
+                "Transition reason=%d state=%d playing=%b",
+                reason,
+                player.playbackState,
+                player.isPlaying
+            )
             startupLogger.onMediaItemChanged(mediaItem, reason, player.playWhenReady)
             val previousTrack = previousMediaItem?.toTrack()
-            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) {
-                scrobbler.scrobble(previousTrack, submission = true)
-            }
+            scrobbler.onTrackChanged(mediaItem?.toTrack(), player.isPlaying)
+            val auto = reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO
+            fadeInPending = auto && Settings.crossfadeSeconds > 0 &&
+                CrossfadePlanner.shouldFade(previousTrack, mediaItem?.toTrack(false))
+            if (auto && SleepTimer.shared.onTrackEnded()) stopForSleep()
+            if (fadeInPending) ensureFadeLoop()
             if (previousTrack?.bookmarkPosition?.let { it > 0 } == true &&
                 Settings.shouldClearBookmark
             ) {
@@ -764,7 +813,8 @@ class PlaybackService :
             if (isPlaying) failureTracker.onPlaybackRecovered()
             updateWidgetPlayerState(isPlaying)
             cacheNextSongs()
-            scrobblePlayerState()
+            scrobbler.onPlayingChanged(isPlaying)
+            if (isPlaying) ensureFadeLoop()
             if (Settings.shouldSaveBookmarkOnPause) {
                 if (isPlaying) {
                     startPeriodicBookmarkSave()
@@ -785,14 +835,28 @@ class PlaybackService :
                 reason,
                 player.currentMediaItem?.mediaId
             )
+            if (playWhenReady && sleepHeld) {
+                // The user plays again after a sleep stop: bring the volume back.
+                sleepHeld = false
+                sleepFade = 1f
+                applyVolume()
+            }
+            if (!playWhenReady &&
+                reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM &&
+                SleepTimer.shared.onTrackEnded()
+            ) {
+                stopForSleep()
+            }
             if (!playWhenReady) playbackStateStore.persist(player)
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
+            Timber.d("Playback state %d playing=%b", playbackState, player.isPlaying)
             startupLogger.onPlaybackStateChanged(playbackState, player)
             if (playbackState == Player.STATE_READY) failureTracker.onPlaybackRecovered()
             if (playbackState == Player.STATE_IDLE) playbackStateStore.persist(player)
-            scrobblePlayerState()
+            // The queue ran out: nothing is left for "end of track" to stop.
+            if (playbackState == Player.STATE_ENDED) SleepTimer.shared.onTrackEnded()
         }
     }
 
@@ -814,6 +878,7 @@ class PlaybackService :
 
     private fun saveBookmark() {
         val track = player.currentMediaItem?.toTrack() ?: return
+        if (isSdTrackId(track.id)) return
         val positionMs = player.currentPosition
         launch {
             runCatching {
@@ -822,17 +887,6 @@ class PlaybackService :
                         .createBookmark(track.id, positionMs.toInt())
                 }
             }.onFailure { Timber.w(it, "Failed to save bookmark") }
-        }
-    }
-
-    private fun scrobblePlayerState() {
-        val track = player.currentMediaItem?.toTrack() ?: return
-        when {
-            player.playbackState == Player.STATE_READY && player.isPlaying ->
-                scrobbler.scrobble(track, submission = false)
-
-            player.playbackState == Player.STATE_ENDED ->
-                scrobbler.scrobble(track, submission = true)
         }
     }
 
@@ -859,9 +913,93 @@ class PlaybackService :
         }
     }
 
+    private var loggedVolume = -1f
+
+    private fun applyVolume() {
+        val volume = replayGainBase * sleepFade * crossFade
+        player.volume = volume
+        if (kotlin.math.abs(volume - loggedVolume) >= VOLUME_LOG_STEP) {
+            loggedVolume = volume
+            Timber.d(
+                "Volume %.2f (replayGain %.2f, sleep %.2f, crossfade %.2f) at %d ms",
+                volume,
+                replayGainBase,
+                sleepFade,
+                crossFade,
+                player.currentPosition
+            )
+        }
+    }
+
+    private fun ensureFadeLoop() {
+        if (fadeJob?.isActive == true || !isStarted) return
+        fadeJob = launch(Dispatchers.Main) {
+            while (isActive && fadesNeeded()) {
+                delay(updateFades())
+            }
+            // Nothing to fade any more: give the volume back (except after a sleep stop).
+            sleepFade = if (sleepHeld) 0f else 1f
+            crossFade = 1f
+            if (isStarted) applyVolume()
+        }
+    }
+
+    private fun fadesNeeded() = isStarted && (
+        SleepTimer.shared.isActive ||
+            (Settings.crossfadeSeconds > 0 && player.isPlaying)
+        )
+
+    /** One step of the sleep timer and the album fade; returns when the next step is due. */
+    private fun updateFades(): Long {
+        val duration = player.duration.takeIf { it != C.TIME_UNSET && it > 0 }
+        val position = player.currentPosition
+        val tick = SleepTimer.shared.tick(
+            SystemClock.elapsedRealtime(),
+            duration?.let { it - position }
+        )
+        sleepFade = if (sleepHeld) 0f else tick.fade
+        if (tick.stopNow) stopForSleep()
+
+        val seconds = Settings.crossfadeSeconds
+        val half = CrossfadePlanner.fadeHalfMs(seconds)
+        if (fadeInPending && position >= half) fadeInPending = false
+        crossFade = if (seconds > 0) {
+            val fadeOut = CrossfadePlanner.shouldFade(
+                player.currentMediaItem?.toTrack(false),
+                nextTrack()
+            )
+            CrossfadePlanner.factor(position, duration, seconds, fadeInPending, fadeOut)
+        } else {
+            1f
+        }
+        applyVolume()
+        val nearEdge =
+            half > 0 &&
+                (
+                    position <= half ||
+                        (duration != null && duration - position <= half + IDLE_STEP_MS)
+                    )
+        return if (sleepFade < 1f || crossFade < 1f || nearEdge) FADE_STEP_MS else IDLE_STEP_MS
+    }
+
+    private fun nextTrack(): Track? {
+        val index = player.nextMediaItemIndex
+        if (index == C.INDEX_UNSET) return null
+        return player.getMediaItemAt(index).toTrack(false)
+    }
+
+    /** The sleep timer ran out: stop, and stay silent until the user plays again. */
+    private fun stopForSleep() {
+        sleepHeld = true
+        sleepFade = 0f
+        applyVolume()
+        player.pause()
+    }
+
     private fun updateReplayGain(tracks: Tracks) {
         // Always reset the volume to the default in case we fail to set replaygain for some reason.
-        player.volume = 1f
+        replayGainBase = 1f
+        applyVolume()
         val context = UApp.applicationContext()
         var replayGainType = ReplayGainType.TrackGainWithFallback
         when (Settings.replayGain) {
@@ -891,9 +1029,17 @@ class PlaybackService :
                 replayGainType = ReplayGainType.AlbumGain
             }
         }
-        val volume = getReplayGainVolume(replayGainType, tracks)
-        Timber.d("Applying ReplayGain %s adjustment: %f", replayGainType, volume)
-        player.volume = volume
+        // Gains the server sent win; local files (and servers without them) use the file's tags.
+        val track = player.currentMediaItem?.toTrack(false)
+        val serverGain = if (track?.replayGainTrack != null || track?.replayGainAlbum != null) {
+            Gain(track.replayGainTrack ?: 0f, track.replayGainAlbum ?: 0f)
+        } else {
+            null
+        }
+        replayGainBase = serverGain?.let { replayGainVolume(replayGainType, it) }
+            ?: getReplayGainVolume(replayGainType, tracks)
+        Timber.d("Applying ReplayGain %s adjustment: %f", replayGainType, replayGainBase)
+        applyVolume()
     }
 
     private fun getPendingIntentForContent(): PendingIntent {
@@ -957,7 +1103,7 @@ class PlaybackService :
 
     companion object {
         private const val NOTIFICATION_CHANNEL_ID = "org.moire.ultrasonic.error"
-        private const val NOTIFICATION_CHANNEL_NAME = "Ultrasonic error messages"
+        private const val NOTIFICATION_CHANNEL_NAME = "Discus error messages"
         const val CUSTOM_COMMAND_TOGGLE_HEART_ON =
             "org.moire.ultrasonic.HEART_ON"
         const val CUSTOM_COMMAND_TOGGLE_HEART_OFF =

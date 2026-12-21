@@ -9,10 +9,20 @@ package org.moire.ultrasonic.domain
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.Index
 import java.io.Serializable
 import java.util.Date
 
-@Entity(tableName = "tracks", primaryKeys = ["id", "serverId"])
+@Entity(
+    tableName = "tracks",
+    primaryKeys = ["id", "serverId"],
+    indices = [
+        Index(value = ["serverId", "albumId"]),
+        Index(value = ["serverId", "parent"]),
+        Index(value = ["serverId", "artistId"]),
+        Index(value = ["genre"])
+    ]
+)
 data class Track(
     override var id: String,
     @ColumnInfo(defaultValue = "-1")
@@ -46,7 +56,14 @@ data class Track(
     var bookmarkPosition: Int = 0,
     var userRating: Int? = null,
     var averageRating: Float? = null,
-    override var name: String? = null
+    override var name: String? = null,
+    // ReplayGain gains in dB that the server sent; null when it sent none.
+    var replayGainTrack: Float? = null,
+    var replayGainAlbum: Float? = null,
+    // MusicBrainz recording id, play count and last play as the server reports them (null if it sends none).
+    var musicBrainzId: String? = null,
+    var playCount: Int? = null,
+    var lastPlayed: Date? = null
 ) : MusicDirectory.Child(),
     Serializable {
     fun setDuration(duration: Long) {

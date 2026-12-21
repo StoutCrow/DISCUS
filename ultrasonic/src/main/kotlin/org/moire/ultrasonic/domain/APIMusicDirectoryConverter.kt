@@ -73,6 +73,15 @@ private fun populateTrackProps(track: Track, source: MusicDirectoryChild) {
     track.type = source.type
     track.userRating = source.userRating
     track.averageRating = source.averageRating
+    track.musicBrainzId = source.musicBrainzId?.takeIf { it.isNotBlank() }
+    track.playCount = source.playCount.takeIf { it > 0 }
+    track.lastPlayed = source.played?.time
+    source.replayGain?.let {
+        // baseGain is the container's own output gain (Opus); it adds to the tag values.
+        val base = it.baseGain ?: 0f
+        track.replayGainTrack = it.trackGain?.plus(base)
+        track.replayGainAlbum = it.albumGain?.plus(base)
+    }
 }
 
 fun List<MusicDirectoryChild>.toDomainEntityList(serverId: Int): List<MusicDirectory.Child> {

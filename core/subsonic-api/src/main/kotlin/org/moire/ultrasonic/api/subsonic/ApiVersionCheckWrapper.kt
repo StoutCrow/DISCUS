@@ -23,6 +23,7 @@ import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.api.subsonic.models.JukeboxAction
 import org.moire.ultrasonic.api.subsonic.response.BookmarksResponse
 import org.moire.ultrasonic.api.subsonic.response.ChatMessagesResponse
+import org.moire.ultrasonic.api.subsonic.response.CreatePlaylistResponse
 import org.moire.ultrasonic.api.subsonic.response.GenresResponse
 import org.moire.ultrasonic.api.subsonic.response.GetAlbumList2Response
 import org.moire.ultrasonic.api.subsonic.response.GetAlbumListResponse
@@ -133,7 +134,7 @@ internal class ApiVersionCheckWrapper(
         id: String?,
         name: String?,
         songIds: List<String>?
-    ): Call<SubsonicResponse> {
+    ): Call<CreatePlaylistResponse> {
         checkVersion(V1_2_0)
         return api.createPlaylist(id, name, songIds)
     }

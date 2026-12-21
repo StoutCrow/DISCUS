@@ -41,6 +41,15 @@ class ContextMenuUtil(
                     isArtist = isArtist
                 )
 
+            R.id.menu_shuffle ->
+                playTracksAndToast(
+                    fragment = fragment,
+                    insertionMode = QueueInsertionMode.CLEAR,
+                    id = item.id,
+                    shuffle = true,
+                    isArtist = isArtist
+                )
+
             R.id.menu_play_next ->
                 playTracksAndToast(
                     fragment = fragment,

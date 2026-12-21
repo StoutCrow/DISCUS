@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tag on a cover ImageView: the load still in flight, cancelled when the view is rebound. -->
+    <item name="cover_load_job" type="id" />
+</resources>

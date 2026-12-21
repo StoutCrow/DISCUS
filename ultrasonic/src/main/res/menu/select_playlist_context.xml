@@ -23,6 +23,9 @@
         android:id="@+id/playlist_update_info"
         android:title="@string/playlist.update_info"/>
     <item
+        android:id="@+id/playlist_menu_export"
+        android:title="@string/playlist.export"/>
+    <item
         android:id="@+id/playlist_menu_delete"
         android:title="@string/common.delete"/>
 

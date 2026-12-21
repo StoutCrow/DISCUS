@@ -25,7 +25,7 @@
     <string name="chat.send_button">Send</string>
     <string name="chat.user_avatar">Avatar image</string>
     <string name="common.album">Album</string>
-    <string name="common.appname">Ultrasonic</string>
+    <string name="common.appname">Discus</string>
     <string name="common.artist">Artist</string>
     <string name="common.cancel">Cancel</string>
     <string name="common.comment">Comment</string>
@@ -93,6 +93,8 @@
     <string name="error.label">Error</string>
     <string name="jukebox.is_default">Jukebox By Default</string>
     <string name="lyrics.nomatch">No lyrics found</string>
+    <string name="lyrics.empty">No lyrics for this song</string>
+    <string name="lyrics.loading">Looking for lyrics…</string>
     <string name="language.default">System default</string>
     <string name="language.zh_CN">Chinese (China)</string>
     <string name="language.zh_TW">Chinese (Taiwan)</string>
@@ -122,15 +124,15 @@
     <string name="main.artists_title">Artists</string>
     <string name="main.genres_title">Genres</string>
     <string name="main.offline">Offline</string>
-    <string name="automatic_offline_banner">Server is unavailable. Browsing downloaded media.</string>
+    <string name="automatic_offline_banner">Can\'t reach the server. Showing downloaded and local music; pull down to try again.</string>
     <string name="automatic_offline_refresh">Refresh</string>
     <string name="main.setup_server">%s - Set up Server</string>
     <string name="main.songs_random">Random</string>
     <string name="main.songs_starred">Starred</string>
     <string name="main.songs_title">Songs</string>
     <string name="main.videos">Videos</string>
-    <string name="main.welcome_text_demo">To use Ultrasonic with your own music you will need your <b>own server</b>. \n\n➤ In case you want to try out the app first, it can add a demo server now. \n\n➤ Otherwise you can configure your server in the <b>settings</b>.</string>
-    <string name="main.welcome_title">Welcome to Ultrasonic!</string>
+    <string name="main.welcome_text_demo">To use Discus with your own music you will need your <b>own server</b>. \n\n➤ In case you want to try out the app first, it can add a demo server now. \n\n➤ Otherwise you can configure your server in the <b>settings</b>.</string>
+    <string name="main.welcome_title">Welcome to Discus!</string>
     <string name="main.welcome_cancel">Take me to the settings</string>
     <string name="menu.about">About</string>
     <string name="menu.deleted_playlist">Deleted playlist %s</string>
@@ -154,10 +156,10 @@
     <string name="search.albums">Albums</string>
     <string name="search.artists">Artists</string>
     <string name="search.more">Show More</string>
-    <string name="search.no_match">No matches, please try again</string>
+    <string name="search.no_match">No matches. Try fewer or different words.</string>
     <string name="search.songs">Songs</string>
     <string name="search.title">Search</string>
-    <string name="select_album.empty">No media found</string>
+    <string name="select_album.empty">No music found. Connect to a server or add a local music folder.</string>
     <plurals name="select_album.n_selected">
         <item quantity="one">%d track selected</item>
         <item quantity="other">%d tracks selected</item>
@@ -167,7 +169,7 @@
     <string name="select_album.play_all">Play All</string>
     <string name="select_artist.all_folders">All Folders</string>
     <string name="select_artist.folder">Select Folder</string>
-    <string name="select_genre.empty">No genres found</string>
+    <string name="select_genre.empty">No genres found. Connect to a server or add a local music folder.</string>
     <string name="select_playlist.empty">No saved playlists on server</string>
     <string name="settings.appearance_title">Appearance</string>
     <string name="settings.increment_time_0">Disabled</string>
@@ -184,6 +186,20 @@
     <string name="settings.increment_time_8">8 seconds</string>
     <string name="settings.custom_cache_location">Use Custom Cache Location</string>
     <string name="settings.cache_location">Cache Location</string>
+    <string name="settings.scan_sd_card">Include music on the SD card</string>
+    <string name="settings.ui_mode_title">Mode</string>
+    <string name="settings.ui_mode_simple">Simple</string>
+    <string name="settings.ui_mode_complex">Complex</string>
+    <string name="settings.ui_mode_simple_hint">Light on battery</string>
+    <string name="settings.ui_mode_complex_hint">Large artwork and colour</string>
+    <string name="settings.sd_card_permission">Allow access to music files</string>
+    <string name="settings.sd_card_permission_summary">Opens Android settings, so Discus can read the music on this device</string>
+    <string name="sd_card.permission_denied">Discus can\'t read the music on this device. Allow access in Android settings to include it.</string>
+    <string name="sd_card.open_settings">Settings</string>
+    <string name="track.select">Select track</string>
+    <string name="player.seek">Position in track</string>
+    <string name="track.source_local">Local</string>
+    <string name="track.source_server">Server</string>
     <string name="settings.cache_location_error">Invalid cache location. Using default.</string>
     <string name="settings.cache_size">Cache Size</string>
     <string name="settings.cache_size_100">100 MB</string>
@@ -232,6 +248,21 @@
     <string name="settings.display_bitrate_summary">Append artist name with bitrate and file suffix</string>
     <string name="settings.download_transition">Show Now Playing on Play</string>
     <string name="settings.download_transition_summary">Switch to Now Playing after starting playback in media view</string>
+    <string name="sleep.title">Sleep timer</string>
+    <string name="sleep.minutes">%d minutes</string>
+    <string name="sleep.end_of_track">End of this song</string>
+    <string name="sleep.cancel">Turn off timer</string>
+    <string name="sleep.label">Sleep in %1$s</string>
+    <string name="sleep.label_end">Sleep after this song</string>
+    <string name="radio.start">Start radio</string>
+    <string name="radio.started">Radio started</string>
+    <string name="radio.failed">Could not build a radio</string>
+    <string name="shuffle.all">Shuffle all</string>
+    <string name="playlist.local_row">%1$s · Local</string>
+    <string name="playlist.local_read_only">This playlist comes from a file on this device and cannot be changed.</string>
+    <string name="playlist.remove_track">Remove from playlist</string>
+    <string name="settings.crossfade_title">Fade between albums (seconds)</string>
+    <string name="settings.crossfade_summary">0 is off. Songs of the same album never fade.</string>
     <string name="settings.replaygain_title">ReplayGain Mode</string>
     <string name="settings.replaygain_disabled">Disabled</string>
     <string name="settings.replaygain_dynamic">Track Unless Playing an Album</string>
@@ -398,6 +429,10 @@
     <string name="server_editor.label">Editing server</string>
     <string name="server_editor.new_label">Add server</string>
     <string name="server_editor.leave_confirmation">Are you sure you want to leave and lose your changes?</string>
+    <string name="empty_starred">Nothing starred yet. Tap the star on a song.</string>
+    <string name="empty_random">Nothing to shuffle yet. Add a server or turn on the local music scan.</string>
+    <string name="server_sign_in_again">Please sign in again to %1$s: its saved password can\'t be read. Open the server and enter the password.</string>
+    <string name="server_sign_in_again_short">Please sign in again</string>
     <string name="server_editor.required">This field is required</string>
     <string name="server_menu.edit">Edit</string>
     <string name="server_menu.delete">Delete</string>
@@ -409,12 +444,16 @@
     <string name="server_menu.demo">Demo Server</string>
     <string name="about.webpage">Visit webpage</string>
     <string name="about.report">Report a bug</string>
-    <string name="about.text"><b>Ultrasonic</b> is a free and open-source music streaming Android client for Subsonic API (version 1.7.0 or higher) compatible servers.\n\nWith <b>Ultrasonic</b> you can easily stream or download music from your home computer to your Android phone using your Subsonic compatible media server. The Subsonic server software requires additional configuration separate from Ultrasonic.\n\nBy default, Ultrasonic is not configured. Once you\'ve set up your own server, please change the server configuration so that it connects to your own computer.</string>
+    <string name="about.text"><b>Discus</b> is a free and open-source music streaming Android client for Subsonic API (version 1.7.0 or higher) compatible servers.\n\nWith <b>Discus</b> you can easily stream or download music from your home computer to your Android phone using your Subsonic compatible media server. The Subsonic server software requires additional configuration separate from Discus.\n\nBy default, Discus is not configured. Once you\'ve set up your own server, please change the server configuration so that it connects to your own computer.\n\nDiscus is based on Ultrasonic.</string>
     <string name="about.webpage.url" translatable="false">https://ultrasonic.gitlab.io/</string>
     <string name="about.report.url" translatable="false">https://gitlab.com/ultrasonic/ultrasonic/issues</string>
     <plurals name="n_songs">
         <item quantity="one">%d song</item>
         <item quantity="other">%d songs</item>
+    </plurals>
+    <plurals name="n_albums">
+        <item quantity="one">%d album</item>
+        <item quantity="other">%d albums</item>
     </plurals>
     <plurals name="n_songs_pinned">
         <item quantity="one">%d song selected to be pinned</item>
@@ -453,7 +492,7 @@
     <string name="api.subsonic.param_missing">Required param is missing.</string>
     <string name="api.subsonic.requested_data_was_not_found">Requested data was not found.</string>
     <string name="api.subsonic.trial_period_is_over">Trial period is over.</string>
-    <string name="api.subsonic.upgrade_client">Incompatible versions. Please upgrade Ultrasonic Android app.</string>
+    <string name="api.subsonic.upgrade_client">Incompatible versions. Please upgrade Discus Android app.</string>
     <string name="api.subsonic.upgrade_server">Incompatible versions. Please upgrade Subsonic server.</string>
     <!-- Subsonic features  -->
     <string name="settings.use_hw_offload_title">Use hardware playback</string>

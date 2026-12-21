@@ -539,17 +539,13 @@ class MediaLibrarySessionCallback(
         val mediaItem = session.player.currentMediaItem
 
         if (mediaItem != null) {
+            val track = mediaItem.toTrack()
             if (rating is HeartRating) {
-                mediaItem.toTrack().starred = rating.isHeart
+                track.starred = rating.isHeart
             } else if (rating is StarRating) {
-                mediaItem.toTrack().userRating = rating.starRating.toInt()
+                track.userRating = rating.starRating.toInt()
             }
-            return onSetRating(
-                session,
-                controller,
-                mediaItem.mediaId,
-                rating
-            )
+            return submitRating(controller, mediaItem.mediaId, rating, track)
         }
 
         return super.onSetRating(session, controller, rating)
@@ -560,6 +556,13 @@ class MediaLibrarySessionCallback(
         controller: MediaSession.ControllerInfo,
         mediaId: String,
         rating: Rating
+    ): ListenableFuture<SessionResult> = submitRating(controller, mediaId, rating, null)
+
+    private fun submitRating(
+        controller: MediaSession.ControllerInfo,
+        mediaId: String,
+        rating: Rating,
+        track: Track?
     ): ListenableFuture<SessionResult> {
         // TODO: Through this methods it is possible to set a rating on an arbitrary MediaItem.
         // Right now the ratings are submitted, yet the underlying track is only updated when
@@ -573,7 +576,8 @@ class MediaLibrarySessionCallback(
             ratingManager.submitRating(
                 RatingUpdate(
                     id = mediaId,
-                    rating = rating
+                    rating = rating,
+                    track = track
                 )
             )
             return@future SessionResult(RESULT_SUCCESS)

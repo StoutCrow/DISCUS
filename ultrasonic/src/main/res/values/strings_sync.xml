@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync.title">Sync</string>
+    <string name="sync.entry_summary">Ratings, stars and playlists across servers and this device</string>
+    <string name="sync.group_background">Background</string>
+    <string name="sync.periodic">Sync in the background</string>
+    <string name="sync.periodic_summary">At most every 6 hours. Off saves battery.</string>
+    <string name="sync.wifi_only">Wi-Fi only</string>
+    <string name="sync.read_tags">Read ratings from music files</string>
+    <string name="sync.read_tags_summary">Reads tags of new and changed files on the SD card. Files are never changed.</string>
+    <string name="sync.policy">When both sides changed</string>
+    <string name="sync.group_servers">Servers</string>
+    <string name="sync.server_mode">Sync with %1$s</string>
+    <string name="sync.server_master">%1$s wins conflicts</string>
+    <string name="sync.server_master_summary">Only one server can win. Off means this device wins.</string>
+    <string name="sync.group_actions">Changes</string>
+    <string name="sync.preview">Preview changes</string>
+    <string name="sync.preview_summary">Shows what would change before anything is written</string>
+    <string name="sync.pending">Waiting changes: %1$d</string>
+    <string name="sync.pending_summary">Retry or clear them</string>
+    <string name="sync.undo">Undo last sync</string>
+    <string name="sync.undo_summary">Puts back what the last sync changed</string>
+    <string name="sync.nothing_to_do">Nothing to change.</string>
+    <string name="sync.preview_line">%1$s: %2$d to import, %3$d to send, %4$d conflicts</string>
+    <string name="sync.preview_apply">Apply</string>
+    <string name="sync.preview_failed">Could not read %1$s: %2$s</string>
+    <string name="sync.applied">Done. %1$d imported, %2$d queued.</string>
+    <string name="sync.undone">Undone: %1$d changes.</string>
+    <string name="sync.nothing_to_undo">Nothing to undo.</string>
+    <string name="sync.mode_off">Off</string>
+    <string name="sync.mode_mirror">Both ways</string>
+    <string name="sync.mode_pull">Only read from the server</string>
+    <string name="sync.mode_push">Only send to the server</string>
+    <string name="sync.policy_device">This device wins</string>
+    <string name="sync.policy_server">The server wins</string>
+    <string-array name="sync_policy_names">
+        <item>@string/sync.policy_device</item>
+        <item>@string/sync.policy_server</item>
+    </string-array>
+    <string-array name="sync_policy_values">
+        <item>device</item>
+        <item>server</item>
+    </string-array>
+    <string-array name="sync_mode_names">
+        <item>@string/sync.mode_off</item>
+        <item>@string/sync.mode_mirror</item>
+        <item>@string/sync.mode_pull</item>
+        <item>@string/sync.mode_push</item>
+    </string-array>
+    <string-array name="sync_mode_values">
+        <item>OFF</item>
+        <item>MIRROR</item>
+        <item>PULL_ONLY</item>
+        <item>PUSH_ONLY</item>
+    </string-array>
+    <string name="sync.first_run_title">Sync is off</string>
+    <string name="sync.first_run_message">Nothing syncs until you choose it. Every server starts at Off. Pick a server below to sync its ratings and stars, and use Preview changes to see what would change first.</string>
+    <string name="sync.first_run_ok">Got it</string>
+    <string name="sync.field_rating">Rating</string>
+    <string name="sync.field_star">Star</string>
+    <string name="sync.value_none">none</string>
+    <string name="sync.row_summary">%1$s: this device %2$s, server %3$s. %4$s</string>
+    <string name="sync.action_pull">Will import</string>
+    <string name="sync.action_push">Will send</string>
+    <string name="sync.conflict_suffix">Both changed.</string>
+    <string name="sync.more_rows">%1$d more not shown</string>
+    <string name="sync.preview_loading">Reading the servers…</string>
+    <string name="sync.pending_title">Waiting changes</string>
+    <string name="sync.pending_empty">Nothing is waiting.</string>
+    <string name="sync.pending_retry_all">Retry all now</string>
+    <string name="sync.pending_clear_all">Clear all</string>
+    <string name="sync.pending_retry">Retry</string>
+    <string name="sync.pending_clear">Clear</string>
+    <string name="sync.pending_row_summary">%1$s. Tried %2$d times.</string>
+    <string name="sync.pending_row_paused">%1$s. Paused.</string>
+    <string name="sync.pending_confirm">Clear %1$d waiting changes? They are not sent now. A later sync sends them again if the server still differs.</string>
+    <string name="sync.pending_cleared">Cleared %1$d.</string>
+    <string name="sync.kind_rate">Rating</string>
+    <string name="sync.kind_star">Star</string>
+    <string name="sync.kind_play">Play</string>
+    <string name="sync.kind_playlist">Playlist</string>
+    <string name="sync.undo_title">Undo a sync</string>
+    <string name="sync.undo_empty">No syncs to undo.</string>
+    <string name="sync.undo_run_summary">%1$d changes</string>
+    <string name="sync.undo_confirm">Undo %1$d changes from this sync?</string>
+    <string name="sync.undo_button">Undo</string>
+    <string name="sync.mirror">Keep the library on this device</string>
+    <string name="sync.mirror_summary">Copies artists, albums, songs and playlists (not the music) so browsing and search work offline. Playlist edits then wait until the server can take them.</string>
+    <string name="sync.keep_starred">Keep starred songs downloaded</string>
+    <string name="sync.keep_starred_summary">Downloads on Wi-Fi while charging, like kept albums and playlists</string>
+    <string name="sync.now">Sync now</string>
+    <string name="sync.now_summary">Sends waiting changes, updates the library copy, ratings and kept downloads</string>
+    <string name="sync.now_started">Sync started</string>
+    <string name="sync.keep_downloaded">Keep downloaded</string>
+    <string name="sync.keep_on">Kept downloaded: it is downloaded on Wi-Fi while charging</string>
+    <string name="sync.keep_off">No longer kept downloaded</string>
+</resources>

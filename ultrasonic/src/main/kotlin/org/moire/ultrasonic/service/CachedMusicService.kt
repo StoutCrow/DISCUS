@@ -9,6 +9,7 @@ package org.moire.ultrasonic.service
 import java.io.InputStream
 import java.util.concurrent.TimeUnit
 import kotlin.Pair
+import org.koin.java.KoinJavaComponent
 import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.MetaDatabase
@@ -29,11 +30,17 @@ import org.moire.ultrasonic.domain.SearchResult
 import org.moire.ultrasonic.domain.Share
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.domain.UserInfo
+import org.moire.ultrasonic.lyrics.LyricsDoc
+import org.moire.ultrasonic.sync.LibraryMirror
+import org.moire.ultrasonic.sync.PrefsMirrorProgress
+import org.moire.ultrasonic.sync.ServerPlaylists
+import org.moire.ultrasonic.sync.SyncSettings
 import org.moire.ultrasonic.util.EntryByDiscAndTrackComparator
 import org.moire.ultrasonic.util.FormatUtil
 import org.moire.ultrasonic.util.LRUCache
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.TimeLimitedCache
+import timber.log.Timber
 
 @Suppress("TooManyFunctions")
 class CachedMusicService(
@@ -58,6 +65,8 @@ class CachedMusicService(
     private var cachedTracks = metaDatabase.trackDao()
     private var cachedIndexes = metaDatabase.indexDao()
     private val cachedMusicFolders = metaDatabase.musicFoldersDao()
+
+    private val mirrorProgress = PrefsMirrorProgress { Settings.preferences }
 
     private var restUrl: String? = null
     private var cachedMusicFolderId: String? = null
@@ -236,12 +245,55 @@ class CachedMusicService(
         return cache
     }
 
-    @Throws(Exception::class)
-    override fun search(criteria: SearchCriteria): SearchResult? = musicService.search(criteria)
+    /** The whole library of the active server is in its database (library mirror). */
+    private fun mirrored(): Boolean = SyncSettings.mirrorLibrary &&
+        mirrorProgress.get(activeServerProvider.getSelectedServerId()).mirrored
+
+    /** Playlist edits go through the outbox when the library is mirrored; null means "direct". */
+    private fun serverPlaylists(): ServerPlaylists? =
+        if (mirrored()) KoinJavaComponent.getKoin().getOrNull<ServerPlaylists>() else null
+
+    private fun localSearch(criteria: SearchCriteria) = SearchResult(
+        artists = cachedArtists.search(criteria.query, criteria.artistCount),
+        albums = cachedAlbums.search(criteria.query, criteria.albumCount),
+        songs = cachedTracks.search(criteria.query, criteria.songCount)
+    )
+
+    private fun mirrorPlaylist(id: String): MusicDirectory? {
+        val dao = metaDatabase.mirrorPlaylistDao()
+        val row = dao.playlist(id) ?: return null
+        val ids = dao.trackIds(id)
+        val byId = ids.chunked(SQL_CHUNK).flatMap { cachedTracks.byIds(it) }.associateBy { it.id }
+        return MusicDirectory().apply {
+            name = row.name
+            addAll(ids.mapNotNull { byId[it] })
+        }
+    }
 
     @Throws(Exception::class)
-    override fun getPlaylist(id: String, name: String): MusicDirectory =
-        musicService.getPlaylist(id, name)
+    @Suppress("TooGenericExceptionCaught") // any network failure falls back to the mirror
+    override fun search(criteria: SearchCriteria): SearchResult? {
+        checkSettingsChanged()
+        if (mirrored()) return localSearch(criteria)
+        return try {
+            musicService.search(criteria)
+        } catch (e: Exception) {
+            localSearch(criteria).takeIf { it.songs.isNotEmpty() || it.albums.isNotEmpty() }
+                ?: throw e
+        }
+    }
+
+    @Throws(Exception::class)
+    @Suppress("TooGenericExceptionCaught") // any network failure falls back to the mirror
+    override fun getPlaylist(id: String, name: String): MusicDirectory {
+        checkSettingsChanged()
+        if (mirrored()) mirrorPlaylist(id)?.let { return it }
+        return try {
+            musicService.getPlaylist(id, name)
+        } catch (e: Exception) {
+            mirrorPlaylist(id) ?: throw e
+        }
+    }
 
     @Throws(Exception::class)
     override fun getPodcastsChannels(refresh: Boolean): List<PodcastsChannel> {
@@ -259,36 +311,102 @@ class CachedMusicService(
         musicService.getPodcastEpisodes(podcastChannelId)
 
     @Throws(Exception::class)
+    @Suppress("TooGenericExceptionCaught") // any network failure falls back to the mirror
     override fun getPlaylists(refresh: Boolean): List<Playlist> {
         checkSettingsChanged()
+        val mirror = metaDatabase.mirrorPlaylistDao()
+        if (mirrored()) {
+            if (refresh) {
+                try {
+                    val serverId = activeServerProvider.getSelectedServerId()
+                    LibraryMirror(
+                        metaDatabase,
+                        musicService,
+                        serverId,
+                        mirrorProgress,
+                        { serverPlaylists()?.pendingIds(serverId).orEmpty() }
+                    ).refreshPlaylists()
+                } catch (e: Exception) {
+                    Timber.w("Playlist refresh failed: %s", e.javaClass.simpleName)
+                }
+            }
+            return mirror.playlists().map { it.toPlaylist() }
+        }
         var result = if (refresh) null else cachedPlaylists.get()
         if (result == null) {
-            result = musicService.getPlaylists(refresh)
+            result = try {
+                musicService.getPlaylists(refresh)
+            } catch (e: Exception) {
+                mirror.playlists().takeIf { it.isNotEmpty() }?.map { it.toPlaylist() } ?: throw e
+            }
             cachedPlaylists.set(result)
         }
         return result
     }
 
+    private val serverId: Int get() = activeServerProvider.getSelectedServerId()
+
     @Throws(Exception::class)
     override fun createPlaylist(id: String?, name: String?, tracks: List<Track>) {
-        cachedPlaylists.clear()
-        musicService.createPlaylist(id, name, tracks)
+        createPlaylistReturningId(id, name, tracks)
     }
 
     @Throws(Exception::class)
+    override fun createPlaylistReturningId(
+        id: String?,
+        name: String?,
+        tracks: List<Track>
+    ): String? {
+        cachedPlaylists.clear()
+        val edits = serverPlaylists()
+        return when {
+            edits == null -> musicService.createPlaylistReturningId(id, name, tracks)
+
+            id == null -> edits.create(serverId, name.orEmpty(), tracks.map { it.id })
+
+            else -> {
+                edits.replace(serverId, id, tracks.map { it.id }, name)
+                id
+            }
+        }
+    }
+
+    @Throws(Exception::class)
+    override fun getOpenSubsonicExtensions(): OpenSubsonicInfo =
+        musicService.getOpenSubsonicExtensions()
+
+    @Throws(Exception::class)
     override fun deletePlaylist(id: String) {
-        musicService.deletePlaylist(id)
+        cachedPlaylists.clear()
+        serverPlaylists()?.delete(serverId, id) ?: musicService.deletePlaylist(id)
     }
 
     @Throws(Exception::class)
     override fun updatePlaylist(id: String, name: String?, comment: String?, pub: Boolean) {
-        musicService.updatePlaylist(id, name, comment, pub)
+        cachedPlaylists.clear()
+        serverPlaylists()?.update(serverId, id, name, comment, pub)
+            ?: musicService.updatePlaylist(id, name, comment, pub)
     }
 
     @Throws(Exception::class)
     override fun addSongToPlaylist(playlistId: String, songId: String) {
         cachedPlaylists.clear()
-        musicService.addSongToPlaylist(playlistId, songId)
+        serverPlaylists()?.add(serverId, playlistId, listOf(songId))
+            ?: musicService.addSongToPlaylist(playlistId, songId)
+    }
+
+    @Throws(Exception::class)
+    override fun removeSongFromPlaylist(playlistId: String, index: Int) {
+        cachedPlaylists.clear()
+        serverPlaylists()?.removeAt(serverId, playlistId, index)
+            ?: musicService.removeSongFromPlaylist(playlistId, index)
+    }
+
+    /** Moves one song of a server playlist (the playlist screen's drag). Needs the mirror. */
+    fun movePlaylistSong(playlistId: String, from: Int, to: Int): Boolean {
+        val edits = serverPlaylists() ?: return false
+        edits.move(serverId, playlistId, from, to)
+        return true
     }
 
     @Throws(Exception::class)
@@ -296,9 +414,21 @@ class CachedMusicService(
         musicService.getLyrics(artist, title)
 
     @Throws(Exception::class)
-    override fun scrobble(id: String, submission: Boolean) {
-        musicService.scrobble(id, submission)
+    override fun scrobble(id: String, submission: Boolean, timeMs: Long?) {
+        musicService.scrobble(id, submission, timeMs)
     }
+
+    @Throws(Exception::class)
+    override fun getStructuredLyrics(songId: String): LyricsDoc? =
+        musicService.getStructuredLyrics(songId)
+
+    @Throws(Exception::class)
+    override fun getSimilarSongs(id: String, count: Int): List<Track> =
+        musicService.getSimilarSongs(id, count)
+
+    @Throws(Exception::class)
+    override fun getTopSongs(artist: String, count: Int): List<Track> =
+        musicService.getTopSongs(artist, count)
 
     @Throws(Exception::class)
     override fun getAlbumList(
@@ -565,6 +695,7 @@ class CachedMusicService(
 
     companion object {
         private const val MUSIC_DIR_CACHE_SIZE = 100
+        private const val SQL_CHUNK = 500
         const val CACHE_KEY_VIDEOS = "VIDEOS"
     }
 

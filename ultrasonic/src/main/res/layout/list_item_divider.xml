@@ -11,6 +11,6 @@
         a:layout_height="wrap_content"
         a:gravity="center_vertical"
         a:paddingStart="6dp"
-        a:theme="@style/Ultrasonic.AllCapsLabel" />
+        style="@style/Ultrasonic.Label" />
 </LinearLayout>
 

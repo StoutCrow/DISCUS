@@ -13,6 +13,14 @@
         <item>@string/settings.theme_dark</item>
         <item>@string/settings.theme_black</item>
     </string-array>
+    <string-array name="uiModeValues" translatable="false">
+        <item>@string/setting_key.ui_mode_simple</item>
+        <item>@string/setting_key.ui_mode_complex</item>
+    </string-array>
+    <string-array name="uiModeNames" translatable="false">
+        <item>@string/settings.ui_mode_simple</item>
+        <item>@string/settings.ui_mode_complex</item>
+    </string-array>
     <string-array name="replayGainNames" translatable="false">
         <item>@string/settings.replaygain_disabled</item>
         <item>@string/settings.replaygain_dynamic</item>

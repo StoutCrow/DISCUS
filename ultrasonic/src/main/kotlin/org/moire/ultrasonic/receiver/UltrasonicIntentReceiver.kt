@@ -125,12 +125,16 @@ class UltrasonicIntentReceiver :
 
     private fun rateCurrent(rating: Int) {
         val track = playback.snapshot.value.currentMediaItem?.toTrack() ?: return
-        ratingManager.submitRating(RatingUpdate(track.id, StarRating(5, rating.toFloat())))
+        ratingManager.submitRating(
+            RatingUpdate(track.id, StarRating(5, rating.toFloat()), track = track)
+        )
     }
 
     private fun toggleCurrentStar() {
         val track = playback.snapshot.value.currentMediaItem?.toTrack() ?: return
-        ratingManager.submitRating(RatingUpdate(track.id, HeartRating(!track.starred)))
+        ratingManager.submitRating(
+            RatingUpdate(track.id, HeartRating(!track.starred), track = track)
+        )
     }
 
     private fun Intent.keyEvent(): KeyEvent? = if (Build.VERSION.SDK_INT >=

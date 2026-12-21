@@ -25,6 +25,7 @@ import org.moire.ultrasonic.domain.SearchResult
 import org.moire.ultrasonic.domain.Share
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.domain.UserInfo
+import org.moire.ultrasonic.lyrics.LyricsDoc
 
 @Suppress("TooManyFunctions")
 interface MusicService {
@@ -82,6 +83,24 @@ interface MusicService {
     @Throws(Exception::class)
     fun createPlaylist(id: String?, name: String?, tracks: List<Track>)
 
+    /**
+     * Like [createPlaylist], but returns the id of the playlist when the server's answer names
+     * it (newer servers do), or null when it does not.
+     */
+    @Throws(Exception::class)
+    fun createPlaylistReturningId(id: String?, name: String?, tracks: List<Track>): String? {
+        createPlaylist(id, name, tracks)
+        return null
+    }
+
+    /**
+     * What an OpenSubsonic server says about itself. Throws when the server has no such method
+     * (see [org.moire.ultrasonic.sync.CapabilityProbe] for how errors are read).
+     */
+    @Throws(Exception::class)
+    fun getOpenSubsonicExtensions(): OpenSubsonicInfo =
+        throw UnsupportedOperationException("getOpenSubsonicExtensions")
+
     @Throws(Exception::class)
     fun deletePlaylist(id: String)
 
@@ -91,11 +110,27 @@ interface MusicService {
     @Throws(Exception::class)
     fun addSongToPlaylist(playlistId: String, songId: String)
 
+    /** Removes the song at [index] (0 based, in the playlist's order). */
+    @Throws(Exception::class)
+    fun removeSongFromPlaylist(playlistId: String, index: Int)
+
     @Throws(Exception::class)
     fun getLyrics(artist: String, title: String): Lyrics?
 
+    /** OpenSubsonic getLyricsBySongId; null when the server has no lyrics (or no support). */
     @Throws(Exception::class)
-    fun scrobble(id: String, submission: Boolean)
+    fun getStructuredLyrics(songId: String): LyricsDoc?
+
+    /** [timeMs] is when the song was played, for submissions that are sent late. */
+    @Throws(Exception::class)
+    fun scrobble(id: String, submission: Boolean, timeMs: Long? = null)
+
+    /** getSimilarSongs2 for a song, album or artist id. */
+    @Throws(Exception::class)
+    fun getSimilarSongs(id: String, count: Int): List<Track>
+
+    @Throws(Exception::class)
+    fun getTopSongs(artist: String, count: Int): List<Track>
 
     @Throws(Exception::class)
     fun getAlbumList(

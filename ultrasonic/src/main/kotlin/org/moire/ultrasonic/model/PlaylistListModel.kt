@@ -10,21 +10,27 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import org.moire.ultrasonic.data.ActiveServerProvider
+import org.moire.ultrasonic.data.LocalPlaylists
+import org.moire.ultrasonic.data.OverlayPlaylists
 import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.util.CacheCleaner
 import org.moire.ultrasonic.util.CommunicationError
+import timber.log.Timber
 
 /**
  * Provides a ViewModel which contains the list of available Playlists
  */
+@Suppress("LongParameterList") // Koin-injected collaborators
 class PlaylistListModel(
     applicationContext: Context,
     activeServerProvider: ActiveServerProvider,
     musicServiceFactory: MusicServiceFactory,
     communicationError: CommunicationError,
-    private val cacheCleaner: CacheCleaner
+    private val cacheCleaner: CacheCleaner,
+    private val localPlaylists: LocalPlaylists,
+    private val overlayPlaylists: OverlayPlaylists
 ) : GenericListModel(
     applicationContext,
     activeServerProvider,
@@ -60,9 +66,26 @@ class PlaylistListModel(
     ) {
         super.load(isOffline, useId3Tags, musicService, refresh)
 
-        val result = musicService.getPlaylists(refresh)
-        playlists.postValue(result)
+        // The server is optional: local playlists from M3U files still show without it.
+        val result = serverOrNull { musicService.getPlaylists(refresh) }
 
-        if (!isOffline) cacheCleaner.cleanPlaylists(result)
+        @Suppress("TooGenericExceptionCaught") // a broken M3U must never hide server lists
+        val local = try {
+            localPlaylists.list()
+        } catch (e: Exception) {
+            Timber.w(e, "Could not list local playlists")
+            emptyList()
+        }
+
+        @Suppress("TooGenericExceptionCaught") // same: never hide the server lists
+        val onDevice = try {
+            overlayPlaylists.list()
+        } catch (e: Exception) {
+            Timber.w(e, "Could not list playlists stored on this device")
+            emptyList()
+        }
+        playlists.postValue(result.orEmpty() + local + onDevice)
+
+        if (!isOffline && result != null) cacheCleaner.cleanPlaylists(result)
     }
 }

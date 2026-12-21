@@ -5,4 +5,22 @@
         <attr name="appWidgetRadius" format="dimension" />
         <attr name="appWidgetBackground" format="color" />
     </declare-styleable>
+
+    <!-- Design tokens that have no Material role (docs: UX-DESIGN.md section 2.1). -->
+    <declare-styleable name="DiscusTokens">
+        <!-- Unplayed part of the groove. -->
+        <attr name="grooveTrackColor" format="color" />
+        <!-- Played part of the groove in Simple (ink); Complex uses the cover colour. -->
+        <attr name="groovePlayedColor" format="color" />
+        <!-- Complex accent when there is no cover, and the icon colour on it. -->
+        <attr name="accentFallbackColor" format="color" />
+        <attr name="onAccentFallbackColor" format="color" />
+        <!-- Complex panels (mini-player) and states. -->
+        <attr name="complexPageColor" format="color" />
+        <attr name="complexSurfaceColor" format="color" />
+        <attr name="complexHoverColor" format="color" />
+        <attr name="complexSelectedColor" format="color" />
+        <attr name="complexButtonColor" format="color" />
+        <attr name="disabledTextColor" format="color" />
+    </declare-styleable>
 </resources>

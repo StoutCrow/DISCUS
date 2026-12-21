@@ -11,6 +11,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import java.text.Collator
 import org.moire.ultrasonic.data.ActiveServerProvider
+import org.moire.ultrasonic.data.UnifiedLibraryRepository
 import org.moire.ultrasonic.domain.ArtistOrIndex
 import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.service.MusicServiceFactory
@@ -23,7 +24,8 @@ class ArtistListModel(
     applicationContext: Context,
     activeServerProvider: ActiveServerProvider,
     musicServiceFactory: MusicServiceFactory,
-    communicationError: CommunicationError
+    communicationError: CommunicationError,
+    private val unifiedLibrary: UnifiedLibraryRepository
 ) : GenericListModel(
     applicationContext,
     activeServerProvider,
@@ -54,22 +56,28 @@ class ArtistListModel(
 
         val musicFolderId = activeServer.musicFolderId
 
-        val result = if (activeServerProvider.shouldUseId3Tags()) {
-            musicService.getArtists(false)
-        } else {
-            musicService.getIndexes(musicFolderId, false)
-        }
+        // Server unreachable: the local artists still show (serverOrNull).
+        val result = serverOrNull {
+            if (activeServerProvider.shouldUseId3Tags()) {
+                musicService.getArtists(false)
+            } else {
+                musicService.getIndexes(musicFolderId, false)
+            }
+        }.orEmpty()
 
-        artists.postValue(result.toMutableList().sortedWith(comparator))
+        artists.postValue(unifiedLibrary.withSdArtists(result).sortedWith(comparator))
 
         // Show the database result immediately and revalidate it in the background when online.
+        // A failed revalidation keeps what is already shown.
         if (!isOffline) {
-            val updated = if (activeServerProvider.shouldUseId3Tags()) {
-                musicService.getArtists(true)
-            } else {
-                musicService.getIndexes(musicFolderId, true)
-            }
-            artists.postValue(updated.toMutableList().sortedWith(comparator))
+            val updated = serverOrNull {
+                if (activeServerProvider.shouldUseId3Tags()) {
+                    musicService.getArtists(true)
+                } else {
+                    musicService.getIndexes(musicFolderId, true)
+                }
+            } ?: return
+            artists.postValue(unifiedLibrary.withSdArtists(updated).sortedWith(comparator))
         }
     }
 

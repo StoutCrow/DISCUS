@@ -13,6 +13,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- For scanning music already on the SD card (the local library feature). -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <!-- Android 13+: folder.jpg / cover.jpg next to the music files. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 
     <uses-sdk tools:overrideLibrary="androidx.car.app" />
 
@@ -36,7 +41,7 @@
         android:preserveLegacyExternalStorage="true"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="false"
-        android:theme="@style/Theme.Material3.DynamicColors.Dark"
+        android:theme="@style/UltrasonicTheme.DayNight"
         android:usesCleartextTraffic="true"
         tools:ignore="UnusedAttribute"
         tools:targetApi="q">
@@ -71,7 +76,7 @@
 
         <service
             android:name=".service.DownloadService"
-            android:label="Ultrasonic Download Service"
+            android:label="Discus Download Service"
             android:foregroundServiceType="dataSync"
             android:exported="false">
         </service>
@@ -120,7 +125,7 @@
         </receiver>
         <receiver
             android:name=".provider.UltrasonicAppWidgetProvider"
-            android:label="Ultrasonic"
+            android:label="Discus"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>

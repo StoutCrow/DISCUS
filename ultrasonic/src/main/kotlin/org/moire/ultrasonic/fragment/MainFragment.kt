@@ -11,268 +11,207 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentManager
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
-import androidx.viewpager2.adapter.FragmentStateAdapter
-import androidx.viewpager2.widget.ViewPager2
-import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
-import com.google.android.material.bottomnavigation.BottomNavigationView
-import java.lang.ref.SoftReference
-import kotlin.collections.HashMap
-import kotlin.collections.hashMapOf
-import kotlin.collections.set
+import androidx.navigation.ActionOnlyNavDirections
+import androidx.navigation.NavDirections
+import androidx.navigation.fragment.findNavController
+import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.koin.android.ext.android.inject
 import org.koin.androidx.scope.ScopeFragment
 import org.moire.ultrasonic.NavigationGraphDirections
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.api.subsonic.models.AlbumListType
+import org.moire.ultrasonic.data.ActiveServerProvider
+import org.moire.ultrasonic.data.SdCardLibraryDao
+import org.moire.ultrasonic.data.ServerSetting
+import org.moire.ultrasonic.service.MusicServiceFactory
+import org.moire.ultrasonic.service.RadioStarter
 import org.moire.ultrasonic.service.UltrasonicBus
+import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.util.LayoutType
+import org.moire.ultrasonic.util.LibraryLayout
+import org.moire.ultrasonic.util.SdCardLibraryScanner
 import org.moire.ultrasonic.util.Settings
-import org.moire.ultrasonic.view.EMPTY_CAPABILITIES
-import org.moire.ultrasonic.view.FilterButtonBar
 import org.moire.ultrasonic.view.SortOrder
 import org.moire.ultrasonic.view.ViewCapabilities
-import timber.log.Timber
 
+/**
+ * The library home: one row per kind of list (LibraryTab). Each row opens its own screen;
+ * Search lives in the bottom bar.
+ */
 class MainFragment : ScopeFragment() {
 
-    private var filterButtonBar: FilterButtonBar? = null
-    private var layoutType: LayoutType = LayoutType.COVER
-    private var binding: View? = null
+    private val sdCardLibraryScanner: SdCardLibraryScanner by inject()
+    private val sdCardLibraryDao: SdCardLibraryDao by inject()
+    private val activeServerProvider: ActiveServerProvider by inject()
+    private val radioStarter: RadioStarter by inject()
+    private val musicServiceFactory: MusicServiceFactory by inject()
+    private val imageLoaderProvider: ImageLoaderProvider by inject()
 
-    private lateinit var musicCollectionAdapter: MusicCollectionAdapter
-    private lateinit var viewPager: ViewPager2
-    private var pageChangeCallback: OnPageChangeCallback? = null
+    // Asked once ever (Settings.sdCardPermissionAsked). After a refusal, a message offers
+    // Android settings, and Settings keeps an "Allow access to music files" row.
+    private val requestSdCardPermission = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        if (results[SdCardLibraryScanner.permissionToRequest()] == true) {
+            rescanSdCardLibrary()
+        } else {
+            val root = view ?: return@registerForActivityResult
+            Snackbar.make(root, R.string.sd_card_permission_denied, Snackbar.LENGTH_LONG)
+                .setAction(R.string.sd_card_open_settings) {
+                    SdCardLibraryScanner.openAppSettings(it.context)
+                }
+                .show()
+        }
+    }
+
+    private fun rescanSdCardLibrary() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val before = withContext(Dispatchers.IO) { sdCardLibraryDao.count() }
+            val total = sdCardLibraryScanner.rescan(requireContext())
+            // Lists drawn before the scan finished don't know the new music: make them reload.
+            if (total > 0 && total != before) {
+                withContext(Dispatchers.IO) {
+                    UltrasonicBus.publishActiveServerChanged(activeServerProvider.getActiveServer())
+                }
+            }
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View {
-        Timber.i("onCreate")
-        binding = inflater.inflate(R.layout.primary, container, false)
-        return binding!!
-    }
+    ): View = inflater.inflate(R.layout.primary, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        // Load last layout from settings
-        layoutType = LayoutType.from(Settings.lastViewType)
-
-        // Init ViewPager2
-        musicCollectionAdapter = MusicCollectionAdapter(this, layoutType)
-        viewPager = binding!!.findViewById(R.id.pager)
-        viewPager.adapter = musicCollectionAdapter
-
-        filterButtonBar = binding!!.findViewById(R.id.filter_button_bar)
-        musicCollectionAdapter.filterButtonBar = filterButtonBar
-
-        filterButtonBar!!.setOnLayoutTypeChangedListener {
-            updateLayoutTypeOnCurrentFragment(it)
+        view.findViewById<View>(R.id.shuffle_all).setOnClickListener {
+            radioStarter.shuffleAll(this)
         }
-
-        filterButtonBar!!.setOnOrderChangedListener {
-            updateSortOrderOnCurrentFragment(it)
-        }
-
-        // Set layout toggle Chip to correct state
-        filterButtonBar!!.setLayoutType(layoutType)
-
-        // Reconfigure available capabilities when we switch between online and offline mode.
-        viewLifecycleOwner.lifecycleScope.launch {
-            UltrasonicBus.activeServerChanged.collect {
-                val frag = findCurrentFragment()
-                filterButtonBar!!.configureWithCapabilitiesFromFragment(frag)
+        val rows = view.findViewById<LinearLayout>(R.id.library_rows)
+        view.findViewById<View>(R.id.library_edit).setOnClickListener {
+            LibraryEditDialog.show(requireContext()) {
+                showRows(rows, activeServerProvider.getActiveServer())
             }
         }
-
-        // Listen to changes in the current page (=fragment)
-        val navigation = view.findViewById<BottomNavigationView>(R.id.library_navigation)
-        val originalNavigationPaddingBottom = navigation.paddingBottom
-        ViewCompat.setOnApplyWindowInsetsListener(navigation) { navView, insets ->
-            val bottomInset = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-            ).bottom
-            val bottomPadding = originalNavigationPaddingBottom + bottomInset
-            if (navView.paddingBottom != bottomPadding) {
-                navView.setPadding(
-                    navView.paddingLeft,
-                    navView.paddingTop,
-                    navView.paddingRight,
-                    bottomPadding
+        val shelves = LibraryShelves(
+            view.findViewById(R.id.library_shelves),
+            musicServiceFactory,
+            activeServerProvider,
+            imageLoaderProvider
+        ) { album ->
+            findNavController().navigate(
+                NavigationGraphDirections.toTrackCollection(
+                    album.id,
+                    isAlbum = true,
+                    name = album.title,
+                    parentId = album.parent
                 )
-            }
-            insets
+            )
         }
-        val navigationItems = listOf(
-            R.id.library_artists,
-            R.id.library_albums,
-            R.id.library_playlists,
-            R.id.library_songs,
-            R.id.library_genres
-        )
-        navigation.setOnItemSelectedListener { item ->
-            val position = navigationItems.indexOf(item.itemId)
-            if (position < 0) {
-                false
-            } else {
-                if (viewPager.currentItem != position) viewPager.currentItem = position
-                true
+        // Some rows depend on the server, so the rows follow server switches and offline mode.
+        showRows(rows, activeServerProvider.getActiveServer())
+        viewLifecycleOwner.lifecycleScope.launch {
+            shelves.load()
+            UltrasonicBus.activeServerChanged.collect { server ->
+                showRows(rows, server)
+                shelves.load()
             }
         }
-        pageChangeCallback = object : OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                super.onPageSelected(position)
+        scanSdCardIfEnabled()
+    }
 
-                Timber.i("On Page changed $position")
-                navigation.selectedItemId = navigationItems[position]
+    /** Rows for what this server lacks (the drawer used to hide the same items). */
+    private fun hiddenRows(server: ServerSetting): Set<LibraryTab> = buildSet {
+        if (server.podcastSupport == false) add(LibraryTab.PODCASTS)
+        if (server.chatSupport == false) add(LibraryTab.CHAT)
+        if (server.bookmarkSupport == false) add(LibraryTab.BOOKMARKS)
+        if (server.shareSupport == false) add(LibraryTab.SHARES)
+        if (server.videoSupport == false) add(LibraryTab.VIDEOS)
+        if (activeServerProvider.isOffline()) add(LibraryTab.DOWNLOADS)
+    }
 
-                // This is a bit tricky. We need to configure the FilterButtonBar based on the
-                // fragments capabilities. But this function can be called before the fragment has
-                // been created, and the ViewPager might create the fragments in arbitrary order.
-                // Therefore we store a flag in the Adapter, to signal that the next created
-                // fragment of the given position should propagate its capabilities
-                val frag = findFragmentAtPosition(childFragmentManager, position)
-                if (frag != null) {
-                    filterButtonBar!!.configureWithCapabilitiesFromFragment(frag)
-                } else {
-                    musicCollectionAdapter.propagateCapabilitiesMatcher = position
-                }
+    private fun showRows(rows: LinearLayout, server: ServerSetting) {
+        // The first child holds the Edit and Shuffle all buttons.
+        rows.removeViews(1, rows.childCount - 1)
+        val inflater = LayoutInflater.from(rows.context)
+        LibraryTab.arranged(LibraryLayout.order, LibraryLayout.hidden, hiddenRows(server))
+            .forEach { tab ->
+                val row = inflater.inflate(R.layout.library_row, rows, false) as TextView
+                row.setText(tab.title)
+                row.setCompoundDrawablesRelativeWithIntrinsicBounds(tab.icon, 0, 0, 0)
+                row.setOnClickListener { open(tab) }
+                rows.addView(row)
             }
-        }.also(viewPager::registerOnPageChangeCallback)
-        navigation.selectedItemId = navigationItems[viewPager.currentItem]
     }
 
-    private fun updateLayoutTypeOnCurrentFragment(it: LayoutType) {
-        val curFrag = findCurrentFragment()
-
-        if (curFrag is FilterableFragment) {
-            curFrag.setLayoutType(it)
-        }
-
-        Settings.lastViewType = layoutType.value
-    }
-
-    private fun updateSortOrderOnCurrentFragment(it: SortOrder) {
-        val curFrag = findCurrentFragment()
-
-        if (curFrag is FilterableFragment) {
-            curFrag.setOrderType(it)
-        }
-    }
-
-    private fun findCurrentFragment(): Fragment? =
-        findFragmentAtPosition(childFragmentManager, viewPager.currentItem)
-
-    private fun findFragmentAtPosition(fragmentManager: FragmentManager, position: Int): Fragment? {
-        // If a fragment was recently created and never shown the fragment manager might not
-        // hold a reference to it. Fallback on the WeakMap instead.
-        return fragmentManager.findFragmentByTag("f${musicCollectionAdapter.getItemId(position)}")
-            ?: musicCollectionAdapter.fragmentMap[position]?.get()
-    }
-
-    override fun onDestroyView() {
-        pageChangeCallback?.let(viewPager::unregisterOnPageChangeCallback)
-        pageChangeCallback = null
-        viewPager.adapter = null
-        filterButtonBar = null
-        binding = null
-        super.onDestroyView()
-    }
-}
-
-private fun FilterButtonBar.configureWithCapabilitiesFromFragment(frag: Fragment?) {
-    if (frag is FilterableFragment) {
-        Timber.w("Setting kapas: ${frag.viewCapabilities}")
-        this.configureWithCapabilities(frag.viewCapabilities, frag.getOrderType())
-    } else {
-        Timber.w("Setting kapas: $EMPTY_CAPABILITIES")
-        this.configureWithCapabilities(EMPTY_CAPABILITIES)
-    }
-}
-
-@Suppress("MagicNumber")
-class MusicCollectionAdapter(fragment: Fragment, initialType: LayoutType = LayoutType.LIST) :
-    FragmentStateAdapter(fragment) {
-
-    var filterButtonBar: FilterButtonBar? = null
-    private var layoutType: LayoutType = initialType
-
-    var propagateCapabilitiesMatcher: Int? = null
-
-    // viewPager.findFragmentAtPosition(childFragmentManager, position) is sometimes delayed..
-    var fragmentMap: HashMap<Int, SoftReference<Fragment>> = hashMapOf()
-
-    private val pageIds = listOf(0L, 1L, 4L, 2L, 3L)
-
-    override fun getItemCount(): Int = pageIds.size
-
-    override fun getItemId(position: Int): Long = pageIds[position]
-
-    override fun containsItem(itemId: Long): Boolean = itemId in pageIds
-
-    override fun createFragment(position: Int): Fragment {
-        Timber.i("Creating new fragment at position: $position")
-
-        val action = when (position) {
-            0 -> NavigationGraphDirections.toArtistList()
-
-            1 -> NavigationGraphDirections.toAlbumList(
-                AlbumListType.NEWEST,
-                size = Settings.maxAlbums
+    private fun open(tab: LibraryTab) {
+        val title = getString(tab.title)
+        when (tab) {
+            LibraryTab.ALBUMS -> openAlbums(
+                title,
+                Settings.lastAlbumSortOrder.takeIf { it.isNotEmpty() } ?: SortOrder.BY_NAME.name
             )
 
-            2 -> NavigationGraphDirections.toPlaylistFragment()
+            LibraryTab.NEWEST -> openAlbums(title, SortOrder.NEWEST.name)
 
-            3 -> NavigationGraphDirections.toTrackCollection()
+            LibraryTab.RECENT -> openAlbums(title, SortOrder.RECENT.name)
 
-            else -> NavigationGraphDirections.toGenreList()
+            else -> findNavController().navigate(directionsFor(tab, title))
         }
-
-        val fragment = when (position) {
-            0 -> ArtistListFragment()
-            1 -> AlbumListFragment()
-            2 -> PlaylistsFragment()
-            3 -> TrackCollectionFragment()
-            else -> SelectGenreFragment()
-        }
-
-        // Initial state (layout type / sort order overrides) is passed through the arguments,
-        // not constructor parameters: OS-driven recreation instantiates fragments with the
-        // default constructor, and only the arguments survive that.
-        val args = action.arguments
-        applyInitialFragmentState(position, args)
-        fragment.arguments = args
-        fragmentMap[position] = SoftReference(fragment)
-
-        // See comment in onPageSelected
-        if (propagateCapabilitiesMatcher == position) {
-            Timber.w("Setting capacities while creating, $position")
-            propagateCapabilitiesMatcher = null
-            filterButtonBar!!.configureWithCapabilitiesFromFragment(fragment)
-        }
-
-        return fragment
     }
 
-    private fun applyInitialFragmentState(position: Int, args: Bundle) {
-        when (position) {
-            1 -> {
-                args.putString(AlbumListFragment.ARG_LAYOUT_TYPE, layoutType.name)
-                Settings.lastAlbumSortOrder
-                    .takeIf { it.isNotEmpty() }
-                    ?.let { args.putString(AlbumListFragment.ARG_ORDER_TYPE, it) }
-            }
+    /** Where a row goes; the album rows are handled in [open]. */
+    private fun directionsFor(tab: LibraryTab, title: String): NavDirections = when (tab) {
+        LibraryTab.ARTISTS -> NavigationGraphDirections.toArtistList(title = title)
 
-            3 -> {
-                val savedOrder = Settings.lastSongsSortOrder
-                    .takeIf { it.isNotEmpty() }
-                    ?: SortOrder.RANDOM.name
-                args.putString(TrackCollectionFragment.ARG_SORT_ORDER, savedOrder)
-            }
+        LibraryTab.STARRED -> NavigationGraphDirections.toTrackCollection(getStarred = true)
+
+        LibraryTab.RANDOM -> NavigationGraphDirections.toTrackCollection(getRandom = true)
+
+        LibraryTab.GENRES -> NavigationGraphDirections.toGenreList()
+
+        LibraryTab.FOLDERS -> NavigationGraphDirections.toMediaLibrary()
+
+        LibraryTab.BOOKMARKS -> NavigationGraphDirections.toBookmarks()
+
+        LibraryTab.VIDEOS -> NavigationGraphDirections.toTrackCollection(getVideos = true)
+
+        LibraryTab.PODCASTS -> ActionOnlyNavDirections(R.id.podcastFragment)
+
+        LibraryTab.DOWNLOADS -> ActionOnlyNavDirections(R.id.downloadsFragment)
+
+        LibraryTab.SHARES -> ActionOnlyNavDirections(R.id.sharesFragment)
+
+        LibraryTab.CHAT -> ActionOnlyNavDirections(R.id.chatFragment)
+
+        LibraryTab.ALBUMS, LibraryTab.NEWEST, LibraryTab.RECENT ->
+            error("Album rows open through openAlbums")
+    }
+
+    private fun openAlbums(title: String, order: String) {
+        val args = NavigationGraphDirections.toAlbumList(
+            AlbumListType.NEWEST,
+            title = title,
+            size = Settings.maxAlbums
+        ).arguments
+        args.putString(AlbumListFragment.ARG_ORDER_TYPE, order)
+        findNavController().navigate(R.id.albumListFragment, args)
+    }
+
+    private fun scanSdCardIfEnabled() {
+        if (!Settings.scanSdCardEnabled || !sdCardLibraryScanner.hasSdCard(requireContext())) return
+        if (SdCardLibraryScanner.hasPermission(requireContext())) {
+            rescanSdCardLibrary()
+        } else if (!Settings.sdCardPermissionAsked) {
+            Settings.sdCardPermissionAsked = true
+            requestSdCardPermission.launch(SdCardLibraryScanner.permissionsToRequest())
         }
     }
 }

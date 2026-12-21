@@ -84,6 +84,18 @@ class CommunicationError(private val activeServerProvider: ActiveServerProvider)
         }
     }
 
+    /** The standard message for a list that can only show local music (offline). */
+    fun announceOffline(context: Context?) {
+        if (context == null) return
+        Handler(Looper.getMainLooper()).post {
+            UiUtil.toast(
+                context.getString(R.string.automatic_offline_banner),
+                shortDuration = false,
+                context = context
+            )
+        }
+    }
+
     @Suppress("ReturnCount")
     fun getErrorMessage(error: Throwable): String {
         val context = UApp.applicationContext()

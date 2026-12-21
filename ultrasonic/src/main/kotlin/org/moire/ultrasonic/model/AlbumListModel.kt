@@ -13,6 +13,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.data.ActiveServerProvider
+import org.moire.ultrasonic.data.UnifiedLibraryRepository
+import org.moire.ultrasonic.data.isSdCardId
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.domain.Genre
 import org.moire.ultrasonic.service.CachedMusicService
@@ -25,7 +27,8 @@ class AlbumListModel(
     applicationContext: Context,
     activeServerProvider: ActiveServerProvider,
     musicServiceFactory: MusicServiceFactory,
-    communicationError: CommunicationError
+    communicationError: CommunicationError,
+    private val unifiedLibrary: UnifiedLibraryRepository
 ) : GenericListModel(
     applicationContext,
     activeServerProvider,
@@ -106,19 +109,46 @@ class AlbumListModel(
             )
             return
         }
-        val genres = getGenres(true)
-        if (genres.isEmpty()) return
-        genreSelectionRequest.postValue(genres.map { it.name })
+        // Server genres plus the genres of the SD-card files.
+        val genres = withContext(Dispatchers.IO) {
+            unifiedLibrary.withSdGenres(getGenres(true).map { it.name })
+        }
+        if (genres.isEmpty()) {
+            // Nothing to pick from: show the newest albums instead of a blank list.
+            getAlbums(
+                albumListType = AlbumListType.NEWEST,
+                size = size,
+                offset = offset,
+                append = append,
+                refresh = refresh or append
+            )
+            return
+        }
+        genreSelectionRequest.postValue(genres)
     }
 
     suspend fun getAlbumsOfArtist(id: String, name: String?) {
         withContext(Dispatchers.IO) {
+            if (isSdCardId(id)) {
+                list.postValue(unifiedLibrary.directory(id)?.getAlbums().orEmpty())
+                return@withContext
+            }
             val service = musicServiceFactory.getMusicService()
             // Render the Room cache first, then replace it with a fresh server response.
             // Keeping this independent of `refresh` also makes manual refreshes responsive.
-            list.postValue(service.getAlbumsOfArtist(id, name, false))
+            list.postValue(
+                unifiedLibrary.withSdAlbumsOfArtist(
+                    name,
+                    service.getAlbumsOfArtist(id, name, false)
+                )
+            )
             if (!activeServerProvider.isOffline()) {
-                list.postValue(service.getAlbumsOfArtist(id, name, true))
+                list.postValue(
+                    unifiedLibrary.withSdAlbumsOfArtist(
+                        name,
+                        service.getAlbumsOfArtist(id, name, true)
+                    )
+                )
             }
         }
     }
@@ -153,22 +183,19 @@ class AlbumListModel(
                 list.postValue(listOf())
             }
 
-            val musicDirectory = getAlbumList(
-                service,
-                albumListType,
-                size,
-                effectiveOffset,
-                genre,
-                musicFolderId
-            )
+            // Server unreachable: the local albums still show (serverOrNull).
+            val musicDirectory = serverOrNull {
+                getAlbumList(service, albumListType, size, effectiveOffset, genre, musicFolderId)
+            }.orEmpty()
 
             currentListIsSortable = isCollectionSortable(albumListType)
-            postAlbumList(musicDirectory, append)
+            postAlbumList(withSdAlbums(albumListType, genre, append, size, musicDirectory), append)
 
             // CachedMusicService returns Room data for the initial request. Revalidate it without
             // clearing the visible list, so a slow server only replaces already-visible content.
             if (!activeServerProvider.isOffline() && !append) {
-                list.postValue(
+                // A failed revalidation keeps what is already shown.
+                serverOrNull {
                     refreshAlbumList(
                         service,
                         albumListType,
@@ -177,7 +204,7 @@ class AlbumListModel(
                         genre,
                         musicFolderId
                     )
-                )
+                }?.let { list.postValue(withSdAlbums(albumListType, genre, append, size, it)) }
             }
 
             loadedUntil = effectiveOffset
@@ -197,6 +224,16 @@ class AlbumListModel(
     } else {
         service.getAlbumList(albumListType, size, offset, musicFolderId)
     }
+
+    // The SD-card albums join every list type on its first page, so a local-only library never
+    // shows an empty list; what each type shows is decided in UnifiedLibraryRepository.
+    private fun withSdAlbums(
+        type: AlbumListType,
+        genre: String?,
+        append: Boolean,
+        size: Int,
+        server: List<Album>
+    ): List<Album> = if (append) server else unifiedLibrary.withSdAlbums(server, type, genre, size)
 
     private fun postAlbumList(musicDirectory: List<Album>, append: Boolean) {
         val currentAlbums = list.value
@@ -289,4 +326,21 @@ private fun SortOrder.mapToAlbumListType(): AlbumListType = when (this) {
     SortOrder.BY_GENRE -> AlbumListType.BY_GENRE
     SortOrder.STARRED -> AlbumListType.STARRED
     SortOrder.BY_YEAR -> AlbumListType.BY_YEAR
+}
+
+/**
+ * Rules for the genre picker of the Albums list, kept free of Android so they can be tested.
+ */
+object GenrePicker {
+    /**
+     * The picker may only open while "By genre" is the active sort.
+     * A request that arrives later (the model outlives the view, so the last request is
+     * delivered again whenever the view is rebuilt) must not reopen it.
+     */
+    fun shouldShow(order: SortOrder?, genres: List<String>): Boolean =
+        order == SortOrder.BY_GENRE && genres.isNotEmpty()
+
+    /** The sort to fall back to when the picker is dismissed without a choice. */
+    fun fallbackOrder(supported: List<SortOrder>): SortOrder? =
+        supported.firstOrNull { it != SortOrder.BY_GENRE }
 }

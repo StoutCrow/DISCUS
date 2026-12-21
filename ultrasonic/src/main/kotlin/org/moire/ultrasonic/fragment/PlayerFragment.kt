@@ -7,11 +7,14 @@
 
 package org.moire.ultrasonic.fragment
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
+import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Color.argb
 import android.graphics.Point
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Build
 import android.os.Bundle
@@ -35,6 +38,7 @@ import android.widget.Toast
 import android.widget.ViewFlipper
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.core.view.ViewCompat
@@ -57,7 +61,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.R as RM
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.progressindicator.CircularProgressIndicator
+import com.google.android.material.snackbar.Snackbar
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Collections
@@ -72,6 +78,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
@@ -81,9 +88,9 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.adapters.BaseAdapter
 import org.moire.ultrasonic.adapters.PopupMenuFactory
 import org.moire.ultrasonic.adapters.TrackViewBinder
+import org.moire.ultrasonic.adapters.aboveBottomBar
 import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.app.UApp
-import org.moire.ultrasonic.audiofx.EqualizerController
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.RatingUpdate
 import org.moire.ultrasonic.databinding.CurrentPlayingBinding
@@ -98,6 +105,8 @@ import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlaybackBackend
 import org.moire.ultrasonic.service.PlaybackProgress
 import org.moire.ultrasonic.service.PlaybackRepository
+import org.moire.ultrasonic.service.RadioStarter
+import org.moire.ultrasonic.service.SleepTimer
 import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.subsonic.NetworkAndStorageChecker
@@ -105,13 +114,19 @@ import org.moire.ultrasonic.subsonic.ShareHandler
 import org.moire.ultrasonic.util.CommunicationError
 import org.moire.ultrasonic.util.ConfirmationDialog
 import org.moire.ultrasonic.util.CoroutinePatterns
+import org.moire.ultrasonic.util.CoverColor
+import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.util.FormatUtil
 import org.moire.ultrasonic.util.Settings
+import org.moire.ultrasonic.util.ThemeSettings
+import org.moire.ultrasonic.util.UiMode
+import org.moire.ultrasonic.util.UiModes
 import org.moire.ultrasonic.util.UiUtil
 import org.moire.ultrasonic.util.UiUtil.themeColor
 import org.moire.ultrasonic.util.UiUtil.toast
 import org.moire.ultrasonic.util.toTrack
 import org.moire.ultrasonic.view.AutoRepeatButton
+import org.moire.ultrasonic.view.CoverSwipe
 import timber.log.Timber
 
 /**
@@ -128,7 +143,6 @@ class PlayerFragment :
     private var swipeDistance = 0
     private var swipeVelocity = 0
     private var jukeboxAvailable = false
-    private var isEqualizerAvailable = false
 
     // Detectors & Callbacks
     private lateinit var gestureScanner: GestureDetector
@@ -143,9 +157,11 @@ class PlayerFragment :
     private val imageLoaderProvider: ImageLoaderProvider by inject()
     private val playback: PlaybackRepository by inject()
     private val downloadManager: DownloadManager by inject()
+    private val radioStarter: RadioStarter by inject()
     private val popupMenuFactory: PopupMenuFactory by inject()
     private val communicationError: CommunicationError by inject()
     private var currentSong: Track? = null
+    private var coverSwipe: CoverSwipe? = null
     private lateinit var viewManager: LinearLayoutManager
     private var progressJob: Job? = null
     private var ioScope = CoroutinePatterns.loggingScope(Dispatchers.IO)
@@ -192,6 +208,12 @@ class PlayerFragment :
     private lateinit var hollowHeartDrawable: Drawable
     private lateinit var fullHeartDrawable: Drawable
 
+    private var appliedMode: UiMode? = null
+    private var tintJob: Job? = null
+    private var tintAnimator: ValueAnimator? = null
+    private var appliedAccent: Int? = null
+    private var defaultIconTint: ColorStateList? = null
+    private var bleed: GradientDrawable? = null
     private var _binding: CurrentPlayingBinding? = null
 
     // This property is only valid between onCreateView and
@@ -259,7 +281,7 @@ class PlayerFragment :
         super.onSaveInstanceState(outState)
     }
 
-    @Suppress("LongMethod")
+    @Suppress("LongMethod", "CyclomaticComplexMethod")
     @SuppressLint("ClickableViewAccessibility")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         setTitle(this, R.string.common_appname)
@@ -342,9 +364,26 @@ class PlayerFragment :
         fiveStar5ImageView.setOnClickListener { setSongRating(5) }
         heartRatingImageView.setOnClickListener { setSongHeartRating() }
 
-        albumArtImageView.setOnTouchListener { _, me ->
-            gestureScanner.onTouchEvent(me)
-        }
+        coverSwipe = CoverSwipe(
+            albumArtImageView,
+            neighbour = ::coverNeighbour,
+            load = { target, track ->
+                imageLoaderProvider.executeOn { it.loadImage(target, track, true, 0) }
+            },
+            onCommit = { direction ->
+                networkAndStorageChecker.warnIfNetworkOrStorageUnavailable()
+                if (direction >
+                    0
+                ) {
+                    playerViewModel.seekToNext()
+                } else {
+                    // Not seekToPrevious(): that restarts the song after a few seconds.
+                    playerViewModel.seekToPreviousItem()
+                }
+            },
+            forward = gestureScanner::onTouchEvent
+        )
+        albumArtImageView.setOnTouchListener { v, me -> coverSwipe?.onTouch(v, me) ?: false }
 
         albumArtImageView.setOnClickListener {
             toggleFullScreenAlbumArt()
@@ -418,17 +457,7 @@ class PlayerFragment :
 
         initPlaylistDisplay()
 
-        EqualizerController.get().observe(
-            requireActivity()
-        ) { equalizerController ->
-            isEqualizerAvailable = if (equalizerController != null) {
-                Timber.d("EqualizerController Observer.onChanged received controller")
-                true
-            } else {
-                Timber.d("EqualizerController Observer.onChanged has no controller")
-                false
-            }
-        }
+        initQueueActions(view)
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -440,6 +469,19 @@ class PlayerFragment :
                     updateShuffleButtonState(it.shuffleModeEnabled)
                     updateRepeatButtonState(it.repeatMode)
                     updateMediaButtonActivationState()
+                }
+            }
+        }
+
+        observeUiMode()
+
+        val sleepLabel = view.findViewById<TextView>(R.id.current_sleep_timer)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                SleepTimer.shared.state.collect { state ->
+                    val text = SleepTimerDialog.label(requireContext(), state)
+                    sleepLabel?.text = text
+                    sleepLabel?.visibility = if (text == null) View.GONE else View.VISIBLE
                 }
             }
         }
@@ -531,11 +573,11 @@ class PlayerFragment :
                 } catch (error: Exception) {
                     Timber.w(error, "Unable to refresh playback progress")
                 }
-                delay(500L)
+                delay(UiModes.profile.progressIntervalMs)
             }
         }
 
-        if (playerViewModel.keepScreenOn) {
+        if (Settings.keepScreenOn) {
             requireActivity().window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } else {
             requireActivity().window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -555,12 +597,18 @@ class PlayerFragment :
 
     override fun onPause() {
         super.onPause()
+        tintAnimator?.cancel()
         progressJob?.cancel()
         progressJob = null
     }
 
     override fun onDestroyView() {
+        coverSwipe?.cancel()
+        coverSwipe = null
         cancel("CoroutineScope cancelled because the view was destroyed")
+        // The cover glow is painted on the activity's view: take it off with the player.
+        activity?.findViewById<View>(R.id.navigation_content)?.background = null
+        bleed = null
         _binding = null
         super.onDestroyView()
     }
@@ -585,36 +633,11 @@ class PlayerFragment :
             menuItemSelected(menuItem.itemId, currentSong)
     }
 
-    @Suppress("ComplexMethod", "LongMethod", "NestedBlockDepth")
     fun setupOptionsMenu(menu: Menu) {
-        // Seems there is nothing like ViewBinding for Menus
-        val screenOption = menu.findItem(R.id.menu_item_screen_on_off)
         val goToAlbum = menu.findItem(R.id.menu_show_album)
         val goToArtist = menu.findItem(R.id.menu_show_artist)
         val jukeboxOption = menu.findItem(R.id.menu_item_jukebox)
-        val equalizerMenuItem = menu.findItem(R.id.menu_item_equalizer)
-        val shareMenuItem = menu.findItem(R.id.menu_item_share)
-        val shareSongMenuItem = menu.findItem(R.id.menu_item_share_song)
         val addToPlaylistMenuItem = menu.findItem(R.id.menu_item_add_to_playlist)
-        val bookmarkMenuItem = menu.findItem(R.id.menu_item_bookmark_set)
-        val bookmarkRemoveMenuItem = menu.findItem(R.id.menu_item_bookmark_delete)
-
-        if (activeServerProvider.isOffline()) {
-            if (shareMenuItem != null) {
-                shareMenuItem.isVisible = false
-            }
-            if (bookmarkMenuItem != null) {
-                bookmarkMenuItem.isVisible = false
-            }
-            if (bookmarkRemoveMenuItem != null) {
-                bookmarkRemoveMenuItem.isVisible = false
-            }
-            addToPlaylistMenuItem?.isVisible = false
-        }
-        if (equalizerMenuItem != null) {
-            equalizerMenuItem.isEnabled = isEqualizerAvailable
-            equalizerMenuItem.isVisible = isEqualizerAvailable
-        }
 
         val track = playerViewModel.uiState.value.currentMediaItem?.toTrack()
 
@@ -622,23 +645,10 @@ class PlayerFragment :
             currentSong = track
         }
 
-        if (currentSong != null) {
-            shareSongMenuItem.isVisible = true
-            addToPlaylistMenuItem?.isVisible = !activeServerProvider.isOffline()
-            goToAlbum.isVisible = true
-            goToArtist.isVisible = true
-        } else {
-            shareSongMenuItem.isVisible = false
-            addToPlaylistMenuItem?.isVisible = false
-            goToAlbum.isVisible = false
-            goToArtist.isVisible = false
-        }
-
-        if (playerViewModel.keepScreenOn) {
-            screenOption?.setTitle(R.string.download_menu_screen_off)
-        } else {
-            screenOption?.setTitle(R.string.download_menu_screen_on)
-        }
+        val hasSong = currentSong != null
+        addToPlaylistMenuItem?.isVisible = hasSong && !activeServerProvider.isOffline()
+        goToAlbum.isVisible = hasSong
+        goToArtist.isVisible = hasSong
 
         if (jukeboxOption != null) {
             jukeboxOption.isEnabled = jukeboxAvailable
@@ -667,8 +677,7 @@ class PlayerFragment :
         popup.menu.findItem(R.id.menu_show_artist)?.isVisible =
             activeServerProvider.shouldUseId3Tags()
 
-        // Only show the lyrics when the user is online
-        popup.menu.findItem(R.id.menu_lyrics)?.isVisible = !activeServerProvider.isOffline()
+        // Lyrics also come from .lrc files and tags, so they are available offline.
         popup.show()
         return popup
     }
@@ -718,31 +727,30 @@ class PlayerFragment :
             }
 
             R.id.menu_lyrics -> {
-                if (track?.artist == null || track.title == null) return false
-                val action = PlayerFragmentDirections.playerToLyrics(track.artist!!, track.title!!)
+                // Portrait shows lyrics in place of the cover; landscape has no room for that.
+                if (toggleLyricsInPlace()) return true
+                // The lyrics view follows the playing song; the arguments are only a label.
+                val action = PlayerFragmentDirections.playerToLyrics(
+                    track?.artist.orEmpty(),
+                    track?.title.orEmpty()
+                )
                 Navigation.findNavController(requireView()).navigate(action)
                 return true
             }
 
-            R.id.menu_item_screen_on_off -> {
-                val window = requireActivity().window
-                if (playerViewModel.keepScreenOn) {
-                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                    playerViewModel.keepScreenOn = false
-                } else {
-                    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                    playerViewModel.keepScreenOn = true
-                }
+            R.id.menu_item_sleep_timer -> {
+                SleepTimerDialog.show(requireContext())
+                return true
+            }
+
+            R.id.menu_item_start_radio -> {
+                val seed = track ?: return false
+                radioStarter.startFor(this, seed)
                 return true
             }
 
             R.id.menu_shuffle -> {
                 toggleShuffle()
-                return true
-            }
-
-            R.id.menu_item_equalizer -> {
-                Navigation.findNavController(requireView()).navigate(R.id.playerToEqualizer)
                 return true
             }
 
@@ -768,84 +776,6 @@ class PlayerFragment :
                 return true
             }
 
-            R.id.menu_item_clear_playlist -> {
-                playerViewModel.clearQueueAndShuffle()
-                onPlaylistChanged()
-                return true
-            }
-
-            R.id.menu_item_save_playlist -> {
-                if (playerViewModel.uiState.value.queueInPlayOrder.isNotEmpty()) {
-                    showSavePlaylistDialog()
-                }
-                return true
-            }
-
-            R.id.menu_item_bookmark_set -> {
-                if (track == null) return true
-
-                val songId = track.id
-                viewLifecycleOwner.lifecycleScope.launch {
-                    val playerPosition = playerViewModel.readProgress().currentPositionMs
-                        .coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
-                    track.bookmarkPosition = playerPosition
-                    val bookmarkTime = FormatUtil.formatTotalDuration(playerPosition.toLong(), true)
-                    withContext(Dispatchers.IO) {
-                        runCatching {
-                            musicServiceFactory
-                                .getMusicService()
-                                .createBookmark(songId, playerPosition)
-                        }
-                            .onFailure { Timber.e(it) }
-                    }
-                    toast(
-                        resources.getString(
-                            R.string.download_bookmark_set_at_position,
-                            bookmarkTime
-                        )
-                    )
-                }
-                return true
-            }
-
-            R.id.menu_item_bookmark_delete -> {
-                if (track == null) return true
-
-                val bookmarkSongId = track.id
-                track.bookmarkPosition = 0
-                Thread {
-                    val musicService = musicServiceFactory.getMusicService()
-                    try {
-                        musicService.deleteBookmark(bookmarkSongId)
-                    } catch (all: Exception) {
-                        Timber.e(all)
-                    }
-                }.start()
-                toast(R.string.download_bookmark_removed)
-                return true
-            }
-
-            R.id.menu_item_share -> {
-                val tracks = playerViewModel.uiState.value.queueInPlayOrder.map {
-                    it.mediaItem.toTrack()
-                }
-                shareHandler.createShare(
-                    this,
-                    tracks = tracks
-                )
-                return true
-            }
-
-            R.id.menu_item_share_song -> {
-                if (track == null) return true
-
-                shareHandler.createShare(
-                    this,
-                    listOf(track)
-                )
-                return true
-            }
-
             R.id.menu_item_add_to_playlist -> {
                 if (track == null) return true
                 showAddToPlaylistDialog(track)
@@ -853,6 +783,28 @@ class PlayerFragment :
             }
 
             else -> return false
+        }
+    }
+
+    /** Save / share / clear live at the top of the queue, which is the only place they apply. */
+    private fun initQueueActions(view: View) {
+        view.findViewById<View>(R.id.queue_save).setOnClickListener {
+            if (playerViewModel.uiState.value.queueInPlayOrder.isNotEmpty()) {
+                showSavePlaylistDialog()
+            }
+        }
+        view.findViewById<View>(R.id.queue_share).apply {
+            visibility = if (activeServerProvider.isOffline()) View.GONE else View.VISIBLE
+            setOnClickListener {
+                val tracks = playerViewModel.uiState.value.queueInPlayOrder.map {
+                    it.mediaItem.toTrack()
+                }
+                shareHandler.createShare(this@PlayerFragment, tracks = tracks)
+            }
+        }
+        view.findViewById<View>(R.id.queue_clear).setOnClickListener {
+            playerViewModel.clearQueueAndShuffle()
+            onPlaylistChanged()
         }
     }
 
@@ -995,10 +947,15 @@ class PlayerFragment :
                     item?.mediaMetadata?.title
                 )
 
-                toast(songRemoved)
-
                 // Remove the item from the playlist
                 playerViewModel.removeAt(viewPos)
+
+                Snackbar.make(requireView(), songRemoved, Snackbar.LENGTH_LONG)
+                    .aboveBottomBar(requireActivity())
+                    .setAction(R.string.swipe_undo) {
+                        if (item != null) playerViewModel.insertAt(viewPos, item)
+                    }
+                    .show()
             }
 
             override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
@@ -1159,9 +1116,7 @@ class PlayerFragment :
 
             downloadTrackTextView.text = trackFormat
             downloadTotalDurationTextView.text = duration
-            imageLoaderProvider.executeOn {
-                it.loadImage(albumArtImageView, currentSong, true, 0)
-            }
+            reloadCover()
 
             updateSongRatingDisplay()
         } else {
@@ -1173,14 +1128,163 @@ class PlayerFragment :
             bitrateFormatTextView.text = null
             downloadTrackTextView.text = null
             downloadTotalDurationTextView.text = null
-            imageLoaderProvider.executeOn {
-                it.loadImage(albumArtImageView, null, true, 0)
-            }
+            reloadCover()
         }
 
         updateSongRatingDisplay()
 
         updateMediaButtonActivationState()
+    }
+
+    // Simple/Complex: the mode flow is the only thing this screen reads. It is collected only
+    // while the screen is started, so nothing animates in the background.
+    private fun observeUiMode() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                UiModes.mode.collect { mode ->
+                    if (mode == appliedMode) return@collect
+                    appliedMode = mode
+                    reloadCover()
+                }
+            }
+        }
+    }
+
+    /**
+     * Shows or hides the lyrics over the cover's box. Returns false when this layout has no
+     * room for them (landscape), so the caller opens the lyrics screen instead.
+     */
+    private fun toggleLyricsInPlace(): Boolean {
+        val box = view?.findViewById<View>(R.id.player_lyrics) ?: return false
+        val existing = childFragmentManager.findFragmentById(R.id.player_lyrics)
+        if (existing != null) {
+            childFragmentManager.beginTransaction().remove(existing).commit()
+            box.visibility = View.GONE
+            albumArtImageView.visibility = View.VISIBLE
+        } else {
+            childFragmentManager.beginTransaction()
+                .replace(R.id.player_lyrics, LyricsFragment())
+                .commit()
+            // Exactly the cover's box: a long lyrics list must not push the rating row away.
+            box.layoutParams = box.layoutParams.apply { height = albumArtImageView.height }
+            box.visibility = View.VISIBLE
+            albumArtImageView.visibility = View.INVISIBLE
+        }
+        return true
+    }
+
+    /** The track one step away in play order, or null (single item; no wrap unless repeat-all). */
+    private fun coverNeighbour(direction: Int): Track? {
+        val state = playerViewModel.uiState.value
+        val queue = state.queueInPlayOrder
+        if (queue.size < 2 || state.currentPlayOrderIndex < 0) return null
+        var target = state.currentPlayOrderIndex + direction
+        if (target !in queue.indices) {
+            if (state.repeatMode != Player.REPEAT_MODE_ALL) return null
+            target = (target + queue.size) % queue.size
+        }
+        return queue[target].mediaItem.toTrack()
+    }
+
+    /** Loads the cover for the current song, and (Complex mode) tints the screen from it. */
+    private fun reloadCover() {
+        val song = currentSong
+        imageLoaderProvider.executeOn {
+            it.loadImage(albumArtImageView, song, true, 0)
+        }
+        coverSwipe?.preload()
+        tintJob?.cancel()
+        tintJob = null
+        val coverTint = UiModes.profile.coverColors || ThemeSettings.accentFollowsCover
+        if (song == null || !coverTint) {
+            setScreenTint(null)
+            return
+        }
+        tintJob = viewLifecycleOwner.lifecycleScope.launch {
+            val color = runCatching {
+                val image = imageLoaderProvider.getImageLoader().getImage(
+                    song.coverArt,
+                    FileUtil.getAlbumArtKey(song, true),
+                    true,
+                    0
+                )
+                CoverColor.dominant(image.await())
+            }.onFailure {
+                if (it is CancellationException) throw it
+                Timber.w(it, "Could not read the cover colour")
+            }.getOrNull()
+            setScreenTint(color)
+        }
+    }
+
+    /**
+     * Complex mode: the cover colour goes on the play/pause button and the progress bar only
+     * (DESIGN-SPEC); every other control stays neutral. Null puts the theme colours back.
+     */
+    private fun setScreenTint(cover: Int?) {
+        val root = _binding?.root ?: return
+        tintAnimator?.cancel()
+        val target = cover?.let {
+            CoverColor.accent(
+                MaterialColors.getColor(root, RM.attr.colorSurface),
+                MaterialColors.getColor(root, RM.attr.colorOnSurface),
+                it
+            )
+        }
+        if (target == null) {
+            appliedAccent = null
+            applyAccent(null)
+            return
+        }
+        val from = appliedAccent ?: target
+        appliedAccent = target
+        if (UiModes.profile.animations && from != target) {
+            tintAnimator = ValueAnimator.ofArgb(from, target).apply {
+                duration = TINT_FADE_MS
+                addUpdateListener { applyAccent(it.animatedValue as Int) }
+                start()
+            }
+        } else {
+            applyAccent(target)
+        }
+    }
+
+    /** The cover's accent while it tints this screen, else null; the lyrics sweep uses it. */
+    val coverAccent: Int? get() = appliedAccent
+
+    private fun applyAccent(colour: Int?) {
+        val tint = colour?.let(ColorStateList::valueOf)
+        listOf(playButton, pauseButton).forEach { button ->
+            if (button !is MaterialButton) return@forEach
+            if (defaultIconTint == null) defaultIconTint = button.iconTint
+            button.iconTint = tint ?: defaultIconTint
+        }
+        progressBar.progressTintList = tint
+        progressBar.thumbTintList = tint
+        applyBleed(colour)
+    }
+
+    /**
+     * The cover's colour glows from the top of the screen (behind the toolbar and status bar)
+     * and fades into the background by the controls, as in Amperfy. Null takes it away.
+     */
+    private fun applyBleed(colour: Int?) {
+        val content = activity?.findViewById<View>(R.id.navigation_content) ?: return
+        if (colour == null) {
+            content.background = null
+            bleed = null
+            return
+        }
+        val base = MaterialColors.getColor(content, android.R.attr.colorBackground)
+        val top = ColorUtils.blendARGB(base, colour, BLEED_STRENGTH)
+        val drawable = bleed ?: GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(top, base, base)
+        ).also {
+            bleed = it
+            content.background = it
+        }
+        drawable.colors = intArrayOf(top, base, base)
     }
 
     private fun updateMediaButtonActivationState() {
@@ -1286,26 +1390,11 @@ class PlayerFragment :
         velocityX: Float,
         velocityY: Float
     ): Boolean {
-        val e1X = e1?.x ?: 0F
-        val e2X = e2.x
         val e1Y = e1?.y ?: 0F
         val e2Y = e2.y
-        val absX = abs(velocityX)
         val absY = abs(velocityY)
 
-        // Right to Left swipe
-        if (e1X - e2X > swipeDistance && absX > swipeVelocity) {
-            networkAndStorageChecker.warnIfNetworkOrStorageUnavailable()
-            playerViewModel.seekToNext()
-            return true
-        }
-
-        // Left to Right swipe
-        if (e2X - e1X > swipeDistance && absX > swipeVelocity) {
-            networkAndStorageChecker.warnIfNetworkOrStorageUnavailable()
-            playerViewModel.seekToPrevious()
-            return true
-        }
+        // Left/right swipes are handled by CoverSwipe, which previews the neighbouring cover.
 
         // Top to Bottom swipe
         if (e2Y - e1Y > swipeDistance && absY > swipeVelocity) {
@@ -1373,7 +1462,8 @@ class PlayerFragment :
         UltrasonicBus.publishRatingSubmitted(
             RatingUpdate(
                 currentSong!!.id,
-                StarRating(5, rating.toFloat())
+                StarRating(5, rating.toFloat()),
+                track = currentSong
             )
         )
     }
@@ -1386,7 +1476,8 @@ class PlayerFragment :
         UltrasonicBus.publishRatingSubmitted(
             RatingUpdate(
                 currentSong!!.id,
-                HeartRating(currentSong?.starred ?: false)
+                HeartRating(currentSong?.starred ?: false),
+                track = currentSong
             )
         )
     }
@@ -1485,6 +1576,10 @@ class PlayerFragment :
     }
 
     companion object {
+        private const val TINT_FADE_MS = 300L
+
+        // How much of the cover colour shows at the top of the player (0 = none).
+        private const val BLEED_STRENGTH = 0.3f
         private const val PERCENTAGE_OF_SCREEN_FOR_SWIPE = 5
         private const val ALPHA_FULL = 1f
         private const val ALPHA_HALF = 0.5f

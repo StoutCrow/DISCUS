@@ -42,19 +42,34 @@
         a:src="@drawable/ic_contact_picture"
         app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.MediumComponent" />
 
-    <TextView
-        a:id="@+id/row_artist_name"
+    <!-- Name, then the album count in a muted colour. -->
+    <LinearLayout
         a:layout_width="fill_parent"
         a:layout_height="wrap_content"
         a:layout_marginEnd="12dp"
         a:layout_toEndOf="@+id/cover_art"
-        a:drawablePadding="6dip"
-        a:ellipsize="end"
         a:gravity="center_vertical"
         a:minHeight="56dip"
+        a:orientation="vertical"
         a:paddingStart="3dip"
-        a:singleLine="true"
-        a:paddingEnd="3dip"
-        a:textAppearance="?android:attr/textAppearanceMedium" />
+        a:paddingEnd="3dip">
+
+        <TextView
+            a:id="@+id/row_artist_name"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:singleLine="true"
+            a:textAppearance="?android:attr/textAppearanceMedium" />
+
+        <TextView
+            a:id="@+id/row_artist_albums"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:singleLine="true"
+            a:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            a:textColor="?attr/colorOnSurfaceVariant"
+            a:visibility="gone" />
+    </LinearLayout>
 
 </RelativeLayout>

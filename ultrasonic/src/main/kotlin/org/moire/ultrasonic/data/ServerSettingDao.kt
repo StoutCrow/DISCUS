@@ -74,4 +74,8 @@ interface ServerSettingDao {
      */
     @Query("SELECT MAX([index]) FROM serverSetting")
     suspend fun getMaxIndex(): Int?
+
+    /** Every server id, for background sync (no LiveData, so it runs on a worker thread). */
+    @Query("SELECT [id] FROM serverSetting")
+    suspend fun getAllServerIds(): List<Int>
 }

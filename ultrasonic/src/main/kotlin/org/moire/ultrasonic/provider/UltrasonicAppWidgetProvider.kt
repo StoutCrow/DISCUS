@@ -13,23 +13,27 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.os.Bundle
-import android.os.Environment
 import android.view.KeyEvent
 import android.view.View.GONE
 import android.view.View.VISIBLE
 import android.widget.RemoteViews
+import androidx.core.graphics.ColorUtils
+import java.util.concurrent.Executors
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.activity.NavigationActivity
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.receiver.UltrasonicIntentReceiver
 import org.moire.ultrasonic.util.Constants
+import org.moire.ultrasonic.util.CoverColor
+import org.moire.ultrasonic.util.ThemeSettings
+import org.moire.ultrasonic.util.UiModes
 import timber.log.Timber
 
 /**
- * Widget Provider for the Ultrasonic Widget
+ * Widget Provider for the now-playing widget: one resizable layout (a row, or a taller card).
  */
-@Suppress("MagicNumber")
 open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(
@@ -50,19 +54,37 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
+        private const val CARD_MIN_HEIGHT_DP = 110
+        private const val COMPACT_MAX_WIDTH_DP = 240
+        private const val TINT_AMOUNT = 0.12f
+        private const val LUMINANCE_SPLIT = 0.5
+        private const val COVER_SAMPLE = 4
+        private const val REQUEST_OPEN = 10
+        private const val REQUEST_PLAY = 11
+        private const val REQUEST_NEXT = 12
+        private const val REQUEST_PREVIOUS = 13
 
+        @Volatile
         private var isPlaying: Boolean = false
+
+        @Volatile
         private var track: Track? = null
+
+        @Volatile
+        private var coverColor: Int? = null
+
+        private val worker by lazy { Executors.newSingleThreadExecutor() }
 
         /**
          * Pushes the current track details to the widgets
          */
         fun notifyTrackChange(context: Context, currentSong: Track?) {
-            this.track = currentSong
-            if (hasInstances(context)) {
-                // The widget won't update correctly if only the track or the state is updated
-                updateTrackAndState(context, null)
-            }
+            track = currentSong
+            coverColor = null
+            if (!hasInstances(context)) return
+            // The widget won't update correctly if only the track or the state is updated
+            updateTrackAndState(context, null)
+            if (currentSong != null && coverTintEnabled()) loadCoverColor(context, currentSong)
         }
 
         /**
@@ -76,182 +98,181 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        /**
-         * Send the track and the player state to the widgets
-         */
-        private fun updateTrackAndState(context: Context, appWidgetIds: IntArray? = null) {
-            pushUpdate(context, appWidgetIds) {
-                updateTrack(context, it, track)
-                updatePlayerState(it, isPlaying)
-            }
-        }
+        private fun coverTintEnabled() =
+            UiModes.profile.coverColors || ThemeSettings.accentFollowsCover
 
-        /**
-         * Iterates through the instances of the widget, and pushes the update to them
-         */
-        private fun pushUpdate(
-            context: Context,
-            appWidgetIds: IntArray? = null,
-            update: (RemoteViews) -> Unit
-        ) {
-            val manager = AppWidgetManager.getInstance(context)
-            if (manager != null) {
-                val widgetIds =
-                    appWidgetIds ?: manager.getAppWidgetIds(
-                        ComponentName(
-                            context,
-                            UltrasonicAppWidgetProvider::class.java
-                        )
-                    )
-
-                widgetIds.forEach {
-                    val widgetOptions = manager.getAppWidgetOptions(it)
-                    val minHeight =
-                        widgetOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
-                    val minWidth =
-                        widgetOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
-                    val layoutId = getLayout(minHeight, minWidth)
-                    val views = RemoteViews(context.packageName, layoutId)
-                    update(views)
-                    manager.updateAppWidget(it, views)
+        /** Reads the cover off the main thread, then repaints the widgets with its colour. */
+        private fun loadCoverColor(context: Context, song: Track) {
+            worker.execute {
+                try {
+                    val uri = AlbumArtContentProvider.mapArtworkToContentProviderUri(song)
+                        ?: return@execute
+                    val options = BitmapFactory.Options().apply { inSampleSize = COVER_SAMPLE }
+                    val bitmap = context.contentResolver.openInputStream(uri)?.use {
+                        BitmapFactory.decodeStream(it, null, options)
+                    } ?: return@execute
+                    val colour = CoverColor.dominant(bitmap)
+                    bitmap.recycle()
+                    if (track === song) {
+                        coverColor = colour
+                        updateTrackAndState(context, null)
+                    }
+                } catch (all: Exception) {
+                    Timber.w(all, "Widget: could not read cover colour")
                 }
             }
         }
 
         /**
-         * Computes the layout to be displayed for the widget height
+         * Send the track and the player state to the widgets
          */
-        private fun getLayout(height: Int, width: Int): Int {
-            val portrait = (width / height.toFloat()) < 1.8F
-            if (portrait) return R.layout.appwidget_portrait
-            if (height > 100) return R.layout.appwidget_landscape
-            return R.layout.appwidget_landscape_small
+        private fun updateTrackAndState(context: Context, appWidgetIds: IntArray? = null) {
+            val manager = AppWidgetManager.getInstance(context) ?: return
+            val widgetIds = appWidgetIds ?: manager.getAppWidgetIds(
+                ComponentName(context, UltrasonicAppWidgetProvider::class.java)
+            )
+            widgetIds.forEach {
+                val options = manager.getAppWidgetOptions(it)
+                val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+                val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+                val layoutId =
+                    if (minHeight >= CARD_MIN_HEIGHT_DP) {
+                        R.layout.appwidget_card
+                    } else {
+                        R.layout.appwidget_row
+                    }
+                val views = RemoteViews(context.packageName, layoutId)
+                updateTrack(context, views, track)
+                updatePlayerState(views, isPlaying)
+                updateColours(context, views)
+                val showSkip = minWidth >= COMPACT_MAX_WIDTH_DP
+                val skipVisibility = if (showSkip) VISIBLE else GONE
+                views.setViewVisibility(R.id.control_previous, skipVisibility)
+                views.setViewVisibility(R.id.control_next, skipVisibility)
+                manager.updateAppWidget(it, views)
+            }
         }
 
         /**
          * Check against [AppWidgetManager] if there are any instances of this widget.
          */
         private fun hasInstances(context: Context): Boolean {
-            val manager = AppWidgetManager.getInstance(context)
-            if (manager != null) {
-                val appWidgetIds = manager.getAppWidgetIds(
-                    ComponentName(
-                        context,
-                        UltrasonicAppWidgetProvider::class.java
-                    )
-                )
-                return appWidgetIds.isNotEmpty()
+            val manager = AppWidgetManager.getInstance(context) ?: return false
+            return manager.getAppWidgetIds(
+                ComponentName(context, UltrasonicAppWidgetProvider::class.java)
+            ).isNotEmpty()
+        }
+
+        /** System colours, lightly tinted by the cover when cover colours are on. */
+        private fun updateColours(context: Context, views: RemoteViews) {
+            var background = context.getColor(R.color.widget_bg)
+            var accent = context.getColor(R.color.widget_accent)
+            var onAccent = context.getColor(R.color.widget_on_accent)
+            val cover = coverColor
+            if (cover != null && coverTintEnabled()) {
+                background = ColorUtils.blendARGB(background, cover, TINT_AMOUNT)
+                accent = CoverColor.accent(background, context.getColor(R.color.widget_text), cover)
+                onAccent = if (ColorUtils.calculateLuminance(accent) > LUMINANCE_SPLIT) {
+                    android.graphics.Color.BLACK
+                } else {
+                    android.graphics.Color.WHITE
+                }
             }
-            return false
+            views.setInt(R.id.widget_bg, "setColorFilter", background)
+            views.setInt(R.id.control_play_bg, "setColorFilter", accent)
+            views.setInt(R.id.control_play, "setColorFilter", onAccent)
+            val text = context.getColor(R.color.widget_text)
+            views.setInt(R.id.control_previous, "setColorFilter", text)
+            views.setInt(R.id.control_next, "setColorFilter", text)
         }
 
         /**
          * Update Player state in widgets
          */
         private fun updatePlayerState(views: RemoteViews, isPlaying: Boolean) {
-            if (isPlaying) {
-                views.setImageViewResource(R.id.control_play, R.drawable.media_pause)
-            } else {
-                views.setImageViewResource(R.id.control_play, R.drawable.media_start)
-            }
+            views.setImageViewResource(
+                R.id.control_play,
+                if (isPlaying) R.drawable.widget_ic_pause else R.drawable.widget_ic_play
+            )
         }
 
         /**
          * Update Track details in widgets
          */
         private fun updateTrack(context: Context, views: RemoteViews, currentSong: Track?) {
-            Timber.d("Updating Widget")
-            val res = context.resources
-            val title = currentSong?.title
-            val artist = currentSong?.artist
-            val album = currentSong?.album
-            var errorState: CharSequence? = null
-
-            // Show error message?
-            val status = Environment.getExternalStorageState()
-            if (status == Environment.MEDIA_SHARED || status == Environment.MEDIA_UNMOUNTED) {
-                errorState = res.getText(R.string.widget_sdcard_busy)
-            } else if (status == Environment.MEDIA_REMOVED) {
-                errorState = res.getText(R.string.widget_sdcard_missing)
-            } else if (currentSong == null) {
-                errorState = res.getText(R.string.widget_initial_text)
-            }
-            if (errorState != null) {
-                // Show error state to user
-                views.setViewVisibility(R.id.title, GONE)
-                views.setViewVisibility(R.id.album, GONE)
-                views.setTextViewText(R.id.artist, res.getText(R.string.widget_initial_text))
-                views.setBoolean(R.id.artist, "setSingleLine", false)
+            if (currentSong == null) {
+                views.setTextViewText(R.id.title, context.getText(R.string.widget_nothing_playing))
+                views.setViewVisibility(R.id.artist, GONE)
                 views.setImageViewResource(R.id.appwidget_coverart, R.drawable.unknown_album)
             } else {
-                // No error, so show normal titles
-                views.setTextViewText(R.id.title, title)
-                views.setTextViewText(R.id.artist, artist)
-                views.setTextViewText(R.id.album, album)
-                views.setBoolean(R.id.artist, "setSingleLine", true)
-                views.setViewVisibility(R.id.title, VISIBLE)
-                views.setViewVisibility(R.id.album, VISIBLE)
+                views.setTextViewText(R.id.title, currentSong.title)
+                views.setTextViewText(R.id.artist, currentSong.artist)
+                views.setViewVisibility(R.id.artist, VISIBLE)
+                try {
+                    val uri = AlbumArtContentProvider.mapArtworkToContentProviderUri(currentSong)
+                    if (uri != null) {
+                        views.setImageViewUri(R.id.appwidget_coverart, uri)
+                    } else {
+                        views.setImageViewResource(
+                            R.id.appwidget_coverart,
+                            R.drawable.unknown_album
+                        )
+                    }
+                } catch (all: Exception) {
+                    Timber.e(all, "Failed to load cover art")
+                    views.setImageViewResource(R.id.appwidget_coverart, R.drawable.unknown_album)
+                }
             }
-            // Set the cover art
-            try {
-                val uri = AlbumArtContentProvider.mapArtworkToContentProviderUri(currentSong)
-                views.setImageViewUri(R.id.appwidget_coverart, uri)
-            } catch (all: Exception) {
-                Timber.e(all, "Failed to load cover art")
-                views.setImageViewResource(R.id.appwidget_coverart, R.drawable.unknown_album)
-            }
-
-            // Link actions buttons to intents
             linkButtons(context, views, currentSong != null)
+        }
+
+        private fun mediaKeyIntent(
+            context: Context,
+            requestCode: Int,
+            keyCode: Int
+        ): PendingIntent {
+            val intent = Intent(Constants.CMD_PROCESS_KEYCODE)
+            intent.component = ComponentName(context, UltrasonicIntentReceiver::class.java)
+            intent.putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+            return PendingIntent.getBroadcast(
+                context,
+                requestCode,
+                intent,
+                PendingIntent.FLAG_IMMUTABLE
+            )
         }
 
         /**
          * Link up various button actions using [PendingIntent].
          */
         private fun linkButtons(context: Context, views: RemoteViews, playerActive: Boolean) {
-            var intent = Intent(
-                context,
-                NavigationActivity::class.java
-            ).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            val intent = Intent(context, NavigationActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
             if (playerActive) intent.putExtra(Constants.INTENT_SHOW_PLAYER, true)
             intent.action = Intent.ACTION_MAIN
             intent.addCategory(Intent.CATEGORY_LAUNCHER)
-            var flags = PendingIntent.FLAG_UPDATE_CURRENT
-            // needed starting Android 12 (S = 31)
-            flags = flags or PendingIntent.FLAG_IMMUTABLE
-            var pendingIntent =
-                PendingIntent.getActivity(context, 10, intent, flags)
-            views.setOnClickPendingIntent(R.id.appwidget_coverart, pendingIntent)
-            views.setOnClickPendingIntent(R.id.appwidget_top, pendingIntent)
+            val open = PendingIntent.getActivity(
+                context,
+                REQUEST_OPEN,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.appwidget_coverart, open)
+            views.setOnClickPendingIntent(R.id.appwidget_top, open)
 
             // Emulate media button clicks.
-            intent = Intent(Constants.CMD_PROCESS_KEYCODE)
-            intent.component = ComponentName(context, UltrasonicIntentReceiver::class.java)
-            intent.putExtra(
-                Intent.EXTRA_KEY_EVENT,
-                KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+            views.setOnClickPendingIntent(
+                R.id.control_play,
+                mediaKeyIntent(context, REQUEST_PLAY, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
             )
-            flags = 0
-            // needed starting Android 12 (S = 31)
-            flags = PendingIntent.FLAG_IMMUTABLE
-            pendingIntent = PendingIntent.getBroadcast(context, 11, intent, flags)
-            views.setOnClickPendingIntent(R.id.control_play, pendingIntent)
-            intent = Intent(Constants.CMD_PROCESS_KEYCODE)
-            intent.component = ComponentName(context, UltrasonicIntentReceiver::class.java)
-            intent.putExtra(
-                Intent.EXTRA_KEY_EVENT,
-                KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_NEXT)
+            views.setOnClickPendingIntent(
+                R.id.control_next,
+                mediaKeyIntent(context, REQUEST_NEXT, KeyEvent.KEYCODE_MEDIA_NEXT)
             )
-            pendingIntent = PendingIntent.getBroadcast(context, 12, intent, flags)
-            views.setOnClickPendingIntent(R.id.control_next, pendingIntent)
-            intent = Intent(Constants.CMD_PROCESS_KEYCODE)
-            intent.component = ComponentName(context, UltrasonicIntentReceiver::class.java)
-            intent.putExtra(
-                Intent.EXTRA_KEY_EVENT,
-                KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+            views.setOnClickPendingIntent(
+                R.id.control_previous,
+                mediaKeyIntent(context, REQUEST_PREVIOUS, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
             )
-            pendingIntent = PendingIntent.getBroadcast(context, 13, intent, flags)
-            views.setOnClickPendingIntent(R.id.control_previous, pendingIntent)
         }
     }
 }

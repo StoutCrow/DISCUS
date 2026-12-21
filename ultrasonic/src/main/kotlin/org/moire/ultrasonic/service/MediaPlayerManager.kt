@@ -1,6 +1,7 @@
 package org.moire.ultrasonic.service
 
 import android.os.Bundle
+import android.os.Looper
 import androidx.media3.common.C
 import androidx.media3.common.DeviceInfo
 import androidx.media3.common.MediaItem
@@ -20,8 +21,10 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 @Suppress("TooManyFunctions") // Implements the PlaybackRepository seam
-class MediaPlayerManager(private val controllerProvider: MediaControllerProvider) :
-    PlaybackRepository {
+class MediaPlayerManager(
+    private val controllerProvider: MediaControllerProvider,
+    scheduleConnect: (() -> Unit) -> Unit = ::connectWhenIdle
+) : PlaybackRepository {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val mutableSnapshot = MutableStateFlow(PlaybackSnapshot())
     override val snapshot: StateFlow<PlaybackSnapshot> = mutableSnapshot.asStateFlow()
@@ -33,12 +36,15 @@ class MediaPlayerManager(private val controllerProvider: MediaControllerProvider
         }
 
         override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-            publish(requireNotNull(controllerProvider.current), error)
+            publish(controllerProvider.current ?: return, error)
         }
     }
 
     init {
-        controllerProvider.connect()
+        // Creating the playback service takes ~85 ms on the main thread: connect once the main
+        // thread is idle (the first frame is out), not in the middle of starting the screen.
+        // Anything that needs the player earlier calls awaitController(), which connects itself.
+        scheduleConnect { controllerProvider.connect() }
         scope.launch {
             controllerProvider.connection.collectLatest { connection ->
                 val player = controllerProvider.current
@@ -148,6 +154,7 @@ class MediaPlayerManager(private val controllerProvider: MediaControllerProvider
     override suspend fun seekForward() = withController { seekForward() }
     override suspend fun seekToNext() = withController { seekToNext() }
     override suspend fun seekToPrevious() = withController { seekToPrevious() }
+    override suspend fun seekToPreviousItem() = withController { seekToPreviousMediaItem() }
     override suspend fun setMediaItems(
         mediaItems: List<MediaItem>,
         startIndex: Int,
@@ -220,5 +227,13 @@ class MediaPlayerManager(private val controllerProvider: MediaControllerProvider
                 bufferedPercentage = controller.bufferedPercentage
             )
         }
+    }
+}
+
+/** Runs [action] once the main thread has nothing else to do. */
+private fun connectWhenIdle(action: () -> Unit) {
+    Looper.getMainLooper().queue.addIdleHandler {
+        action()
+        false
     }
 }

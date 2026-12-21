@@ -36,7 +36,11 @@ media. Currently it supports the following tags (case insensitive):
  * R128_TRACK_GAIN
  * R128_ALBUM_GAIN
 
-If these tags are not present for a given song Ultrasonic will playback the song at full volume.
+When the server sends an OpenSubsonic `replayGain` object (trackGain, albumGain, baseGain), those
+values are used first and the embedded tags are the fallback. Gains are applied as attenuation only:
+the volume is clamped to 0..1, so a positive gain never amplifies.
+
+If neither is present for a given song Ultrasonic will playback the song at full volume.
 This can result in significant volume differences when mixing tagged and untagged songs, it's
 recommended to tag all songs with replayGain metadata or disable replayGain.
 

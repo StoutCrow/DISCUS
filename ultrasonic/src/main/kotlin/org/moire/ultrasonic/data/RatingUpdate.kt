@@ -8,5 +8,15 @@
 package org.moire.ultrasonic.data
 
 import androidx.media3.common.Rating
+import org.moire.ultrasonic.domain.Track
 
-data class RatingUpdate(val id: String, val rating: Rating, val success: Boolean? = null)
+/**
+ * A rating or star the user set. [track] is the song when the sender knows it (needed to route
+ * the change by server and to key it in the overlay); null for albums and bare ids.
+ */
+data class RatingUpdate(
+    val id: String,
+    val rating: Rating,
+    val success: Boolean? = null,
+    val track: Track? = null
+)

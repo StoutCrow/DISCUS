@@ -22,6 +22,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.moire.ultrasonic.data.ActiveServerProvider
+import org.moire.ultrasonic.data.isSdTrackId
 import org.moire.ultrasonic.data.toLocalMediaCatalogEntry
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.service.DownloadState.Companion.isFinalState
@@ -246,12 +247,16 @@ class DownloadManager(
         updateSaveFlag: Boolean = false
     ) {
         withContext(Dispatchers.IO) {
+            // Music from the SD card is already on the device: never ask the server for it
+            // (this also covers the preloading of upcoming queue items).
+            val serverTracks = tracks.filterNot { isSdTrackId(it.id) }
+
             // Remove tracks which are already downloaded and update the save flag
             // if needed
             var filteredTracks = if (updateSaveFlag) {
-                setSaveFlagForTracks(save, tracks)
+                setSaveFlagForTracks(save, serverTracks)
             } else {
-                removeDownloadedTracksFromList(tracks)
+                removeDownloadedTracksFromList(serverTracks)
             }
 
             // Remove tracks which are currently downloading

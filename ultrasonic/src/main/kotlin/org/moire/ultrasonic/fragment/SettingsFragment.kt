@@ -25,7 +25,9 @@ import java.io.File
 import kotlin.math.ceil
 import org.koin.android.ext.android.inject
 import org.moire.ultrasonic.R
+import org.moire.ultrasonic.activity.NavigationActivity
 import org.moire.ultrasonic.app.UApp
+import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
 import org.moire.ultrasonic.log.FileLoggerTree
 import org.moire.ultrasonic.log.FileLoggerTree.Companion.deleteLogFiles
@@ -43,13 +45,16 @@ import org.moire.ultrasonic.util.FileUtil.albumArtDirectory
 import org.moire.ultrasonic.util.FileUtil.ultrasonicDirectory
 import org.moire.ultrasonic.util.FormatUtil.formatBytes
 import org.moire.ultrasonic.util.InfoDialog
+import org.moire.ultrasonic.util.SdCardLibraryScanner
 import org.moire.ultrasonic.util.SelectCacheActivityContract
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.Settings.id3TagsEnabled
 import org.moire.ultrasonic.util.Settings.preferences
 import org.moire.ultrasonic.util.Storage
+import org.moire.ultrasonic.util.ThemeSettings
 import org.moire.ultrasonic.util.TimeSpanPreference
 import org.moire.ultrasonic.util.TimeSpanPreferenceDialogFragmentCompat
+import org.moire.ultrasonic.util.UiMode
 import org.moire.ultrasonic.util.UiUtil.toast
 import timber.log.Timber
 
@@ -61,6 +66,7 @@ class SettingsFragment :
     PreferenceFragmentCompat(),
     OnSharedPreferenceChangeListener {
     private val downloadManager: DownloadManager by inject()
+    private val activeServerProvider: ActiveServerProvider by inject()
     private var theme: ListPreference? = null
     private var cacheLocation: Preference? = null
     private var showArtistPicture: CheckBoxPreference? = null
@@ -88,6 +94,20 @@ class SettingsFragment :
         cacheLocation = findPreference(getString(R.string.setting_key_cache_location))
         clearImageCache = findPreference(getString(R.string.setting_key_clear_image_cache))
 
+        findPreference<Preference>(getString(R.string.setting_key_sd_card_permission))
+            ?.setOnPreferenceClickListener {
+                SdCardLibraryScanner.openAppSettings(requireContext())
+                true
+            }
+
+        setupDrawerRows()
+
+        findPreference<Preference>("syncOpen")?.setOnPreferenceClickListener {
+            androidx.navigation.fragment.NavHostFragment.findNavController(this)
+                .navigate(R.id.syncSettingsFragment)
+            true
+        }
+
         setupClearSearchPreference()
         setupClearImageCachePreference()
         setupCacheLocationPreference()
@@ -101,6 +121,8 @@ class SettingsFragment :
         Settings.getAllKeys().forEach {
             updatePreferenceSummaries(it)
         }
+        // The mode has a two-line summary even before it was ever changed.
+        updatePreferenceSummaries(getString(R.string.setting_key_ui_mode))
 
         updateCustomPreferences()
     }
@@ -108,6 +130,9 @@ class SettingsFragment :
     override fun onResume() {
         super.onResume()
         preferences.registerOnSharedPreferenceChangeListener(this)
+        // Only offered while the permission is missing; rechecked on return from Android settings.
+        findPreference<Preference>(getString(R.string.setting_key_sd_card_permission))
+            ?.isVisible = !SdCardLibraryScanner.hasPermission(requireContext())
     }
 
     override fun onPause() {
@@ -137,8 +162,13 @@ class SettingsFragment :
                 showArtistPicture?.isEnabled = enabled
             }
 
-            getString(R.string.setting_key_theme) -> {
+            getString(R.string.setting_key_theme), ThemeSettings.KEY_ACCENT -> {
                 UltrasonicBus.publishThemeChanged()
+            }
+
+            // Turned back on: the library may ask for the permission once more.
+            getString(R.string.setting_key_scan_sd_card) -> {
+                if (Settings.scanSdCardEnabled) Settings.sdCardPermissionAsked = false
             }
 
             getString(R.string.setting_key_custom_cache_location) -> {
@@ -161,7 +191,11 @@ class SettingsFragment :
         try {
             when (val pref: Preference? = findPreference(key)) {
                 is ListPreference -> {
-                    pref.summary = pref.entry
+                    pref.summary = if (key == getString(R.string.setting_key_ui_mode)) {
+                        uiModeSummary(pref)
+                    } else {
+                        pref.entry
+                    }
                 }
 
                 is EditTextPreference -> {
@@ -176,6 +210,40 @@ class SettingsFragment :
             // If we have updated a ListPreferences possible values, and the user has now an
             // impossible value, getEntry() will throw an Exception.
         }
+    }
+
+    /** Servers, About and Exit: the rows that used to live in the side drawer. */
+    private fun setupDrawerRows() {
+        val nav = androidx.navigation.fragment.NavHostFragment.findNavController(this)
+        findPreference<Preference>("openServers")?.apply {
+            summary = activeServerProvider.getActiveServer().name
+            setOnPreferenceClickListener {
+                nav.navigate(R.id.serverSelectorFragment)
+                true
+            }
+        }
+        findPreference<Preference>("openAbout")?.setOnPreferenceClickListener {
+            nav.navigate(R.id.aboutFragment)
+            true
+        }
+        findPreference<Preference>("openEqualizer")?.setOnPreferenceClickListener {
+            nav.navigate(R.id.equalizerFragment)
+            true
+        }
+        findPreference<Preference>("openExit")?.setOnPreferenceClickListener {
+            (activity as? NavigationActivity)?.exitApp()
+            true
+        }
+    }
+
+    /** The mode name, and its one-line hint underneath. */
+    private fun uiModeSummary(pref: ListPreference): String {
+        val hint = if (UiMode.parse(pref.value) == UiMode.COMPLEX) {
+            R.string.settings_ui_mode_complex_hint
+        } else {
+            R.string.settings_ui_mode_simple_hint
+        }
+        return "${pref.entry}\n${getString(hint)}"
     }
 
     override fun onDisplayPreferenceDialog(preference: Preference) {

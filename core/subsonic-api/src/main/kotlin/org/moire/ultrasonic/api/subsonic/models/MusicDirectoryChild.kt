@@ -35,5 +35,8 @@ data class MusicDirectoryChild(
     val status: String = "",
     val publishDate: Calendar? = null,
     val userRating: Int? = null,
-    val averageRating: Float? = null
+    val averageRating: Float? = null,
+    val replayGain: ReplayGainInfo? = null,
+    val musicBrainzId: String? = null,
+    val played: Calendar? = null
 )

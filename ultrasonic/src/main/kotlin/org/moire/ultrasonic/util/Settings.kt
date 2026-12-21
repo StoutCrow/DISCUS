@@ -61,6 +61,8 @@ object Settings {
             return if (preloadCount == -1) Int.MAX_VALUE else preloadCount
         }
 
+    var crossfadeSeconds by IntSetting(getKey(R.string.setting_key_crossfade_seconds), 0)
+
     val parallelDownloads by IntSetting(getKey(R.string.setting_key_parallel_downloads), 3)
 
     @JvmStatic
@@ -113,8 +115,29 @@ object Settings {
         false
     )
 
+    /** Whether to scan and include music already on the SD card in the library. */
+    @JvmStatic
+    var scanSdCardEnabled by BooleanSetting(
+        getKey(R.string.setting_key_scan_sd_card),
+        true
+    )
+
+    /** The music-files permission was asked for once; Android settings is offered after that. */
+    var sdCardPermissionAsked by BooleanSetting(
+        getKey(R.string.setting_key_sd_card_permission_asked),
+        false
+    )
+
+    /** Raw value of the Simple/Complex mode; read it through [UiModes], not directly. */
+    var uiMode by StringSetting(
+        getKey(R.string.setting_key_ui_mode),
+        getKey(R.string.setting_key_ui_mode_simple)
+    )
+
     @JvmStatic
     var shareOnServer by BooleanSetting(getKey(R.string.setting_key_share_on_server), true)
+
+    var keepScreenOn by BooleanSetting(getKey(R.string.setting_key_keep_screen_on), false)
 
     @JvmStatic
     var shouldDisplayBitrateWithArtist by BooleanSetting(
@@ -305,7 +328,7 @@ object Settings {
         ""
     )
 
-    private fun getKey(key: Int): String = appContext.getString(key)
+    internal fun getKey(key: Int): String = appContext.getString(key)
 
     fun getAllKeys(): List<String> = preferences.all.keys.toList()
 

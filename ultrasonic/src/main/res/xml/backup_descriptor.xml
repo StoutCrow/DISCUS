@@ -9,4 +9,11 @@
     <!-- The following "include" elements are part of the auto backup -->
     <include domain="sharedpref" path="."/>
     <include domain="database" path="."/>
+    <!-- The user's own ratings, stars, waiting changes and local playlists (no password inside). -->
+    <include domain="database" path="discus-overlay"/>
+    <!-- Server list: encrypted passwords, and the key stays on this device. -->
+    <exclude domain="database" path="ultrasonic-database"/>
+    <exclude domain="database" path="ultrasonic-database-wal"/>
+    <exclude domain="database" path="ultrasonic-database-shm"/>
+    <exclude domain="database" path="ultrasonic-database-journal"/>
 </full-backup-content>

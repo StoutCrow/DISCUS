@@ -306,6 +306,11 @@ class EditServerFragment : Fragment() {
         serverAddressEditText!!.editText?.setText(currentServerSetting!!.url)
         userNameEditText!!.editText?.setText(currentServerSetting!!.userName)
         passwordEditText!!.editText?.setText(currentServerSetting!!.password)
+        passwordEditText!!.error = if (currentServerSetting!!.signInRequired) {
+            getString(R.string.server_sign_in_again_short)
+        } else {
+            null
+        }
         selfSignedSwitch!!.isChecked = currentServerSetting!!.allowSelfSignedCertificate
         plaintextSwitch!!.isChecked = currentServerSetting!!.forcePlainTextPassword
         jukeboxSwitch!!.isChecked = currentServerSetting!!.jukeboxByDefault

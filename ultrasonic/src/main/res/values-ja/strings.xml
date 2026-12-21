@@ -12,7 +12,7 @@
     <string name="buttons.repeat">リピート</string>
     <string name="buttons.shuffle">シャッフル</string>
     <string name="chat.send_a_message">メッセージ送信</string>
-    <string name="common.appname">Ultrasonic</string>
+    <string name="common.appname">Discus</string>
     <string name="common.artist">アーティスト</string>
     <string name="common.cancel">キャンセル</string>
     <string name="common.comment">コメント</string>
@@ -86,12 +86,12 @@
     <string name="main.songs_random">ランダム</string>
     <string name="main.songs_starred">スター付き</string>
     <string name="main.videos">動画</string>
-    <string name="main.welcome_text_demo">自分の曲をUltrasonicで再生するには <b>自身のサーバー</b> が必要です。
+    <string name="main.welcome_text_demo">自分の曲をDiscusで再生するには <b>自身のサーバー</b> が必要です。
 \n
 \n➤ アプリを試したい場合、デモサーバーを追加できます。
 \n
 \n➤ それ以外の場合、 <b>設定</b> でサーバーを設定できます。</string>
-    <string name="main.welcome_title">ようこそ、Ultrasonicへ!</string>
+    <string name="main.welcome_title">ようこそ、Discusへ!</string>
     <string name="menu.about">アプリについて</string>
     <string name="menu.deleted_playlist">プレイリスト %s を削除しました</string>
     <string name="menu.deleted_playlist_error">プレイリスト %s を削除できません</string>
@@ -317,7 +317,7 @@
     <string name="api.subsonic.not_authorized">許可されていません。 Subsonic サーバーのユーザー権限を確認してください。</string>
     <string name="api.subsonic.param_missing">必要なパラメータが不足しています。</string>
     <string name="api.subsonic.requested_data_was_not_found">要求されたデータが見つかりませんでした。</string>
-    <string name="api.subsonic.upgrade_client">互換性のないバージョンです。UltrasonicのAndroidアプリをバージョンアップしてください。</string>
+    <string name="api.subsonic.upgrade_client">互換性のないバージョンです。DiscusのAndroidアプリをバージョンアップしてください。</string>
     <string name="api.subsonic.upgrade_server">互換性のないバージョンです。Subsonicサーバーをバージョンアップしてください。</string>
     <string name="list_view">リスト</string>
     <string name="grid_view">カバー</string>
@@ -413,11 +413,11 @@
     <string name="server_editor.label">サーバーの編集</string>
     <string name="server_menu.move_down">下に移動</string>
     <string name="server_editor.authentication">認証</string>
-    <string name="about.text"><b>Ultrasonic</b> はフリーでオープンソースであり、Subsonic API (バージョン 1.7.0 以上) 互換サーバーに対応した音楽ストリーミングAndroidクライアントです。
+    <string name="about.text"><b>Discus</b> はフリーでオープンソースであり、Subsonic API (バージョン 1.7.0 以上) 互換サーバーに対応した音楽ストリーミングAndroidクライアントです。
 \n
-\n<b>Ultrasonic</b> はSubsonic互換サーバーに接続することで、自宅コンピューターからAndroid端末へ簡単に音楽をストリーミングしたりダウンロードできます。Subsonicサーバーソフトは、Ultrasonicと別に設定が必要です。
+\n<b>Discus</b> はSubsonic互換サーバーに接続することで、自宅コンピューターからAndroid端末へ簡単に音楽をストリーミングしたりダウンロードできます。Subsonicサーバーソフトは、Discusと別に設定が必要です。
 \n
-\nデフォルトでは、Ultrasonicは何も設定されていません。自分用サーバーを構築した後に、そのサーバーに接続するように設定を変更してください。</string>
+\nデフォルトでは、Discusは何も設定されていません。自分用サーバーを構築した後に、そのサーバーに接続するように設定を変更してください。</string>
     <string name="api.subsonic.trial_period_is_over">試用期間は終了しました。</string>
     <string name="settings.use_hw_offload_title">ハードウェア再生を使用する</string>
     <string name="settings.use_hw_offload_description">端末のメディアデコーダーチップを使用してメディアを再生するよう試行します。これにより、バッテリー使用量を改善できます。このオプションを有効化することで、再生の不具合が起こる場合も報告されています!</string>

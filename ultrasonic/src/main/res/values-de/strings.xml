@@ -24,7 +24,7 @@
     <string name="chat.send_a_message">Nachricht senden</string>
     <string name="chat.send_button">Senden</string>
     <string name="common.album">Album</string>
-    <string name="common.appname">Ultrasonic</string>
+    <string name="common.appname">Discus</string>
     <string name="common.artist">Künstler</string>
     <string name="common.cancel">Abbrechen</string>
     <string name="common.comment">Kommentar</string>
@@ -117,8 +117,8 @@
     <string name="main.songs_starred">Mit Stern</string>
     <string name="main.songs_title">Titel</string>
     <string name="main.videos">Filme</string>
-    <string name="main.welcome_text_demo">Um Ultrasonic mit Deiner eigenen Musik zu verwenden, benötigst Du einen <b>eigenen Server</b>. \n\n➤ Wenn Du die App erst einmal testen möchtest, kann jetzt ein Demo Server hinzugefügt werden. \n\n➤ Sonst kannst Du Deinen Server in den <b>Einstellungen</b> konfigurieren.</string>
-    <string name="main.welcome_title">Willkommen zu Ultrasonic!</string>
+    <string name="main.welcome_text_demo">Um Discus mit Deiner eigenen Musik zu verwenden, benötigst Du einen <b>eigenen Server</b>. \n\n➤ Wenn Du die App erst einmal testen möchtest, kann jetzt ein Demo Server hinzugefügt werden. \n\n➤ Sonst kannst Du Deinen Server in den <b>Einstellungen</b> konfigurieren.</string>
+    <string name="main.welcome_title">Willkommen zu Discus!</string>
     <string name="main.welcome_cancel">Zu den Einstellungen</string>
     <string name="menu.about">Über</string>
     <string name="menu.deleted_playlist">Wiedergabeliste %s gelöscht</string>
@@ -400,14 +400,14 @@
     <string name="api.subsonic.param_missing">Erforderlicher Parameter fehlt.</string>
     <string name="api.subsonic.requested_data_was_not_found">Angeforderte Daten nicht gefunden.</string>
     <string name="api.subsonic.trial_period_is_over">Der Testzeitraum ist abgelaufen.</string>
-    <string name="api.subsonic.upgrade_client">Inkompatible Versionen. Bitte die Ultrasonic App aktualisieren.</string>
+    <string name="api.subsonic.upgrade_client">Inkompatible Versionen. Bitte die Discus App aktualisieren.</string>
     <string name="api.subsonic.upgrade_server">Inkompatible Versionen. Bitte den Subsonic Server aktualisieren.</string>
     <!-- Subsonic features  -->
-    <string name="about.text"><b>Ultrasonic</b> ist ein kostenloser und quelloffener Android-Musikstreaming-Client für Subsonic API (Version 1.7.0 oder höher) kompatible Server.
+    <string name="about.text"><b>Discus</b> ist ein kostenloser und quelloffener Android-Musikstreaming-Client für Subsonic API (Version 1.7.0 oder höher) kompatible Server.
 \n
-\nMit <b>Ultrasonic</b> können Sie mit Ihrem Subsonic-kompatiblen Medienserver ganz einfach Musik von Ihrem Heimcomputer auf Ihr Android-Telefon streamen oder herunterladen. Die Subsonic-Server-Software erfordert eine zusätzliche, von Ultrasonic unabhängige Konfiguration.
+\nMit <b>Discus</b> können Sie mit Ihrem Subsonic-kompatiblen Medienserver ganz einfach Musik von Ihrem Heimcomputer auf Ihr Android-Telefon streamen oder herunterladen. Die Subsonic-Server-Software erfordert eine zusätzliche, von Discus unabhängige Konfiguration.
 \n
-\nUltrasonic ist standardmäßig nicht konfiguriert. Wenn Sie Ihren eigenen Server eingerichtet haben, ändern Sie bitte die Serverkonfiguration so, dass er sich mit Ihrem eigenen Computer verbindet.</string>
+\nDiscus ist standardmäßig nicht konfiguriert. Wenn Sie Ihren eigenen Server eingerichtet haben, ändern Sie bitte die Serverkonfiguration so, dass er sich mit Ihrem eigenen Computer verbindet.</string>
     <string name="foreground_exception_title">Wiedergabe kann nicht fortgesetzt werden</string>
     <string name="settings.preload_500">500 Titel</string>
     <string name="foreground_exception_text">Drücke auf die Wiedergabetaste der Medienbenachrichtigung, wenn diese noch vorhanden ist, andernfalls öffne die App, um die Wiedergabe zu starten, und verbinde die Sitzung erneut mit dem Controller</string>

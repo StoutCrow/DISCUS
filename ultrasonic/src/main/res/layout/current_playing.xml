@@ -22,12 +22,26 @@
                 a:layout_height="0dp"
                 a:layout_weight="1" />
 
-            <androidx.appcompat.widget.AppCompatImageView
-                a:id="@+id/current_playing_album_art_image"
+            <!-- Lyrics can replace the cover in place (menu: Lyrics): the cover turns invisible,
+                 keeping its size, and the lyrics take its box. No blur: too slow on low-end
+                 phones. -->
+            <FrameLayout
                 a:layout_width="match_parent"
-                a:layout_height="wrap_content"
-                a:scaleType="fitCenter"
-                a:contentDescription="@string/albumArt"/>
+                a:layout_height="wrap_content">
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    a:id="@+id/current_playing_album_art_image"
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:scaleType="fitCenter"
+                    a:contentDescription="@string/albumArt"/>
+
+                <androidx.fragment.app.FragmentContainerView
+                    a:id="@+id/player_lyrics"
+                    a:layout_width="match_parent"
+                    a:layout_height="match_parent"
+                    a:visibility="gone" />
+            </FrameLayout>
 
                 <Space
                     a:layout_width="match_parent"

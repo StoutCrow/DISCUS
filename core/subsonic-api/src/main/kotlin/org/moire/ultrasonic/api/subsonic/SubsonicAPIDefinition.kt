@@ -12,6 +12,7 @@ import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.api.subsonic.models.JukeboxAction
 import org.moire.ultrasonic.api.subsonic.response.BookmarksResponse
 import org.moire.ultrasonic.api.subsonic.response.ChatMessagesResponse
+import org.moire.ultrasonic.api.subsonic.response.CreatePlaylistResponse
 import org.moire.ultrasonic.api.subsonic.response.GenresResponse
 import org.moire.ultrasonic.api.subsonic.response.GetAlbumList2Response
 import org.moire.ultrasonic.api.subsonic.response.GetAlbumListResponse
@@ -19,19 +20,23 @@ import org.moire.ultrasonic.api.subsonic.response.GetAlbumResponse
 import org.moire.ultrasonic.api.subsonic.response.GetArtistResponse
 import org.moire.ultrasonic.api.subsonic.response.GetArtistsResponse
 import org.moire.ultrasonic.api.subsonic.response.GetIndexesResponse
+import org.moire.ultrasonic.api.subsonic.response.GetLyricsBySongIdResponse
 import org.moire.ultrasonic.api.subsonic.response.GetLyricsResponse
 import org.moire.ultrasonic.api.subsonic.response.GetMusicDirectoryResponse
 import org.moire.ultrasonic.api.subsonic.response.GetPlaylistResponse
 import org.moire.ultrasonic.api.subsonic.response.GetPlaylistsResponse
 import org.moire.ultrasonic.api.subsonic.response.GetPodcastsResponse
 import org.moire.ultrasonic.api.subsonic.response.GetRandomSongsResponse
+import org.moire.ultrasonic.api.subsonic.response.GetSimilarSongsResponse
 import org.moire.ultrasonic.api.subsonic.response.GetSongsByGenreResponse
 import org.moire.ultrasonic.api.subsonic.response.GetStarredResponse
 import org.moire.ultrasonic.api.subsonic.response.GetStarredTwoResponse
+import org.moire.ultrasonic.api.subsonic.response.GetTopSongsResponse
 import org.moire.ultrasonic.api.subsonic.response.GetUserResponse
 import org.moire.ultrasonic.api.subsonic.response.JukeboxResponse
 import org.moire.ultrasonic.api.subsonic.response.LicenseResponse
 import org.moire.ultrasonic.api.subsonic.response.MusicFoldersResponse
+import org.moire.ultrasonic.api.subsonic.response.OpenSubsonicExtensionsResponse
 import org.moire.ultrasonic.api.subsonic.response.SearchResponse
 import org.moire.ultrasonic.api.subsonic.response.SearchThreeResponse
 import org.moire.ultrasonic.api.subsonic.response.SearchTwoResponse
@@ -146,7 +151,7 @@ interface SubsonicAPIDefinition {
         @Field("playlistId") id: String? = null,
         @Field("name") name: String? = null,
         @Field("songId") songIds: List<String>? = null
-    ): Call<SubsonicResponse>
+    ): Call<CreatePlaylistResponse>
 
     @GET("deletePlaylist.view")
     fun deletePlaylist(@Query("id") id: String): Call<SubsonicResponse>
@@ -179,6 +184,25 @@ interface SubsonicAPIDefinition {
         @Query("artist") artist: String? = null,
         @Query("title") title: String? = null
     ): Call<GetLyricsResponse>
+
+    /** OpenSubsonic: the extensions the server supports. Other servers answer with an error. */
+    @GET("getOpenSubsonicExtensions.view")
+    fun getOpenSubsonicExtensions(): Call<OpenSubsonicExtensionsResponse>
+
+    @GET("getLyricsBySongId.view")
+    fun getLyricsBySongId(@Query("id") id: String): Call<GetLyricsBySongIdResponse>
+
+    @GET("getSimilarSongs2.view")
+    fun getSimilarSongs2(
+        @Query("id") id: String,
+        @Query("count") count: Int? = null
+    ): Call<GetSimilarSongsResponse>
+
+    @GET("getTopSongs.view")
+    fun getTopSongs(
+        @Query("artist") artist: String,
+        @Query("count") count: Int? = null
+    ): Call<GetTopSongsResponse>
 
     @GET("scrobble.view")
     fun scrobble(

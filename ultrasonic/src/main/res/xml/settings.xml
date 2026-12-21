@@ -4,15 +4,55 @@
     xmlns:tools="http://schemas.android.com/tools"
     a:title="@string/common.appname">
 
+    <!-- What the side drawer used to hold: the server switch, About and Exit. -->
+    <Preference
+        a:key="openServers"
+        a:title="@string/server_selector.label"
+        app:iconSpaceReserved="false"/>
+    <Preference
+        a:key="openAbout"
+        a:title="@string/menu.about"
+        app:iconSpaceReserved="false"/>
+    <Preference
+        a:key="openExit"
+        a:title="@string/menu.exit"
+        app:iconSpaceReserved="false"/>
+
     <PreferenceCategory
         a:title="@string/settings.appearance_title"
         app:iconSpaceReserved="false">
+        <ListPreference
+            a:defaultValue="default"
+            a:entries="@array/accentNames"
+            a:entryValues="@array/accentValues"
+            a:key="accent_colour"
+            a:title="@string/settings.accent_title"
+            app:iconSpaceReserved="false"/>
+        <CheckBoxPreference
+            a:defaultValue="false"
+            a:key="accent_follows_cover"
+            a:summary="@string/settings.accent_cover_summary"
+            a:title="@string/settings.accent_cover_title"
+            app:iconSpaceReserved="false"/>
+        <CheckBoxPreference
+            a:defaultValue="true"
+            a:key="lyrics_word_sweep"
+            a:summary="@string/settings.lyrics_sweep_summary"
+            a:title="@string/settings.lyrics_sweep_title"
+            app:iconSpaceReserved="false"/>
         <ListPreference
             a:defaultValue="@string/setting_key.theme_day_night"
             a:entries="@array/themeNames"
             a:entryValues="@array/themeValues"
             a:key="@string/setting_key.theme"
             a:title="@string/settings.theme_title"
+            app:iconSpaceReserved="false"/>
+        <ListPreference
+            a:defaultValue="@string/setting_key.ui_mode_simple"
+            a:entries="@array/uiModeNames"
+            a:entryValues="@array/uiModeValues"
+            a:key="@string/setting_key.ui_mode"
+            a:title="@string/settings.ui_mode_title"
             app:iconSpaceReserved="false"/>
         <CheckBoxPreference
             a:defaultValue="false"
@@ -42,6 +82,15 @@
     <PreferenceCategory
         a:title="@string/settings.playback_control_title"
         app:iconSpaceReserved="false">
+        <CheckBoxPreference
+            a:defaultValue="false"
+            a:key="@string/setting_key.keep_screen_on"
+            a:title="@string/download.menu_screen_on"
+            app:iconSpaceReserved="false"/>
+        <Preference
+            a:key="openEqualizer"
+            a:title="@string/download.menu_equalizer"
+            app:iconSpaceReserved="false"/>
         <CheckBoxPreference
             a:defaultValue="false"
             a:key="@string/setting_key.show_now_playing_details"
@@ -111,6 +160,15 @@
             a:entryValues="@array/replayGainValues"
             a:key="@string/setting_key.replaygain"
             a:title="@string/settings.replaygain_title"
+            app:iconSpaceReserved="false"/>
+        <SeekBarPreference
+            a:min="0"
+            a:defaultValue="0"
+            a:max="12"
+            app:showSeekBarValue="true"
+            a:key="@string/setting_key.crossfade_seconds"
+            a:summary="@string/settings.crossfade_summary"
+            a:title="@string/settings.crossfade_title"
             app:iconSpaceReserved="false"/>
     </PreferenceCategory>
     <PreferenceCategory
@@ -207,6 +265,21 @@
         <Preference
             a:key="@string/setting_key.cache_location"
             a:title="@string/settings.cache_location"
+            app:iconSpaceReserved="false"/>
+        <CheckBoxPreference
+            a:defaultValue="true"
+            a:key="@string/setting_key.scan_sd_card"
+            a:title="@string/settings.scan_sd_card"
+            app:iconSpaceReserved="false"/>
+        <Preference
+            a:key="syncOpen"
+            a:summary="@string/sync.entry_summary"
+            a:title="@string/sync.title"
+            app:iconSpaceReserved="false"/>
+        <Preference
+            a:key="@string/setting_key.sd_card_permission"
+            a:summary="@string/settings.sd_card_permission_summary"
+            a:title="@string/settings.sd_card_permission"
             app:iconSpaceReserved="false"/>
         <ListPreference
             a:defaultValue="5"

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One album on a Library shelf: rounded cover, then title and artist. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="136dp"
+    a:layout_height="wrap_content"
+    a:background="?attr/selectableItemBackground"
+    a:orientation="vertical"
+    a:padding="4dp">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        a:id="@+id/shelf_cover"
+        a:layout_width="128dp"
+        a:layout_height="128dp"
+        a:scaleType="centerCrop"
+        a:importantForAccessibility="no"
+        app:shapeAppearance="@style/ShelfCover" />
+
+    <TextView
+        a:id="@+id/shelf_album"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginTop="6dp"
+        a:ellipsize="end"
+        a:maxLines="1"
+        a:textAppearance="?attr/textAppearanceBodyMedium" />
+
+    <TextView
+        a:id="@+id/shelf_artist"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:ellipsize="end"
+        a:maxLines="1"
+        a:textAppearance="?attr/textAppearanceBodySmall"
+        a:textColor="?attr/colorOnSurfaceVariant" />
+</LinearLayout>

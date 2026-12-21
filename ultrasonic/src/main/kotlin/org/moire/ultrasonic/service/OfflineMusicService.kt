@@ -42,6 +42,7 @@ import org.moire.ultrasonic.domain.SearchResult
 import org.moire.ultrasonic.domain.Share
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.domain.UserInfo
+import org.moire.ultrasonic.lyrics.LyricsDoc
 import org.moire.ultrasonic.util.AbstractFile
 import org.moire.ultrasonic.util.Constants
 import org.moire.ultrasonic.util.EntryByDiscAndTrackComparator
@@ -301,12 +302,28 @@ class OfflineMusicService(private val activeServerProvider: ActiveServerProvider
         throw OfflineException("Adding to playlist not available in offline mode")
 
     @Throws(Exception::class)
+    override fun removeSongFromPlaylist(playlistId: String, index: Int): Unit =
+        throw OfflineException("Removing from playlist not available in offline mode")
+
+    @Throws(Exception::class)
     override fun getLyrics(artist: String, title: String): Lyrics =
         throw OfflineException("Lyrics not available in offline mode")
 
     @Throws(Exception::class)
-    override fun scrobble(id: String, submission: Boolean): Unit =
+    override fun scrobble(id: String, submission: Boolean, timeMs: Long?): Unit =
         throw OfflineException("Scrobbling not available in offline mode")
+
+    @Throws(Exception::class)
+    override fun getStructuredLyrics(songId: String): LyricsDoc? =
+        throw OfflineException("Lyrics not available in offline mode")
+
+    @Throws(Exception::class)
+    override fun getSimilarSongs(id: String, count: Int): List<Track> =
+        throw OfflineException("Similar songs not available in offline mode")
+
+    @Throws(Exception::class)
+    override fun getTopSongs(artist: String, count: Int): List<Track> =
+        throw OfflineException("Top songs not available in offline mode")
 
     @Throws(Exception::class)
     override fun getAlbumList(

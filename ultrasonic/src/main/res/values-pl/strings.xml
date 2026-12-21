@@ -17,7 +17,7 @@
     <string name="button_bar.podcasts">Podcasty</string>
     <string name="button_bar.search">Szukaj</string>
     <string name="chat.send_a_message">Wyślij wiadomość</string>
-    <string name="common.appname">Ultrasonic</string>
+    <string name="common.appname">Discus</string>
     <string name="common.cancel">Anuluj</string>
     <string name="common.comment">Komentarz</string>
     <string name="common.confirm">Potwierdź</string>
@@ -302,7 +302,7 @@
     <string name="api.subsonic.param_missing">Brak wymaganego parametru.</string>
     <string name="api.subsonic.requested_data_was_not_found">Brak wymaganych danych.</string>
     <string name="api.subsonic.trial_period_is_over">Okres próbny się zakończył.</string>
-    <string name="api.subsonic.upgrade_client">Brak zgodności wersji. Uaktualnij aplikację Ultrasonic na Androida.</string>
+    <string name="api.subsonic.upgrade_client">Brak zgodności wersji. Uaktualnij aplikację Discus na Androida.</string>
     <string name="api.subsonic.upgrade_server">Brak zgodności wersji. Uaktualnij serwer Subsonic.</string>
     <!-- Subsonic features  -->
     <string name="settings.show_confirmation_dialog_summary">Pokaż okno potwierdzające usunięcie lub odpięcie utworów</string>
@@ -435,12 +435,12 @@
         <item quantity="many">Wstawiono %d utworów po bieżącym utworze</item>
         <item quantity="other">Wstawiono %d utworów po bieżącym utworze</item>
     </plurals>
-    <string name="about.text"><b>Ultrasonic</b> to darmowy i otwarty klient strumieniowego przesyłania muzyki dla serwerów kompatybilnych z API Subsonic (wersja 1.7.0 lub nowsza).
+    <string name="about.text"><b>Discus</b> to darmowy i otwarty klient strumieniowego przesyłania muzyki dla serwerów kompatybilnych z API Subsonic (wersja 1.7.0 lub nowsza).
 \n
-\nDzięki <b>Ultrasonic</b> możesz łatwo przesyłać strumieniowo lub pobierać muzykę z komputera domowego na telefon za pomocą serwera multimediów kompatybilnego z Subsonic. Oprogramowanie serwera Subsonic wymaga oddzielnej konfiguracji od Ultrasonic.
+\nDzięki <b>Discus</b> możesz łatwo przesyłać strumieniowo lub pobierać muzykę z komputera domowego na telefon za pomocą serwera multimediów kompatybilnego z Subsonic. Oprogramowanie serwera Subsonic wymaga oddzielnej konfiguracji od Discus.
 \n
-\nDomyślnie Ultrasonic jest nieskonfigurowany. Po skonfigurowaniu własnego serwera zmień ustawienia serwera, aby połączyć się z komputerem.</string>
-    <string name="main.welcome_text_demo">Aby używać Ultrasonic z własną muzyką, potrzebujesz <b>własnego serwera</b>.
+\nDomyślnie Discus jest nieskonfigurowany. Po skonfigurowaniu własnego serwera zmień ustawienia serwera, aby połączyć się z komputerem.</string>
+    <string name="main.welcome_text_demo">Aby używać Discus z własną muzyką, potrzebujesz <b>własnego serwera</b>.
 \n
 \n➤ Jeśli chcesz najpierw wypróbować aplikację, możesz teraz dodać serwer demonstracyjny.
 \n

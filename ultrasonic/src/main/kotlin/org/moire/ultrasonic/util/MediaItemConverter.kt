@@ -20,6 +20,7 @@ import androidx.media3.common.StarRating
 import java.text.DateFormat
 import java.text.ParseException
 import java.util.Date
+import org.moire.ultrasonic.data.isSdTrackId
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.provider.AlbumArtContentProvider
 
@@ -123,6 +124,8 @@ fun Track.toMediaItem(mediaId: String = id): MediaItem {
     mediaItem.mediaMetadata.extras?.putInt("closeness", closeness)
     mediaItem.mediaMetadata.extras?.putInt("bookmarkPosition", bookmarkPosition)
     mediaItem.mediaMetadata.extras?.putString("name", name)
+    replayGainTrack?.let { mediaItem.mediaMetadata.extras?.putFloat("rgTrack", it) }
+    replayGainAlbum?.let { mediaItem.mediaMetadata.extras?.putFloat("rgAlbum", it) }
 
     if (userRating != null) {
         mediaItem.mediaMetadata.extras?.putInt("userRating", userRating!!)
@@ -226,7 +229,9 @@ fun MediaItem.toTrack(cacheResult: Boolean = true): Track {
         mediaMetadata.extras?.getInt("bookmarkPosition", 0) ?: 0,
         mediaMetadata.extras?.getInt("userRating", 0) ?: 0,
         mediaMetadata.extras?.getFloat("averageRating", 0F) ?: 0F,
-        mediaMetadata.extras?.getString("name")
+        mediaMetadata.extras?.getString("name"),
+        mediaMetadata.extras.optionalFloat("rgTrack"),
+        mediaMetadata.extras.optionalFloat("rgAlbum")
     )
     if (mediaMetadata.userRating is HeartRating) {
         track.starred = (mediaMetadata.userRating as HeartRating).isHeart
@@ -241,6 +246,9 @@ fun MediaItem.toTrack(cacheResult: Boolean = true): Track {
     return track
 }
 
+private fun android.os.Bundle?.optionalFloat(key: String): Float? =
+    if (this?.containsKey(key) == true) getFloat(key) else null
+
 private fun mediaCacheKey(mediaId: String, serverId: Int, localPath: String? = null): String =
     "$serverId:$mediaId:${localPath.orEmpty()}"
 
@@ -249,7 +257,9 @@ private fun MediaItem.cacheKey(
 ): String = mediaCacheKey(
     mediaId,
     serverId,
-    mediaMetadata.extras?.getString("path")?.takeIf(Storage::isPathExists)
+    // A disk check per item is slow on long queues, and local SD songs never change path.
+    mediaMetadata.extras?.getString("path")
+        ?.takeIf { !isSdTrackId(mediaId) && Storage.isPathExists(it) }
 )
 
 private fun safeParseDate(created: String?): Date? = if (created != null) {

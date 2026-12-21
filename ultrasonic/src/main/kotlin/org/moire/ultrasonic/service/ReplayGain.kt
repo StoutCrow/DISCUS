@@ -112,9 +112,14 @@ fun getReplayGainVolume(replayGainType: ReplayGainType, tracks: Tracks): Float {
 private fun getReplayGainVolumeFromMetadata(
     replayGainType: ReplayGainType,
     metadata: Metadata
-): Float {
-    val gain = parseReplayGain(metadata)
+): Float = replayGainVolume(replayGainType, parseReplayGain(metadata))
 
+/**
+ * Volume (0f..1f) for a gain pair in dB, where 0 means "not known" and falls back to the
+ * other value in the "WithFallback" types. The volume never goes above 1f, so a positive gain
+ * cannot clip; without any gain the volume is 1f.
+ */
+fun replayGainVolume(replayGainType: ReplayGainType, gain: Gain?): Float {
     var adjust = 0f
     if (gain != null) {
         when (replayGainType) {

@@ -2,6 +2,7 @@ package org.moire.ultrasonic.model
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -12,7 +13,6 @@ import org.moire.ultrasonic.service.PlaybackSnapshot
 
 class PlayerViewModel(private val playback: PlaybackRepository) : ViewModel() {
     val uiState: StateFlow<PlaybackSnapshot> = playback.snapshot
-    var keepScreenOn = false
     var suggestedPlaylistName: String? = null
 
     fun play() = command {
@@ -27,6 +27,7 @@ class PlayerViewModel(private val playback: PlaybackRepository) : ViewModel() {
     fun seekTo(positionMs: Long) = command { playback.seekTo(positionMs) }
     fun seekToNext() = command { playback.seekToNext() }
     fun seekToPrevious() = command { playback.seekToPrevious() }
+    fun seekToPreviousItem() = command { playback.seekToPreviousItem() }
     fun seekBack() = command { playback.seekBack() }
     fun seekForward() = command { playback.seekForward() }
     suspend fun readProgress(): PlaybackProgress = playback.readProgress()
@@ -45,6 +46,13 @@ class PlayerViewModel(private val playback: PlaybackRepository) : ViewModel() {
         val mediaItemIndex = uiState.value.queueInPlayOrder.getOrNull(playOrderIndex)
             ?.mediaItemIndex ?: return
         command { playback.removeMediaItem(mediaItemIndex) }
+    }
+
+    /** Puts [item] back where [playOrderIndex] was (the end if the queue is shorter now). */
+    fun insertAt(playOrderIndex: Int, item: MediaItem) = command {
+        val queue = uiState.value.queueInPlayOrder
+        val mediaItemIndex = queue.getOrNull(playOrderIndex)?.mediaItemIndex ?: queue.size
+        playback.addMediaItems(mediaItemIndex, listOf(item))
     }
 
     fun moveInPlayOrder(from: Int, to: Int) = command {

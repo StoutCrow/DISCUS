@@ -67,6 +67,18 @@
 
 
     <TextView
+        a:id="@+id/current_sleep_timer"
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:ellipsize="end"
+        a:singleLine="true"
+        a:visibility="gone"
+        a:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/current_playing_genre" />
+
+    <TextView
         a:id="@+id/current_playing_track"
         a:layout_width="0dp"
         a:layout_height="wrap_content"

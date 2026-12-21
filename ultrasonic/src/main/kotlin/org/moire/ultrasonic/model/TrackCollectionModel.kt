@@ -16,6 +16,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.moire.ultrasonic.data.ActiveServerProvider
+import org.moire.ultrasonic.data.LocalPlaylists
+import org.moire.ultrasonic.data.OverlayPlaylists
+import org.moire.ultrasonic.data.UnifiedLibraryRepository
+import org.moire.ultrasonic.data.isLocalPlaylistId
+import org.moire.ultrasonic.data.isOverlayPlaylistId
+import org.moire.ultrasonic.data.isSdCardId
 import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.service.CachedMusicService
@@ -29,12 +35,16 @@ import timber.log.Timber
 /*
 * Model for retrieving different collections of tracks from the API
 */
+@Suppress("LongParameterList") // Koin-injected collaborators
 class TrackCollectionModel(
     applicationContext: Context,
     activeServerProvider: ActiveServerProvider,
     musicServiceFactory: MusicServiceFactory,
     communicationError: CommunicationError,
-    private val downloadManager: DownloadManager
+    private val downloadManager: DownloadManager,
+    private val unifiedLibrary: UnifiedLibraryRepository,
+    private val localPlaylists: LocalPlaylists,
+    private val overlayPlaylists: OverlayPlaylists
 ) : GenericListModel(
     applicationContext,
     activeServerProvider,
@@ -52,26 +62,40 @@ class TrackCollectionModel(
     suspend fun getMusicDirectory(refresh: Boolean, id: String, name: String?) {
         albumRefreshJob?.cancel()
         withContext(Dispatchers.IO) {
+            unifiedLibrary.directory(id)?.let {
+                currentListIsSortable = true
+                updateList(it)
+                return@withContext
+            }
             val service = musicServiceFactory.getMusicService()
             val musicDirectory = service.getMusicDirectory(id, name, refresh)
             currentListIsSortable = true
-            updateList(musicDirectory)
+            updateList(unifiedLibrary.withSdTracksOfAlbum(musicDirectory.getChildren()))
         }
     }
 
     suspend fun getAlbum(refresh: Boolean, id: String, name: String?) {
         albumRefreshJob?.cancel()
         withContext(Dispatchers.IO) {
+            unifiedLibrary.directory(id)?.let {
+                currentListIsSortable = true
+                updateList(it)
+                return@withContext
+            }
             val service = musicServiceFactory.getMusicService()
             val musicDirectory: MusicDirectory = service.getAlbumAsDir(id, name, refresh)
             currentListIsSortable = true
-            updateList(musicDirectory)
+            updateList(unifiedLibrary.withSdTracksOfAlbum(musicDirectory.getChildren()))
         }
     }
 
     @Suppress("TooGenericExceptionCaught") // A failed refresh must leave cached content visible.
     suspend fun getAlbumWithBackgroundRefresh(id: String, name: String?, useId3Tags: Boolean) {
         albumRefreshJob?.cancel()
+        if (isSdCardId(id)) {
+            getAlbum(false, id, name)
+            return
+        }
         val service = musicServiceFactory.getMusicService()
         val cached = withContext(Dispatchers.IO) {
             (service as? CachedMusicService)?.getCachedAlbumDirectory(id, useId3Tags)
@@ -82,7 +106,9 @@ class TrackCollectionModel(
         }
 
         currentListIsSortable = true
-        currentList.value = cached.getChildren()
+        currentList.value = withContext(Dispatchers.IO) {
+            unifiedLibrary.withSdTracksOfAlbum(cached.getChildren())
+        }
         albumRefreshJob = viewModelScope.launch {
             try {
                 val fresh = withContext(Dispatchers.IO) {
@@ -92,7 +118,9 @@ class TrackCollectionModel(
                         service.getMusicDirectory(id, name, true)
                     }
                 }
-                currentList.value = fresh.getChildren()
+                currentList.value = withContext(Dispatchers.IO) {
+                    unifiedLibrary.withSdTracksOfAlbum(fresh.getChildren())
+                }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
@@ -109,9 +137,15 @@ class TrackCollectionModel(
 
         withContext(Dispatchers.IO) {
             val service = musicServiceFactory.getMusicService()
-            val musicDirectory = service.getSongsByGenre(genre, count, newOffset)
+            // Server unreachable: the local tracks of the genre still show (serverOrNull).
+            val server = serverOrNull {
+                service.getSongsByGenre(genre, count, newOffset).getChildren()
+            }.orEmpty()
             currentListIsSortable = false
-            updateList(musicDirectory, append)
+            updateList(
+                unifiedLibrary.withSdGenre(genre, server, count, append),
+                append
+            )
 
             // Update current offset
             loadedUntil = newOffset
@@ -121,15 +155,16 @@ class TrackCollectionModel(
     suspend fun getStarred() {
         withContext(Dispatchers.IO) {
             val service = musicServiceFactory.getMusicService()
-            val musicDirectory: MusicDirectory
-
-            musicDirectory = if (activeServerProvider.shouldUseId3Tags()) {
-                Util.getSongsFromSearchResult(service.getStarred2())
-            } else {
-                Util.getSongsFromSearchResult(service.getStarred())
-            }
+            // Server unreachable: the tracks starred on this device still show (serverOrNull).
+            val server = serverOrNull {
+                if (activeServerProvider.shouldUseId3Tags()) {
+                    Util.getSongsFromSearchResult(service.getStarred2())
+                } else {
+                    Util.getSongsFromSearchResult(service.getStarred())
+                }.getChildren()
+            }.orEmpty()
             currentListIsSortable = false
-            updateList(musicDirectory)
+            updateList(unifiedLibrary.withSdStarred(server))
         }
     }
 
@@ -149,14 +184,26 @@ class TrackCollectionModel(
     suspend fun getRandom(size: Int, append: Boolean) {
         withContext(Dispatchers.IO) {
             val service = musicServiceFactory.getMusicService()
-            val musicDirectory = service.getRandomSongs(size)
+            // Server unreachable: random local tracks still show (serverOrNull).
+            val server = serverOrNull { service.getRandomSongs(size).getChildren() }.orEmpty()
             currentListIsSortable = false
-            updateList(musicDirectory, append)
+            updateList(unifiedLibrary.withSdRandom(server, size), append)
         }
     }
 
     suspend fun getPlaylist(playlistId: String, playlistName: String) {
         withContext(Dispatchers.IO) {
+            if (isOverlayPlaylistId(playlistId)) {
+                // Stored on this device: never ask the server for it.
+                currentListIsSortable = false
+                updateList(overlayPlaylists.tracks(playlistId))
+                return@withContext
+            }
+            if (isLocalPlaylistId(playlistId)) {
+                currentListIsSortable = false
+                updateList(localPlaylists.tracks(playlistId))
+                return@withContext
+            }
             val service = musicServiceFactory.getMusicService()
             val musicDirectory = service.getPlaylist(playlistId, playlistName)
             currentListIsSortable = false
@@ -204,12 +251,15 @@ class TrackCollectionModel(
         }
     }
 
-    private fun updateList(root: MusicDirectory, append: Boolean = false) {
+    private fun updateList(root: MusicDirectory, append: Boolean = false) =
+        updateList(root.getChildren(), append)
+
+    private fun updateList(children: List<MusicDirectory.Child>, append: Boolean = false) {
         val newList = if (append) {
             // Prevent duplicates.
-            (currentList.value!! + root.getChildren()).distinctBy { it.id }
+            (currentList.value!! + children).distinctBy { it.id }
         } else {
-            root.getChildren()
+            children
         }
 
         currentList.postValue(newList)

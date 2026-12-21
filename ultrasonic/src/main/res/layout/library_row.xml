@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One row of the library home list: a monochrome icon and the list's name. -->
+<TextView xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="match_parent"
+    a:layout_height="56dp"
+    a:background="?attr/selectableItemBackground"
+    a:drawablePadding="24dp"
+    a:drawableTint="?attr/colorOnSurfaceVariant"
+    a:gravity="center_vertical"
+    a:paddingStart="16dp"
+    a:paddingEnd="16dp"
+    a:textAppearance="@style/TextAppearance.Material3.BodyLarge" />

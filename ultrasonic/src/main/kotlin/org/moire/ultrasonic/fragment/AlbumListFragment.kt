@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.lifecycle.LiveData
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
@@ -27,6 +28,8 @@ import org.moire.ultrasonic.adapters.PopupMenuFactory
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.model.AlbumListModel
+import org.moire.ultrasonic.model.GenrePicker
+import org.moire.ultrasonic.service.QueueInsertionMode
 import org.moire.ultrasonic.util.LayoutType
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.view.FilterButtonBar
@@ -103,6 +106,7 @@ class AlbumListFragment :
 
     override fun setLayoutType(newType: LayoutType) {
         layoutType = newType
+        Settings.lastViewType = newType.value
         viewManager = if (layoutType == LayoutType.LIST) {
             LinearLayoutManager(this.context)
         } else {
@@ -143,7 +147,9 @@ class AlbumListFragment :
         }
     }
 
-    override fun getOrderType(): SortOrder? = orderType
+    // Falls back to the argument: the tab bar asks before onCreate has run on a lazily created tab.
+    override fun getOrderType(): SortOrder? =
+        orderType ?: arguments?.getString(ARG_ORDER_TYPE)?.let { SortOrder.fromName(it) }
 
     override var viewCapabilities: ViewCapabilities = ViewCapabilities(
         supportsGrid = true,
@@ -208,41 +214,20 @@ class AlbumListFragment :
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        val layout = if (navArgs.byArtist) R.layout.list_layout_filterable else mainLayout
+        // Every album list now opens as its own screen, so each one carries its sort bar;
+        // an artist's albums also get Play and Shuffle for all their songs.
+        val layout = if (navArgs.byArtist) {
+            R.layout.list_layout_artist
+        } else {
+            R.layout.list_layout_filterable
+        }
         return inflater.inflate(layout, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Handler for genre selection dialog. Invoked if the user selects "By Genre" in the
-        // orderType dropdown menu.
-        childFragmentManager.setFragmentResultListener(
-            ItemSelectionDialogFragment.REQUEST_KEY,
-            viewLifecycleOwner
-        ) { _, bundle ->
-            if (bundle.getBoolean(ItemSelectionDialogFragment.RESULT_CANCELLED)) {
-                swipeRefresh?.isRefreshing = false
-                return@setFragmentResultListener
-            }
-            val genreName = bundle.getString(ItemSelectionDialogFragment.RESULT_SELECTED_ITEM)
-            if (genreName != null) {
-                selectedGenre = genreName
-                fetchAlbums(refresh = true, append = false)
-            }
-        }
-
-        // The model requests the genre selection dialog whenever a fetch needs the user
-        // to pick a genre ("By Genre" in the orderType dropdown menu).
-        listModel.genreSelectionRequest.observe(viewLifecycleOwner) { genres ->
-            if (genres.isEmpty()) return@observe
-            if (childFragmentManager.findFragmentByTag(ItemSelectionDialogFragment.TAG) == null) {
-                ItemSelectionDialogFragment.create(
-                    R.string.main_genres_title,
-                    genres.toTypedArray()
-                ).show(childFragmentManager, ItemSelectionDialogFragment.TAG)
-            }
-        }
+        setupGenrePicker()
 
         // Setup refresh handler
         swipeRefresh = view.findViewById(refreshListId)
@@ -250,14 +235,8 @@ class AlbumListFragment :
             fetchAlbums(refresh = true)
         }
 
-        // In most cases this fragment will be hosted by a ViewPager2 in the MainFragment,
-        // which provides its own FilterBar.
-        // But when we are looking at the Albums of a specific Artist this Fragment is standalone,
-        // so we need to setup the FilterBar here..
-        if (navArgs.byArtist) {
-            setTitle(navArgs.title)
-            setupFilterBar(view)
-        }
+        setTitle(navArgs.title)
+        setupFilterBar(view)
 
         // Get a reference to the listView
         listView = view.findViewById(recyclerViewId)
@@ -288,8 +267,63 @@ class AlbumListFragment :
         }
 
         emptyTextView.setText(R.string.select_album_empty)
+        if (navArgs.byArtist) setupArtistHeader(view)
     }
 
+    private fun setupArtistHeader(view: View) {
+        val artistId = navArgs.id ?: return
+        fun play(shuffle: Boolean) = contextMenuUtil.playTracksAndToast(
+            fragment = this,
+            insertionMode = QueueInsertionMode.CLEAR,
+            id = artistId,
+            name = navArgs.title,
+            shuffle = shuffle,
+            isArtist = true
+        )
+        view.findViewById<View>(R.id.artist_play).setOnClickListener { play(shuffle = false) }
+        view.findViewById<View>(R.id.artist_shuffle).setOnClickListener { play(shuffle = true) }
+        val count = view.findViewById<TextView>(R.id.artist_album_count)
+        listModel.list.observe(viewLifecycleOwner) { albums ->
+            count.text = resources.getQuantityString(R.plurals.n_albums, albums.size, albums.size)
+        }
+    }
+
+    /**
+     * Genre picker: opened when the model asks for a genre while "By genre" is the active sort,
+     * and handles its result.
+     */
+    private fun setupGenrePicker() {
+        childFragmentManager.setFragmentResultListener(
+            ItemSelectionDialogFragment.REQUEST_KEY,
+            viewLifecycleOwner
+        ) { _, bundle ->
+            if (bundle.getBoolean(ItemSelectionDialogFragment.RESULT_CANCELLED)) {
+                swipeRefresh?.isRefreshing = false
+                // No genre chosen: leave "By genre" instead of keeping a blank list.
+                if (selectedGenre == null && orderType == SortOrder.BY_GENRE) {
+                    GenrePicker.fallbackOrder(viewCapabilities.supportedSortOrders)
+                        ?.let { setOrderType(it) }
+                }
+                return@setFragmentResultListener
+            }
+            val genreName = bundle.getString(ItemSelectionDialogFragment.RESULT_SELECTED_ITEM)
+            if (genreName != null) {
+                selectedGenre = genreName
+                fetchAlbums(refresh = true, append = false)
+            }
+        }
+        listModel.genreSelectionRequest.observe(viewLifecycleOwner) { genres ->
+            if (!GenrePicker.shouldShow(orderType, genres)) return@observe
+            // One-shot: the next view rebuild must not deliver this request again.
+            listModel.genreSelectionRequest.value = emptyList()
+            if (childFragmentManager.findFragmentByTag(ItemSelectionDialogFragment.TAG) == null) {
+                ItemSelectionDialogFragment.create(
+                    R.string.main_genres_title,
+                    genres.toTypedArray()
+                ).show(childFragmentManager, ItemSelectionDialogFragment.TAG)
+            }
+        }
+    }
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(ARG_ORDER_TYPE, orderType?.name)
@@ -302,16 +336,19 @@ class AlbumListFragment :
         filterButtonBar = view.findViewById(R.id.filter_button_bar)
         filterButtonBar!!.setOnLayoutTypeChangedListener(::setLayoutType)
         filterButtonBar!!.setOnOrderChangedListener(::setOrderType)
-        filterButtonBar!!.configureWithCapabilities(
+        // An artist's albums sort by name or year; the library lists offer every server order.
+        val capabilities = if (navArgs.byArtist) {
             ViewCapabilities(
                 supportsGrid = true,
                 supportedSortOrders = listOf(
                     SortOrder.BY_NAME,
                     SortOrder.BY_YEAR
                 )
-            ),
-            orderType
-        )
+            )
+        } else {
+            viewCapabilities
+        }
+        filterButtonBar!!.configureWithCapabilities(capabilities, orderType)
 
         // Set layout toggle Chip to correct state
         filterButtonBar!!.setLayoutType(layoutType)

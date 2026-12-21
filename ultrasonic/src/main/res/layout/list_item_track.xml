@@ -11,7 +11,7 @@
 
     <ImageView
         a:id="@+id/song_drag"
-        a:layout_width="38dp"
+        a:layout_width="48dp"
         a:layout_height="fill_parent"
         a:background="@android:color/transparent"
         a:focusable="false"
@@ -24,25 +24,39 @@
 
     <CheckedTextView
         a:id="@+id/song_check"
-        a:layout_width="38dp"
+        a:layout_width="48dp"
         a:layout_height="fill_parent"
         a:checkMark="@drawable/btn_check_custom"
         a:gravity="center_vertical"
+        a:contentDescription="@string/track.select"
         a:paddingEnd="4dip"
         a:visibility="gone" />
 
-    <include layout="@layout/list_item_track_details" />
+    <!-- Complex mode only: a small cover. Simple keeps the row text-only. -->
+    <com.google.android.material.imageview.ShapeableImageView
+        a:id="@+id/song_cover"
+        a:layout_width="40dp"
+        a:layout_height="40dp"
+        a:layout_gravity="center_vertical"
+        a:layout_marginStart="8dp"
+        a:importantForAccessibility="no"
+        a:scaleType="centerCrop"
+        a:visibility="gone"
+        app:shapeAppearance="@style/RowCover" />
 
+    <include layout="@layout/list_item_track_details" />
 
     <ImageView
         a:id="@+id/song_star"
         a:layout_width="40dp"
-        a:layout_height="fill_parent"
-        a:background="@android:color/transparent"
+        a:layout_height="40dp"
+        a:layout_gravity="center_vertical"
+        a:layout_marginEnd="4dp"
+        a:background="?attr/selectableItemBackgroundBorderless"
         a:contentDescription="@string/download.menu_star"
         a:focusable="false"
-        a:gravity="center_vertical"
-        a:paddingEnd="5dip"
+        a:padding="8dp"
+        a:scaleType="fitCenter"
         a:src="@drawable/rating_star_5" />
 
 </LinearLayout>

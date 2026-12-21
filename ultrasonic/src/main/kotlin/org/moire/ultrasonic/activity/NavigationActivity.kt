@@ -22,9 +22,7 @@ import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
-import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.widget.SearchView
@@ -36,9 +34,7 @@ import androidx.core.view.MenuProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.children
 import androidx.core.view.isVisible
-import androidx.core.widget.NestedScrollView
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.FragmentContainerView
 import androidx.lifecycle.Lifecycle
@@ -54,14 +50,11 @@ import androidx.navigation.ui.navigateUp
 import androidx.navigation.ui.onNavDestinationSelected
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
-import androidx.recyclerview.widget.RecyclerView
-import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.navigation.NavigationView
 import java.io.IOException
-import java.util.WeakHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -73,6 +66,7 @@ import org.moire.ultrasonic.app.UApp
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.LibraryAccessState
 import org.moire.ultrasonic.data.ServerSettingDao
+import org.moire.ultrasonic.fragment.SearchFragment
 import org.moire.ultrasonic.model.ServerSettingsModel
 import org.moire.ultrasonic.provider.SearchSuggestionProvider
 import org.moire.ultrasonic.service.DownloadManager
@@ -95,8 +89,6 @@ import org.moire.ultrasonic.util.Util
 import org.moire.ultrasonic.util.toMediaItem
 import timber.log.Timber
 
-private const val NOW_PLAYING_VERTICAL_SPACING_DP = 16
-
 /**
  * The main (and only) Activity of Ultrasonic which loads all other screens as Fragments.
  * Because this is the only Activity we have to manage the apps lifecycle through this activity
@@ -113,9 +105,7 @@ class NavigationActivity : ScopeActivity() {
 
     private var nowPlayingView: FragmentContainerView? = null
     private var nowPlayingHidden = false
-    private var bottomSystemInset = 0
-    private val scrollPadding = WeakHashMap<ViewGroup, Pair<Int, Boolean>>()
-    private val toolbarPadding = WeakHashMap<View, Int>()
+    private var bottomBar: View? = null
     private var navigationView: NavigationView? = null
     private var drawerLayout: DrawerLayout? = null
     private var host: NavHostFragment? = null
@@ -167,24 +157,8 @@ class NavigationActivity : ScopeActivity() {
         setContentView(R.layout.navigation_activity)
         updateSystemBarAppearance()
         nowPlayingView = findViewById(R.id.now_playing_fragment)
-        val content = findViewById<View>(R.id.navigation_content)
-        ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
-            val bars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-            )
-            view.setPadding(bars.left, bars.top, bars.right, 0)
-            bottomSystemInset = bars.bottom
-            updateNowPlayingPosition()
-            WindowInsetsCompat.Builder(insets)
-                .setInsets(
-                    WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
-                    Insets.of(0, 0, 0, bars.bottom)
-                )
-                .build()
-        }
-        findViewById<View>(R.id.drawer_layout).viewTreeObserver.addOnGlobalLayoutListener {
-            updateNowPlayingPosition()
-        }
+        bottomBar = findViewById(R.id.bottom_bar)
+        setupInsets()
         navigationView = findViewById(R.id.nav_view)
         drawerLayout = findViewById(R.id.drawer_layout)
         automaticOfflineBanner = findViewById(R.id.automatic_offline_banner)
@@ -203,25 +177,20 @@ class NavigationActivity : ScopeActivity() {
 
         val navController = host!!.navController
 
+        // The four bottom tabs are the top level; every other screen gets a back arrow. The
+        // side drawer is gone from view: its pages live in the Library list and Settings.
+        drawerLayout?.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
         appBarConfiguration = AppBarConfiguration(
             setOf(
                 R.id.mainFragment,
-                R.id.mediaLibraryFragment,
                 R.id.searchFragment,
                 R.id.playlistsFragment,
-                R.id.downloadsFragment,
-                R.id.sharesFragment,
-                R.id.bookmarksFragment,
-                R.id.chatFragment,
-                R.id.podcastFragment,
-                R.id.settingsFragment,
-                R.id.aboutFragment,
-                R.id.playerFragment
-            ),
-            drawerLayout
+                R.id.settingsFragment
+            )
         )
 
         setupActionBarWithNavController(navController, appBarConfiguration)
+        setupBottomNav(navController)
 
         setupNavigationMenu(navController)
 
@@ -236,13 +205,17 @@ class NavigationActivity : ScopeActivity() {
             currentFragmentId = destination.id
             updateSystemBarAppearance()
 
-            // Handle the hiding of the NowPlaying fragment when the Player is active
+            // The player has its own controls and the server form its own buttons: no bottom
+            // bar there. Insets are asked for again so the content padding follows.
+            bottomBar?.isVisible = !bottomBarHidden()
+            findViewById<View>(R.id.navigation_content)?.let(ViewCompat::requestApplyInsets)
+            // The search field belongs to the Search tab only.
+            invalidateMenu()
             if (currentFragmentId == R.id.playerFragment) {
                 hideNowPlaying()
             } else {
                 if (!nowPlayingHidden) showNowPlaying()
             }
-            updateNowPlayingPosition()
         }
 
         // Determine if this is a first run
@@ -355,6 +328,14 @@ class NavigationActivity : ScopeActivity() {
         searchView.setSearchableInfo(searchableInfo)
         searchView.setIconifiedByDefault(false)
 
+        // The Search tab is the way in: the field shows there only, open and ready to type.
+        val onSearch = currentFragmentId == R.id.searchFragment
+        searchItem.isVisible = onSearch
+        if (onSearch && !searchItem.isActionViewExpanded) {
+            searchItem.expandActionView()
+            if (searchQuery == null) searchView.requestFocus()
+        }
+
         if (searchQuery != null) {
             Timber.e("Found existing search query")
             searchItem.expandActionView()
@@ -364,6 +345,20 @@ class NavigationActivity : ScopeActivity() {
             // Restore search text only once!
             searchQuery = null
         }
+
+        // Set after the restore above, so putting the old text back does not search again.
+        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean = false
+
+            override fun onQueryTextChange(newText: String?): Boolean {
+                // Only while the results are on screen: typing elsewhere never searches.
+                if (currentFragmentId == R.id.searchFragment) {
+                    (host?.childFragmentManager?.primaryNavigationFragment as? SearchFragment)
+                        ?.searchAsYouType(newText.orEmpty())
+                }
+                return false
+            }
+        })
     }
 
     private fun setupDrawerLayout(drawerLayout: DrawerLayout) {
@@ -709,74 +704,68 @@ class NavigationActivity : ScopeActivity() {
         controller.isAppearanceLightNavigationBars = MaterialColors.isColorLight(navigationBarColor)
     }
 
-    private fun updateNowPlayingPosition() {
-        val nowPlaying = nowPlayingView ?: return
-        val libraryVisible = currentFragmentId == R.id.mainFragment
-        val navigation = if (libraryVisible) {
-            findViewById<BottomNavigationView>(R.id.library_navigation)
-        } else {
-            null
-        }
-        val hasTrackToolbar = !libraryVisible || navigation?.selectedItemId == R.id.library_songs
-        val toolbar = if (hasTrackToolbar) findViewById<View>(R.id.menu_album) else null
-        updateToolbarInset(toolbar, libraryVisible)
-        val standaloneToolbar = toolbar != null && !libraryVisible
-        nowPlaying.translationY =
-            -(
-                bottomSystemInset +
-                    (navigation?.height ?: 0) + (toolbar?.height ?: 0)
-                ).toFloat()
+    private var keyboardOpen = false
 
-        val spacing = UiUtil.dpToPx(NOW_PLAYING_VERTICAL_SPACING_DP, this)
-        val reserved = if (nowPlaying.isVisible) {
-            nowPlaying.height + spacing + if (standaloneToolbar) bottomSystemInset else 0
-        } else {
-            0
-        }
-        val hostView = findViewById<ViewGroup>(R.id.nav_host_fragment)
-        val scrollSystemInset = if (libraryVisible || standaloneToolbar) 0 else bottomSystemInset
-        updateScrollablePadding(hostView, reserved + scrollSystemInset)
-    }
-
-    private fun updateToolbarInset(toolbar: View?, libraryVisible: Boolean) {
-        if (toolbar == null) return
-        val originalPadding = toolbarPadding.getOrPut(toolbar) { toolbar.paddingBottom }
-        val bottomPadding = originalPadding + if (libraryVisible) 0 else bottomSystemInset
-        if (toolbar.paddingBottom != bottomPadding) {
-            toolbar.setPadding(
-                toolbar.paddingLeft,
-                toolbar.paddingTop,
-                toolbar.paddingRight,
-                bottomPadding
+    private fun setupInsets() {
+        val bottomBarPadding = bottomBar!!.paddingBottom
+        val content = findViewById<View>(R.id.navigation_content)
+        ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
+            // With the keyboard open, the tabs and mini player step aside so form buttons
+            // (Save, Test) stay reachable, and the content stops above the keyboard.
+            keyboardOpen = insets.isVisible(WindowInsetsCompat.Type.ime())
+            val bottom = when {
+                keyboardOpen -> insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+                bottomBarHidden() && currentFragmentId != R.id.playerFragment -> bars.bottom
+                else -> 0
+            }
+            view.setPadding(bars.left, bars.top, bars.right, bottom)
+            bottomBar?.isVisible = !bottomBarHidden()
+            // The bottom bar sits over the system navigation bar; the player screen, which
+            // hides the bottom bar, takes the same inset itself.
+            bottomBar?.let {
+                it.setPadding(
+                    it.paddingLeft,
+                    it.paddingTop,
+                    it.paddingRight,
+                    bottomBarPadding + bars.bottom
+                )
+            }
+            WindowInsetsCompat.Builder(insets)
+                .setInsets(
+                    WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                    Insets.of(0, 0, 0, bars.bottom)
+                )
+                .build()
         }
     }
 
-    private fun updateScrollablePadding(view: ViewGroup, reserved: Int) {
-        if (view.id == R.id.track_collection_root) {
-            val toolbar = view.findViewById<View>(R.id.menu_album)
-            val listInset = reserved + toolbar.height
-            view.children.filterIsInstance<ViewGroup>().forEach {
-                updateScrollablePadding(it, listInset)
-            }
-            return
+    /** The tabs and mini player hide on the player, the server form, and over the keyboard. */
+    private fun bottomBarHidden(): Boolean = keyboardOpen ||
+        currentFragmentId == R.id.playerFragment ||
+        currentFragmentId == R.id.editServerFragment
+
+    /**
+     * The bottom tabs. Each tab keeps its own back stack (NavigationUI); tapping the tab you
+     * are on goes back to that tab's first screen.
+     */
+    private fun setupBottomNav(navController: NavController) {
+        val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_nav)
+        // The bar around it already takes the system inset; don't pad for it twice.
+        ViewCompat.setOnApplyWindowInsetsListener(bottomNav) { _, insets -> insets }
+        bottomNav.setupWithNavController(navController)
+        bottomNav.setOnItemReselectedListener { item ->
+            navController.popBackStack(item.itemId, false)
         }
-        val isContentList = view is RecyclerView && view.parent !is ViewPager2
-        if (isContentList || view is ScrollView || view is NestedScrollView) {
-            val (originalPadding, originalClip) = scrollPadding.getOrPut(view) {
-                view.paddingBottom to view.clipToPadding
-            }
-            val bottomPadding = originalPadding + reserved
-            if (view.paddingBottom != bottomPadding) {
-                view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, bottomPadding)
-            }
-            val clip = if (reserved > 0) false else originalClip
-            if (view.clipToPadding != clip) view.clipToPadding = clip
-            return
-        }
-        view.children.filterIsInstance<ViewGroup>().forEach {
-            updateScrollablePadding(it, reserved)
-        }
+    }
+
+    /** Settings' Exit row: stop playback and downloads and close the app. */
+    fun exitApp() {
+        setResult(Constants.RESULT_CLOSE_ALL)
+        finish()
+        exit()
     }
 
     private fun setMenuForServerCapabilities() {

@@ -44,15 +44,33 @@ class ArtistRowBinder(
 
     override fun onBindViewHolder(holder: ViewHolder, item: ArtistOrIndex) {
         holder.textView.text = item.name
+        // Folder indexes carry no count; servers that send none leave the line hidden.
+        val albums = item.albumCount?.takeIf { it > 0 }?.toInt()
+        holder.albums.isVisible = albums != null
+        if (albums != null) {
+            holder.albums.text = holder.itemView.resources
+                .getQuantityString(R.plurals.n_albums, albums, albums)
+        }
         holder.section.text = getSectionForDisplay(item)
         holder.section.isVisible = enableSections
         holder.layout.setOnClickListener { onItemClick(item) }
         holder.layout.setOnLongClickListener {
-            val popup = popupMenuFactory.createPopupMenu(holder.itemView, contextMenuLayout)
-
-            popup.setOnMenuItemClickListener { menuItem ->
-                onContextMenuClick(menuItem, item)
-            }
+            popupMenuFactory.showCollectionSheet(
+                view = holder.itemView,
+                title = item.name.orEmpty(),
+                subtitle = holder.albums.text.takeIf { holder.albums.isVisible },
+                loadCover = { cover ->
+                    imageLoaderProvider.getImageLoader().loadImage(
+                        view = cover,
+                        id = holder.coverArtId,
+                        key = FileUtil.getArtistArtKey(item.name, false),
+                        large = false,
+                        size = 0,
+                        defaultResourceId = R.drawable.ic_contact_picture
+                    )
+                },
+                onClick = { menuItem -> onContextMenuClick(menuItem, item) }
+            )
 
             true
         }
@@ -121,6 +139,7 @@ class ArtistRowBinder(
     class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         var section: TextView = itemView.findViewById(R.id.row_section)
         var textView: TextView = itemView.findViewById(R.id.row_artist_name)
+        var albums: TextView = itemView.findViewById(R.id.row_artist_albums)
         var layout: RelativeLayout = itemView.findViewById(R.id.containing_layout)
         var coverArt: ImageView = itemView.findViewById(R.id.cover_art)
         var coverArtId: String? = null

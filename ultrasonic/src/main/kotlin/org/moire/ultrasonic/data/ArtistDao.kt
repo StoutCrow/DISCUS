@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import org.moire.ultrasonic.domain.Artist
 
 @Dao
@@ -60,4 +61,17 @@ interface ArtistDao {
      */
     @Query("DELETE FROM artists WHERE id LIKE :id")
     fun delete(id: String)
+
+    @Query(
+        "SELECT * FROM artists WHERE name LIKE '%' || :query || '%' " +
+            "ORDER BY name COLLATE NOCASE LIMIT :limit"
+    )
+    fun search(query: String, limit: Int): List<Artist>
+
+    /** Swaps the whole artist list in one transaction, so a reader never sees it empty. */
+    @Transaction
+    fun replaceAll(objects: List<Artist>) {
+        clear()
+        set(objects)
+    }
 }

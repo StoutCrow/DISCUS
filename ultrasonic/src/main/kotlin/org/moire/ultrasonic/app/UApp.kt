@@ -24,6 +24,7 @@ import org.moire.ultrasonic.BuildConfig
 import org.moire.ultrasonic.di.appPermanentStorage
 import org.moire.ultrasonic.di.applicationModule
 import org.moire.ultrasonic.di.baseNetworkModule
+import org.moire.ultrasonic.di.localLibraryModule
 import org.moire.ultrasonic.di.mediaPlayerModule
 import org.moire.ultrasonic.imageloader.AvatarFetcher
 import org.moire.ultrasonic.imageloader.AvatarKeyer
@@ -32,10 +33,14 @@ import org.moire.ultrasonic.imageloader.CoverArtKeyer
 import org.moire.ultrasonic.log.FileLoggerTree
 import org.moire.ultrasonic.log.TimberKoinLogger
 import org.moire.ultrasonic.service.MusicServiceFactory
+import org.moire.ultrasonic.service.ScrobbleOutbox
+import org.moire.ultrasonic.sync.LocalStarsMigrationRunner
+import org.moire.ultrasonic.util.ArtworkCache
 import org.moire.ultrasonic.util.CoroutinePatterns
 import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.Storage
+import org.moire.ultrasonic.util.UiUtil
 import org.moire.ultrasonic.util.Util
 import timber.log.Timber
 import timber.log.Timber.DebugTree
@@ -65,6 +70,7 @@ class UApp :
 
     override fun onCreate() {
         super.onCreate()
+        UiUtil.trackResumedActivity(this)
 
         if (BuildConfig.DEBUG) {
             Timber.plant(DebugTree())
@@ -86,9 +92,40 @@ class UApp :
             // Populate externalFilesDir early
             FileUtil.cachedUltrasonicDirectory = FileUtil.ultrasonicDirectory
             Storage.mediaRoot.value
+            // Keep the cover art folder under its size cap.
+            ArtworkCache.trim(FileUtil.albumArtDirectory)
         }
 
         startKoin()
+
+        // Moves the old SD-card hearts and the old scrobble queue into the overlay. Runs off the main thread, after
+        // Koin, so it adds nothing to the start-up path.
+        ioScope.launch { runStartupMigrations() }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private fun runStartupMigrations() {
+        try {
+            val moved = ScrobbleOutbox.migrate(
+                ScrobbleOutbox.legacyQueue(Settings.preferences),
+                get()
+            )
+            if (moved > 0) Timber.i("Moved %d queued scrobbles to the outbox", moved)
+        } catch (e: Exception) {
+            Timber.w(e, "Scrobble queue migration failed; it is tried again at the next start")
+        }
+        try {
+            val outcome = LocalStarsMigrationRunner.create(
+                get(),
+                get(),
+                get(),
+                get(),
+                Settings.preferences
+            ).run()
+            Timber.i("Local stars migration: %s", outcome)
+        } catch (e: Exception) {
+            Timber.w(e, "Local stars migration failed; it is tried again at the next start")
+        }
     }
 
     override fun newImageLoader(context: Context): ImageLoader = ImageLoader.Builder(context)
@@ -115,9 +152,10 @@ class UApp :
         )
         val largeHeap = context.applicationInfo.flags and ApplicationInfo.FLAG_LARGE_HEAP != 0
         val memoryClass = if (largeHeap) am!!.largeMemoryClass else am!!.memoryClass
-        // Target 25% of the available heap.
+        // Target 10% of the available heap: measured on a 1.8 GB phone, a 25% cache filled up
+        // while scrolling and cost 50 MB of PSS (bitmap pixels plus their GPU copies).
         @Suppress("MagicNumber")
-        return 1024L * 1024L * memoryClass / 4
+        return 1024L * 1024L * memoryClass / 10
     }
 
     internal fun startKoin() {
@@ -138,7 +176,8 @@ class UApp :
                 applicationModule,
                 appPermanentStorage,
                 baseNetworkModule,
-                mediaPlayerModule
+                mediaPlayerModule,
+                localLibraryModule
             )
         }
     }

@@ -41,7 +41,7 @@
     <string name="common.select_all">Seleccionar todo</string>
     <string name="common.unpin">Desancorar</string>
     <string name="common.unpin_selection_confirmation">Realmente queres desancorar a selección actual?</string>
-    <string name="common.appname">Ultrasonic</string>
+    <string name="common.appname">Discus</string>
     <string name="common.title">Título</string>
     <string name="common.artist">Artista</string>
     <string name="common.cancel">Cancelar</string>
@@ -145,12 +145,12 @@
     <string name="download.jukebox_offline">O control remoto non está dispoñible no modo sen conexión.</string>
     <string name="download.jukebox_on">Control remoto acendido. A música reprodúcese desde o servidor.</string>
     <string name="download.jukebox_server_too_old">Non hai soporte para control remoto. Debes usar unha versión superior do servidor Subsonic.</string>
-    <string name="main.welcome_text_demo">Para usar Ultrasonic coa túa propia música precisas un <b>servidor propio</b>.
+    <string name="main.welcome_text_demo">Para usar Discus coa túa propia música precisas un <b>servidor propio</b>.
 \n
 \n➤ Se primeiro queres probar a app, podemos engadir un servidor de demostración.
 \n
 \n ➤ Se non, entón podes engadir o teu servidor nos <b>axustes</b>.</string>
-    <string name="main.welcome_title">Benvida a Ultrasonic!</string>
+    <string name="main.welcome_title">Benvida a Discus!</string>
     <string name="main.welcome_cancel">Lévame aos axustes</string>
     <string name="menu.deleted_playlist_error">Fallou a eliminación da lista %s</string>
     <string name="menu.downloads">Descargas</string>
@@ -269,14 +269,14 @@
     <string name="server_menu.delete">Retirar</string>
     <string name="server_menu.move_up">Mover arriba</string>
     <string name="about.report">Informar de fallos</string>
-    <string name="about.text"><b>Ultrasonic</b> é un cliente Android libre e de código aberto para a API de servidores compatibles Subsonic (versión 1.7.0 ou superior).
+    <string name="about.text"><b>Discus</b> é un cliente Android libre e de código aberto para a API de servidores compatibles Subsonic (versión 1.7.0 ou superior).
 \n
-\nCon <b>Ultrasonic</b> podes escoitar ou descargar música desde a túa computadora ao teu móbil Android usando un servidor multimedia Subsonic compatible. O servidor Subsonic require configuración adicional independente de Ultrasonic.
+\nCon <b>Discus</b> podes escoitar ou descargar música desde a túa computadora ao teu móbil Android usando un servidor multimedia Subsonic compatible. O servidor Subsonic require configuración adicional independente de Discus.
 \n
-\nPor defecto, Ultrasonic non inclúe unha configuración. Unha vez teñas o teu propio servidor configurado, cambia os axustes na sección Servidores para conectar con el.</string>
+\nPor defecto, Discus non inclúe unha configuración. Unha vez teñas o teu propio servidor configurado, cambia os axustes na sección Servidores para conectar con el.</string>
     <string name="api.subsonic.token_auth_not_supported_for_ldap">Non hai soporte para Autenticación por Token para usuarias LDAP.</string>
     <string name="api.subsonic.not_authenticated">Credenciais incorrectas.</string>
-    <string name="api.subsonic.upgrade_client">Versións non compatibles. Instala unha versión superior da app Ultrasonic.</string>
+    <string name="api.subsonic.upgrade_client">Versións non compatibles. Instala unha versión superior da app Discus.</string>
     <string name="api.subsonic.trial_period_is_over">O período de proba rematou.</string>
     <string name="foreground_exception_text">Preme no botón de reprodución na notificación multimedia se aínda está presente, se non, abre a app para iniciar a reprodución e volver conectar a sesión ao controlador</string>
     <plurals name="n_songs_to_be_downloaded">

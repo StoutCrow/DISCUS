@@ -25,7 +25,7 @@
     <string name="chat.send_button">Enviar</string>
     <string name="chat.user_avatar">Imagen de avatar</string>
     <string name="common.album">Álbum</string>
-    <string name="common.appname">Ultrasonic</string>
+    <string name="common.appname">Discus</string>
     <string name="common.artist">Artista</string>
     <string name="common.cancel">Cancelar</string>
     <string name="common.comment">Comentario</string>
@@ -119,8 +119,8 @@
     <string name="main.songs_starred">Número de estrellas</string>
     <string name="main.songs_title">Canciones</string>
     <string name="main.videos">Vídeos</string>
-    <string name="main.welcome_text_demo">Para utilizar Ultrasonic con tu música necesitas un <b>servidor propio</b>.\n\n➤ En caso de que quieras probar la aplicación primero, se puede añadir ahora un servidor de demostración.\n\n➤ En caso contrario, puedes definir tu servidor personal en la <b>configuración</b>.</string>
-    <string name="main.welcome_title">¡Te damos la bienvenida a Ultrasonic!</string>
+    <string name="main.welcome_text_demo">Para utilizar Discus con tu música necesitas un <b>servidor propio</b>.\n\n➤ En caso de que quieras probar la aplicación primero, se puede añadir ahora un servidor de demostración.\n\n➤ En caso contrario, puedes definir tu servidor personal en la <b>configuración</b>.</string>
+    <string name="main.welcome_title">¡Te damos la bienvenida a Discus!</string>
     <string name="main.welcome_cancel">Llévame a la configuración</string>
     <string name="menu.about">Acerca de</string>
     <string name="menu.deleted_playlist">Eliminada lista de reproducción %s</string>
@@ -368,7 +368,7 @@
     <string name="server_menu.demo">Servidor de demostración</string>
     <string name="about.webpage">Visitar la página web</string>
     <string name="about.report">Informar de un error</string>
-    <string name="about.text"><b>Ultrasonic</b> es un cliente Android de streaming de música gratuito y de código abierto para servidores compatibles con la API de Subsonic (versión 1.7.0 o superior).\n\nCon <b>Ultrasonic</b> puedes transmitir o descargar fácilmente música desde tu ordenador de casa a tu dispositivo Android utilizando tu servidor multimedia compatible con la API de Subsonic. El software del servidor Subsonic requiere una configuración adicional aparte de Ultrasonic.\n\nPor defecto, Ultrasonic no está configurado. Una vez que hayas montado tu propio servidor, por favor ajusta la configuración del servidor para que se conecte al mismo.</string>
+    <string name="about.text"><b>Discus</b> es un cliente Android de streaming de música gratuito y de código abierto para servidores compatibles con la API de Subsonic (versión 1.7.0 o superior).\n\nCon <b>Discus</b> puedes transmitir o descargar fácilmente música desde tu ordenador de casa a tu dispositivo Android utilizando tu servidor multimedia compatible con la API de Subsonic. El software del servidor Subsonic requiere una configuración adicional aparte de Discus.\n\nPor defecto, Discus no está configurado. Una vez que hayas montado tu propio servidor, por favor ajusta la configuración del servidor para que se conecte al mismo.</string>
     <plurals name="n_songs">
         <item quantity="one">%d canción</item>
         <item quantity="many">%d de canciones</item>
@@ -413,7 +413,7 @@
     <string name="api.subsonic.param_missing">Falta el parámetro requerido.</string>
     <string name="api.subsonic.requested_data_was_not_found">No se encontraron los datos solicitados.</string>
     <string name="api.subsonic.trial_period_is_over">El período de prueba ha terminado.</string>
-    <string name="api.subsonic.upgrade_client">Versiones incompatibles. Por favor actualiza la aplicación Ultrasonic para Android.</string>
+    <string name="api.subsonic.upgrade_client">Versiones incompatibles. Por favor actualiza la aplicación Discus para Android.</string>
     <string name="api.subsonic.upgrade_server">Versiones incompatibles. Por favor actualiza el servidor Subsonic.</string>
     <!-- Subsonic features  -->
     <string name="settings.use_hw_offload_title">Utilizar la reproducción por hardware</string>

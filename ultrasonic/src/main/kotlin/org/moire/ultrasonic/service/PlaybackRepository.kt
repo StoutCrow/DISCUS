@@ -50,6 +50,9 @@ interface PlaybackRepository {
     suspend fun seekForward()
     suspend fun seekToNext()
     suspend fun seekToPrevious()
+
+    /** Always the previous item, never a restart of the current one. */
+    suspend fun seekToPreviousItem()
     suspend fun setMediaItems(
         mediaItems: List<MediaItem>,
         startIndex: Int = C.INDEX_UNSET,

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.moire.ultrasonic.service.PlaybackProgress
 import org.moire.ultrasonic.service.PlaybackRepository
 
 data class NowPlayingUiState(
@@ -23,6 +24,8 @@ class NowPlayingViewModel(private val playback: PlaybackRepository) : ViewModel(
             SharingStarted.WhileSubscribed(5_000),
             NowPlayingUiState()
         )
+
+    suspend fun readProgress(): PlaybackProgress = playback.readProgress()
 
     fun togglePlayPause() {
         viewModelScope.launch { playback.togglePlayPause() }

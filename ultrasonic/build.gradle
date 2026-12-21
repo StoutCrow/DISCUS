@@ -26,7 +26,7 @@ android {
     compileSdkVersion rootProject.ext.versions.compileSdk
 
     defaultConfig {
-        applicationId "org.moire.ultrasonic"
+        applicationId "org.moire.discus"
         versionCode 131
         versionName "4.9.0"
 
@@ -50,6 +50,18 @@ android {
                     'minify/proguard-kotlin-reflect.pro',
                     'minify/proguard-kotlin.pro',
                     'minify/proguard-coil.pro'
+        }
+        // Local performance testing only, registered by `-Pperf` so CI and all-variant tasks
+        // never see it: the release code path (R8, not debuggable) signed with the debug key,
+        // installed over the debug build's data: ./gradlew -Pperf :ultrasonic:assemblePerf
+        if (project.hasProperty('perf')) {
+            create('perf') {
+                initWith release
+                matchingFallbacks = ['release']
+                applicationIdSuffix = '.debug'
+                signingConfig signingConfigs.debug
+                debuggable = false
+            }
         }
         debug {
             minifyEnabled = false
@@ -120,6 +132,7 @@ dependencies {
     implementation libs.design
     implementation libs.roomRuntime
     implementation libs.roomKtx
+    implementation libs.workManager
     implementation libs.viewModelKtx
     implementation libs.constraintLayout
     implementation libs.documentfile

@@ -34,16 +34,31 @@ import org.moire.ultrasonic.domain.Track
         Track::class,
         Index::class,
         MusicFolder::class,
-        LocalMediaCatalogEntry::class
+        LocalMediaCatalogEntry::class,
+        MirrorPlaylist::class,
+        MirrorPlaylistTrack::class
     ],
     autoMigrations = [
         AutoMigration(
             from = 1,
             to = 2
+        ),
+        AutoMigration(
+            from = 4,
+            to = 5
+        ),
+        AutoMigration(
+            from = 5,
+            to = 6
+        ),
+        // Library mirror: server playlists kept for offline use.
+        AutoMigration(
+            from = 6,
+            to = 7
         )
     ],
     exportSchema = true,
-    version = 4
+    version = 7
 )
 @TypeConverters(Converters::class)
 abstract class MetaDatabase : RoomDatabase() {
@@ -58,6 +73,8 @@ abstract class MetaDatabase : RoomDatabase() {
     abstract fun indexDao(): IndexDao
 
     abstract fun localMediaCatalogDao(): LocalMediaCatalogDao
+
+    abstract fun mirrorPlaylistDao(): MirrorPlaylistDao
 }
 
 class Converters {

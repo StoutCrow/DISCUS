@@ -7,39 +7,90 @@
 
 package org.moire.ultrasonic.fragment
 
+import android.graphics.LinearGradient
+import android.graphics.Shader
+import android.graphics.Typeface
 import android.os.Bundle
+import android.os.SystemClock
+import android.text.Spannable
+import android.text.Spanned
+import android.text.TextPaint
+import android.text.style.CharacterStyle
+import android.text.style.ForegroundColorSpan
+import android.util.TypedValue
+import android.view.Choreographer
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.fragment.navArgs
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import kotlinx.coroutines.Dispatchers
+import com.google.android.material.color.MaterialColors
+import kotlin.coroutines.resume
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.suspendCancellableCoroutine
 import org.koin.android.ext.android.inject
+import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
-import org.moire.ultrasonic.service.MusicServiceFactory
+import org.moire.ultrasonic.lyrics.LyricsDoc
+import org.moire.ultrasonic.lyrics.LyricsLoader
+import org.moire.ultrasonic.lyrics.sungFraction
+import org.moire.ultrasonic.model.PlayerViewModel
 import org.moire.ultrasonic.util.RefreshableFragment
+import org.moire.ultrasonic.util.ThemeSettings
+import org.moire.ultrasonic.util.UiModes
 import org.moire.ultrasonic.util.UiUtil.applyTheme
-import org.moire.ultrasonic.util.toastingExceptionHandler
+import org.moire.ultrasonic.util.toTrack
+
+private const val PAUSED_TICK_MS = 1000L
+private const val USER_SCROLL_HOLD_MS = 3000L
+private const val SIMPLE_TEXT_SP = 16f
+private const val COMPLEX_TEXT_SP = 22f
+private const val LINE_PADDING_DP = 10
+private const val MIN_ROW_DP = 48
+private const val CENTRE_DIVISOR = 12
+private const val LINE_SCROLL_MS = 350
+private const val REANCHOR_MS = 250L
+private const val MIN_SWEEP_SATURATION = 0.25f
+
+private const val HSL_PARTS = 3
+
+private fun hsl(colour: Int) = FloatArray(HSL_PARTS).also { ColorUtils.colorToHSL(colour, it) }
 
 /**
- * Displays the lyrics of a song
+ * Shows the lyrics of the song that is playing. Synced lyrics keep the current line
+ * highlighted and centred, and a tap on a line seeks to it; unsynced lyrics are plain text.
+ * The look follows [UiModes]: Simple is a plain list that bolds the current line and checks
+ * the position at most four times a second, Complex uses larger type and smooth scrolling.
  */
 class LyricsFragment :
     Fragment(),
     RefreshableFragment {
-    private val musicServiceFactory: MusicServiceFactory by inject()
+    private val loader: LyricsLoader by inject()
+    private val playerViewModel: PlayerViewModel by viewModel()
     private var artistView: TextView? = null
     private var titleView: TextView? = null
-    private var textView: TextView? = null
+    private var messageView: TextView? = null
+    private var listView: RecyclerView? = null
+    private val adapter = LyricsAdapter { index -> onLineClicked(index) }
     override var swipeRefresh: SwipeRefreshLayout? = null
 
-    private val navArgs by navArgs<LyricsFragmentArgs>()
+    private var doc: LyricsDoc = LyricsDoc.EMPTY
+    private var currentIndex = -1
+    private var loadJob: Job? = null
+    private var lastUserScroll = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,26 +110,324 @@ class LyricsFragment :
         swipeRefresh?.isEnabled = false
         artistView = view.findViewById(R.id.lyrics_artist)
         titleView = view.findViewById(R.id.lyrics_title)
-        textView = view.findViewById(R.id.lyrics_text)
-        load()
+        // Inside the player the song's title and artist are already on screen.
+        if (parentFragment is PlayerFragment) {
+            artistView?.visibility = View.GONE
+            titleView?.visibility = View.GONE
+        }
+        messageView = view.findViewById(R.id.lyrics_text)
+        listView = view.findViewById<RecyclerView>(R.id.lyrics_list).also {
+            it.layoutManager = LinearLayoutManager(requireContext())
+            it.adapter = adapter
+            it.itemAnimator = null
+            it.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                    if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+                        lastUserScroll = SystemClock.elapsedRealtime()
+                    }
+                }
+            })
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { followTrack() }
+                launch { followPosition() }
+            }
+        }
     }
 
-    private fun load() {
-        viewLifecycleOwner.lifecycleScope.launch(
-            toastingExceptionHandler()
-        ) {
-            val result = withContext(Dispatchers.IO) {
-                val musicService = musicServiceFactory.getMusicService()
-                musicService.getLyrics(navArgs.artist, navArgs.title)!!
+    override fun onDestroyView() {
+        loadJob?.cancel()
+        listView?.adapter = null
+        listView = null
+        super.onDestroyView()
+    }
+
+    private suspend fun followTrack() {
+        playerViewModel.uiState
+            .distinctUntilChangedBy { it.currentMediaItem?.mediaId }
+            .collect { state ->
+                val track = state.currentMediaItem?.toTrack()
+                loadJob?.cancel()
+                currentIndex = -1
+                doc = LyricsDoc.EMPTY
+                artistView?.text = track?.artist.orEmpty()
+                titleView?.text = track?.title.orEmpty()
+                if (track == null) {
+                    show(LyricsDoc.EMPTY)
+                    return@collect
+                }
+                showMessage(getString(R.string.lyrics_loading))
+                loadJob = viewLifecycleOwner.lifecycleScope.launch {
+                    show(loader.load(track))
+                }
             }
-            swipeRefresh?.isRefreshing = false
-            if (result.artist != null) {
-                artistView?.text = result.artist
-                titleView?.text = result.title
-                textView?.text = result.text
+    }
+
+    private fun show(newDoc: LyricsDoc) {
+        doc = newDoc
+        currentIndex = -1
+        if (newDoc.isEmpty) {
+            showMessage(getString(R.string.lyrics_empty))
+        } else {
+            messageView?.visibility = View.GONE
+            adapter.submit(newDoc.lines.map { it.text }, newDoc.synced)
+        }
+    }
+
+    private fun showMessage(text: String) {
+        adapter.submit(emptyList(), false)
+        messageView?.text = text
+        messageView?.visibility = View.VISIBLE
+    }
+
+    private suspend fun followPosition() {
+        var anchorPos = 0L
+        var anchorAt = 0L
+        while (true) {
+            val playing = playerViewModel.uiState.value.isPlaying
+            val smooth = playing && doc.synced && ThemeSettings.lyricsWordSweep
+            if (doc.synced) {
+                // Frames in between are extrapolated from the last read, so the sweep is
+                // smooth without asking the player for its position 60 times a second.
+                val now = SystemClock.elapsedRealtime()
+                if (!smooth || now - anchorAt >= REANCHOR_MS) {
+                    anchorPos = playerViewModel.readProgress().currentPositionMs
+                    anchorAt = SystemClock.elapsedRealtime()
+                }
+                val position = if (smooth) {
+                    anchorPos + SystemClock.elapsedRealtime() - anchorAt
+                } else {
+                    anchorPos
+                }
+                val index = doc.lineIndexAt(position)
+                moveTo(index)
+                paintSweep(index, position)
+            }
+            if (smooth) {
+                awaitFrame()
             } else {
-                artistView?.setText(R.string.lyrics_nomatch)
+                delay(if (playing) UiModes.profile.lyricsTickMs else PAUSED_TICK_MS)
             }
+        }
+    }
+
+    /** Suspends until the next display frame; the callback is removed if cancelled. */
+    private suspend fun awaitFrame() = suspendCancellableCoroutine { cont ->
+        val callback = Choreographer.FrameCallback { cont.resume(Unit) }
+        Choreographer.getInstance().postFrameCallback(callback)
+        cont.invokeOnCancellation { Choreographer.getInstance().removeFrameCallback(callback) }
+    }
+
+    /** Lights the sung part of the current line in the accent (the cover's, in the player). */
+    private fun paintSweep(index: Int, positionMs: Long) {
+        val list = listView ?: return
+        val line = doc.lines.getOrNull(index) ?: return
+        val chars = if (ThemeSettings.lyricsWordSweep) {
+            sungFraction(line, doc.lines.getOrNull(index + 1)?.timeMs, positionMs)
+        } else {
+            0f
+        }
+        // A near-grey cover (black and white art) would sweep in a dull grey that reads as
+        // dimmer than the unsung text, so those fall back to the chosen accent.
+        val accent = (parentFragment as? PlayerFragment)?.coverAccent
+            ?.takeIf { hsl(it)[1] >= MIN_SWEEP_SATURATION }
+            ?: MaterialColors.getColor(list, androidx.appcompat.R.attr.colorPrimary)
+        val holder = list.findViewHolderForAdapterPosition(index) as? LyricsAdapter.Holder
+        adapter.setSweep(chars, accent, holder)
+    }
+
+    private fun moveTo(index: Int) {
+        if (index == currentIndex) return
+        currentIndex = index
+        adapter.setCurrent(index)
+        val list = listView ?: return
+        if (index < 0) return
+        if (SystemClock.elapsedRealtime() - lastUserScroll < USER_SCROLL_HOLD_MS) return
+        val manager = list.layoutManager as LinearLayoutManager
+        val target = manager.findViewByPosition(index)
+        if (target != null) {
+            // The next line is on screen: glide it to the middle with an eased scroll. A short
+            // scroll is cheap even on slow phones, so both modes use it.
+            val dy = (target.top + target.height / 2) - list.height / 2
+            list.smoothScrollBy(0, dy, DecelerateInterpolator(), LINE_SCROLL_MS)
+        } else {
+            // Far away (a seek, or the first sync): jump there.
+            manager.scrollToPositionWithOffset(
+                index,
+                list.height / 2 - list.height / CENTRE_DIVISOR
+            )
+        }
+    }
+
+    private fun onLineClicked(index: Int) {
+        if (!doc.synced) return
+        val line = doc.lines.getOrNull(index) ?: return
+        playerViewModel.seekTo(line.timeMs)
+        lastUserScroll = 0
+        moveTo(index)
+    }
+
+    private class LyricsAdapter(private val onClick: (Int) -> Unit) :
+        RecyclerView.Adapter<LyricsAdapter.Holder>() {
+        private var lines: List<String> = emptyList()
+        private var synced = false
+        private var current = -1
+        private var sung = 0f
+        private var accent = 0
+        private var painted = false
+        private var doneSpan: ForegroundColorSpan? = null
+        private val frontSpan = SweepSpan()
+
+        class Holder(val text: TextView) : RecyclerView.ViewHolder(text)
+
+        /** Paints the sweep's moving edge: a hard-stop gradient across one visual line. */
+        private class SweepSpan : CharacterStyle() {
+            var shader: Shader? = null
+            override fun updateDrawState(tp: TextPaint) {
+                tp.shader = shader
+            }
+        }
+
+        /**
+         * Colours the first [chars] characters of the current line (a fraction puts the edge
+         * inside a letter). Wrapped lines sweep one after the other: finished lines are plain
+         * accent spans, the line being sung gets the gradient. Only spans change, so no rebind
+         * and no new layout.
+         */
+        fun setSweep(chars: Float, accent: Int, holder: Holder?) {
+            if (chars == sung && accent == this.accent && painted) return
+            sung = chars
+            this.accent = accent
+            // A row that is not laid out yet is painted on a later tick, even while paused.
+            painted = holder != null && holder.text.layout != null &&
+                !holder.text.isLayoutRequested
+            holder?.let { applySweep(it.text) }
+        }
+
+        @Suppress("ReturnCount") // early exits keep the per-frame path flat
+        private fun applySweep(view: TextView) {
+            val text = view.text as? Spannable ?: return
+            val layout = view.layout
+            val length = text.length
+            if (sung <= 0f || length == 0) {
+                clearSpans(text)
+                return
+            }
+            if (layout == null || view.isLayoutRequested) return
+            if (sung >= length) {
+                text.removeSpan(frontSpan)
+                place(text, accentSpan(), 0, length)
+                return
+            }
+            val offset = sung.toInt()
+            val line = layout.getLineForOffset(offset)
+            val lineStart = layout.getLineStart(line)
+            val lineEnd = layout.getLineEnd(line).coerceAtMost(length)
+            val left = layout.getLineLeft(line)
+            val right = layout.getLineRight(line)
+            if (right <= left) return
+            val from = layout.getPrimaryHorizontal(offset)
+            val to = layout.getPrimaryHorizontal((offset + 1).coerceAtMost(lineEnd))
+            val edge = ((from + (to - from) * (sung - offset) - left) / (right - left))
+                .coerceIn(0f, 1f)
+            frontSpan.shader = LinearGradient(
+                left,
+                0f,
+                right,
+                0f,
+                intArrayOf(accent, accent, view.currentTextColor, view.currentTextColor),
+                floatArrayOf(0f, edge, edge, 1f),
+                Shader.TileMode.CLAMP
+            )
+            if (lineStart > 0) {
+                place(text, accentSpan(), 0, lineStart)
+            } else {
+                doneSpan?.let(text::removeSpan)
+            }
+            place(text, frontSpan, lineStart, lineEnd)
+            view.invalidate()
+        }
+
+        private fun accentSpan(): ForegroundColorSpan {
+            val span = doneSpan
+            if (span != null && span.foregroundColor == accent) return span
+            return ForegroundColorSpan(accent).also { doneSpan = it }
+        }
+
+        private fun place(text: Spannable, span: Any, start: Int, end: Int) {
+            if (text.getSpanStart(span) == start && text.getSpanEnd(span) == end) return
+            text.setSpan(span, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+
+        private fun clearSpans(text: Spannable) {
+            doneSpan?.let(text::removeSpan)
+            text.removeSpan(frontSpan)
+        }
+
+        @Suppress("NotifyDataSetChanged") // a whole new document replaces the old one
+        fun submit(newLines: List<String>, isSynced: Boolean) {
+            lines = newLines
+            synced = isSynced
+            current = -1
+            sung = 0f
+            notifyDataSetChanged()
+        }
+
+        fun setCurrent(index: Int) {
+            val old = current
+            current = index
+            sung = 0f
+            painted = false
+            if (old >= 0) notifyItemChanged(old)
+            if (index >= 0) notifyItemChanged(index)
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+            val context = parent.context
+            val density = context.resources.displayMetrics.density
+            val pad = (LINE_PADDING_DP * density).toInt()
+            val view = TextView(context).apply {
+                layoutParams = RecyclerView.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+                gravity = Gravity.CENTER
+                setPadding(pad * 2, pad, pad * 2, pad)
+                minHeight = (MIN_ROW_DP * density).toInt()
+            }
+            return Holder(view).also { holder ->
+                view.setOnClickListener {
+                    val pos = holder.bindingAdapterPosition
+                    if (pos != RecyclerView.NO_POSITION) onClick(pos)
+                }
+            }
+        }
+
+        override fun getItemCount() = lines.size
+
+        override fun onBindViewHolder(holder: Holder, position: Int) {
+            val view = holder.text
+            val big = UiModes.profile.lyricsLargeType
+            // Spannable, so the sweep can move its colour span in place.
+            view.setText(lines[position], TextView.BufferType.SPANNABLE)
+            view.setTextSize(
+                TypedValue.COMPLEX_UNIT_SP,
+                if (big) COMPLEX_TEXT_SP else SIMPLE_TEXT_SP
+            )
+            val isCurrent = synced && position == current
+            view.setTypeface(null, if (isCurrent) Typeface.BOLD else Typeface.NORMAL)
+            // Colour only tells the current line apart; everything else stays muted.
+            val attr = if (isCurrent || !synced) {
+                android.R.attr.textColorPrimary
+            } else {
+                android.R.attr.textColorSecondary
+            }
+            val tv = TypedValue()
+            view.context.theme.resolveAttribute(attr, tv, true)
+            view.setTextColor(view.context.getColorStateList(tv.resourceId))
+            view.isClickable = synced
+            if (isCurrent) applySweep(view)
         }
     }
 }
