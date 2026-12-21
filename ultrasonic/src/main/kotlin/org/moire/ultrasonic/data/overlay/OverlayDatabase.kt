@@ -318,8 +318,8 @@ interface OverlayDao {
     fun dueOps(now: Long, limit: Int): List<PendingOpRow>
 
     @Query(
-        "SELECT * FROM pending_op WHERE paused = 0 AND nextAttemptAt <= :now AND kind IN (:kinds) " +
-            "ORDER BY createdAt, id LIMIT :limit"
+        "SELECT * FROM pending_op WHERE paused = 0 AND nextAttemptAt <= :now " +
+            "AND kind IN (:kinds) ORDER BY createdAt, id LIMIT :limit"
     )
     fun dueOpsOfKinds(now: Long, kinds: List<String>, limit: Int): List<PendingOpRow>
 
