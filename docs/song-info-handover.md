@@ -46,6 +46,16 @@ into a folder that Syncthing already syncs to the PC. The desktop watches that f
 - Cons: needs Syncthing set up for that one folder; two copies of the file exist until the
   desktop archives the old one.
 
+**What Oliver would have to add for A (nothing has been changed):** today's `music` folder is
+one-way, PROXIMA to ERIDANI, so it cannot carry edits back. A second, separate Syncthing folder
+is needed that syncs phone to Proxima:
+- a new folder on the phone, for example the app's `DiscusEdits` folder, set to **Send Only**;
+- the same folder on Proxima, set to **Receive Only**, which the desktop watches;
+- the phone folder must be reachable by the Syncthing Android app. The app's own external files
+  directory (`Android/data/<app id>/files/DiscusEdits`) is often blocked on newer Android, so
+  either pick a folder Syncthing can read, or use the app's Share action and move the pack by hand.
+Until then, the manual Share/export route works with no Syncthing change at all.
+
 **B. Through the Subsonic server.**
 Store the pack as a playlist comment, a bookmark or a custom field.
 - Pros: nothing extra to install.
@@ -69,14 +79,14 @@ The phone sends the pack to a small listener in Discus Desktop.
   "device": "phone",
   "edits": [
     {
-      "match": { "musicBrainzRecordingId": "…", "path": "Artist/Album/01 Song.flac", "sha256": "…" },
+      "match": { "musicBrainzRecordingId": "â€¦", "path": "Artist/Album/01 Song.flac", "sha256": "â€¦" },
       "set": {
         "releaseDate": "1999-05-17",
         "firstReleaseDate": "1999-05-17",
-        "credits": [ { "name": "…", "role": "producer", "musicBrainzId": "…" } ],
-        "coverUrl": "https://coverartarchive.org/release/…/….jpg"
+        "credits": [ { "name": "â€¦", "role": "producer", "musicBrainzId": "â€¦" } ],
+        "coverUrl": "https://coverartarchive.org/release/â€¦/â€¦.jpg"
       },
-      "source": { "release": "…", "recording": "…" }
+      "source": { "release": "â€¦", "recording": "â€¦" }
     }
   ]
 }
@@ -93,8 +103,12 @@ source ids, never audio and never credentials.
 2. **Preview.** A list shows each song with old and new values side by side (date, credits,
    cover), each row with a checkbox. Nothing is pre-checked for destructive changes such as
    replacing an embedded cover.
-3. **Apply.** Only for rows the user ticked. Before writing, the desktop copies the original
-   tags (and the old embedded cover, if it is replaced) to an undo store, for example
+3. **Apply, sidecars by default.** Lyrics, covers and credits are written as sidecar files beside
+   the songs (for example `Song.lrc`, `cover.jpg`, `Song.credits.json`). That never touches the
+   audio files. Changing a file's own tags or its embedded cover is a **separate opt-in** per
+   batch, off by default. Only rows the user ticked are applied. Before writing tags or an embedded
+   cover, the desktop copies the original tags (and the old embedded cover, if it is replaced)
+   to an undo store, for example
    `%APPDATA%\DiscusDesktop\undo\<date>\<hash>.json` plus the old image. Then it writes tags
    with the tag library it already uses, atomically (write a temp copy, verify it reads back,
    swap).
@@ -115,7 +129,8 @@ source ids, never audio and never credentials.
 
 ## What is never written
 
-- No audio data is changed; only tags and the embedded cover.
+- No audio data is changed. By default only sidecar files are written; tags and the embedded
+  cover change only when the user opts in for that batch.
 - No server, Navidrome database or library path is written to.
 - No MusicBrainz account, password, token or contact address is stored in a pack.
 - No file outside the configured music folder.
@@ -125,8 +140,7 @@ source ids, never audio and never credentials.
 ## Open points
 
 - Which tag fields hold exact dates in each format (ID3 `TDRC`/`TDOR`, Vorbis `DATE` /
-  `ORIGINALDATE`, MP4 `©day`) needs checking against the desktop's tag library before building.
-- Whether credits go into tags at all, or only into an app-side sidecar. Tag support for
-  producer/composer/instrument credits differs by format; a sidecar JSON per song is the safer
-  first version.
+  `ORIGINALDATE`, MP4 `Â©day`) needs checking against the desktop's tag library before building.
+- Credits stay in a sidecar JSON per song in the first version; tag support for
+  producer/composer/instrument credits differs by format.
 - The real MusicBrainz contact must be chosen before any live lookup works, on both devices.
