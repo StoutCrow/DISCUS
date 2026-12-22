@@ -67,11 +67,14 @@ object LrcParser {
         text.append(rest, last, rest.length)
         val lead = text.length - text.trimStart().length
         val content = text.trim().toString()
-        val shifted = words
+        val (shifted, after) = words
             .map { it.copy(charIndex = (it.charIndex - lead).coerceIn(0, content.length)) }
-            // A stamp after the last word (end time) marks no word to light.
-            .filter { it.charIndex < content.length }
-        return content to shifted
+            .partition { it.charIndex < content.length }
+        // A stamp after the last word marks no word to light: it is where that word ends.
+        val end = after.firstOrNull()?.timeMs ?: return content to shifted
+        return content to shifted.mapIndexed { i, word ->
+            if (i == shifted.lastIndex) word.copy(endMs = end) else word
+        }
     }
 
     /** The stamps at the start of [line], in order, and the text after them. */

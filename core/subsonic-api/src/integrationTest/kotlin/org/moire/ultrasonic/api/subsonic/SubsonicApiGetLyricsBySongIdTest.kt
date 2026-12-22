@@ -38,6 +38,34 @@ class SubsonicApiGetLyricsBySongIdTest : SubsonicAPIClientTest() {
     }
 
     @Test
+    fun `Should read word times`() {
+        mockWebServerRule.enqueueResponse("get_lyrics_by_song_id_enhanced.json")
+
+        val response = client.api.getLyricsBySongId("id").execute()
+
+        assertResponseSuccessful(response)
+        val lyrics = response.body()!!.lyricsList.structuredLyrics
+        lyrics.map { it.kind } `should be equal to` listOf("main", "translation")
+        with(lyrics[0].cueLine.single()) {
+            index `should be equal to` 0
+            value `should be equal to` "Hello"
+            cue.map { it.byteStart } `should be equal to` listOf(0, 2)
+            cue[1].start `should be equal to` 1400L
+            cue[1].end `should be equal to` 1800L
+        }
+    }
+
+    @Test
+    fun `Should ask for word times`() {
+        mockWebServerRule.assertRequestParam(
+            responseResourceName = "get_lyrics_by_song_id_ok.json",
+            expectedParam = "enhanced=true"
+        ) {
+            client.api.getLyricsBySongId("song-1").execute()
+        }
+    }
+
+    @Test
     fun `Should pass id param in request`() {
         mockWebServerRule.assertRequestParam(
             responseResourceName = "get_lyrics_by_song_id_ok.json",

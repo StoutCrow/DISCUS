@@ -12,8 +12,11 @@ package org.moire.ultrasonic.lyrics
  */
 data class LyricLine(val timeMs: Long, val text: String, val words: List<LyricWord> = emptyList())
 
-/** A word (or syllable) that starts at [charIndex] in its line's text, sung from [timeMs]. */
-data class LyricWord(val charIndex: Int, val timeMs: Long)
+/**
+ * A word (or syllable) that starts at [charIndex] in its line's text, sung from [timeMs] to
+ * [endMs]; without an end it lasts until the next word.
+ */
+data class LyricWord(val charIndex: Int, val timeMs: Long, val endMs: Long? = null)
 
 /** Whole characters of a synced line that are sung; see [sungFraction]. */
 fun sungChars(line: LyricLine, nextStartMs: Long?, positionMs: Long): Int =
@@ -37,7 +40,8 @@ fun sungFraction(line: LyricLine, nextStartMs: Long?, positionMs: Long): Float {
         val nextWord = words.getOrNull(current + 1)
         val chars = (nextWord?.charIndex ?: length) - word.charIndex
         val capMs = word.timeMs + chars * MAX_MS_PER_CHAR
-        val endMs = nextWord?.timeMs ?: minOf(nextStartMs ?: Long.MAX_VALUE, capMs)
+        val endMs = word.endMs ?: nextWord?.timeMs
+            ?: minOf(nextStartMs ?: Long.MAX_VALUE, capMs)
         return word.charIndex + share(chars, positionMs - word.timeMs, endMs - word.timeMs)
     }
     val endMs = minOf(nextStartMs ?: Long.MAX_VALUE, line.timeMs + length * MAX_MS_PER_CHAR)

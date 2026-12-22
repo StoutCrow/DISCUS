@@ -18,7 +18,7 @@ class LyricSweepTest {
         line.words shouldBeEqualTo listOf(
             LyricWord(0, 1000),
             LyricWord(3, 1400),
-            LyricWord(6, 2000)
+            LyricWord(6, 2000, 3000)
         )
     }
 

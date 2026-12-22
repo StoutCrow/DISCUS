@@ -49,7 +49,9 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
 import org.moire.ultrasonic.lyrics.LyricsDoc
 import org.moire.ultrasonic.lyrics.LyricsLoader
+import org.moire.ultrasonic.lyrics.Syllable
 import org.moire.ultrasonic.lyrics.sungFraction
+import org.moire.ultrasonic.lyrics.syllables
 import org.moire.ultrasonic.model.PlayerViewModel
 import org.moire.ultrasonic.util.PowerProfiles
 import org.moire.ultrasonic.util.RefreshableFragment
@@ -57,6 +59,7 @@ import org.moire.ultrasonic.util.RichMotion
 import org.moire.ultrasonic.util.ThemeSettings
 import org.moire.ultrasonic.util.UiUtil.applyTheme
 import org.moire.ultrasonic.util.toTrack
+import org.moire.ultrasonic.view.SyllableTextView
 
 private const val PAUSED_TICK_MS = 1000L
 private const val USER_SCROLL_HOLD_MS = 3000L
@@ -80,8 +83,8 @@ private fun hsl(colour: Int) = FloatArray(HSL_PARTS).also { ColorUtils.colorToHS
 /**
  * Shows the lyrics of the song that is playing. Synced lyrics keep the current line
  * highlighted and centred, and a tap on a line seeks to it; unsynced lyrics are plain text.
- * With [RichMotion] on, the current line grows and the others fade with their distance from
- * the middle.
+ * With [RichMotion] on, the current line grows and is sung syllable by syllable, and the
+ * others fade with their distance from the middle.
  */
 class LyricsFragment :
     Fragment(),
@@ -97,6 +100,9 @@ class LyricsFragment :
 
     private var doc: LyricsDoc = LyricsDoc.EMPTY
     private var currentIndex = -1
+
+    // The current line's syllables, cut once per line and not on every frame.
+    private var syllables: List<Syllable> = emptyList()
     private var loadJob: Job? = null
     private var lastUserScroll = 0L
 
@@ -208,6 +214,7 @@ class LyricsFragment :
                 it.scaleX = 1f
                 it.scaleY = 1f
                 it.alpha = 1f
+                (it as SyllableTextView).stopSinging()
             }
         }
     }
@@ -249,6 +256,8 @@ class LyricsFragment :
             }
             if (smooth) {
                 awaitFrame()
+                // Half the frames still look smooth and spare a slow phone half the work.
+                if (RichMotion.weakPhone) awaitFrame()
             } else {
                 delay(if (playing) PowerProfiles.ui().lyricsTickMs else PAUSED_TICK_MS)
             }
@@ -266,7 +275,8 @@ class LyricsFragment :
     private fun paintSweep(index: Int, positionMs: Long) {
         val list = listView ?: return
         val line = doc.lines.getOrNull(index) ?: return
-        val chars = if (ThemeSettings.lyricsWordSweep) {
+        val sweeping = ThemeSettings.lyricsWordSweep
+        val chars = if (sweeping) {
             sungFraction(line, doc.lines.getOrNull(index + 1)?.timeMs, positionMs)
         } else {
             0f
@@ -277,12 +287,18 @@ class LyricsFragment :
             ?.takeIf { hsl(it)[1] >= MIN_SWEEP_SATURATION }
             ?: MaterialColors.getColor(list, androidx.appcompat.R.attr.colorPrimary)
         val holder = list.findViewHolderForAdapterPosition(index) as? LyricsAdapter.Holder
-        adapter.setSweep(chars, accent, holder)
+        if (adapter.rich && sweeping) {
+            holder?.text?.sing(syllables, positionMs, accent)
+        } else {
+            adapter.setSweep(chars, accent, holder)
+        }
     }
 
     private fun moveTo(index: Int) {
         if (index == currentIndex) return
         currentIndex = index
+        syllables = doc.lines.getOrNull(index)
+            ?.syllables(doc.lines.getOrNull(index + 1)?.timeMs).orEmpty()
         adapter.setCurrent(index)
         val list = listView ?: return
         if (index < 0) return
@@ -324,7 +340,7 @@ class LyricsFragment :
         private var doneSpan: ForegroundColorSpan? = null
         private val frontSpan = SweepSpan()
 
-        class Holder(val text: TextView) : RecyclerView.ViewHolder(text) {
+        class Holder(val text: SyllableTextView) : RecyclerView.ViewHolder(text) {
             var line = RecyclerView.NO_POSITION
         }
 
@@ -434,7 +450,7 @@ class LyricsFragment :
             val context = parent.context
             val density = context.resources.displayMetrics.density
             val pad = (LINE_PADDING_DP * density).toInt()
-            val view = TextView(context).apply {
+            val view = SyllableTextView(context).apply {
                 layoutParams = RecyclerView.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
@@ -455,6 +471,7 @@ class LyricsFragment :
 
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val view = holder.text
+            view.stopSinging()
             // Spannable, so the sweep can move its colour span in place.
             view.setText(lines[position], TextView.BufferType.SPANNABLE)
             view.setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SP)
