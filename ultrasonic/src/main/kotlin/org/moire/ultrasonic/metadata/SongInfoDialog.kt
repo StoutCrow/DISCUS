@@ -79,7 +79,7 @@ object SongInfoDialog {
         when {
             found.isEmpty() -> setMessage(body, context.getString(R.string.song_info_none))
 
-            found.size == 1 -> showDetail(body, found[0])
+            found.size == 1 -> showDetail(fragment, dialog, body, found[0])
 
             else -> {
                 setMessage(body, context.getString(R.string.song_info_pick))
@@ -102,14 +102,19 @@ object SongInfoDialog {
             }
             if (!dialog.isShowing) return@launch
             result
-                .onSuccess { showDetail(body, it) }
+                .onSuccess { showDetail(fragment, dialog, body, it) }
                 .onFailure {
                     setMessage(body, body.context.getString(R.string.song_info_failed, it.message))
                 }
         }
     }
 
-    private fun showDetail(body: LinearLayout, rec: RecordingInfo) {
+    private fun showDetail(
+        fragment: Fragment,
+        dialog: Dialog,
+        body: LinearLayout,
+        rec: RecordingInfo
+    ) {
         val context = body.context
         body.removeAllViews()
         addText(body, listOfNotNull(rec.title, rec.artistCredit).joinToString(" - "))
@@ -128,6 +133,9 @@ object SongInfoDialog {
             addText(body, context.getString(R.string.song_info_no_contributors))
         }
         rec.contributors.forEach { addText(body, contributorLabel(context, it)) }
+        rec.releases.firstOrNull()?.let {
+            AlternateCovers.addEntry(fragment, client, body, it) { dialog.isShowing }
+        }
     }
 
     private fun contributorLabel(context: Context, c: Contributor): String {

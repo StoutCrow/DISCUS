@@ -16,4 +16,6 @@
     <string name="song_info_no_contributors">No contributors on record.</string>
     <string name="song_info_via_work">%1$s (%2$s)</string>
     <string name="song_info_candidate">%1$s · %2$s · %3$s</string>
+    <string name="song_info_covers">Alternate covers</string>
+    <string name="song_info_covers_none">No other covers on the Cover Art Archive.</string>
 </resources>

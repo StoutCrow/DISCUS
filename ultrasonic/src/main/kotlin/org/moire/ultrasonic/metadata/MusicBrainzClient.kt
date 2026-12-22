@@ -28,10 +28,12 @@ class MusicBrainzClient(
     private val contact: String = CONTACT_PLACEHOLDER,
     private val http: OkHttpClient = OkHttpClient(),
     private val limiter: RequestLimiter = RequestLimiter(),
-    private val baseUrl: String = "https://musicbrainz.org/ws/2/"
+    private val baseUrl: String = "https://musicbrainz.org/ws/2/",
+    private val coverBaseUrl: String = "https://coverartarchive.org/"
 ) {
     private val lookups = ConcurrentHashMap<String, RecordingInfo>()
     private val searches = ConcurrentHashMap<String, List<RecordingInfo>>()
+    private val covers = ConcurrentHashMap<String, List<CoverImage>>()
 
     val userAgent: String get() = "Discus/$versionName ( $contact )"
 
@@ -78,24 +80,49 @@ class MusicBrainzClient(
             .build()
     }
 
-    private fun get(url: HttpUrl): String {
+    /**
+     * Pictures of the release on the Cover Art Archive, else of its release group; empty when
+     * the archive has none. Cached in memory. Refused like every request while the contact is
+     * still the placeholder.
+     */
+    fun coverArt(release: ReleaseInfo): List<CoverImage> = covers.getOrPut(release.id) {
+        val urls = listOfNotNull(
+            "release/${release.id}",
+            release.releaseGroupId?.let { "release-group/$it" }
+        )
+        urls.firstNotNullOfOrNull { path ->
+            execute("$coverBaseUrl$path".toHttpUrl(), throttle = false)
+                ?.let { CoverArtParser.parse(String(it)) }
+        }.orEmpty()
+    }
+
+    /** The bytes of one picture (a thumbnail url from [coverArt]); null if it is gone. */
+    fun imageBytes(url: String): ByteArray? = execute(url.toHttpUrl(), throttle = false)
+
+    private fun get(url: HttpUrl): String = String(
+        execute(url, throttle = true) ?: throw IOException("MusicBrainz found nothing")
+    )
+
+    /** Null on 404, an [IOException] on any other failure. */
+    private fun execute(url: HttpUrl, throttle: Boolean): ByteArray? {
         check(contact != CONTACT_PLACEHOLDER) {
             "MusicBrainz contact not set; live requests refused"
         }
-        limiter.acquire()
+        if (throttle) limiter.acquire()
         val request = Request.Builder().url(url).header("User-Agent", userAgent).build()
         http.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) throw IOException("MusicBrainz answered ${response.code}")
-            return response.body.string()
+            if (response.code == HTTP_NOT_FOUND) return null
+            if (!response.isSuccessful) throw IOException("Server answered ${response.code}")
+            return response.body.bytes()
         }
     }
-
     private fun escape(value: String) = value.replace("\\", "\\\\").replace("\"", "\\\"")
 
     companion object {
         /** Oliver must replace this with a real contact before any live use. */
         const val CONTACT_PLACEHOLDER = "contact-placeholder"
         const val MAX_CANDIDATES = 5
+        private const val HTTP_NOT_FOUND = 404
         private const val LOOKUP_INC =
             "artist-credits+releases+release-groups+artist-rels+work-rels+work-level-rels"
     }

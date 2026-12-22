@@ -40,6 +40,18 @@ class MusicBrainzClientTest {
     }
 
     @Test
+    fun `cover art requests are refused while contact is the placeholder`() {
+        val client = MusicBrainzClient("1")
+        val release = ReleaseInfo("rel", null, null, null, null, "rg", null)
+
+        assertTrue(runCatching { client.coverArt(release) }.exceptionOrNull() is IllegalStateException)
+        assertTrue(
+            runCatching { client.imageBytes("https://example.org/a.jpg") }
+                .exceptionOrNull() is IllegalStateException
+        )
+    }
+
+    @Test
     fun `search url quotes and escapes terms`() {
         val url = MusicBrainzClient("1").searchUrl(SongQuery("AC/DC", "Say \"Hi\"", "Album"))!!
 
