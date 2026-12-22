@@ -54,7 +54,7 @@ class TrackViewBinder(
     }
 
     // Set our layout files
-    val layout = R.layout.list_item_track
+    val layout = if (showPlayingInPlayOrder) R.layout.list_item_queue else R.layout.list_item_track
 
     override fun onCreateViewHolder(inflater: LayoutInflater, parent: ViewGroup): TrackViewHolder =
         TrackViewHolder(

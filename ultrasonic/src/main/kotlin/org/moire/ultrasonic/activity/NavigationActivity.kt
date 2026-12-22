@@ -238,6 +238,9 @@ class NavigationActivity : ScopeActivity() {
 
             currentFragmentId = destination.id
             updateSystemBarAppearance()
+            // The player is a card with a handle instead of the toolbar.
+            toolbar.isVisible = currentFragmentId != R.id.playerFragment
+            renderAccessState(activeServerProvider.getLibraryAccessState())
 
             // The player has its own controls and the server form its own buttons: no bottom
             // bar there. Insets are asked for again so the content padding follows.
@@ -322,7 +325,8 @@ class NavigationActivity : ScopeActivity() {
 
     private fun renderAccessState(state: LibraryAccessState) {
         val automaticFallback = state.automaticOfflineReason != null
-        automaticOfflineBanner?.visibility = if (automaticFallback) View.VISIBLE else View.GONE
+        automaticOfflineBanner?.isVisible =
+            automaticFallback && currentFragmentId != R.id.playerFragment
         if (automaticFallback) {
             automaticOfflineBannerText?.setText(R.string.automatic_offline_banner)
         }
@@ -727,17 +731,13 @@ class NavigationActivity : ScopeActivity() {
     }
 
     private fun updateSystemBarAppearance() {
-        val lightStatusBar = MaterialColors.isColorLight(
+        // The player is dark in every theme.
+        val light = currentFragmentId != R.id.playerFragment && MaterialColors.isColorLight(
             themeColor(com.google.android.material.R.attr.colorSurfaceContainer)
         )
-        val navigationBarColor = if (currentFragmentId == R.id.playerFragment) {
-            themeColor(android.R.attr.colorBackground)
-        } else {
-            themeColor(com.google.android.material.R.attr.colorSurfaceContainer)
-        }
         val controller = WindowCompat.getInsetsController(window, window.decorView)
-        controller.isAppearanceLightStatusBars = lightStatusBar
-        controller.isAppearanceLightNavigationBars = MaterialColors.isColorLight(navigationBarColor)
+        controller.isAppearanceLightStatusBars = light
+        controller.isAppearanceLightNavigationBars = light
     }
 
     private var keyboardOpen = false

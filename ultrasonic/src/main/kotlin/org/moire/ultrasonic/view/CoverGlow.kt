@@ -7,22 +7,25 @@
 package org.moire.ultrasonic.view
 
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.withClip
 import androidx.core.graphics.withTranslation
 import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * The player's background: the colours of the cover's upper and lower half run from the top of
- * the screen to the bottom. With [drifts] on, soft spots of the same colours move over it. The
+ * The player's background: two colours of the cover run from the top of the screen to the
+ * bottom. With [drifts] on, soft spots of the same colours move over it. The
  * gradients are built only when the colours change; a frame just moves them.
  */
 class CoverGlow : Drawable() {
@@ -53,7 +56,12 @@ class CoverGlow : Drawable() {
             build()
         }
 
-    /** Main colour, then those of the cover's upper and lower half; already safe for text. */
+    /** The player is a card with round top corners, this far below the screen's top. */
+    var cardTop = 0f
+    var corner = 0f
+    private val card = Path()
+
+    /** Main colour, then those of the top and the bottom; already safe for text. */
     fun setColours(newColours: IntArray) {
         colours = newColours
         build()
@@ -64,9 +72,21 @@ class CoverGlow : Drawable() {
     private fun build() {
         val now = colours ?: return
         if (bounds.isEmpty) return
+        val top = bounds.top + cardTop
+        card.reset()
+        card.addRoundRect(
+            bounds.left.toFloat(),
+            top,
+            bounds.right.toFloat(),
+            // The bottom corners lie below the screen.
+            bounds.bottom + corner,
+            corner,
+            corner,
+            Path.Direction.CW
+        )
         basePaint.shader = LinearGradient(
             0f,
-            bounds.top.toFloat(),
+            top,
             0f,
             bounds.bottom.toFloat(),
             now[UPPER],
@@ -90,8 +110,12 @@ class CoverGlow : Drawable() {
     }
 
     override fun draw(canvas: Canvas) {
-        canvas.drawRect(bounds, basePaint)
-        if (!drifts) return
+        canvas.drawColor(Color.BLACK)
+        canvas.drawPath(card, basePaint)
+        if (drifts) canvas.withClip(card) { drawSpots(this) }
+    }
+
+    private fun drawSpots(canvas: Canvas) {
         val width = bounds.width().toFloat()
         val height = bounds.height().toFloat()
         spots.forEachIndexed { i, spot ->

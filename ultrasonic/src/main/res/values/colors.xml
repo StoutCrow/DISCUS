@@ -13,6 +13,7 @@
     -->
     <color name="light_page">#F6F4F0</color>
     <color name="light_text">#1B1A18</color>
+    <color name="player_heart_on">#E5262B</color>
     <color name="light_subtle">#5E5A53</color>
     <color name="light_divider">#DAD6CE</color>
     <color name="light_hover">#ECE9E3</color>

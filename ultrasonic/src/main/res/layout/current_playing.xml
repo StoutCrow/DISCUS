@@ -1,33 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- clipChildren is off so that the cover can glide between its two sizes. -->
 <LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    a:layout_width="fill_parent"
-    a:layout_height="fill_parent"
-    a:orientation="vertical" >
-    
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
+    a:clipChildren="false"
+    a:orientation="vertical">
+
+    <include layout="@layout/player_handle" />
+
     <ViewFlipper
         a:id="@+id/current_playing_playlist_flipper"
-        a:layout_width="fill_parent"
-        a:layout_height="0dip"
-        a:layout_weight="1" >
+        a:layout_width="match_parent"
+        a:layout_height="0dp"
+        a:layout_weight="1"
+        a:clipChildren="false">
 
         <org.moire.ultrasonic.view.PlayerArtworkLayout
             a:id="@+id/current_playing_album_art_layout"
-            a:layout_width="fill_parent"
-            a:layout_height="fill_parent"
-            a:orientation="vertical" >
+            a:layout_width="match_parent"
+            a:layout_height="match_parent"
+            a:clipChildren="false"
+            a:gravity="center"
+            a:orientation="vertical">
 
-            <Space
-                a:layout_width="match_parent"
-                a:layout_height="0dp"
-                a:layout_weight="1" />
-
-            <!-- Lyrics can replace the cover in place (menu: Lyrics): the cover turns invisible,
-                 keeping its size, and the lyrics take its box. No blur: too slow on low-end
-                 phones. -->
+            <!-- Lyrics can lie over the cover (button: Lyrics), which dims behind them. No
+                 blur: too slow on low-end phones. PlayerArtworkLayout sizes both. -->
             <FrameLayout
                 a:layout_width="match_parent"
-                a:layout_height="wrap_content">
+                a:layout_height="wrap_content"
+                a:clipChildren="false">
 
                 <androidx.viewpager2.widget.ViewPager2
                     a:id="@+id/current_playing_covers"
@@ -37,101 +38,22 @@
                 <androidx.fragment.app.FragmentContainerView
                     a:id="@+id/player_lyrics"
                     a:layout_width="match_parent"
-                    a:layout_height="match_parent"
+                    a:layout_height="wrap_content"
+                    a:layout_marginStart="@dimen/player_cover_margin"
+                    a:layout_marginEnd="@dimen/player_cover_margin"
+                    a:background="@drawable/player_lyrics_page"
                     a:visibility="gone" />
             </FrameLayout>
-
-            <Space
-                a:layout_width="match_parent"
-                a:layout_height="0dp"
-                a:layout_weight="1" />
         </org.moire.ultrasonic.view.PlayerArtworkLayout>
 
-        <include layout="@layout/current_playlist" a:id="@+id/playlist"/>
+        <include
+            a:id="@+id/playlist"
+            layout="@layout/current_playlist" />
     </ViewFlipper>
 
-    <include
-        layout="@layout/player_media_info"
-        a:layout_width="match_parent"
-        a:layout_height="wrap_content"
-        a:layout_marginStart="28dp"
-        a:layout_marginEnd="28dp"
-        a:layout_marginTop="0dp" />
+    <include layout="@layout/player_media_info" />
 
     <include layout="@layout/player_slider" />
 
     <include layout="@layout/media_buttons" />
-
-    <LinearLayout
-        a:id="@+id/song_rating"
-        a:layout_width="match_parent"
-        a:layout_height="40dp"
-        a:layout_gravity="center"
-        a:layout_marginHorizontal="96dp"
-        a:orientation="horizontal">
-
-        <ImageView
-            a:id="@+id/song_five_star_1"
-            a:layout_width="0dip"
-            a:layout_height="fill_parent"
-            a:layout_weight="1"
-            a:background="@android:color/transparent"
-            a:focusable="false"
-            a:gravity="center_vertical"
-            a:importantForAccessibility="no"
-            a:scaleType="fitCenter"
-            a:src="@drawable/rating_star_hollow_layered" />
-
-        <ImageView
-            a:id="@+id/song_five_star_2"
-            a:layout_width="0dip"
-            a:layout_height="fill_parent"
-            a:layout_weight="1"
-            a:background="@android:color/transparent"
-            a:focusable="false"
-            a:gravity="center_vertical"
-            a:importantForAccessibility="no"
-            a:scaleType="fitCenter"
-            a:src="@drawable/rating_star_hollow_layered" />
-
-        <ImageView
-            a:id="@+id/song_five_star_3"
-            a:layout_width="0dip"
-            a:layout_height="fill_parent"
-            a:layout_weight="1"
-            a:background="@android:color/transparent"
-            a:focusable="false"
-            a:gravity="center_vertical"
-            a:importantForAccessibility="no"
-            a:scaleType="fitCenter"
-            a:src="@drawable/rating_star_hollow_layered" />
-
-        <ImageView
-            a:id="@+id/song_five_star_4"
-            a:layout_width="0dip"
-            a:layout_height="fill_parent"
-            a:layout_weight="1"
-            a:background="@android:color/transparent"
-            a:focusable="false"
-            a:gravity="center_vertical"
-            a:importantForAccessibility="no"
-            a:scaleType="fitCenter"
-            a:src="@drawable/rating_star_hollow_layered" />
-
-        <ImageView
-            a:id="@+id/song_five_star_5"
-            a:layout_width="0dip"
-            a:layout_height="fill_parent"
-            a:layout_weight="1"
-            a:background="@android:color/transparent"
-            a:focusable="false"
-            a:gravity="center_vertical"
-            a:importantForAccessibility="no"
-            a:scaleType="fitCenter"
-            a:src="@drawable/rating_star_hollow_layered" />
-
-
-
-    </LinearLayout>
-
 </LinearLayout>

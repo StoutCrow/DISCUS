@@ -13,8 +13,10 @@ class PlayerArtworkLayout(context: Context, attrs: AttributeSet?) : LinearLayout
         val covers = findViewById<View>(R.id.current_playing_covers)
         val margins = 2 * resources.getDimensionPixelSize(R.dimen.player_cover_margin)
         val side = MeasureSpec.getSize(widthMeasureSpec) - margins
-        covers.layoutParams.height =
-            min(side, MeasureSpec.getSize(heightMeasureSpec)).coerceAtLeast(0)
+        val height = min(side, MeasureSpec.getSize(heightMeasureSpec)).coerceAtLeast(0)
+        covers.layoutParams.height = height
+        // A long list of lyrics must not push the controls away.
+        findViewById<View>(R.id.player_lyrics).layoutParams.height = height
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 }

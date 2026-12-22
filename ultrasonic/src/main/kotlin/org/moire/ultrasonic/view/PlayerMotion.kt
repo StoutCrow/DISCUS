@@ -45,9 +45,12 @@ class PlayerMotion(private val cover: View, private val backdrop: View) {
         scaleCover()
     }
 
-    /** Behind lyrics the colours hold still on a weak phone. */
+    /** Behind lyrics the cover dims, and on a weak phone the colours hold still. */
     fun setLyrics(on: Boolean) {
         lyrics = on
+        cover.alpha = if (on) BEHIND_LYRICS else 1f
+        // The moving text would otherwise have the dimmed cover blended again for each frame.
+        cover.setLayerType(if (on) View.LAYER_TYPE_HARDWARE else View.LAYER_TYPE_NONE, null)
         updateDrift()
     }
 
@@ -63,14 +66,11 @@ class PlayerMotion(private val cover: View, private val backdrop: View) {
      */
     fun setColours(colours: IntArray?, fade: Boolean) {
         recolour?.cancel()
-        if (colours == null) {
-            shown = null
-            backdrop.background = null
-            return
-        }
-        val base = MaterialColors.getColor(backdrop, android.R.attr.colorBackground)
-        val text = MaterialColors.getColor(backdrop, MaterialR.attr.colorOnSurface)
-        val target = IntArray(colours.size) { CoverColor.wash(base, text, colours[it]) }
+        // From the cover, not the backdrop: the player is dark in every theme.
+        val text = MaterialColors.getColor(cover, MaterialR.attr.colorOnSurface)
+        val target = colours?.let { all -> IntArray(all.size) { CoverColor.wash(text, all[it]) } }
+            ?: MaterialColors.getColor(cover, android.R.attr.colorBackground)
+                .let { intArrayOf(it, it, it) }
         val from = shown
         if (backdrop.background !== glow) backdrop.background = glow
         if (!fade || from == null || from.contentEquals(target)) {
@@ -97,6 +97,8 @@ class PlayerMotion(private val cover: View, private val backdrop: View) {
 
     private fun paint(colours: IntArray) {
         shown = colours
+        glow.cardTop = backdrop.paddingTop.toFloat()
+        glow.corner = CORNER_DP * backdrop.resources.displayMetrics.density
         glow.setColours(colours)
     }
 
@@ -133,6 +135,8 @@ class PlayerMotion(private val cover: View, private val backdrop: View) {
     }
 
     private companion object {
+        const val CORNER_DP = 24
+        const val BEHIND_LYRICS = 0.16f
         const val PAUSED_SCALE = 0.88f
         const val SCALE_MS = 400L
         const val RECOLOUR_MS = 300L

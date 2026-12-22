@@ -70,6 +70,10 @@
     <string name="download.menu_jukebox_off">Jukebox Off</string>
     <string name="download.menu_jukebox_on">Jukebox On</string>
     <string name="download.menu_lyrics">Lyrics</string>
+    <string name="player.close">Close player</string>
+    <string name="player.queue">Queue</string>
+    <string name="player.more">Queue options</string>
+    <string name="player.song_menu">Song options</string>
     <string name="download.menu_save">Save Playlist</string>
     <string name="download.menu_screen_off">Screen Off</string>
     <string name="download.menu_screen_on">Screen On</string>

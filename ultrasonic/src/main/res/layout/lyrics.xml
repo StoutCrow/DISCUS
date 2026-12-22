@@ -43,6 +43,8 @@
                 a:layout_width="match_parent"
                 a:layout_height="match_parent"
                 a:clipToPadding="false"
+                a:fadingEdgeLength="48dp"
+                a:requiresFadingEdge="vertical"
                 a:scrollbars="vertical" />
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 

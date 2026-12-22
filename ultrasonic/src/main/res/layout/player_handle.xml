@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Closes the player: a tap or a pull down. The toolbar is hidden here. -->
+<FrameLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:id="@+id/player_close"
+    a:layout_width="match_parent"
+    a:layout_height="28dp"
+    a:contentDescription="@string/player.close">
+
+    <View
+        a:layout_width="60dp"
+        a:layout_height="4dp"
+        a:layout_gravity="center"
+        a:background="@drawable/player_handle" />
+</FrameLayout>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:a="http://schemas.android.com/apk/res/android">
+    <item
+        a:id="@+id/menu_queue_save"
+        a:title="@string/download.menu_save" />
+    <item
+        a:id="@+id/menu_queue_share"
+        a:title="@string/download.share_playlist" />
+    <item
+        a:id="@+id/menu_queue_clear"
+        a:title="@string/download.menu_clear_playlist" />
+    <!-- Hidden unless the server offers a jukebox. -->
+    <item
+        a:id="@+id/menu_item_jukebox"
+        a:title="@string/download.menu_jukebox_on" />
+</menu>

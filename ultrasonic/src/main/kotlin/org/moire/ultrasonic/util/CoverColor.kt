@@ -17,15 +17,56 @@ object CoverColor {
      */
     fun dominant(bitmap: Bitmap): Int = dominant(sample(bitmap))
 
-    /** Three of the cover's colours: its main one, then that of its top and bottom half. */
-    fun palette(bitmap: Bitmap): IntArray {
-        val pixels = sample(bitmap)
-        val half = pixels.size / 2
-        return intArrayOf(
-            dominant(pixels),
-            dominant(pixels.copyOfRange(0, half)),
-            dominant(pixels.copyOfRange(half, pixels.size))
-        )
+    /** For the player's background: the main colour, that of the top and that of the bottom. */
+    fun palette(bitmap: Bitmap): IntArray = palette(sample(bitmap))
+
+    /**
+     * Two colours that differ, the darker one on top: the main one and the strongest of another
+     * hue, or the cover's dark where that is most of it. Else a darker shade of the main one.
+     */
+    fun palette(pixels: IntArray): IntArray {
+        val main = dominant(pixels)
+        val others = pixels.filter { chroma(it) >= MIN_CHROMA && hueGap(it, main) >= OTHER_HUE }
+        val darks = pixels.filter { chroma(it) < MIN_CHROMA && brightness(it) < MIN_LIGHT * 2 }
+        val group = if (others.size * HUE_WEIGHT >= darks.size) others else darks
+        val second = group.takeIf { it.size >= pixels.size / OTHER_SHARE }
+            ?.let { dominant(it.toIntArray()) }
+            ?: ColorUtils.blendARGB(main, OPAQUE, SHADE)
+        val (top, bottom) = listOf(main, second).sortedBy(::brightness)
+        return intArrayOf(main, top, bottom)
+    }
+
+    private fun brightness(colour: Int): Int {
+        val channels = listOf(colour shr RED_SHIFT, colour shr GREEN_SHIFT, colour)
+            .map { it and CHANNEL }
+        return (channels.max() + channels.min()) / 2
+    }
+
+    private fun chroma(colour: Int): Int {
+        val r = colour shr RED_SHIFT and CHANNEL
+        val g = colour shr GREEN_SHIFT and CHANNEL
+        val b = colour and CHANNEL
+        return maxOf(r, g, b) - minOf(r, g, b)
+    }
+
+    /** The hue in degrees; 0 for greys. */
+    private fun hue(colour: Int): Float {
+        val r = colour shr RED_SHIFT and CHANNEL
+        val g = colour shr GREEN_SHIFT and CHANNEL
+        val b = colour and CHANNEL
+        val chroma = chroma(colour).toFloat()
+        val sixth = when {
+            chroma == 0f -> 0f
+            r >= g && r >= b -> (g - b) / chroma
+            g >= b -> GREEN + (b - r) / chroma
+            else -> BLUE + (r - g) / chroma
+        }
+        return (sixth * SIXTH + CIRCLE) % CIRCLE
+    }
+
+    private fun hueGap(one: Int, other: Int): Float {
+        val gap = kotlin.math.abs(hue(one) - hue(other))
+        return minOf(gap, CIRCLE - gap)
     }
 
     private fun sample(bitmap: Bitmap): IntArray {
@@ -105,24 +146,46 @@ object CoverColor {
     }
 
     /**
-     * The cover colour as a page background: mixed into [base] as strongly as [text] on it
-     * allows. Muted text, which is weaker, then still reaches 4.5:1.
+     * The cover colour as the player's page: the same hue, deep enough for light [text] at 8:1,
+     * so muted text still reaches 4.5:1. Brighter covers still give brighter pages.
      */
-    fun wash(base: Int, text: Int, cover: Int): Int {
-        var strength = WASH_STRENGTH
-        while (strength > 0f) {
-            val colour = ColorUtils.blendARGB(base or OPAQUE, cover or OPAQUE, strength)
-            if (ColorUtils.calculateContrast(text or OPAQUE, colour) >= WASH_CONTRAST) return colour
-            strength -= WASH_STEP
+    fun wash(text: Int, cover: Int): Int {
+        val hsl = FloatArray(HSL_PARTS)
+        ColorUtils.colorToHSL(cover, hsl)
+        // Near-black and near-white have a strong hue only by accident.
+        val real = (chroma(cover) / FULL_HUE).coerceAtMost(1f)
+        hsl[1] = real * (hsl[1] * RICHER).coerceAtMost(MOST_SATURATION)
+        hsl[2] = DARKEST_PAGE + PAGE_RANGE * hsl[2]
+        val page = ColorUtils.HSLToColor(hsl)
+        var step = 0f
+        var colour = page
+        while (ColorUtils.calculateContrast(text or OPAQUE, colour) < WASH_CONTRAST && step < 1f) {
+            step += WASH_STEP
+            colour = ColorUtils.blendARGB(page, OPAQUE, step.coerceAtMost(1f))
         }
-        return base or OPAQUE
+        return colour
     }
 
     /** Large enough a picture to read colours from. */
     const val READ_PX = 96
 
-    private const val WASH_STRENGTH = 0.6f
+    // Fitted to Amperfy's player: #171830 at the top and #6A1544 at the bottom for a navy and
+    // magenta cover.
+    private const val DARKEST_PAGE = 0.11f
+    private const val PAGE_RANGE = 0.27f
+    private const val RICHER = 1.35f
+    private const val MOST_SATURATION = 0.75f
     private const val WASH_STEP = 0.05f
+    private const val FULL_HUE = 48f
+    private const val HSL_PARTS = 3
+    private const val SHADE = 0.7f
+    private const val OTHER_HUE = 40f
+    private const val OTHER_SHARE = 40
+    private const val HUE_WEIGHT = 5
+    private const val SIXTH = 60
+    private const val GREEN = 2
+    private const val BLUE = 4
+    private const val CIRCLE = 360f
     private const val WASH_CONTRAST = 8.0
     private const val MIN_CONTRAST = 3.0
     private const val STEP = 0.1f

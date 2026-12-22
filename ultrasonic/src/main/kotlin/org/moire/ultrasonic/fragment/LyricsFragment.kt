@@ -36,6 +36,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.android.material.R as MaterialR
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.IOException
@@ -116,6 +117,13 @@ class LyricsFragment :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyTheme(requireContext())
+    }
+
+    /** Inside the player, in the player's own dark look. */
+    override fun onGetLayoutInflater(savedInstanceState: Bundle?): LayoutInflater {
+        val inflater = super.onGetLayoutInflater(savedInstanceState)
+        val player = (parentFragment as? PlayerFragment)?.view ?: return inflater
+        return inflater.cloneInContext(player.context)
     }
 
     override fun onCreateView(
@@ -533,14 +541,11 @@ class LyricsFragment :
             val isCurrent = synced && position == current
             view.setTypeface(null, if (isCurrent) Typeface.BOLD else Typeface.NORMAL)
             // Colour only tells the current line apart; everything else stays muted.
-            val attr = if (isCurrent || !synced) {
-                android.R.attr.textColorPrimary
+            if (isCurrent || !synced) {
+                view.setTextColor(MaterialColors.getColor(view, MaterialR.attr.colorOnSurface))
             } else {
-                android.R.attr.textColorSecondary
+                view.setTextColor(view.context.getColorStateList(R.color.lyrics_quiet))
             }
-            val tv = TypedValue()
-            view.context.theme.resolveAttribute(attr, tv, true)
-            view.setTextColor(view.context.getColorStateList(tv.resourceId))
             view.isClickable = synced
             if (isCurrent) applySweep(view)
             grow(holder, position, if (rich && isCurrent) CURRENT_SCALE else 1f)

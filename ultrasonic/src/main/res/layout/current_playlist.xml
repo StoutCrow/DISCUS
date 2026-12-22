@@ -13,41 +13,64 @@
         a:layout_weight="1"
         a:layout_gravity="center|center_horizontal|center_vertical" />
 
-    <!-- Queue actions: only visible together with the queue. -->
     <LinearLayout
-        a:id="@+id/queue_actions"
+        a:id="@+id/queue_header"
         a:layout_width="match_parent"
         a:layout_height="wrap_content"
-        a:gravity="end|center_vertical"
+        a:gravity="center_vertical"
         a:orientation="horizontal"
-        a:paddingHorizontal="8dp">
+        a:paddingStart="28dp"
+        a:paddingTop="12dp"
+        a:paddingEnd="28dp"
+        a:paddingBottom="4dp">
 
-        <ImageButton
-            a:id="@+id/queue_save"
+        <LinearLayout
+            a:layout_width="0dp"
+            a:layout_height="wrap_content"
+            a:layout_weight="1"
+            a:orientation="vertical">
+
+            <TextView
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                a:text="@string/player.queue"
+                a:textAppearance="?attr/textAppearanceTitleMedium"
+                a:textColor="?attr/colorOnSurface"
+                a:textStyle="bold" />
+
+            <TextView
+                a:id="@+id/queue_place"
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                a:singleLine="true"
+                a:textAppearance="?attr/textAppearanceBodyMedium"
+                a:textColor="?attr/colorOnSurface" />
+        </LinearLayout>
+
+        <FrameLayout
             a:layout_width="48dp"
             a:layout_height="48dp"
-            a:background="?attr/selectableItemBackgroundBorderless"
-            a:contentDescription="@string/download.menu_save"
-            a:src="@drawable/ic_menu_save"
-            app:tint="?attr/colorControlNormal" />
+            a:layout_marginEnd="8dp">
 
-        <ImageButton
-            a:id="@+id/queue_share"
-            a:layout_width="48dp"
-            a:layout_height="48dp"
-            a:background="?attr/selectableItemBackgroundBorderless"
-            a:contentDescription="@string/download.share_playlist"
-            a:src="@drawable/ic_menu_share"
-            app:tint="?attr/colorControlNormal" />
+            <ImageButton
+                a:id="@+id/button_shuffle"
+                style="@style/PlayerToggle"
+                a:contentDescription="@string/buttons.shuffle"
+                a:src="@drawable/media_shuffle"
+                app:tint="@color/player_toggle_icon" />
+        </FrameLayout>
 
-        <ImageButton
-            a:id="@+id/queue_clear"
+        <FrameLayout
             a:layout_width="48dp"
-            a:layout_height="48dp"
-            a:background="?attr/selectableItemBackgroundBorderless"
-            a:contentDescription="@string/download.menu_clear_playlist"
-            a:src="@drawable/ic_menu_remove_all"
-            app:tint="?attr/colorControlNormal" />
+            a:layout_height="48dp">
+
+            <ImageButton
+                a:id="@+id/button_repeat"
+                style="@style/PlayerToggle"
+                a:contentDescription="@string/buttons.repeat"
+                a:src="@drawable/media_repeat_off"
+                app:tint="@color/player_toggle_icon" />
+        </FrameLayout>
     </LinearLayout>
 
     <include

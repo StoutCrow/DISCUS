@@ -58,6 +58,7 @@ const val INDICATOR_THICKNESS_DEFINITE = 10
 
 // A little above the 40dp row thumbnail, so it stays sharp on dense screens.
 private const val THUMBNAIL_DECODE_DP = 48
+private const val CURRENT_ROW_ALPHA = 0x18
 
 /**
  * Used to display songs and videos in a `ListView`.
@@ -147,8 +148,9 @@ class TrackViewHolder(
         }
     }
 
-    private fun bindCover(song: Track) {
-        val showCover = ViewSettings.songCovers && !song.isVideo
+    /** The player's queue always has covers; elsewhere they are a setting. */
+    private fun bindCover(song: Track, always: Boolean) {
+        val showCover = (always || ViewSettings.songCovers) && !song.isVideo
         cover.isVisible = showCover
         if (showCover) {
             // The thumbnail is 40dp: decode it near that size (48dp), not at the 200dp default.
@@ -165,8 +167,12 @@ class TrackViewHolder(
         if (isPlayingCached) tintPlayIcon(song)
     }
 
-    // The fill is neutral; the cover colour goes on the play icon only (tintPlayIcon).
-    private fun currentRowColor(): Int = MaterialColors.getColor(view, COLOR_NEUTRAL)
+    // The fill is neutral and see-through, for the player's coloured page is behind some rows;
+    // the cover colour goes on the play icon only (tintPlayIcon).
+    private fun currentRowColor(): Int = MaterialColors.compositeARGBWithAlpha(
+        MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurface),
+        CURRENT_ROW_ALPHA
+    )
 
     @Suppress("ComplexMethod")
     fun setSong(
@@ -188,7 +194,7 @@ class TrackViewHolder(
 
         // Create new Jobs for the new Subscriptions
         cancelSubscriptions()
-        bindCover(song)
+        bindCover(song, always = showPlayingInPlayOrder)
         playbackSubscription = scope.launch(Dispatchers.Main) {
             playback.snapshot.collect {
                 setPlayIcon(

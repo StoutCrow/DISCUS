@@ -3,43 +3,63 @@
     xmlns:tools="http://schemas.android.com/tools"
     a:layout_width="match_parent"
     a:layout_height="wrap_content"
-    a:orientation="vertical"
-    a:layout_marginTop="10dp"
     a:layout_marginStart="12dp"
-    a:layout_marginEnd="12dp" >
-    
+    a:layout_marginEnd="12dp"
+    a:orientation="vertical">
+
+    <!-- No knob: the bar itself is thick enough to see and its touch area is 40dp. -->
     <SeekBar
         a:id="@+id/current_playing_progress_bar"
-        a:layout_width="fill_parent"
-        a:layout_height="48dp"
-        a:contentDescription="@string/player.seek"
-        a:indeterminate="false" />
-
-    <RelativeLayout
         a:layout_width="match_parent"
-        a:layout_height="match_parent">
+        a:layout_height="40dp"
+        a:background="@null"
+        a:contentDescription="@string/player.seek"
+        a:indeterminate="false"
+        a:maxHeight="8dp"
+        a:minHeight="8dp"
+        a:paddingStart="16dp"
+        a:paddingEnd="16dp"
+        a:progressDrawable="@drawable/player_progress"
+        a:splitTrack="false"
+        a:thumb="@null" />
+
+    <FrameLayout
+        a:layout_width="match_parent"
+        a:layout_height="36dp"
+        a:layout_marginTop="-8dp"
+        a:paddingStart="16dp"
+        a:paddingEnd="16dp">
 
         <TextView
             a:id="@+id/current_playing_position"
             a:layout_width="wrap_content"
             a:layout_height="wrap_content"
-            a:layout_alignParentLeft="true"
-            a:layout_marginStart="12dip"
+            a:layout_gravity="start|center_vertical"
             a:text="@string/util.no_time"
-            a:textAppearance="?android:attr/textAppearanceSmall"
-            a:textColor="@color/player_muted" />
+            a:textAppearance="?attr/textAppearanceBodyMedium"
+            a:textColor="?attr/colorOnSurface" />
+
+        <TextView
+            a:id="@+id/current_playing_bitrate_format"
+            a:layout_width="wrap_content"
+            a:layout_height="match_parent"
+            a:layout_gravity="center"
+            a:background="?attr/selectableItemBackground"
+            a:drawablePadding="2dp"
+            a:gravity="center_vertical"
+            a:paddingHorizontal="8dp"
+            a:singleLine="true"
+            a:textAppearance="?attr/textAppearanceBodySmall"
+            a:textColor="@color/player_muted"
+            tools:text="Phone · 320 kbps mp3" />
 
         <TextView
             a:id="@+id/current_playing_duration"
             a:layout_width="wrap_content"
             a:layout_height="wrap_content"
-            a:layout_alignParentRight="true"
-            a:layout_marginEnd="12dip"
+            a:layout_gravity="end|center_vertical"
             a:text="@string/util.no_time"
-            a:textAppearance="?android:attr/textAppearanceSmall"
-            a:textColor="@color/player_muted"
-            tools:ignore="RelativeOverlap" />
-
-    </RelativeLayout>
-
+            a:textAppearance="?attr/textAppearanceBodyMedium"
+            a:textColor="?attr/colorOnSurface" />
+    </FrameLayout>
 </LinearLayout>
