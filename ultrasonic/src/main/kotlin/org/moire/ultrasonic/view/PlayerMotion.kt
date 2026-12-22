@@ -87,6 +87,11 @@ class PlayerMotion(private val cover: View, private val backdrop: View) {
         }
     }
 
+    /** The card behind the player goes down with it. */
+    fun setPull(down: Float) {
+        glow.pull = down
+    }
+
     /** Stops everything and takes the colours off the shared background view. */
     fun release() {
         backdrop.removeCallbacks(driftStep)

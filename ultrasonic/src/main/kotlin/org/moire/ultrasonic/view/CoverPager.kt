@@ -165,7 +165,12 @@ class CoverPager(private val pager: ViewPager2, private val listener: Listener) 
             val view = LayoutInflater.from(parent.context)
                 .inflate(R.layout.player_cover, parent, false)
             view.setOnClickListener { listener.onTap() }
-            view.setOnTouchListener { _, event -> listener.onTouch(event) }
+            view.setOnTouchListener { cover, event ->
+                val taken = listener.onTouch(event)
+                // From then on the finger does not move the covers sideways.
+                if (taken) cover.parent.requestDisallowInterceptTouchEvent(true)
+                taken
+            }
             return Page(view)
         }
 

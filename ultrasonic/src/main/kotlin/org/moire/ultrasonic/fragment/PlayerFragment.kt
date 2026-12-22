@@ -132,7 +132,9 @@ import org.moire.ultrasonic.util.toTrack
 import org.moire.ultrasonic.view.AutoRepeatButton
 import org.moire.ultrasonic.view.ComplexPlayer
 import org.moire.ultrasonic.view.CoverPager
+import org.moire.ultrasonic.view.DiscSpin
 import org.moire.ultrasonic.view.PlayerMotion
+import org.moire.ultrasonic.view.PlayerPull
 import timber.log.Timber
 
 /**
@@ -226,6 +228,8 @@ class PlayerFragment :
     private var complex: ComplexPlayer? = null
     private var waveJob: Job? = null
     private var scrubbing = false
+    private var scrubbedTo = 0
+    private var pull: PlayerPull? = null
     private val waveforms: Waveforms by inject()
     private var _binding: CurrentPlayingBinding? = null
 
@@ -375,7 +379,8 @@ class PlayerFragment :
         if (UiModes.current == UiMode.COMPLEX) {
             complex = ComplexPlayer(view, pager) { cover, track ->
                 imageLoaderProvider.executeOn { it.loadImage(cover, track, false, 0) }
-            }.also { it.onNextTap(gestureScanner::onTouchEvent, ::toggleFullScreenAlbumArt) }
+            }.also { it.onNextTap(::onSwipe, ::toggleFullScreenAlbumArt) }
+
             complex?.setQueueShown(playlistFlipper.displayedChild == 1)
         }
         versions = SongVersions(
@@ -446,15 +451,21 @@ class PlayerFragment :
             override fun onStopTrackingTouch(seekBar: SeekBar) {
                 playerViewModel.seekTo(progressBar.progress.toLong())
                 scrubbing = false
+                complex?.spin?.held = false
             }
 
             override fun onStartTrackingTouch(seekBar: SeekBar) {
                 scrubbing = true
+                scrubbedTo = seekBar.progress
+                complex?.spin?.held = true
             }
 
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
                 positionTextView.text = FormatUtil.formatTotalDuration(progress.toLong(), true)
+                val moved = (progress - scrubbedTo).toLong()
+                scrubbedTo = progress
+                complex?.spin?.turnBy(DiscSpin.degrees(moved, seekBar.max.toLong()))
             }
         })
 
@@ -512,7 +523,7 @@ class PlayerFragment :
         }
 
         view.setOnTouchListener { _, event ->
-            gestureScanner.onTouchEvent(event)
+            onSwipe(event)
             // Else the rest of a swipe that starts beside the controls would not arrive.
             true
         }
@@ -611,6 +622,8 @@ class PlayerFragment :
         versions = null
         cancel("CoroutineScope cancelled because the view was destroyed")
         // The cover glow is painted on the activity's view: take it off with the player.
+        pull?.release()
+        pull = null
         motion?.release()
         motion = null
         complex?.spin?.stop()
@@ -801,11 +814,13 @@ class PlayerFragment :
     @SuppressLint("ClickableViewAccessibility") // a pull down ends as a click
     private fun initExtraButtons(view: View) {
         val close = view.findViewById<View>(R.id.player_close)
-        close.setOnClickListener { findNavController().navigateUp() }
+        close.setOnClickListener { pull?.close() }
         close.setOnTouchListener { handle, event ->
-            if (event.actionMasked == MotionEvent.ACTION_UP && event.y >= 0) handle.performClick()
+            val pulled = pull?.onTouch(event) == true
+            if (!pulled && event.actionMasked == MotionEvent.ACTION_UP) handle.performClick()
             true
         }
+        smallCover.setOnTouchListener { _, event -> onSwipe(event) }
         lyricsButton.setOnClickListener { menuItemSelected(R.id.menu_lyrics, currentSong) }
         queueButton.setOnClickListener { toggleFullScreenAlbumArt() }
         smallCover.setOnClickListener { toggleFullScreenAlbumArt() }
@@ -1181,6 +1196,10 @@ class PlayerFragment :
         val backdrop = activity?.findViewById<View>(R.id.navigation_content) ?: return
         val playerMotion = PlayerMotion(coversView, backdrop).also { motion = it }
         playerMotion.setColours(null, fade = false)
+        pull = PlayerPull(binding.root, playerMotion::setPull) {
+            val nav = findNavController()
+            if (nav.currentDestination?.id == R.id.playerFragment) nav.navigateUp()
+        }
         showLyrics(childFragmentManager.findFragmentById(R.id.player_lyrics) != null)
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -1290,7 +1309,7 @@ class PlayerFragment :
 
         override fun onTap() = toggleFullScreenAlbumArt()
 
-        override fun onTouch(event: MotionEvent) = gestureScanner.onTouchEvent(event)
+        override fun onTouch(event: MotionEvent) = onSwipe(event)
     }
 
     /** A song without readable colours, or colours turned off, gets the theme's own look. */
@@ -1403,7 +1422,12 @@ class PlayerFragment :
 
     private fun seek(forward: Boolean) {
         if (forward) playerViewModel.seekForward() else playerViewModel.seekBack()
+        complex?.spin?.turnBy(if (forward) DiscSpin.SKIP_TURN else -DiscSpin.SKIP_TURN)
     }
+
+    /** A finger beside the controls: down pulls the player away, up opens the queue. */
+    private fun onSwipe(event: MotionEvent): Boolean =
+        pull?.onTouch(event) == true || gestureScanner.onTouchEvent(event)
 
     override fun onDown(me: MotionEvent): Boolean = false
 
@@ -1418,16 +1442,10 @@ class PlayerFragment :
         val e2Y = e2.y
         val absY = abs(velocityY)
 
-        // Left/right swipes belong to CoverPager.
+        // Left/right swipes belong to CoverPager, those down to PlayerPull.
 
         // Mostly sideways: not meant for these.
         if (absY < abs(velocityX)) return false
-
-        // Down: close the player
-        if (e2Y - e1Y > swipeDistance && absY > swipeVelocity) {
-            findNavController().navigateUp()
-            return true
-        }
 
         // Up: open the queue
         if (e1Y - e2Y > swipeDistance && absY > swipeVelocity) {

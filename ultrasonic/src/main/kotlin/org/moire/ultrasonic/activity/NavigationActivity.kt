@@ -92,6 +92,7 @@ import org.moire.ultrasonic.util.UiUtil.themeColor
 import org.moire.ultrasonic.util.UncaughtExceptionHandler
 import org.moire.ultrasonic.util.Util
 import org.moire.ultrasonic.util.toMediaItem
+import org.moire.ultrasonic.view.BehindPlayer
 import org.moire.ultrasonic.view.PageBackdrop
 import timber.log.Timber
 
@@ -156,6 +157,7 @@ class NavigationActivity : ScopeActivity() {
     private val downloadManager: DownloadManager by inject()
 
     private var currentFragmentId: Int = 0
+    private var currentEntryId: String? = null
     private var cachedServerCount: Int = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -229,7 +231,8 @@ class NavigationActivity : ScopeActivity() {
             LibraryNavigation.open(navController, this, tab)
         }
 
-        navController.addOnDestinationChangedListener { _, destination, arguments ->
+        navController.addOnDestinationChangedListener { controller, destination, arguments ->
+            copyScreenBehindPlayer(controller)
             sections.show(LibraryNavigation.sectionOf(destination.id, arguments))
             // The page that opens brings its own colour, if it has one.
             backdrop.leave()
@@ -732,6 +735,16 @@ class NavigationActivity : ScopeActivity() {
 
     private fun hideNowPlaying() {
         nowPlayingView?.visibility = View.GONE
+    }
+
+    /** To be called on every navigation, before the new screen shows. */
+    private fun copyScreenBehindPlayer(controller: NavController) {
+        // Only on the way in: on the way back, the picture is still the right one.
+        val opened = controller.previousBackStackEntry?.id == currentEntryId
+        currentEntryId = controller.currentBackStackEntry?.id
+        if (controller.currentDestination?.id == R.id.playerFragment && opened) {
+            BehindPlayer.take(window, findViewById(R.id.navigation_content))
+        }
     }
 
     private fun updateSystemBarAppearance() {

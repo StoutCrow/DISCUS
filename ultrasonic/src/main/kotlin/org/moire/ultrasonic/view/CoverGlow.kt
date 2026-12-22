@@ -61,6 +61,14 @@ class CoverGlow : Drawable() {
     var corner = 0f
     private val card = Path()
 
+    /** How far down the card is pulled. */
+    var pull = 0f
+        set(value) {
+            field = value
+            invalidateSelf()
+        }
+    private val behindPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+
     /** Main colour, then those of the top and the bottom; already safe for text. */
     fun setColours(newColours: IntArray) {
         colours = newColours
@@ -111,8 +119,19 @@ class CoverGlow : Drawable() {
 
     override fun draw(canvas: Canvas) {
         canvas.drawColor(Color.BLACK)
-        canvas.drawPath(card, basePaint)
-        if (drifts) canvas.withClip(card) { drawSpots(this) }
+        if (pull > 0f) drawBehind(canvas)
+        canvas.withTranslation(y = pull) {
+            drawPath(card, basePaint)
+            if (drifts) withClip(card) { drawSpots(this) }
+        }
+    }
+
+    /** The screen below comes out of the dark as the card leaves it. */
+    private fun drawBehind(canvas: Canvas) {
+        val picture = BehindPlayer.picture ?: return
+        val covered = (1 - pull / bounds.height()).coerceIn(0f, 1f)
+        behindPaint.alpha = (OPAQUE * (1 - covered * covered)).toInt()
+        canvas.drawBitmap(picture, null, bounds, behindPaint)
     }
 
     private fun drawSpots(canvas: Canvas) {
@@ -141,6 +160,7 @@ class CoverGlow : Drawable() {
         const val UPPER = 1
         const val LOWER = 2
         const val SPOT_ALPHA = 0xD0
+        const val OPAQUE = 255
         const val RADIUS = 0.95f
         const val RISE = 0.3f
     }
