@@ -47,6 +47,10 @@ class SearchListModel(
 
     var searchResult: MutableLiveData<SearchResult?> = MutableLiveData()
 
+    /** What the results on screen are for; empty before a search. */
+    var query = ""
+        private set
+
     // Numbers each search: only the newest one may publish, a slow older answer is dropped.
     private val newestSearch = AtomicLong()
 
@@ -63,12 +67,22 @@ class SearchListModel(
      */
     fun searchAsYouType(query: String) {
         val trimmed = query.trim()
+        if (trimmed.isEmpty()) return clear()
         if (trimmed.length < MIN_LIVE_QUERY_LENGTH || answered.isAnswered(trimmed)) {
             // Too short, or the screen already shows this query: drop anything still pending.
             liveSearch.cancel()
             return
         }
         liveSearch.submit { search(trimmed) }
+    }
+
+    /** Back to the page before a search. */
+    private fun clear() {
+        liveSearch.cancel()
+        newestSearch.incrementAndGet()
+        answered.reset()
+        query = ""
+        searchResult.value = null
     }
 
     /**
@@ -82,6 +96,7 @@ class SearchListModel(
         val maxAlbums = Settings.maxAlbums
         val maxSongs = Settings.maxSongs
         val ticket = newestSearch.incrementAndGet()
+        this.query = query
 
         return withContext(Dispatchers.IO) {
             val criteria = SearchCriteria(query, maxArtists, maxAlbums, maxSongs)

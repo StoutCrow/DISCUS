@@ -100,7 +100,6 @@
     <string name="settings.cache_size_8000">8 GB</string>
     <string name="settings.cache_size_9000">9 GB</string>
     <string name="settings.cache_size_unlimited">不限制</string>
-    <string name="settings.cache_title">音樂快取</string>
     <string name="settings.clear_bookmark">清空書籤</string>
     <string name="settings.default_albums">預設專輯</string>
     <string name="settings.default_artists">預設歌手</string>
@@ -212,7 +211,6 @@
     <string name="settings.clear_search_history">清空搜尋記錄</string>
     <string name="settings.chat_refresh">聊天訊息刷新時間間隔</string>
     <string name="settings.display_bitrate_summary">在藝術家名稱後附加位元速率和檔案後綴</string>
-    <string name="settings.appearance_title">外觀</string>
     <string name="settings.clear_bookmark_summary">歌曲播放完畢後清除書籤</string>
     <string name="settings.disc_sort">依光碟排序歌曲</string>
     <string name="select_album.no_sdcard">錯誤：無可用的 SD 卡。</string>
@@ -268,9 +266,6 @@
     <string name="settings.max_bitrate_32">32 Kbps</string>
     <string name="settings.max_bitrate_320">320 Kbps</string>
     <string name="settings.max_bitrate_64">64 Kbps</string>
-    <string name="settings.notifications_title">通知</string>
-    <string name="settings.network_title">網路</string>
-    <string name="settings.other_title">其他設定</string>
     <string name="settings.search_15">15</string>
     <string name="settings.server_color">伺服器顏色</string>
     <string name="settings.server_username">用戶名</string>

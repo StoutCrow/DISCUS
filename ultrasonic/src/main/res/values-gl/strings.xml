@@ -122,7 +122,6 @@
     <string name="main.setup_server">%s - Configurar Servidor</string>
     <string name="main.albums_recent">Reproducido recente</string>
     <string name="download.jukebox_off">Control remoto desactivado. A música reprodúcese no móbil.</string>
-    <string name="settings.appearance_title">Aparencia</string>
     <string name="settings.increment_time_0">Desactivado</string>
     <string name="settings.cache_size_100">100 MB</string>
     <string name="settings.cache_size_1000">1 GB</string>
@@ -138,7 +137,6 @@
     <string name="settings.directory_cache_time_5">5 minutos</string>
     <string name="settings.disc_sort">Orde das cancións Por Disco</string>
     <string name="settings.max_bitrate_112">112 Kbps</string>
-    <string name="settings.playback_control_title">Axustes do Control da Reprodución</string>
     <string name="settings.playback.bluetooth_disabled">Desactivado</string>
     <string name="settings.show_track_number_summary">Incluír o número de pista ao mostrar a canción</string>
     <string name="shortcut_play_random_songs_long">Reproducir cancións ao chou</string>
@@ -190,7 +188,6 @@
     <string name="settings.cache_size_7000">7 GB</string>
     <string name="settings.cache_size_8000">8 GB</string>
     <string name="settings.cache_size_9000">9 GB</string>
-    <string name="settings.cache_title">Caché de música</string>
     <string name="settings.chat_refresh">Intervalo de actualización do chat</string>
     <string name="settings.clear_bookmark">Limpar Marcadores</string>
     <string name="settings.clear_bookmark_summary">Limpar marcadores ao rematar a reprodución dunha canción</string>
@@ -218,9 +215,6 @@
     <string name="settings.max_bitrate_unlimited">Sen límite</string>
     <string name="settings.max_bitrate_wifi">Taxa de bits Máx - Wi-Fi</string>
     <string name="settings.max_songs">Máx de Cancións</string>
-    <string name="settings.notifications_title">Notificacións</string>
-    <string name="settings.network_title">Rede</string>
-    <string name="settings.other_title">Outros Axustes</string>
     <string name="settings.override_language">Escoller idioma</string>
     <string name="settings.override_language_summary">Tes que reiniciar a app ao cambiar o idioma</string>
     <string name="settings.playback.resume_on_bluetooth_device">Retomar cando se conecta un dispositivo Bluetooth</string>
@@ -238,7 +232,6 @@
     <string name="settings.search_100">100</string>
     <string name="settings.search_15">15</string>
     <string name="settings.search_20">20</string>
-    <string name="settings.search_title">Axustes da busca</string>
     <string name="settings.server_address">Enderezo do servidor</string>
     <string name="settings.server_name">Nome</string>
     <string name="settings.server_password">Contrasinal</string>
@@ -263,7 +256,6 @@
     <string name="download.menu_clear_playlist">Crear Lista de reprodución</string>
     <string name="settings.share_options">Opcións</string>
     <string name="settings.show_confirmation_dialog">Mostrar diálogo de confirmación</string>
-    <string name="settings.debug.title">Opcións de depuración</string>
     <string name="settings.debug.log_deleted">Eliminados os ficheiros de rexistro.</string>
     <string name="server_menu.edit">Editar</string>
     <string name="server_menu.delete">Retirar</string>
@@ -361,7 +353,6 @@
     <string name="song_details.kbps">%d kbps</string>
     <string name="widget.sdcard_busy">Tarxeta SD non dispoñible</string>
     <string name="settings.share_description_default">Descrición por defecto do compartido</string>
-    <string name="settings.sharing_title">A compartir</string>
     <string name="no_expiration">Sen caducidade</string>
     <string name="select_share.empty">Non hai recursos compartidos no servidor</string>
     <string name="menu_deleted_share_error">Fallou a eliminación do compartido %s</string>

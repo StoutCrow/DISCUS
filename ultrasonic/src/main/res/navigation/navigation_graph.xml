@@ -244,6 +244,10 @@
     <fragment
         android:id="@+id/settingsFragment"
         android:name="org.moire.ultrasonic.fragment.SettingsFragment" />
+    <!-- One topic of the settings: the same fragment, with a back arrow. -->
+    <fragment
+        android:id="@+id/settingsPageFragment"
+        android:name="org.moire.ultrasonic.fragment.SettingsFragment" />
     <fragment
         android:id="@+id/syncSettingsFragment"
         android:name="org.moire.ultrasonic.fragment.SyncSettingsFragment" />

@@ -108,7 +108,6 @@
     <string name="select_artist.folder">Seleziona cartella</string>
     <string name="select_genre.empty">Nessun genere trovato</string>
     <string name="select_playlist.empty">Nessuna playlist salvata sul server</string>
-    <string name="settings.appearance_title">Aspetto</string>
     <string name="settings.increment_time_0">Disabilitato</string>
     <string name="settings.increment_time_1">1 secondo</string>
     <string name="settings.increment_time_10">10 secondi</string>
@@ -142,7 +141,6 @@
     <string name="settings.cache_size_8000">8 GB</string>
     <string name="settings.cache_size_9000">9 GB</string>
     <string name="settings.cache_size_unlimited">Illimitato</string>
-    <string name="settings.cache_title">Cache Musica</string>
     <string name="settings.chat_refresh">Intervallo Aggiornamento Chat</string>
     <string name="settings.clear_bookmark">Pulisci Segnalibro</string>
     <string name="settings.clear_bookmark_summary">Pulisci segnalibro al completamento della riproduzione di una canzone</string>
@@ -181,10 +179,6 @@
     <string name="settings.max_bitrate_unlimited">Illimitato</string>
     <string name="settings.max_bitrate_wifi">Bitrate Max - Wi-Fi</string>
     <string name="settings.max_songs">N° Max Canzoni</string>
-    <string name="settings.notifications_title">Notifiche</string>
-    <string name="settings.network_title">Rete</string>
-    <string name="settings.other_title">Altre Impostazioni</string>
-    <string name="settings.playback_control_title">Impostazioni Controllo Riproduzione</string>
     <string name="settings.playback.bluetooth_disabled">Disabilitato</string>
     <string name="settings.playback.resume_play_on_headphones_plug.title">Riprendi all\'inserimento delle cuffie</string>
     <string name="settings.preload">Canzoni Da Precaricare</string>
@@ -209,7 +203,6 @@
     <string name="settings.search_500">500</string>
     <string name="settings.search_75">75</string>
     <string name="settings.search_history_cleared">Storico ricerche eliminato</string>
-    <string name="settings.search_title">Impostazioni ricerca</string>
     <string name="settings.server_address">Indirizzo Server</string>
     <string name="settings.server_name">Nome</string>
     <string name="settings.server_password">Password</string>

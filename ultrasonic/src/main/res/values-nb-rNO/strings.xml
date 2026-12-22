@@ -187,7 +187,6 @@
     <string name="select_artist.folder">Velg mappe</string>
     <string name="select_genre.empty">Fant ingen sjangere</string>
     <string name="select_playlist.empty">Ingen spillelister lagret på tjeneren</string>
-    <string name="settings.appearance_title">Utseende</string>
     <string name="settings.increment_time_0">Avskrudd</string>
     <string name="settings.increment_time_1">1 sekund</string>
     <string name="settings.increment_time_10">10 sekunder</string>
@@ -212,9 +211,6 @@
     <string name="settings.invalid_url">Angi en gyldig nettadresse.</string>
     <string name="settings.max_artists">Maks. artister</string>
     <string name="settings.max_bitrate_unlimited">Ubegrenset</string>
-    <string name="settings.notifications_title">Merknader</string>
-    <string name="settings.network_title">Nettverk</string>
-    <string name="settings.other_title">Andre innstillinger</string>
     <string name="settings.override_language">Overstyr språket</string>
     <string name="settings.playback.pause_on_bluetooth_device">Sett på pause når en Blåtannsenhet kobles fra</string>
     <string name="settings.playback.bluetooth_disabled">Avskrudd</string>
@@ -241,7 +237,6 @@
     <string name="settings.theme_black">Svart</string>
     <string name="settings.theme_title">Drakt</string>
     <string name="settings.title.allow_self_signed_certificate">Tillat selvsignert HTTPS-sertifikat</string>
-    <string name="settings.search_title">Søkeinnstillinger</string>
     <string name="settings.show_track_number">Vis spornummer</string>
     <string name="settings.theme_day_night">Dag og natt</string>
     <string name="settings.use_folder_for_album_artist">Bruk mapper for artistnavn</string>
@@ -275,7 +270,6 @@
     <string name="server_menu.demo">Demo-tjener</string>
     <string name="about.webpage">Besøk nettsiden</string>
     <string name="settings.show_confirmation_dialog">Vis bekreftelsesdialog</string>
-    <string name="settings.debug.title">Avlusningsvalg</string>
     <string name="settings.debug.log_to_file">Skriv avlusningslogg til fil</string>
     <string name="about.report">Rapporter en feil</string>
     <string name="api.subsonic.generic">Generisk API-feil: %1$s</string>
@@ -352,7 +346,6 @@
     <string name="settings.cache_location">Hurtiglagringsplassering</string>
     <string name="settings.custom_cache_location">Bruk egendefinert hurtiglagringsplassering</string>
     <string name="settings.cache_location_error">Ugyldig hurtiglagringsplassering. Bruker forvalget.</string>
-    <string name="settings.cache_title">Musikkhurtiglager</string>
     <string name="settings.chat_refresh">Gjenoppfriskingsintervall for sludring</string>
     <string name="settings.clear_bookmark_summary">Tøm bokmerke ved fullført avspilling av et spor</string>
     <string name="settings.directory_cache_time">Mappehurtiglagringstid</string>
@@ -372,7 +365,6 @@
     <string name="settings.max_bitrate_80">80 kbps</string>
     <string name="settings.max_bitrate_96">96 kbps</string>
     <string name="settings.max_bitrate_320">320 kbps</string>
-    <string name="settings.playback_control_title">Innstillinger for avspillingskontroll</string>
     <string name="settings.override_language_summary">Nytt språk vises når du starter programmet igjen</string>
     <string name="settings.preload">Spor å forhåndsinnlaste</string>
     <string name="settings.playback.resume_play_on_headphones_plug.summary">Programmet fortsetter avspilling på kablede hodetelefoner når de settes inn i enheten.</string>
@@ -391,7 +383,6 @@
     <string name="settings.show_artist_picture">Vis artistbilde i artistliste</string>
     <string name="settings.share_expiration_default">Forvalgt utløpstid</string>
     <string name="settings.use_id3_summary">Bruk ID3-etikettmetoder istedenfor filsystemsbaserte metoder</string>
-    <string name="settings.sharing_title">Deling</string>
     <string name="menu_deleted_share">Slettet %s-deling</string>
     <string name="settings.show_artist_picture_summary">Viser artistbilde i artistlisten hvis tilgjengelig</string>
     <string name="settings.sharing_always_ask_for_details_summary">Alltid spør om beskrivelse og utløp ved opprettelse av deling på tjeneren</string>

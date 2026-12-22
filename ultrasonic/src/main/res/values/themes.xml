@@ -6,9 +6,18 @@
         <item name="submitBackground">@null</item>
     </style>
 
+    <style name="SettingsTheme" parent="PreferenceThemeOverlay">
+        <item name="switchPreferenceCompatStyle">@style/SettingsSwitch</item>
+    </style>
+
+    <style name="SettingsSwitch" parent="Preference.SwitchPreferenceCompat.Material">
+        <item name="android:widgetLayout">@layout/preference_switch</item>
+    </style>
+
     <!-- Here we define some basic attributes that are the same for each theme -->
     <style name="UltrasonicTheme.Base" parent="">
         <item name="searchViewStyle">@style/CleanSearchStyle</item>
+        <item name="preferenceTheme">@style/SettingsTheme</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="windowActionBar">false</item>

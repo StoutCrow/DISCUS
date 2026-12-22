@@ -19,6 +19,7 @@ import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.SwitchPreferenceCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -61,7 +62,9 @@ class SyncSettingsFragment : PreferenceFragmentCompat() {
             findNavController().navigate(R.id.syncUndoFragment)
             true
         }
-        findPreference<CheckBoxPreference>(SyncSettings.KEY_MIRROR)?.setOnPreferenceChangeListener {
+        findPreference<SwitchPreferenceCompat>(
+            SyncSettings.KEY_MIRROR
+        )?.setOnPreferenceChangeListener {
                 _,
                 value
             ->
@@ -81,13 +84,13 @@ class SyncSettingsFragment : PreferenceFragmentCompat() {
         followPending()
         showFirstRunNotice()
         listOf("syncPeriodic", "syncWifiOnly").forEach { key ->
-            findPreference<CheckBoxPreference>(key)?.setOnPreferenceChangeListener { _, _ ->
+            findPreference<SwitchPreferenceCompat>(key)?.setOnPreferenceChangeListener { _, _ ->
                 // Settings are written after this callback returns: apply on the next loop.
                 view.post { SyncScheduler.applyPeriodic(requireContext()) }
                 true
             }
         }
-        findPreference<CheckBoxPreference>("syncReadTags")?.setOnPreferenceChangeListener {
+        findPreference<SwitchPreferenceCompat>("syncReadTags")?.setOnPreferenceChangeListener {
                 _,
                 value
             ->

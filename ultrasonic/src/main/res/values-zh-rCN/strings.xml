@@ -140,7 +140,6 @@
     <string name="select_artist.folder">选择文件夹</string>
     <string name="select_genre.empty">找不到流派</string>
     <string name="select_playlist.empty">服务器上没有保存的播放列表</string>
-    <string name="settings.appearance_title">外观</string>
     <string name="settings.increment_time_0">已禁用</string>
     <string name="settings.increment_time_1">1 秒</string>
     <string name="settings.increment_time_10">10 秒</string>
@@ -175,7 +174,6 @@
     <string name="settings.cache_size_8000">8 GB</string>
     <string name="settings.cache_size_9000">9 GB</string>
     <string name="settings.cache_size_unlimited">不限制</string>
-    <string name="settings.cache_title">音乐缓存</string>
     <string name="settings.chat_refresh">聊天消息刷新时间间隔</string>
     <string name="settings.clear_bookmark">清空书签</string>
     <string name="settings.clear_bookmark_summary">歌曲播放完毕后清除书签</string>
@@ -216,10 +214,6 @@
     <string name="settings.max_bitrate_unlimited">不限制</string>
     <string name="settings.max_bitrate_wifi">最大比特率 - WIFI</string>
     <string name="settings.max_songs">最大歌曲</string>
-    <string name="settings.notifications_title">通知</string>
-    <string name="settings.network_title">网络</string>
-    <string name="settings.other_title">其他设置</string>
-    <string name="settings.playback_control_title">播放控制设置</string>
     <string name="settings.playback.resume_on_bluetooth_device">连接蓝牙设备时恢复播放</string>
     <string name="settings.playback.pause_on_bluetooth_device">断开蓝牙设备时暂停播放</string>
     <string name="settings.playback.bluetooth_all">所有蓝牙设备</string>
@@ -251,7 +245,6 @@
     <string name="settings.search_500">500</string>
     <string name="settings.search_75">75</string>
     <string name="settings.search_history_cleared">搜索记录已清除</string>
-    <string name="settings.search_title">搜索设置</string>
     <string name="settings.server_address">服务器地址</string>
     <string name="settings.server_name">名称</string>
     <string name="settings.server_password">密码</string>
@@ -284,7 +277,6 @@
     <string name="widget.sdcard_busy">SD 卡不可用</string>
     <string name="widget.sdcard_missing">没有 SD 卡</string>
     <string name="settings.share_description_default">默认分享说明</string>
-    <string name="settings.sharing_title">分享</string>
     <string name="settings.sharing_always_ask_for_details_summary">在服务端创建分享时始终要求提供说明和到期时间</string>
     <string name="settings.sharing_always_ask_for_details">始终询问详细信息</string>
     <string name="settings.share_expiration_default">默认有效期</string>
@@ -319,7 +311,6 @@
     <string name="menu.share">分享</string>
     <string name="download.menu_show_artist">转到艺术家</string>
     <string name="common_multiple_years">数年</string>
-    <string name="settings.debug.title">调试选项</string>
     <string name="settings.debug.log_to_file">将调试日志写入文件</string>
     <string name="settings.debug.log_path">日志文件可在 %1$s/%2$s 获取</string>
     <string name="settings.debug.log_summary">%3$s 目录中有 %1$s 个日志文件占用了 ~%2$s MB 空间。您想保留这些吗？</string>

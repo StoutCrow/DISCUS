@@ -11,40 +11,54 @@ import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
 import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
+import org.moire.ultrasonic.NavigationGraphDirections
 import org.moire.ultrasonic.R
+import org.moire.ultrasonic.activity.NavigationActivity
 import org.moire.ultrasonic.adapters.AlbumRowDelegate
 import org.moire.ultrasonic.adapters.ArtistRowBinder
 import org.moire.ultrasonic.adapters.DividerBinder
+import org.moire.ultrasonic.adapters.GenreTileBinder
+import org.moire.ultrasonic.adapters.LibraryTile
 import org.moire.ultrasonic.adapters.MoreButtonBinder
 import org.moire.ultrasonic.adapters.MoreButtonBinder.MoreButton
 import org.moire.ultrasonic.adapters.PopupMenuFactory
+import org.moire.ultrasonic.adapters.RecentSearchBinder
+import org.moire.ultrasonic.adapters.TileGrid
 import org.moire.ultrasonic.adapters.TrackViewBinder
 import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.domain.Artist
 import org.moire.ultrasonic.domain.ArtistOrIndex
+import org.moire.ultrasonic.domain.Genre
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.Index
 import org.moire.ultrasonic.domain.SearchResult
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
+import org.moire.ultrasonic.model.GenreListModel
 import org.moire.ultrasonic.model.SearchListModel
 import org.moire.ultrasonic.service.DownloadManager
+import org.moire.ultrasonic.service.LibraryAlbums
 import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.subsonic.VideoPlayer
 import org.moire.ultrasonic.util.ContextMenuUtil
+import org.moire.ultrasonic.util.RecentSearches
 import org.moire.ultrasonic.util.RefreshableFragment
+import org.moire.ultrasonic.util.Settings
+import org.moire.ultrasonic.util.UiModes
 import org.moire.ultrasonic.util.UiUtil
 import org.moire.ultrasonic.util.UiUtil.toast
 
 /**
- * Initiates a search on the media library and displays the results
-
+ * Initiates a search on the media library and displays the results. Before a search it offers the
+ * recent ones and the genres.
  */
 class SearchFragment :
     MultiListFragment<Identifiable>(),
@@ -59,6 +73,12 @@ class SearchFragment :
     private val navArgs by navArgs<SearchFragmentArgs>()
     override val listModel: SearchListModel by viewModel()
     override val mainLayout: Int = R.layout.search
+    private val genreModel: GenreListModel by viewModel()
+    private val libraryAlbums: LibraryAlbums by inject()
+    private var genres: List<Genre> = emptyList()
+
+    /** What the results on screen are for; empty before a search. */
+    val shownQuery get() = listModel.query
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -67,10 +87,12 @@ class SearchFragment :
         listModel.searchResult.observe(
             viewLifecycleOwner
         ) {
+            searchResult = it
             if (it != null) {
                 // Shorten the display initially
-                searchResult = it
                 populateList(listModel.trimResultLength(it))
+            } else {
+                showStart()
             }
         }
 
@@ -124,11 +146,75 @@ class SearchFragment :
             MoreButtonBinder()
         )
 
+        setupStart()
+
         // If the fragment was started with a query (e.g. from voice search),
         // try to execute search right away
         if (navArgs.query != null) {
+            RecentSearches.add(navArgs.query!!)
             return search(navArgs.query!!, navArgs.autoplay)
         }
+    }
+
+    /** The page before a search: rows for the recent ones, tiles for the genres. */
+    private fun setupStart() {
+        viewAdapter.register(
+            RecentSearchBinder(
+                onClick = { (activity as? NavigationActivity)?.search(it) },
+                onRemove = {
+                    RecentSearches.remove(it)
+                    showStart()
+                }
+            )
+        )
+        val covers = UiModes.profile.animations
+        viewAdapter.register(
+            Genre::class.java,
+            GenreTileBinder(
+                viewLifecycleOwner.lifecycleScope,
+                imageLoaderProvider,
+                coverOf = { if (covers) libraryAlbums.coverOf(it.name) else null },
+                onClick = ::onGenreSelected
+            )
+        )
+        val columns = LibraryTile.columns(resources)
+        val isTile = { position: Int -> viewAdapter.getCurrentList().getOrNull(position) is Genre }
+        viewManager = TileGrid.manager(requireContext(), columns, isTile)
+        listView?.layoutManager = viewManager
+        listView?.addItemDecoration(TileGrid(columns, resources.displayMetrics.density))
+        listView?.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(list: RecyclerView, state: Int) {
+                // The keyboard makes room for what is being looked at.
+                if (state == RecyclerView.SCROLL_STATE_DRAGGING) UiUtil.hideKeyboard(activity)
+            }
+        })
+        genreModel.getItems(false).observe(viewLifecycleOwner) {
+            genres = it
+            showStart()
+        }
+        showStart()
+    }
+
+    private fun showStart() {
+        if (listModel.query.isNotEmpty() || searchResult != null) return
+        val recent = RecentSearches.all.map(RecentSearchBinder::RecentSearch)
+        val list = mutableListOf<Identifiable>()
+        if (recent.isNotEmpty()) list.add(DividerBinder.Divider(R.string.search_recent))
+        list.addAll(recent)
+        if (genres.isNotEmpty()) list.add(DividerBinder.Divider(R.string.main_genres_title))
+        list.addAll(genres)
+        emptyView.isVisible = false
+        viewAdapter.submitList(list)
+    }
+
+    private fun onGenreSelected(genre: Genre) {
+        findNavController().navigate(
+            NavigationGraphDirections.toTrackCollection(
+                genreName = genre.name,
+                size = Settings.maxSongs,
+                offset = 0
+            )
+        )
     }
 
     override fun onDestroyView() {
@@ -246,6 +332,7 @@ class SearchFragment :
     }
 
     override fun onItemClick(item: Identifiable) {
+        RecentSearches.add(listModel.query)
         when (item) {
             is ArtistOrIndex -> {
                 onArtistSelected(item)

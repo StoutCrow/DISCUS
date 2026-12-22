@@ -111,7 +111,6 @@
     <string name="select_artist.folder">Wybierz folder</string>
     <string name="select_genre.empty">Brak gatunków</string>
     <string name="select_playlist.empty">Brak zapisanych playlist na serwerze</string>
-    <string name="settings.appearance_title">Wygląd</string>
     <string name="settings.increment_time_0">Wyłączone</string>
     <string name="settings.increment_time_1">1 sekunda</string>
     <string name="settings.increment_time_10">10 sekund</string>
@@ -145,7 +144,6 @@
     <string name="settings.cache_size_8000">8 GB</string>
     <string name="settings.cache_size_9000">9 GB</string>
     <string name="settings.cache_size_unlimited">Nieograniczona</string>
-    <string name="settings.cache_title">Pamięć podręczna muzyki</string>
     <string name="settings.chat_refresh">Odświeżaj czat co</string>
     <string name="settings.clear_bookmark">Usuwanie zakładek</string>
     <string name="settings.clear_bookmark_summary">Usuwaj zakładkę po zakończeniu odtwarzania utworu</string>
@@ -184,10 +182,6 @@
     <string name="settings.max_bitrate_unlimited">Bez limitu</string>
     <string name="settings.max_bitrate_wifi">Maksymalny bitrate dla połączenia Wi-Fi</string>
     <string name="settings.max_songs">Maksymalna ilość wyników - utwory</string>
-    <string name="settings.notifications_title">Powiadomienia</string>
-    <string name="settings.network_title">Sieć</string>
-    <string name="settings.other_title">Inne ustawienia</string>
-    <string name="settings.playback_control_title">Ustawienia sterowania odtwarzaniem</string>
     <string name="settings.playback.resume_on_bluetooth_device">Wznów po podłączeniu urządzenia Bluetooth</string>
     <string name="settings.playback.pause_on_bluetooth_device">Wstrzymaj, gdy urządzenie Bluetooth jest odłączone</string>
     <string name="settings.playback.bluetooth_all">Wszystkie urządzenia Bluetooth</string>
@@ -217,7 +211,6 @@
     <string name="settings.search_500">500</string>
     <string name="settings.search_75">75</string>
     <string name="settings.search_history_cleared">Wyczyść historię wyszukiwania</string>
-    <string name="settings.search_title">Ustawienia wyszukiwania</string>
     <string name="settings.server_address">Adres serwera</string>
     <string name="settings.server_name">Nazwa</string>
     <string name="settings.server_password">Hasło</string>
@@ -244,7 +237,6 @@
     <string name="widget.sdcard_busy">Karta SD jest niedostępna</string>
     <string name="widget.sdcard_missing">Brak karty SD</string>
     <string name="settings.share_description_default">Domyślne ustawienia udostępniania</string>
-    <string name="settings.sharing_title">Udostępnianie</string>
     <string name="settings.sharing_always_ask_for_details">Zawsze pytaj o szczegóły</string>
     <string name="settings.share_expiration_default">Domyślny czas wygaśnięcia</string>
     <string name="do_not_show_dialog_again">Nie wyświetlaj więcej tego okna</string>
@@ -414,7 +406,6 @@
     <string name="settings.wifi_required_summary">Pobieraj tylko podczas połączeń niepłatnych</string>
     <string name="download.share_song">Udostępnij obecnie odtwarzaną piosenkę</string>
     <string name="settings.show_confirmation_dialog">Pokaż okno potwierdzające</string>
-    <string name="settings.debug.title">Opcje debugowania</string>
     <string name="settings.debug.log_to_file">Zapisz logi debugowania do pliku</string>
     <string name="notification.permission_required">Powiadomienia są wymagane do odtwarzania multimediów. Możesz przyznać uprawnienie do nich w dowolnym momencie w ustawieniach Androida.</string>
     <string name="server_editor.disabled_feature">Jedna lub więcej funkcji zostało wyłączonych ponieważ serwer ich nie obsługiwał.

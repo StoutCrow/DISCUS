@@ -152,7 +152,6 @@
     <string name="select_artist.folder">Map kiezen</string>
     <string name="select_genre.empty">Geen genres gevonden</string>
     <string name="select_playlist.empty">Geen opgeslagen afspeellijsten op server</string>
-    <string name="settings.appearance_title">Uiterlijk</string>
     <string name="settings.increment_time_0">Uitgeschakeld</string>
     <string name="settings.increment_time_1">1 seconde</string>
     <string name="settings.increment_time_10">10 seconden</string>
@@ -187,7 +186,6 @@
     <string name="settings.cache_size_8000">8 GB</string>
     <string name="settings.cache_size_9000">9 GB</string>
     <string name="settings.cache_size_unlimited">Ongelimiteerd</string>
-    <string name="settings.cache_title">Muziekcache</string>
     <string name="settings.chat_refresh">Chat-ververstussenpoos</string>
     <string name="settings.clear_bookmark">Bladwijzer verwijderen</string>
     <string name="settings.clear_bookmark_summary">Bladwijzer verwijderen nadat nummer is afgespeeld</string>
@@ -230,12 +228,8 @@
     <string name="settings.max_bitrate_unlimited">Ongelimiteerd</string>
     <string name="settings.max_bitrate_wifi">Max. bitsnelheid via wifi</string>
     <string name="settings.max_songs">Max. aantal nummers</string>
-    <string name="settings.notifications_title">Meldingen</string>
-    <string name="settings.network_title">Netwerk</string>
-    <string name="settings.other_title">Overige instellingen</string>
     <string name="settings.override_language">Taal afdwingen</string>
     <string name="settings.override_language_summary">Herstart de app om de wijziging toe te passen</string>
-    <string name="settings.playback_control_title">Afspeelbedieningsinstellingen</string>
     <string name="settings.playback.resume_on_bluetooth_device">Hervatten bij verbinding met bluetoothapparaat</string>
     <string name="settings.playback.pause_on_bluetooth_device">Pauzeren als verbinding met bluetoothapparaat verbroken is</string>
     <string name="settings.playback.bluetooth_all">Alle bluetoothapparaten</string>
@@ -268,7 +262,6 @@
     <string name="settings.search_500">500</string>
     <string name="settings.search_75">75</string>
     <string name="settings.search_history_cleared">Zoekgeschiedenis gewist</string>
-    <string name="settings.search_title">Zoekinstellingen</string>
     <string name="settings.server_address">Serveradres</string>
     <string name="settings.server_name">Naam</string>
     <string name="settings.server_password">Wachtwoord</string>
@@ -305,7 +298,6 @@
     <string name="widget.sdcard_busy">SD-kaart niet beschikbaar</string>
     <string name="widget.sdcard_missing">Geen SD-kaart</string>
     <string name="settings.share_description_default">Standaard deelomschrijving</string>
-    <string name="settings.sharing_title">Delen</string>
     <string name="settings.sharing_always_ask_for_details_summary">Altijd vragen om omschrijving en vervaldatum bij delen</string>
     <string name="settings.sharing_always_ask_for_details">Altijd vragen om details</string>
     <string name="settings.share_expiration_default">Standaard vervaltijd</string>
@@ -343,7 +335,6 @@
     <string name="common_multiple_years">Meerdere jaren</string>
     <string name="settings.show_confirmation_dialog">Bevestingsvensters tonen</string>
     <string name="settings.show_confirmation_dialog_summary">Toon bevestigingsvensters alvorens nummers te verwijderen of los te maken</string>
-    <string name="settings.debug.title">Foutopsporingsopties</string>
     <string name="settings.debug.log_to_file">Foutopsporingslogboek bijhouden</string>
     <string name="settings.debug.log_path">De logboeken worden opgeslagen in %1$s/%2$s</string>
     <string name="settings.debug.log_summary">Er staan %1$s logboeken in de map ‘%3$s’ met een omvang van om en nabij de %2$s MB. Wil je deze behouden?</string>

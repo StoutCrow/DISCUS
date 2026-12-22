@@ -150,7 +150,6 @@
     <string name="select_artist.folder">Ordner wählen</string>
     <string name="select_genre.empty">Keine Genres gefunden</string>
     <string name="select_playlist.empty">Keine Wiedergabelisten auf dem Server</string>
-    <string name="settings.appearance_title">Aussehen</string>
     <string name="settings.increment_time_0">Deaktiviert</string>
     <string name="settings.increment_time_1">1 Sekunde</string>
     <string name="settings.increment_time_10">10 Sekunden</string>
@@ -185,7 +184,6 @@
     <string name="settings.cache_size_8000">8 GB</string>
     <string name="settings.cache_size_9000">9 GB</string>
     <string name="settings.cache_size_unlimited">Unbegrenzt</string>
-    <string name="settings.cache_title">Musik Cache</string>
     <string name="settings.chat_refresh">Chat Aktualisierungsintervall</string>
     <string name="settings.clear_bookmark">Lesezeichen löschen</string>
     <string name="settings.clear_bookmark_summary">Lesezeichen nach Wiedergabe löschen</string>
@@ -228,12 +226,8 @@
     <string name="settings.max_bitrate_unlimited">Unbegrenzt</string>
     <string name="settings.max_bitrate_wifi">Max. Bitrate - WLAN</string>
     <string name="settings.max_songs">Max. Anzahl der Titel</string>
-    <string name="settings.notifications_title">Benachrichtigungen</string>
-    <string name="settings.network_title">Netzwerk</string>
-    <string name="settings.other_title">Andere Einstellungen</string>
     <string name="settings.override_language">Sprache ändern</string>
     <string name="settings.override_language_summary">Nach dem Ändern der Sprache muss die App muss neu startet werden</string>
-    <string name="settings.playback_control_title">Wiedergabe Einstellungen</string>
     <string name="settings.playback.resume_on_bluetooth_device">Wiedergabe fortsetzen, wenn ein Bluetooth Gerät verbunden wurde</string>
     <string name="settings.playback.pause_on_bluetooth_device">Wiedergabe pausieren, wenn ein Bluetooth Gerät getrennt wurde</string>
     <string name="settings.playback.bluetooth_all">Alle Bluetooth Geräte</string>
@@ -266,7 +260,6 @@
     <string name="settings.search_500">500</string>
     <string name="settings.search_75">75</string>
     <string name="settings.search_history_cleared">Suchhistorie gelöscht</string>
-    <string name="settings.search_title">Sucheinstellungen</string>
     <string name="settings.server_address">Server Adresse</string>
     <string name="settings.server_name">Name</string>
     <string name="settings.server_password">Kennwort</string>
@@ -302,7 +295,6 @@
     <string name="widget.sdcard_busy">SD Karte nicht verfügbar</string>
     <string name="widget.sdcard_missing">Keine SD Karte</string>
     <string name="settings.share_description_default">Standard Beschreibung einer Freigabe</string>
-    <string name="settings.sharing_title">Freigaben</string>
     <string name="settings.sharing_always_ask_for_details_summary">Immer nach einer Beschreibung und einem Ablaufdatum fragen, wenn eine neue Freigabe auf dem Server angelegt wird</string>
     <string name="settings.sharing_always_ask_for_details">Immer nach Details fragen</string>
     <string name="settings.share_expiration_default">Standard Ablaufzeit</string>
@@ -339,7 +331,6 @@
     <string name="common_multiple_years">Mehrere Jahre</string>
     <string name="settings.show_confirmation_dialog">Zeige Bestätigungsdialog</string>
     <string name="settings.show_confirmation_dialog_summary">Zeigt einen Bestätigungsdialog vor dem Lösen oder Löschen von Liedern</string>
-    <string name="settings.debug.title">Debug Optionen</string>
     <string name="settings.debug.log_to_file">Schreibe Debug Log in Datei</string>
     <string name="settings.debug.log_path">Die Protokolldateien sind verfügbar unter %1$s/%2$s</string>
     <string name="settings.debug.log_summary">Es gibt %1$s Protokolldateien, die ~%2$s MB Speicherplatz im Verzeichnis %3$s einnehmen. Möchten Sie diese behalten\?</string>

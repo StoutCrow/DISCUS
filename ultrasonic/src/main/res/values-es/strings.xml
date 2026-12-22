@@ -152,7 +152,6 @@
     <string name="select_artist.folder">Seleccionar la carpeta</string>
     <string name="select_genre.empty">No se han encontrado géneros</string>
     <string name="select_playlist.empty">No hay listas de reproducción almacenadas en el servidor</string>
-    <string name="settings.appearance_title">Apariencia</string>
     <string name="settings.increment_time_0">Desactivado</string>
     <string name="settings.increment_time_1">1 segundo</string>
     <string name="settings.increment_time_10">10 segundos</string>
@@ -187,7 +186,6 @@
     <string name="settings.cache_size_8000">8 GB</string>
     <string name="settings.cache_size_9000">9 GB</string>
     <string name="settings.cache_size_unlimited">Ilimitado</string>
-    <string name="settings.cache_title">Caché de música</string>
     <string name="settings.chat_refresh">Intervalo de actualización del chat</string>
     <string name="settings.clear_bookmark">Limpiar marcador</string>
     <string name="settings.clear_bookmark_summary">Limpiar marcador tras la finalización de la reproducción de una canción</string>
@@ -230,12 +228,8 @@
     <string name="settings.max_bitrate_unlimited">Ilimitado</string>
     <string name="settings.max_bitrate_wifi">Tasa de bits máxima - Wifi</string>
     <string name="settings.max_songs">Máximo de canciones</string>
-    <string name="settings.notifications_title">Notificaciones</string>
-    <string name="settings.network_title">Red</string>
-    <string name="settings.other_title">Otra configuración</string>
     <string name="settings.override_language">Cambiar el idioma</string>
     <string name="settings.override_language_summary">Es necesario reiniciar la aplicación después de cambiar el idioma</string>
-    <string name="settings.playback_control_title">Configuración del control de reproducción</string>
     <string name="settings.playback.resume_on_bluetooth_device">Reanudar al conectar un dispositivo Bluetooth</string>
     <string name="settings.playback.pause_on_bluetooth_device">Pausar al desconectar un dispositivo Bluetooth</string>
     <string name="settings.playback.bluetooth_all">Todos los dispositivos Bluetooth</string>
@@ -268,7 +262,6 @@
     <string name="settings.search_500">500</string>
     <string name="settings.search_75">75</string>
     <string name="settings.search_history_cleared">Se ha borrado el historial de búsqueda</string>
-    <string name="settings.search_title">Configuración de la búsqueda</string>
     <string name="settings.server_address">Dirección del servidor</string>
     <string name="settings.server_name">Nombre</string>
     <string name="settings.server_password">Contraseña</string>
@@ -305,7 +298,6 @@
     <string name="widget.sdcard_busy">Tarjeta SD no disponible</string>
     <string name="widget.sdcard_missing">No hay tarjeta SD</string>
     <string name="settings.share_description_default">Descripción predeterminada al compartir</string>
-    <string name="settings.sharing_title">Compartiendo</string>
     <string name="settings.sharing_always_ask_for_details_summary">Preguntar siempre por la descripción y caducidad al crear un recurso compartido en el servidor</string>
     <string name="settings.sharing_always_ask_for_details">Preguntar siempre los detalles</string>
     <string name="settings.share_expiration_default">Tiempo de caducidad predeterminado</string>
@@ -343,7 +335,6 @@
     <string name="common_multiple_years">Múltiples años</string>
     <string name="settings.show_confirmation_dialog">Mostrar diálogo de confirmación</string>
     <string name="settings.show_confirmation_dialog_summary">Muestra un cuadro de diálogo de confirmación antes de eliminar o desanclar las canciones</string>
-    <string name="settings.debug.title">Opciones de depuración</string>
     <string name="settings.debug.log_to_file">Escribir registro de depuración en un archivo</string>
     <string name="settings.debug.log_path">Los archivos de registro están disponibles en %1$s/%2$s</string>
     <string name="settings.debug.log_summary">Hay %1$s archivos de registro ocupando ~%2$s MB de espacio en el directorio %3$s. ¿Quieres conservarlos?</string>

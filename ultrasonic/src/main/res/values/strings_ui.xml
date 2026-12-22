@@ -61,7 +61,6 @@
     <string name="widget_open_player">Open player</string>
     <string name="widget_preview_title">Track title</string>
     <string name="widget_preview_artist">Artist</string>
-    <string name="settings.power_title">Power</string>
     <string name="settings.power_profile_title">Power profile</string>
     <string name="settings.power_performance">Performance</string>
     <string name="settings.power_balanced">Balanced</string>
@@ -83,7 +82,6 @@
         <item>balanced</item>
         <item>battery_saver</item>
     </string-array>
-    <string name="settings.gestures_title">Swipes</string>
     <string name="settings.swipe_song_right">Swipe a song right</string>
     <string name="settings.swipe_song_left">Swipe a song left</string>
     <string name="settings.swipe_mini_player">Swipe the mini player to change song</string>
@@ -105,7 +103,6 @@
     <string name="settings.swipe_star">Star or unstar</string>
     <string name="swipe.starred">Starred</string>
     <string name="swipe.unstarred">Star removed</string>
-    <string name="settings.lists_title">Lists</string>
     <string name="settings.song_row_covers">Covers on song rows</string>
     <string name="settings.album_grid_columns">Albums per row in grid view</string>
     <string name="settings.rich_motion_title">Heavy animations</string>
@@ -156,4 +153,38 @@
     </string-array>
     <string name="settings.visualizer_summary">In Complex mode, the music moves around the record</string>
     <string name="settings.use_hw_offload_held">Not in use while the visualizer is on: the visualizer needs the sound that this keeps from the app</string>
+
+    <string name="search.recent">Recent searches</string>
+    <string name="search.recent_remove">Forget %1$s</string>
+
+    <!-- The pages of the settings and the groups on them. -->
+    <string name="settings.page_look">Look</string>
+    <string name="settings.page_look_summary">Mode, theme, colours, animations, language</string>
+    <string name="settings.page_player">Player and lyrics</string>
+    <string name="settings.page_player_summary">Mini player, song details, words as they\'re sung</string>
+    <string name="settings.page_sound">Playback and sound</string>
+    <string name="settings.page_sound_summary">Equalizer, loudness, fades, headphones, bookmarks</string>
+    <string name="settings.page_library">Library and search</string>
+    <string name="settings.page_library_summary">Song rows, album grid, SD card, search results</string>
+    <string name="settings.page_swipes">Swipes</string>
+    <string name="settings.page_swipes_summary">On songs, covers, tabs and the mini player</string>
+    <string name="settings.page_storage">Downloads and storage</string>
+    <string name="settings.page_storage_summary">Quality, Wi-Fi, space on this phone</string>
+    <string name="settings.page_battery">Battery</string>
+    <string name="settings.page_battery_summary">Power profile and automatic saving</string>
+    <string name="settings.page_sharing">Sharing</string>
+    <string name="settings.page_sharing_summary">Links, greeting, when a link expires</string>
+    <string name="settings.page_advanced">Advanced</string>
+    <string name="settings.page_advanced_summary">Server lists, chat, debug log</string>
+    <string name="settings.keep_screen_on">Keep the screen on</string>
+    <string name="settings.keep_screen_on_summary">While the player is open</string>
+    <string name="settings.group_motion">Movement</string>
+    <string name="settings.group_language">Language</string>
+    <string name="settings.group_lyrics">Lyrics</string>
+    <string name="settings.group_playing">While playing</string>
+    <string name="settings.group_headphones">Headphones and speakers</string>
+    <string name="settings.group_browsing">Browsing</string>
+    <string name="settings.group_search">Search results</string>
+    <string name="settings.group_quality">Highest quality</string>
+    <string name="settings.group_storage">On this phone</string>
 </resources>

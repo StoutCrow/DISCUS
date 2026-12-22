@@ -123,6 +123,7 @@ class NavigationActivity : ScopeActivity() {
     // We store the last search string in this variable.
     // Seems a bit like a hack, is there a better way?
     var searchQuery: String? = null
+    private var searchField: SearchView? = null
 
     private lateinit var appBarConfiguration: AppBarConfiguration
 
@@ -368,6 +369,8 @@ class NavigationActivity : ScopeActivity() {
         val searchManager = getSystemService(SEARCH_SERVICE) as SearchManager
         val searchItem = menu.findItem(R.id.action_search)
         val searchView = searchItem.actionView as SearchView
+        searchField = searchView
+        searchView.maxWidth = Int.MAX_VALUE
         val searchableInfo = searchManager.getSearchableInfo(this.componentName)
         searchView.setSearchableInfo(searchableInfo)
         searchView.setIconifiedByDefault(false)
@@ -375,16 +378,14 @@ class NavigationActivity : ScopeActivity() {
         // The Search tab is the way in: the field shows there only, open and ready to type.
         val onSearch = currentFragmentId == R.id.searchFragment
         searchItem.isVisible = onSearch
-        if (onSearch && !searchItem.isActionViewExpanded) {
-            searchItem.expandActionView()
+        if (onSearch && searchQuery == null && searchView.query.isEmpty()) {
+            // Back from a result: the text belongs to the results that are still there.
+            searchQuery = searchFragment()?.shownQuery?.takeIf(String::isNotEmpty)
             if (searchQuery == null) searchView.requestFocus()
         }
         if (arrivedBySwipe) searchView.clearFocus()
 
         if (searchQuery != null) {
-            Timber.e("Found existing search query")
-            searchItem.expandActionView()
-            searchView.isIconified = false
             searchView.setQuery(searchQuery, false)
             searchView.clearFocus()
             // Restore search text only once!
@@ -398,12 +399,20 @@ class NavigationActivity : ScopeActivity() {
             override fun onQueryTextChange(newText: String?): Boolean {
                 // Only while the results are on screen: typing elsewhere never searches.
                 if (currentFragmentId == R.id.searchFragment) {
-                    (host?.childFragmentManager?.primaryNavigationFragment as? SearchFragment)
-                        ?.searchAsYouType(newText.orEmpty())
+                    searchFragment()?.searchAsYouType(newText.orEmpty())
                 }
                 return false
             }
         })
+    }
+
+    private fun searchFragment() =
+        host?.childFragmentManager?.primaryNavigationFragment as? SearchFragment
+
+    /** Searches for [query] as if it had been typed. */
+    fun search(query: String) {
+        searchField?.setQuery(query, false)
+        searchField?.clearFocus()
     }
 
     private fun setupDrawerLayout(drawerLayout: DrawerLayout) {

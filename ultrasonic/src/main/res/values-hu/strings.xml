@@ -116,7 +116,6 @@
     <string name="select_artist.folder">Mappa kiválasztása</string>
     <string name="select_genre.empty">Műfajok nem találhatók!</string>
     <string name="select_playlist.empty">Nincs mentett lejátszási lista a kiszolgálón.</string>
-    <string name="settings.appearance_title">Megjelenés</string>
     <string name="settings.increment_time_0">Kikapcsolva</string>
     <string name="settings.increment_time_1">1 másodperc</string>
     <string name="settings.increment_time_10">10 másodperc</string>
@@ -150,7 +149,6 @@
     <string name="settings.cache_size_8000">8 GB</string>
     <string name="settings.cache_size_9000">9 GB</string>
     <string name="settings.cache_size_unlimited">Korlátlan</string>
-    <string name="settings.cache_title">Zene gyorsítótár</string>
     <string name="settings.chat_refresh">Csevegés frissítési gyakorisága</string>
     <string name="settings.clear_bookmark">Könyvjelző törlése</string>
     <string name="settings.clear_bookmark_summary">Könyvjelző törlése a dal lejátszása után.</string>
@@ -189,10 +187,6 @@
     <string name="settings.max_bitrate_unlimited">Korlátlan</string>
     <string name="settings.max_bitrate_wifi">Max. bitráta - Wi-Fi kapcsolat</string>
     <string name="settings.max_songs">Dalok max. találati száma</string>
-    <string name="settings.notifications_title">Értesítések</string>
-    <string name="settings.network_title">Hálózat</string>
-    <string name="settings.other_title">Egyéb beállítások</string>
-    <string name="settings.playback_control_title">Lejátszás-vezérlés beállításai</string>
     <string name="settings.playback.resume_on_bluetooth_device">Folytatás Bluetooth eszköz csatlakozásakor</string>
     <string name="settings.playback.pause_on_bluetooth_device">Szünet Bluetooth eszköz kikapcsolásakor</string>
     <string name="settings.playback.bluetooth_all">Minden Bluetooth eszköz</string>
@@ -224,7 +218,6 @@
     <string name="settings.search_500">500</string>
     <string name="settings.search_75">75</string>
     <string name="settings.search_history_cleared">Keresési előzmények törölve.</string>
-    <string name="settings.search_title">Keresés beállításai</string>
     <string name="settings.server_address">Kiszolgáló címe</string>
     <string name="settings.server_name">Név</string>
     <string name="settings.server_password">Jelszó</string>
@@ -254,7 +247,6 @@
     <string name="widget.sdcard_busy">Az SD kártya nem elérhető!</string>
     <string name="widget.sdcard_missing">Nincs SD kártya!</string>
     <string name="settings.share_description_default">Megosztás alapértelmezett leírása</string>
-    <string name="settings.sharing_title">Megosztás</string>
     <string name="settings.sharing_always_ask_for_details">Mindig kérdezzen rá a részletekre</string>
     <string name="settings.share_expiration_default">Alapértelmezett lejárati idő</string>
     <string name="do_not_show_dialog_again">A párbeszédablak ne jelenjen meg többé</string>
@@ -285,7 +277,6 @@
     <string name="menu.share">Megosztás</string>
     <string name="download.menu_show_artist">Ugrás az előadóhoz</string>
     <string name="common_multiple_years">Több év</string>
-    <string name="settings.debug.title">Hibakeresési lehetőségek</string>
     <string name="settings.debug.log_to_file">Hibakeresési napló írása fájlba</string>
     <string name="settings.debug.log_path">A naplófájlok elérhetőek a következő helyen: %1$s/%2$s</string>
     <string name="settings.debug.log_summary">%1$s napló fájl ~%2$s MB méretben található a %3$s könyvtárban. Meg szeretnéd atrtani ezeket?</string>

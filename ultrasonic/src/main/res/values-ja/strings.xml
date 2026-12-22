@@ -116,7 +116,6 @@
     <string name="select_album.play_all">すべて再生</string>
     <string name="select_artist.all_folders">すべてのフォルダ</string>
     <string name="select_artist.folder">フォルダを選択</string>
-    <string name="settings.appearance_title">外観</string>
     <string name="settings.increment_time_10">10秒</string>
     <string name="settings.increment_time_12">12秒</string>
     <string name="settings.increment_time_120">2分</string>
@@ -145,7 +144,6 @@
     <string name="settings.cache_size_8000">8 GB</string>
     <string name="settings.cache_size_9000">9 GB</string>
     <string name="settings.cache_size_unlimited">無制限</string>
-    <string name="settings.cache_title">音楽キャッシュ</string>
     <string name="settings.default_artists">デフォルトアーティスト数</string>
     <string name="settings.default_songs">デフォルト曲数</string>
     <string name="settings.directory_cache_time">ディレクトリキャッシュ時間</string>
@@ -179,12 +177,8 @@
     <string name="settings.max_bitrate_64">64 Kbps</string>
     <string name="settings.max_bitrate_80">80 Kbps</string>
     <string name="settings.max_bitrate_96">96 Kbps</string>
-    <string name="settings.notifications_title">通知</string>
-    <string name="settings.network_title">ネットワーク</string>
-    <string name="settings.other_title">その他の設定</string>
     <string name="settings.override_language">言語を指定</string>
     <string name="settings.override_language_summary">言語の変更には、アプリ再起動が必要です</string>
-    <string name="settings.playback_control_title">再生コントロール設定</string>
     <string name="settings.playback.resume_on_bluetooth_device">Bluetoothデバイスの接続時に再生を再開</string>
     <string name="settings.playback.pause_on_bluetooth_device">Bluetoothデバイスの切断時に再生を一時停止</string>
     <string name="settings.playback.bluetooth_all">すべてのBluetoothデバイス</string>
@@ -243,7 +237,6 @@
     <string name="widget.initial_text">タップして音楽を選択</string>
     <string name="widget.sdcard_missing">SDカードなし</string>
     <string name="settings.share_description_default">デフォルトの共有説明文</string>
-    <string name="settings.sharing_title">共有</string>
     <string name="settings.sharing_always_ask_for_details_summary">サーバー上に共有を作成するとき、常に説明と有効期限を確認します</string>
     <string name="share_set_share_options">共有オプションの設定</string>
     <string name="share_on_server">サーバー上に共有を作成</string>
@@ -388,7 +381,6 @@
     <string name="settings.search_30">30</string>
     <string name="settings.search_40">40</string>
     <string name="settings.search_5">5</string>
-    <string name="settings.search_title">検索設定</string>
     <string name="settings.search_50">50</string>
     <string name="settings.search_75">75</string>
     <string name="settings.search_500">500</string>
@@ -404,7 +396,6 @@
     <string name="time_span_disabled">無効</string>
     <string name="common_multiple_years">複数の年</string>
     <string name="server_selector.delete_confirmation">サーバーを削除してよろしいですか\?</string>
-    <string name="settings.debug.title">デバッグ用オプション</string>
     <string name="albumArt">アルバムアートワーク</string>
     <string name="settings.debug.log_to_file">デバッグログをファイルに書き込み</string>
     <string name="settings.debug.log_delete">ファイルを削除</string>

@@ -148,7 +148,6 @@
     <string name="select_artist.folder">Sélectionner le dossier</string>
     <string name="select_genre.empty">Aucun genre trouvé</string>
     <string name="select_playlist.empty">Pas de listes de lecture enregistrées sur le serveur</string>
-    <string name="settings.appearance_title">Apparence</string>
     <string name="settings.increment_time_0">Désactivé</string>
     <string name="settings.increment_time_1">1 seconde</string>
     <string name="settings.increment_time_10">10 secondes</string>
@@ -183,7 +182,6 @@
     <string name="settings.cache_size_8000">8 Go</string>
     <string name="settings.cache_size_9000">9 Go</string>
     <string name="settings.cache_size_unlimited">Illimité</string>
-    <string name="settings.cache_title">Cache des musiques</string>
     <string name="settings.chat_refresh">Délai de rafraichissement du salon de discussion</string>
     <string name="settings.clear_bookmark">Effacer le signet</string>
     <string name="settings.clear_bookmark_summary">Effacer le signet à la fin de la lecture d\'un titre</string>
@@ -223,12 +221,8 @@
     <string name="settings.max_bitrate_unlimited">Illimité</string>
     <string name="settings.max_bitrate_wifi">Débit maximal - Wi-Fi</string>
     <string name="settings.max_songs">Titres maximum</string>
-    <string name="settings.notifications_title">Notifications</string>
-    <string name="settings.network_title">Réseau</string>
-    <string name="settings.other_title">Autres paramètres</string>
     <string name="settings.override_language">Remplacer la langue</string>
     <string name="settings.override_language_summary">Vous avez besoin de redémarrer l\'application après avoir changé la langue</string>
-    <string name="settings.playback_control_title">Paramètres de contrôle de lecture</string>
     <string name="settings.playback.resume_on_bluetooth_device">Reprendre lorsqu’un appareil Bluetooth se connecte</string>
     <string name="settings.playback.pause_on_bluetooth_device">Mettre en pause lorsqu’un appareil Bluetooth se déconnecte</string>
     <string name="settings.playback.bluetooth_all">Tous les appareils Bluetooth</string>
@@ -260,7 +254,6 @@
     <string name="settings.search_500">500</string>
     <string name="settings.search_75">75</string>
     <string name="settings.search_history_cleared">Historique des recherches effacé</string>
-    <string name="settings.search_title">Paramètres de recherche</string>
     <string name="settings.server_address">Adresse du serveur</string>
     <string name="settings.server_name">Nom</string>
     <string name="settings.server_password">Mot de passe</string>
@@ -293,7 +286,6 @@
     <string name="widget.sdcard_busy">Carte SD non disponible</string>
     <string name="widget.sdcard_missing">Aucune carte SD</string>
     <string name="settings.share_description_default">Description par défaut de la collection partagée</string>
-    <string name="settings.sharing_title">Partage</string>
     <string name="settings.sharing_always_ask_for_details_summary">Toujours demander une description et une date d’expiration lors de la création d’un partage sur le serveur</string>
     <string name="settings.sharing_always_ask_for_details">Toujours demander pour plus de détails</string>
     <string name="settings.share_expiration_default">Temps d\'expiration par défaut</string>
@@ -328,7 +320,6 @@
     <string name="menu.share">Partager</string>
     <string name="download.menu_show_artist">Aller à l\'artiste</string>
     <string name="common_multiple_years">Années multiples</string>
-    <string name="settings.debug.title">Paramètres de debug</string>
     <string name="settings.debug.log_to_file">Enregistrer les logs de debug dans des fichiers</string>
     <string name="settings.debug.log_path">Les fichiers de journalisation sont disponibles dans %1$s/%2$s</string>
     <string name="settings.debug.log_summary">Il y a %1$s fichiers de journalisation prenant ~%2$s Mo d’espace dans le répertoire %3$s. Souhaitez-vous les conserver \?</string>

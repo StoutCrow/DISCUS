@@ -111,7 +111,6 @@
     <string name="select_artist.folder">Selecionar Pasta</string>
     <string name="select_genre.empty">Nenhum gênero encontrado</string>
     <string name="select_playlist.empty">Não existe nenhuma playlist no servidor</string>
-    <string name="settings.appearance_title">Aparência</string>
     <string name="settings.increment_time_0">Disabilitando</string>
     <string name="settings.increment_time_1">1 segundo</string>
     <string name="settings.increment_time_10">10 segundos</string>
@@ -145,7 +144,6 @@
     <string name="settings.cache_size_8000">8 GB</string>
     <string name="settings.cache_size_9000">9 GB</string>
     <string name="settings.cache_size_unlimited">Ilimitado</string>
-    <string name="settings.cache_title">Cache de Música</string>
     <string name="settings.chat_refresh">Intervalo de Atualização do Chat</string>
     <string name="settings.clear_bookmark">Limpar Favoritos</string>
     <string name="settings.clear_bookmark_summary">Limpar favoritos após terminar de tocar a música</string>
@@ -184,10 +182,6 @@
     <string name="settings.max_bitrate_unlimited">Ilimitado</string>
     <string name="settings.max_bitrate_wifi">Máx. de Taxa de Bits - Wi-Fi</string>
     <string name="settings.max_songs">Máximo de Músicas</string>
-    <string name="settings.notifications_title">Notificações</string>
-    <string name="settings.network_title">Rede</string>
-    <string name="settings.other_title">Outras Configurações</string>
-    <string name="settings.playback_control_title">Configurações de Controle de Reprodução</string>
     <string name="settings.playback.resume_on_bluetooth_device">Retomar ao conectar o dispositivo Bluetooth</string>
     <string name="settings.playback.pause_on_bluetooth_device">Pausar quando o dispositivo Bluetooth desconectar</string>
     <string name="settings.playback.bluetooth_all">Todos os dispositivos Bluetooth</string>
@@ -217,7 +211,6 @@
     <string name="settings.search_500">500</string>
     <string name="settings.search_75">75</string>
     <string name="settings.search_history_cleared">Histórico de pesquisas apagado</string>
-    <string name="settings.search_title">Configurações de Pesquisa</string>
     <string name="settings.server_address">Endereço do Servidor</string>
     <string name="settings.server_name">Nome</string>
     <string name="settings.server_password">Senha</string>
@@ -244,7 +237,6 @@
     <string name="widget.sdcard_busy">Cartão SD indisponível</string>
     <string name="widget.sdcard_missing">Sem cartão SD</string>
     <string name="settings.share_description_default">Texto Padrão</string>
-    <string name="settings.sharing_title">Compartilhamento</string>
     <string name="settings.sharing_always_ask_for_details">Sempre Perguntar por Detalhes</string>
     <string name="settings.share_expiration_default">Tempo Padrão para Expirar</string>
     <string name="do_not_show_dialog_again">Não mostrar este diálogo novamente</string>
@@ -410,7 +402,6 @@
     <string name="download.share_song">Compartilhar a Música Atual</string>
     <string name="settings.show_confirmation_dialog">Mostrar caixa de diálogo de confirmação</string>
     <string name="settings.show_confirmation_dialog_summary">Exibe uma caixa de diálogo de confirmação antes de apagar ou desafixar músicas</string>
-    <string name="settings.debug.title">Opções de Depuração</string>
     <string name="settings.debug.log_to_file">Log de Depuração em Ficheiro</string>
     <string name="settings.debug.log_path">Os ficheiros com log estão disponíveis em %1$s/%2$s</string>
     <string name="settings.debug.log_summary">Existem %1$s ficheiros de log ocupando ~%2$s MB de espaço no diretório %3$s. Quer mantê-los\?</string>

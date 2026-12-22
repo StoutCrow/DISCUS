@@ -111,7 +111,6 @@
     <string name="select_artist.folder">Vybrat adresář</string>
     <string name="select_genre.empty">Žánry nenalezeny</string>
     <string name="select_playlist.empty">Žádné uložené playlisty na serveru</string>
-    <string name="settings.appearance_title">Vzhled</string>
     <string name="settings.increment_time_0">Vypnuto</string>
     <string name="settings.increment_time_1">1 sekunda</string>
     <string name="settings.increment_time_10">10 sekund</string>
@@ -145,7 +144,6 @@
     <string name="settings.cache_size_8000">8 GB</string>
     <string name="settings.cache_size_9000">9 GB</string>
     <string name="settings.cache_size_unlimited">Neomezeně</string>
-    <string name="settings.cache_title">Hudební cache</string>
     <string name="settings.chat_refresh">Interval obnovení chatu</string>
     <string name="settings.clear_bookmark">Zahodit záložku</string>
     <string name="settings.clear_bookmark_summary">Zahodit záložku po dokončení přehrávání skladby</string>
@@ -184,10 +182,6 @@
     <string name="settings.max_bitrate_unlimited">Neomezené</string>
     <string name="settings.max_bitrate_wifi">Max Bitrate - wi-fi</string>
     <string name="settings.max_songs">Maximum skladeb</string>
-    <string name="settings.notifications_title">Upozornění</string>
-    <string name="settings.network_title">Síť</string>
-    <string name="settings.other_title">Další nastavení</string>
-    <string name="settings.playback_control_title">Nastavení ovládání přehrávání</string>
     <string name="settings.playback.resume_on_bluetooth_device">Pokračovat v přehrávání po připojení bluetooth přístroje</string>
     <string name="settings.playback.pause_on_bluetooth_device">Pozastavení přehrávání při odpojení bluetooth přístroje</string>
     <string name="settings.playback.bluetooth_all">Všechny bluetooth přístroje</string>
@@ -217,7 +211,6 @@
     <string name="settings.search_500">500</string>
     <string name="settings.search_75">75</string>
     <string name="settings.search_history_cleared">Historie hledání vyčištěna</string>
-    <string name="settings.search_title">Nastavení vyhledávání</string>
     <string name="settings.server_address">Adresa serveru</string>
     <string name="settings.server_name">Název</string>
     <string name="settings.server_password">Heslo</string>
@@ -247,7 +240,6 @@
     <string name="widget.sdcard_busy">SD karta nedostupná</string>
     <string name="widget.sdcard_missing">Chybí SD karta</string>
     <string name="settings.share_description_default">Výchozí popis sdílení</string>
-    <string name="settings.sharing_title">Sdílení</string>
     <string name="settings.sharing_always_ask_for_details">Vždy se dotazovat na detaily</string>
     <string name="settings.share_expiration_default">Výchozí čas vypršení</string>
     <string name="do_not_show_dialog_again">Dialog opět nezobrazovat</string>
@@ -278,7 +270,6 @@
     <string name="menu.share">Sdílení</string>
     <string name="download.menu_show_artist">Zobrazit umělce</string>
     <string name="common_multiple_years">Vícenásobné roky</string>
-    <string name="settings.debug.title">Možnosti ladění aplikace</string>
     <string name="settings.debug.log_to_file">Zapisovat logy ladění do souboru</string>
     <string name="settings.debug.log_path">Soubory logů jsou dostupné v %1$s/%2$s</string>
     <string name="settings.debug.log_summary">Soubory logů %1$s zabírají ~%2$s MB místa v %3$s umístění. Chcete je zachovat?</string>

@@ -134,7 +134,6 @@
     <string name="select_artist.folder">Выбрать папку</string>
     <string name="select_genre.empty">Жанры не найдены</string>
     <string name="select_playlist.empty">Нет сохраненных плейлистов на сервере</string>
-    <string name="settings.appearance_title">Появление</string>
     <string name="settings.increment_time_0">Отключено</string>
     <string name="settings.increment_time_1">1 секунда</string>
     <string name="settings.increment_time_10">10 секунд</string>
@@ -168,7 +167,6 @@
     <string name="settings.cache_size_8000">8 GB</string>
     <string name="settings.cache_size_9000">9 GB</string>
     <string name="settings.cache_size_unlimited">Неограниченный</string>
-    <string name="settings.cache_title">Музыкальный кэш</string>
     <string name="settings.chat_refresh">Интервал обновления чата</string>
     <string name="settings.clear_bookmark">Очистить закладку</string>
     <string name="settings.clear_bookmark_summary">Очистить закладку после завершения воспроизведения песни</string>
@@ -207,10 +205,6 @@
     <string name="settings.max_bitrate_unlimited">Неограниченный</string>
     <string name="settings.max_bitrate_wifi">Максимальный битрейт - Wi-Fi подключение</string>
     <string name="settings.max_songs">Максимум треков</string>
-    <string name="settings.notifications_title">Уведомления</string>
-    <string name="settings.network_title">Сеть</string>
-    <string name="settings.other_title">Другие настройки</string>
-    <string name="settings.playback_control_title">Настройки управления воспроизведением</string>
     <string name="settings.playback.resume_on_bluetooth_device">Возобновить при подключении устройства Bluetooth</string>
     <string name="settings.playback.pause_on_bluetooth_device">Пауза при отключении устройства Bluetooth</string>
     <string name="settings.playback.bluetooth_all">Все устройства Bluetooth</string>
@@ -242,7 +236,6 @@
     <string name="settings.search_500">500</string>
     <string name="settings.search_75">75</string>
     <string name="settings.search_history_cleared">История поиска очищена</string>
-    <string name="settings.search_title">Настройки поиска</string>
     <string name="settings.server_address">Адрес сервера</string>
     <string name="settings.server_name">Имя</string>
     <string name="settings.server_password">Пароль</string>
@@ -272,7 +265,6 @@
     <string name="widget.sdcard_busy">SD-карта недоступна</string>
     <string name="widget.sdcard_missing">Нет SD-карты</string>
     <string name="settings.share_description_default">Описание общего ресурса</string>
-    <string name="settings.sharing_title">Поделиться</string>
     <string name="settings.sharing_always_ask_for_details">Всегда спрашивайте подробности</string>
     <string name="settings.share_expiration_default">Время истечения по умолчанию</string>
     <string name="do_not_show_dialog_again">Больше не показывать диалог</string>
@@ -303,7 +295,6 @@
     <string name="menu.share">Поделиться</string>
     <string name="download.menu_show_artist">Показать исполнителей</string>
     <string name="common_multiple_years">Несколько лет</string>
-    <string name="settings.debug.title">Настройки отладки</string>
     <string name="settings.debug.log_to_file">Записать журнал отладки в файл</string>
     <string name="settings.debug.log_path">Файлы журнала доступны по адресу %1$s/%2$s</string>
     <string name="settings.debug.log_summary">В каталоге %3$s есть %1$s файлов журналов, занимающие ~%2$sМб места. Хотите ли вы сохранить их?</string>

@@ -4,30 +4,30 @@
     <PreferenceCategory
         a:title="@string/sync.group_background"
         app:iconSpaceReserved="false">
-        <CheckBoxPreference
+        <SwitchPreferenceCompat
             a:defaultValue="false"
             a:key="syncPeriodic"
             a:summary="@string/sync.periodic_summary"
             a:title="@string/sync.periodic"
             app:iconSpaceReserved="false"/>
-        <CheckBoxPreference
+        <SwitchPreferenceCompat
             a:defaultValue="false"
             a:key="syncMirrorLibrary"
             a:summary="@string/sync.mirror_summary"
             a:title="@string/sync.mirror"
             app:iconSpaceReserved="false"/>
-        <CheckBoxPreference
+        <SwitchPreferenceCompat
             a:defaultValue="false"
             a:key="syncKeepStarred"
             a:summary="@string/sync.keep_starred_summary"
             a:title="@string/sync.keep_starred"
             app:iconSpaceReserved="false"/>
-        <CheckBoxPreference
+        <SwitchPreferenceCompat
             a:defaultValue="true"
             a:key="syncWifiOnly"
             a:title="@string/sync.wifi_only"
             app:iconSpaceReserved="false"/>
-        <CheckBoxPreference
+        <SwitchPreferenceCompat
             a:defaultValue="false"
             a:key="syncReadTags"
             a:summary="@string/sync.read_tags_summary"

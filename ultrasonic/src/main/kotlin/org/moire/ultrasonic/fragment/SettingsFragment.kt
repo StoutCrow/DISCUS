@@ -16,14 +16,17 @@ import android.provider.SearchRecentSuggestions
 import android.view.View
 import androidx.annotation.StringRes
 import androidx.core.net.toUri
+import androidx.core.os.bundleOf
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.preference.CheckBoxPreference
+import androidx.navigation.fragment.findNavController
 import androidx.preference.EditTextPreference
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.PreferenceScreen
+import androidx.preference.TwoStatePreference
 import java.io.File
 import kotlin.math.ceil
 import kotlinx.coroutines.launch
@@ -54,6 +57,7 @@ import org.moire.ultrasonic.util.PowerProfile
 import org.moire.ultrasonic.util.PowerProfiles
 import org.moire.ultrasonic.util.PowerReason
 import org.moire.ultrasonic.util.PowerSettings
+import org.moire.ultrasonic.util.RecentSearches
 import org.moire.ultrasonic.util.RichMotion
 import org.moire.ultrasonic.util.RichMotionState
 import org.moire.ultrasonic.util.SdCardLibraryScanner
@@ -80,20 +84,28 @@ class SettingsFragment :
     private val activeServerProvider: ActiveServerProvider by inject()
     private var theme: ListPreference? = null
     private var cacheLocation: Preference? = null
-    private var showArtistPicture: CheckBoxPreference? = null
+    private var showArtistPicture: TwoStatePreference? = null
     private var resumeOnBluetoothDevice: Preference? = null
     private var pauseOnBluetoothDevice: Preference? = null
-    private var debugLogToFile: CheckBoxPreference? = null
-    private var customCacheLocation: CheckBoxPreference? = null
+    private var debugLogToFile: TwoStatePreference? = null
+    private var customCacheLocation: TwoStatePreference? = null
     private var clearImageCache: Preference? = null
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.settings, rootKey)
     }
 
+    /** A topic opens as a page of its own; the first page stays behind it. */
+    override fun onNavigateToScreen(preferenceScreen: PreferenceScreen) {
+        findNavController().navigate(
+            R.id.settingsPageFragment,
+            bundleOf(ARG_PREFERENCE_ROOT to preferenceScreen.key)
+        )
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setTitle(this, R.string.menu_settings)
+        setTitle(this, preferenceScreen.title)
         theme = findPreference(getString(R.string.setting_key_theme))
         resumeOnBluetoothDevice =
             findPreference(getString(R.string.setting_key_resume_on_bluetooth_device))
@@ -114,7 +126,7 @@ class SettingsFragment :
         setupDrawerRows()
 
         findPreference<Preference>("syncOpen")?.setOnPreferenceClickListener {
-            androidx.navigation.fragment.NavHostFragment.findNavController(this)
+            findNavController()
                 .navigate(R.id.syncSettingsFragment)
             true
         }
@@ -123,6 +135,7 @@ class SettingsFragment :
         setupClearImageCachePreference()
         setupCacheLocationPreference()
         setupBluetoothDevicePreferences()
+        updateCustomPreferences()
 
         // The heavy animations depend on the mode and on the battery, which can change meanwhile.
         viewLifecycleOwner.lifecycleScope.launch {
@@ -267,7 +280,7 @@ class SettingsFragment :
 
     /** Servers, About and Exit: the rows that used to live in the side drawer. */
     private fun setupDrawerRows() {
-        val nav = androidx.navigation.fragment.NavHostFragment.findNavController(this)
+        val nav = findNavController()
         findPreference<Preference>("openServers")?.apply {
             summary = activeServerProvider.getActiveServer().name
             setOnPreferenceClickListener {
@@ -337,8 +350,8 @@ class SettingsFragment :
 
         cacheLocation?.isVisible = true
         val uri = Settings.cacheLocationUri.toUri()
-        cacheLocation!!.summary = uri.path
-        cacheLocation!!.onPreferenceClickListener = Preference.OnPreferenceClickListener {
+        cacheLocation?.summary = uri.path
+        cacheLocation?.onPreferenceClickListener = Preference.OnPreferenceClickListener {
             selectCacheLocation()
             true
         }
@@ -373,27 +386,27 @@ class SettingsFragment :
     private fun setupBluetoothDevicePreferences() {
         val resumeSetting = Settings.resumeOnBluetoothDevice
         val pauseSetting = Settings.pauseOnBluetoothDevice
-        resumeOnBluetoothDevice!!.summary = bluetoothDevicePreferenceToString(resumeSetting)
-        pauseOnBluetoothDevice!!.summary = bluetoothDevicePreferenceToString(pauseSetting)
-        resumeOnBluetoothDevice!!.onPreferenceClickListener =
+        resumeOnBluetoothDevice?.summary = bluetoothDevicePreferenceToString(resumeSetting)
+        pauseOnBluetoothDevice?.summary = bluetoothDevicePreferenceToString(pauseSetting)
+        resumeOnBluetoothDevice?.onPreferenceClickListener =
             Preference.OnPreferenceClickListener {
                 showBluetoothDevicePreferenceDialog(
                     R.string.settings_playback_resume_on_bluetooth_device,
                     Settings.resumeOnBluetoothDevice
                 ) { choice: Int ->
                     Settings.resumeOnBluetoothDevice = choice
-                    resumeOnBluetoothDevice!!.summary = bluetoothDevicePreferenceToString(choice)
+                    resumeOnBluetoothDevice?.summary = bluetoothDevicePreferenceToString(choice)
                 }
                 true
             }
-        pauseOnBluetoothDevice!!.onPreferenceClickListener =
+        pauseOnBluetoothDevice?.onPreferenceClickListener =
             Preference.OnPreferenceClickListener {
                 showBluetoothDevicePreferenceDialog(
                     R.string.settings_playback_pause_on_bluetooth_device,
                     Settings.pauseOnBluetoothDevice
                 ) { choice: Int ->
                     Settings.pauseOnBluetoothDevice = choice
-                    pauseOnBluetoothDevice!!.summary = bluetoothDevicePreferenceToString(choice)
+                    pauseOnBluetoothDevice?.summary = bluetoothDevicePreferenceToString(choice)
                 }
                 true
             }
@@ -449,6 +462,7 @@ class SettingsFragment :
                         SearchSuggestionProvider.MODE
                     )
                     suggestions.clearHistory()
+                    RecentSearches.clear()
                     toast(R.string.settings_search_history_cleared)
                     false
                 }
@@ -549,7 +563,7 @@ class SettingsFragment :
     private fun setCacheLocation(path: String) {
         if (path != "") {
             val uri = path.toUri()
-            cacheLocation!!.summary = uri.path ?: ""
+            cacheLocation?.summary = uri.path ?: ""
         }
 
         Settings.cacheLocationUri = path
