@@ -71,9 +71,15 @@ class LyricsLoader(
      * server does not rule it out: it means no music server, not no internet.
      */
     suspend fun shouldSearch(track: Track, shown: LyricsDoc): Boolean =
-        OnlineLyricsSettings.mode == OnlineLyricsSettings.ON &&
-            shown.detail < MOST_DETAIL &&
-            withContext(Dispatchers.IO) { onlineLyrics.worthSearching(track) }
+        OnlineLyricsSettings.mode == OnlineLyricsSettings.ON && canImprove(track, shown)
+
+    /** Whether to offer a search next to the lyrics [shown], where each one is asked for. */
+    suspend fun shouldOffer(track: Track, shown: LyricsDoc): Boolean =
+        OnlineLyricsSettings.mode == OnlineLyricsSettings.ASK && !shown.isEmpty &&
+            canImprove(track, shown)
+
+    private suspend fun canImprove(track: Track, shown: LyricsDoc) = shown.detail < MOST_DETAIL &&
+        withContext(Dispatchers.IO) { onlineLyrics.worthSearching(track) }
 
     /** Searches online; null when nothing there beats [shown]. */
     @Throws(IOException::class)

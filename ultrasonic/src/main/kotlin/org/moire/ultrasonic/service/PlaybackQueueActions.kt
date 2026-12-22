@@ -43,10 +43,9 @@ class PlaybackQueueActions(
         )
         settleRest(replaced = insertionMode == QueueInsertionMode.CLEAR)
         val shuffleWasEnabled = playback.snapshot.value.shuffleModeEnabled
-        val inOrder = !shuffle && !shuffleWasEnabled
-        val playsNow = autoPlay && insertionMode == QueueInsertionMode.CLEAR && inOrder
-        if (playsNow && isLongFrom(tracks, startIndex)) {
-            return playFrom(tracks, startIndex, startPositionMs)
+        val shuffles = shuffle || shuffleWasEnabled
+        if (autoPlay && insertionMode == QueueInsertionMode.CLEAR && tracks.size > AT_ONCE) {
+            return playFrom(tracks, startIndex, startPositionMs, shuffles)
         }
         val items = tracks.toItems()
         when (insertionMode) {
@@ -73,24 +72,42 @@ class PlaybackQueueActions(
      * Plays the chosen song without waiting for the rest of a long list. The songs around it are
      * added once it sounds.
      */
-    private suspend fun playFrom(tracks: List<Track>, start: Int, positionMs: Long) {
-        val end = minOf(start + AT_ONCE, tracks.size)
-        playback.setMediaItems(tracks.subList(start, end).toItems(), 0, positionMs)
+    private suspend fun playFrom(
+        tracks: List<Track>,
+        startIndex: Int,
+        positionMs: Long,
+        shuffles: Boolean
+    ) {
+        val chosen = when {
+            startIndex in tracks.indices -> startIndex
+            shuffles -> tracks.indices.random()
+            else -> 0
+        }
+        // Shuffled, all other songs come after the chosen one: only what follows is mixed.
+        val list = if (shuffles) {
+            listOf(tracks[chosen]) + tracks.filterIndexed { i, _ -> i != chosen }
+        } else {
+            tracks
+        }
+        val start = if (shuffles) 0 else chosen
+        val end = minOf(start + AT_ONCE, list.size)
+        playback.setMediaItems(list.subList(start, end).toItems(), 0, positionMs)
+        if (shuffles) playback.setShuffleModeEnabled(true, fromStart = false)
         playback.prepare()
         playback.play()
         rest = scope.launch {
             withTimeoutOrNull(START_MS) { playback.snapshot.first { it.isPlaying } }
-            val after = tracks.drop(end).toItems()
-            val before = tracks.take(start).toItems()
+            val after = list.drop(end).toItems()
+            val before = list.take(start).toItems()
             // Not into a queue that was emptied or replaced meanwhile.
-            if (isQueued(tracks[start])) playback.addMediaItems(after)
-            if (isQueued(tracks[start])) playback.addMediaItems(0, before)
+            if (isQueued(list[start])) playback.addMediaItems(after)
+            if (before.isNotEmpty() && isQueued(list[start])) playback.addMediaItems(0, before)
+            // Mixed again, now with everything in it, unless it was turned off meanwhile.
+            if (shuffles && playback.snapshot.value.shuffleModeEnabled) {
+                playback.setShuffleModeEnabled(true, fromStart = false)
+            }
         }
     }
-
-    private fun isLongFrom(tracks: List<Track>, start: Int) =
-        start in tracks.indices && tracks.size > AT_ONCE
-
     private fun isQueued(track: Track) =
         playback.snapshot.value.queueInPlayOrder.any { it.mediaItem.mediaId == track.id }
 

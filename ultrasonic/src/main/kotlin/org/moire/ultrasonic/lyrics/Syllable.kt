@@ -19,7 +19,28 @@ data class Syllable(val start: Int, val end: Int, val startMs: Long, val endMs: 
     }
 }
 
-private const val LONG_NOTE_MS = 900L
+/**
+ * How raised a letter of a held note is, from 0 to 1, at [progress] of the note: it goes up as
+ * the voice reaches it, stays up while the note lasts and comes down with its end.
+ */
+fun heldLetter(index: Int, count: Int, progress: Float): Float {
+    val reached = ((progress * count - index) / LETTERS_RISING).coerceIn(0f, 1f)
+    val fading = ((1f - progress) / RELEASE).coerceIn(0f, 1f)
+    return smooth(reached) * smooth(fading)
+}
+
+private fun smooth(x: Float) = x * x * (1 + 2 * (1 - x))
+
+// So many letters are on their way up at a time.
+private const val LETTERS_RISING = 1.5f
+
+// The last part of the note, in which the letters settle.
+private const val RELEASE = 0.18f
+private const val LONG_NOTE_MS = 700L
+
+/** Whether a voice still holds a note of this line at [positionMs]; only real word times tell. */
+fun LyricLine.lingersAt(positionMs: Long): Boolean =
+    words.lastOrNull()?.endMs?.let { positionMs < it } == true
 
 /**
  * The whole line cut into the pieces that light up one after the other. Real word times are

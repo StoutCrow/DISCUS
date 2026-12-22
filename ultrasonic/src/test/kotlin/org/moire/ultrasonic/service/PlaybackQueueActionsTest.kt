@@ -167,6 +167,34 @@ class PlaybackQueueActionsTest {
         order.verify(playback).addMediaItems(eq(0), argThat { ids() == names(0..6) })
     }
 
+    @Test
+    fun `with shuffle on the chosen song plays and all others are mixed after it`() = runTest {
+        val playback = mock<PlaybackRepository>()
+        val chosen = PlaybackQueueEntry(0, MediaItem.Builder().setMediaId("s7").build())
+        val state = PlaybackSnapshot(
+            isPlaying = true,
+            shuffleModeEnabled = true,
+            queueInPlayOrder = listOf(chosen)
+        )
+        whenever(playback.snapshot).thenReturn(MutableStateFlow(state))
+
+        val toItem = { track: Track -> MediaItem.Builder().setMediaId(track.id).build() }
+        PlaybackQueueActions(playback, this, toItem).add(
+            tracks = (0 until 20).map { Track(id = "s$it") },
+            insertionMode = QueueInsertionMode.CLEAR,
+            autoPlay = true,
+            startIndex = 7
+        )
+        coroutineContext[Job]?.children?.forEach { it.join() }
+
+        val order = inOrder(playback)
+        order.verify(playback).setMediaItems(argThat { ids().first() == "s7" }, eq(0), eq(0))
+        order.verify(playback).play()
+        order.verify(playback).addMediaItems(argThat { size == 15 })
+        order.verify(playback).setShuffleModeEnabled(true, fromStart = false)
+        verify(playback, never()).addMediaItems(any(), any())
+    }
+
     private fun List<MediaItem>.ids() = map { it.mediaId }
     private fun names(range: IntRange) = range.map { "s$it" }
 

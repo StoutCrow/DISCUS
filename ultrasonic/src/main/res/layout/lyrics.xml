@@ -75,4 +75,14 @@
         </LinearLayout>
     </FrameLayout>
 
+    <!-- The lyrics on screen only have line times: others may follow every word. -->
+    <com.google.android.material.button.MaterialButton
+        a:id="@+id/lyrics_better"
+        style="@style/Widget.Material3.Button.TextButton"
+        a:layout_width="wrap_content"
+        a:layout_height="wrap_content"
+        a:layout_gravity="center_horizontal"
+        a:text="@string/lyrics.online_better"
+        a:visibility="gone" />
+
 </LinearLayout>

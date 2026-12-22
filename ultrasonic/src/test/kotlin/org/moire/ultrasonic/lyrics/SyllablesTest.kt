@@ -45,6 +45,23 @@ class SyllablesTest {
     }
 
     @Test
+    fun `the letters of a held note rise in turn, stay up and settle at its end`() {
+        heldLetter(0, 4, 0f) shouldBeEqualTo 0f
+        (heldLetter(0, 4, 0.2f) > heldLetter(1, 4, 0.2f)).shouldBeTrue()
+        heldLetter(0, 4, 0.8f) shouldBeEqualTo 1f
+        (0..3).map { heldLetter(it, 4, 1f) } shouldBeEqualTo listOf(0f, 0f, 0f, 0f)
+    }
+
+    @Test
+    fun `only a line whose last word has an end lingers`() {
+        val held = LyricLine(0, "oh", listOf(LyricWord(0, 0, 3000)))
+        held.lingersAt(2999).shouldBeTrue()
+        held.lingersAt(3000).shouldBeFalse()
+        LyricLine(0, "oh", listOf(LyricWord(0, 0))).lingersAt(10).shouldBeFalse()
+        LyricLine(0, "oh").lingersAt(10).shouldBeFalse()
+    }
+
+    @Test
     fun `an instantaneous word does not divide by zero`() {
         val part = Syllable(0, 1, 100, 100)
         part.progress(99) shouldBeEqualTo 0f

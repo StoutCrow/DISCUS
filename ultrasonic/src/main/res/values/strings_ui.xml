@@ -11,6 +11,8 @@
     <string name="sheet.select">Select</string>
     <string name="bottom_nav.library">Library</string>
     <string name="lyrics.online_find">Find lyrics online</string>
+    <string name="lyrics.online_better">Find word timing online</string>
+    <string name="lyrics.online_no_better">LRCLIB has no better lyrics for this song</string>
     <string name="lyrics.online_ask_title">Look for lyrics on LRCLIB?</string>
     <string name="lyrics.online_ask_text">Discus sends the song\'s title, artist, album and length to lrclib.net, a free lyrics site. What it finds is saved on this phone only. Your server and music files stay as they are.</string>
     <string name="lyrics.online_always">For every song</string>

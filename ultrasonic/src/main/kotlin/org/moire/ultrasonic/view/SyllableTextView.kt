@@ -19,6 +19,7 @@ import androidx.core.graphics.withSave
 import kotlin.math.PI
 import kotlin.math.sin
 import org.moire.ultrasonic.lyrics.Syllable
+import org.moire.ultrasonic.lyrics.heldLetter
 
 /**
  * A lyric line that can be drawn syllable by syllable: the colour sweeps through each one with
@@ -112,7 +113,55 @@ class SyllableTextView(context: Context) : AppCompatTextView(context) {
                 if (to == lineEnd) lines.getLineRight(row) else lines.getPrimaryHorizontal(to)
             val part = ((sung - (from - syllable.start)) / (to - from)).coerceIn(0f, 1f)
             val baseline = lines.getLineBaseline(row).toFloat()
-            drawPart(canvas, from, to, left, right, baseline, part, syllable.isLong)
+            val held = syllable.isLong && part > 0f && part < 1f
+            if (held && standsAlone(from, to)) {
+                drawHeld(canvas, lines, from, to, baseline, part)
+            } else {
+                drawPart(canvas, from, to, left, right, baseline, part, syllable.isLong)
+            }
+        }
+    }
+
+    /** Letters that keep their shape when drawn one by one, and few enough to do so. */
+    private fun standsAlone(from: Int, to: Int) = to - from <= MOST_LETTERS &&
+        (from until to).all {
+            text[it] < JOINING_FROM || text[it] in GREEK_CYRILLIC ||
+                text[it] in EAST_ASIAN
+        }
+
+    /** A held note: its letters rise one after the other and stay up until it ends. */
+    @Suppress("LongParameterList") // plain numbers, so that a frame creates no extra objects
+    private fun drawHeld(
+        canvas: Canvas,
+        lines: Layout,
+        from: Int,
+        to: Int,
+        baseline: Float,
+        progress: Float
+    ) {
+        val count = text.substring(from, to).trimEnd().length
+        base.color = currentTextColor
+        for (i in 0 until count) {
+            val at = from + i
+            val left = lines.getPrimaryHorizontal(at)
+            val width = paint.measureText(text, at, at + 1)
+            val sung = (progress * count - i).coerceIn(0f, 1f)
+            val raised = heldLetter(i, count, progress)
+            if (raised > 0f) {
+                val alpha = (LONG_GLOW_ALPHA * raised).toInt()
+                val glow = ColorUtils.setAlphaComponent(accent, alpha)
+                brush.setShadowLayer(LONG_GLOW_DP * density, 0f, 0f, glow)
+            } else {
+                brush.clearShadowLayer()
+            }
+            canvas.withSave {
+                translate(0f, -density * (RISE_DP * sung + LETTER_RISE_DP * raised))
+                val stretch = 1f + LETTER_STRETCH * raised
+                scale(stretch, stretch, left + width / 2, baseline)
+                if (sung < 1f) drawText(text, at, at + 1, left, baseline, base)
+                colour(left, left + width, sung)
+                if (sung > 0f) drawText(text, at, at + 1, left, baseline, brush)
+            }
         }
     }
 
@@ -128,8 +177,8 @@ class SyllableTextView(context: Context) : AppCompatTextView(context) {
         long: Boolean
     ) {
         // 0 at both ends of the note, 1 in the middle.
-        val swell = sin(progress * PI).toFloat()
         val sweeping = progress > 0f && progress < 1f
+        val swell = if (sweeping) sin(progress * PI).toFloat() else 0f
         if (swell > 0f) {
             val radius = (if (long) LONG_GLOW_DP else GLOW_DP) * density
             val alpha = ((if (long) LONG_GLOW_ALPHA else GLOW_ALPHA) * swell).toInt()
@@ -187,6 +236,14 @@ class SyllableTextView(context: Context) : AppCompatTextView(context) {
         const val STRETCH = 0.09f
         const val GLOW_DP = 4f
         const val GLOW_ALPHA = 0x60
+        const val LETTER_RISE_DP = 5f
+        const val LETTER_STRETCH = 0.1f
+        const val MOST_LETTERS = 14
+
+        // Accents of their own and scripts whose letters join start here.
+        const val JOINING_FROM = '\u0300'
+        val GREEK_CYRILLIC = '\u0370'..'\u0482'
+        val EAST_ASIAN = '\u3040'..'\uD7A3'
         const val LONG_GLOW_DP = 10f
         const val LONG_GLOW_ALPHA = 0xD0
     }

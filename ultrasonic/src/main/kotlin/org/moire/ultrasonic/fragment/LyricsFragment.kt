@@ -56,6 +56,7 @@ import org.moire.ultrasonic.lyrics.LyricsDoc
 import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.lyrics.OnlineLyricsSettings
 import org.moire.ultrasonic.lyrics.Syllable
+import org.moire.ultrasonic.lyrics.lingersAt
 import org.moire.ultrasonic.lyrics.sungFraction
 import org.moire.ultrasonic.lyrics.syllables
 import org.moire.ultrasonic.lyrics.withIntro
@@ -67,6 +68,7 @@ import org.moire.ultrasonic.util.ThemeSettings
 import org.moire.ultrasonic.util.UiMode
 import org.moire.ultrasonic.util.UiModes
 import org.moire.ultrasonic.util.UiUtil.applyTheme
+import org.moire.ultrasonic.util.UiUtil.toast
 import org.moire.ultrasonic.util.toTrack
 import org.moire.ultrasonic.view.SyllableTextView
 import timber.log.Timber
@@ -114,6 +116,7 @@ class LyricsFragment :
     private var titleView: TextView? = null
     private var messageView: TextView? = null
     private var findButton: View? = null
+    private var betterButton: View? = null
     private var listView: RecyclerView? = null
     private val adapter =
         LyricsAdapter(UiModes.current == UiMode.COMPLEX) { index -> onLineClicked(index) }
@@ -124,6 +127,10 @@ class LyricsFragment :
 
     // The current line's syllables, cut once per line and not on every frame.
     private var syllables: List<Syllable> = emptyList()
+
+    // The line before, while its last note is still held.
+    private var lingering = -1
+    private var lingeringSyllables: List<Syllable> = emptyList()
     private var loadJob: Job? = null
     private var lastUserScroll = 0L
 
@@ -163,6 +170,7 @@ class LyricsFragment :
         }
         messageView = view.findViewById(R.id.lyrics_text)
         findButton = view.findViewById(R.id.lyrics_find)
+        betterButton = view.findViewById(R.id.lyrics_better)
         listView = view.findViewById<RecyclerView>(R.id.lyrics_list).also {
             it.layoutManager = LinearLayoutManager(requireContext())
             it.adapter = adapter
@@ -222,7 +230,9 @@ class LyricsFragment :
                 loadJob = viewLifecycleOwner.lifecycleScope.launch {
                     val found = loader.load(track)
                     show(found)
-                    findButton?.setOnClickListener { askToSearch(track) }
+                    findButton?.setOnClickListener { askToSearch(track, found) }
+                    betterButton?.setOnClickListener { askToSearch(track, found) }
+                    betterButton?.isVisible = loader.shouldOffer(track, found)
                     if (loader.shouldSearch(track, found)) search(track, found, quiet = true)
                 }
             }
@@ -231,6 +241,8 @@ class LyricsFragment :
     private fun show(newDoc: LyricsDoc) {
         doc = if (large) newDoc.withIntro() else newDoc
         currentIndex = -1
+        lingering = -1
+        betterButton?.isVisible = false
         if (newDoc.isEmpty) {
             showMessage(getString(R.string.lyrics_empty))
             findButton?.isVisible = playerViewModel.uiState.value.currentMediaItem != null &&
@@ -247,11 +259,11 @@ class LyricsFragment :
     }
 
     /** Asks before the song's name leaves the phone, until the user allows it for every song. */
-    private fun askToSearch(track: Track) {
+    private fun askToSearch(track: Track, shown: LyricsDoc) {
         fun searchNow() {
             loadJob?.cancel()
             loadJob = viewLifecycleOwner.lifecycleScope.launch {
-                search(track, LyricsDoc.EMPTY, quiet = false)
+                search(track, shown, quiet = false)
             }
         }
         if (OnlineLyricsSettings.mode == OnlineLyricsSettings.ON) return searchNow()
@@ -269,20 +281,27 @@ class LyricsFragment :
 
     /** [quiet]: the user did not ask, so only a find changes the screen. */
     private suspend fun search(track: Track, shown: LyricsDoc, quiet: Boolean) {
-        if (!quiet) showMessage(getString(R.string.lyrics_loading))
+        // Lyrics that are there stay while better ones are looked for.
+        val empty = shown.isEmpty && !quiet
+        if (empty) showMessage(getString(R.string.lyrics_loading))
+        betterButton?.isVisible = false
         val found = try {
             loader.search(track, shown)
         } catch (e: IOException) {
             Timber.i(e, "Could not search for lyrics online")
-            if (!quiet) {
+            if (empty) {
                 showMessage(getString(R.string.lyrics_online_failed))
                 findButton?.isVisible = true
+            } else if (!quiet) {
+                toast(R.string.lyrics_online_failed)
+                betterButton?.isVisible = true
             }
             return
         }
         when {
             found != null -> show(found)
-            !quiet -> showMessage(getString(R.string.lyrics_online_none))
+            empty -> showMessage(getString(R.string.lyrics_online_none))
+            !quiet -> toast(R.string.lyrics_online_no_better)
         }
     }
 
@@ -316,8 +335,12 @@ class LyricsFragment :
         if (!large || !doc.synced) return
         if (SystemClock.elapsedRealtime() - lastUserScroll < USER_SCROLL_HOLD_MS) return
         list.children.forEach {
-            val away = abs(list.getChildAdapterPosition(it) - currentIndex.coerceAtLeast(0))
-                .coerceAtMost(MOST_BLUR)
+            val row = list.getChildAdapterPosition(it)
+            val away = if (row == lingering) {
+                0
+            } else {
+                abs(row - currentIndex.coerceAtLeast(0)).coerceAtMost(MOST_BLUR)
+            }
             it.alpha = 1f - FADE_STEP * away
             (it as SyllableTextView).blur(if (blurs) away else 0)
         }
@@ -361,7 +384,7 @@ class LyricsFragment :
                     anchorPos
                 }
                 val index = doc.lineIndexAt(position)
-                moveTo(index)
+                moveTo(index, position)
                 // Also for the rows that came in since; it changes only what is different.
                 focus()
                 paintSweep(index, position)
@@ -393,29 +416,51 @@ class LyricsFragment :
         } else {
             0f
         }
+        val accent = sungColour(list)
+        val holder = rowOf(index)
+        if (adapter.rich && sweeping) {
+            holder?.text?.sing(syllables, positionMs, accent)
+        } else {
+            adapter.setSweep(chars, accent, holder)
+        }
+        if (lingering < 0) return
+        if (index == lingering + 1 && doc.lines[lingering].lingersAt(positionMs)) {
+            rowOf(lingering)?.text?.sing(lingeringSyllables, positionMs, accent)
+        } else {
+            adapter.release(lingering)
+            lingering = -1
+        }
+    }
+
+    private fun rowOf(index: Int) =
+        listView?.findViewHolderForAdapterPosition(index) as? LyricsAdapter.Holder
+
+    private fun sungColour(list: View): Int =
         // A near-grey cover (black and white art) would sweep in a dull grey that reads as
         // dimmer than the unsung text, so those fall back to the chosen accent.
-        val accent = if (large) {
+        if (large) {
             MaterialColors.getColor(list, MaterialR.attr.colorOnSurface)
         } else {
             (parentFragment as? PlayerFragment)?.coverAccent
                 ?.takeIf { hsl(it)[1] >= MIN_SWEEP_SATURATION }
                 ?: MaterialColors.getColor(list, androidx.appcompat.R.attr.colorPrimary)
         }
-        val holder = list.findViewHolderForAdapterPosition(index) as? LyricsAdapter.Holder
-        if (adapter.rich && sweeping) {
-            holder?.text?.sing(syllables, positionMs, accent)
-        } else {
-            adapter.setSweep(chars, accent, holder)
-        }
-    }
 
-    private fun moveTo(index: Int) {
+    private fun moveTo(index: Int, positionMs: Long) {
         if (index == currentIndex) return
+        val before = currentIndex
+        if (lingering >= 0) adapter.release(lingering)
+        lingering = -1
+        val last = doc.lines.getOrNull(before)?.takeIf { index == before + 1 }
+        val sings = adapter.rich && ThemeSettings.lyricsWordSweep
+        if (sings && last?.lingersAt(positionMs) == true) {
+            lingering = before
+            lingeringSyllables = syllables
+        }
         currentIndex = index
         syllables = doc.lines.getOrNull(index)
             ?.syllables(doc.lines.getOrNull(index + 1)?.timeMs).orEmpty()
-        adapter.setCurrent(index)
+        adapter.setCurrent(index, keep = lingering)
         val list = listView ?: return
         if (index < 0) return
         if (SystemClock.elapsedRealtime() - lastUserScroll < USER_SCROLL_HOLD_MS) return
@@ -442,7 +487,7 @@ class LyricsFragment :
         val line = doc.lines.getOrNull(index) ?: return
         playerViewModel.seekTo(line.timeMs)
         lastUserScroll = 0
-        moveTo(index)
+        moveTo(index, line.timeMs)
     }
 
     private class LyricsAdapter(private val large: Boolean, private val onClick: (Int) -> Unit) :
@@ -557,14 +602,17 @@ class LyricsFragment :
             notifyDataSetChanged()
         }
 
-        fun setCurrent(index: Int) {
+        /** The line [keep] is still being sung: it stays as it is until [release]. */
+        fun setCurrent(index: Int, keep: Int) {
             val old = current
             current = index
             sung = 0f
             painted = false
-            if (old >= 0) notifyItemChanged(old)
+            if (old >= 0 && old != keep) notifyItemChanged(old)
             if (index >= 0) notifyItemChanged(index)
         }
+
+        fun release(index: Int) = notifyItemChanged(index)
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
             val context = parent.context
