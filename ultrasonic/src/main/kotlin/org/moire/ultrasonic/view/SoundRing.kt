@@ -126,8 +126,8 @@ class SoundRing(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
     private companion object {
         const val GAP_DP = 6
-        const val EDGE_DP = 4
-        const val LEAST_DP = 20
+        const val EDGE_DP = 2
+        const val LEAST_DP = 12
         const val LONGEST_DP = 30
         const val ALPHA = 210
         const val UP_MS = 35f
