@@ -226,6 +226,21 @@ class UnifiedLibraryRepository(
         }
     }
 
+    /**
+     * The last page of the Songs list plus the SD tracks that are not in [shown], the pages
+     * before it. They come last because the server sorts and pages its own songs.
+     */
+    fun withSdSongs(
+        shown: List<MusicDirectory.Child>,
+        lastPage: List<MusicDirectory.Child>
+    ): List<MusicDirectory.Child> = if (enabled) {
+        sdOrServer(lastPage) {
+            mergeFlat(shown + lastPage, dao.all().toTracks()).drop(shown.size)
+        }
+    } else {
+        lastPage
+    }
+
     fun withSdStarred(server: List<MusicDirectory.Child>): List<MusicDirectory.Child> {
         if (!enabled) return server
         return sdOrServer(server) {

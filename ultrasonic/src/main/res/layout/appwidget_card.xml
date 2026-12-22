@@ -17,7 +17,8 @@
         a:layout_height="match_parent"
         a:gravity="center_vertical"
         a:orientation="horizontal"
-        a:padding="16dp">
+        a:paddingHorizontal="16dp"
+        a:paddingVertical="12dp">
 
         <ImageView
             a:id="@+id/appwidget_coverart"
@@ -39,10 +40,9 @@
 
         <LinearLayout
             a:id="@+id/appwidget_top"
-            a:layout_width="0dp"
+            a:layout_width="match_parent"
             a:layout_height="wrap_content"
-            a:layout_marginHorizontal="12dp"
-            a:layout_weight="1"
+            a:layout_marginStart="16dp"
             a:clickable="true"
             a:focusable="true"
             a:orientation="vertical">
@@ -53,7 +53,7 @@
                 a:layout_height="wrap_content"
                 a:ellipsize="end"
                 a:fontFamily="sans-serif-medium"
-                a:maxLines="2"
+                a:maxLines="1"
                 a:text="@string/widget_preview_title"
                 a:textColor="@color/widget_text"
                 a:textSize="15sp" />
@@ -73,7 +73,7 @@
                 a:layout_width="match_parent"
                 a:layout_height="wrap_content"
                 a:layout_marginStart="8dp"
-                a:layout_marginTop="8dp"
+                a:layout_marginTop="4dp"
                 a:gravity="center_vertical"
                 a:orientation="horizontal">
 

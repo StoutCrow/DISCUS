@@ -182,7 +182,9 @@ class SettingsFragment :
                 showArtistPicture?.isEnabled = enabled
             }
 
-            getString(R.string.setting_key_theme), ThemeSettings.KEY_ACCENT -> {
+            getString(R.string.setting_key_theme),
+            ThemeSettings.KEY_ACCENT,
+            ThemeSettings.KEY_COVER_COLOURS -> {
                 UltrasonicBus.publishThemeChanged()
             }
 

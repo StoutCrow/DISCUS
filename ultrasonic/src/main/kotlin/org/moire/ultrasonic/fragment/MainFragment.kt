@@ -15,8 +15,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.ActionOnlyNavDirections
-import androidx.navigation.NavDirections
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Dispatchers
@@ -26,7 +24,6 @@ import org.koin.android.ext.android.inject
 import org.koin.androidx.scope.ScopeFragment
 import org.moire.ultrasonic.NavigationGraphDirections
 import org.moire.ultrasonic.R
-import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.SdCardLibraryDao
 import org.moire.ultrasonic.data.ServerSetting
@@ -42,8 +39,8 @@ import org.moire.ultrasonic.view.SortOrder
 import org.moire.ultrasonic.view.ViewCapabilities
 
 /**
- * The library home: one row per kind of list (LibraryTab). Each row opens its own screen;
- * Search lives in the bottom bar.
+ * The library home: the main lists first, then the album shelves, then the other pages under
+ * "More" (LibraryTab). Search lives in the bottom bar.
  */
 class MainFragment : ScopeFragment() {
 
@@ -94,17 +91,19 @@ class MainFragment : ScopeFragment() {
         view.findViewById<View>(R.id.shuffle_all).setOnClickListener {
             radioStarter.shuffleAll(this)
         }
-        val rows = view.findViewById<LinearLayout>(R.id.library_rows)
         view.findViewById<View>(R.id.library_edit).setOnClickListener {
             LibraryEditDialog.show(requireContext()) {
-                showRows(rows, activeServerProvider.getActiveServer())
+                showRows(view, activeServerProvider.getActiveServer())
             }
         }
         val shelves = LibraryShelves(
             view.findViewById(R.id.library_shelves),
             musicServiceFactory,
             activeServerProvider,
-            imageLoaderProvider
+            imageLoaderProvider,
+            onOpenAll = { title, order ->
+                LibraryNavigation.openAlbums(findNavController(), getString(title), order.name)
+            }
         ) { album ->
             findNavController().navigate(
                 NavigationGraphDirections.toTrackCollection(
@@ -116,11 +115,11 @@ class MainFragment : ScopeFragment() {
             )
         }
         // Some rows depend on the server, so the rows follow server switches and offline mode.
-        showRows(rows, activeServerProvider.getActiveServer())
+        showRows(view, activeServerProvider.getActiveServer())
         viewLifecycleOwner.lifecycleScope.launch {
             shelves.load()
             UltrasonicBus.activeServerChanged.collect { server ->
-                showRows(rows, server)
+                showRows(view, server)
                 shelves.load()
             }
         }
@@ -137,72 +136,23 @@ class MainFragment : ScopeFragment() {
         if (activeServerProvider.isOffline()) add(LibraryTab.DOWNLOADS)
     }
 
-    private fun showRows(rows: LinearLayout, server: ServerSetting) {
-        // The first child holds the Edit and Shuffle all buttons.
-        rows.removeViews(1, rows.childCount - 1)
-        val inflater = LayoutInflater.from(rows.context)
+    private fun showRows(view: View, server: ServerSetting) {
+        val lists = view.findViewById<LinearLayout>(R.id.library_rows)
+        val more = view.findViewById<LinearLayout>(R.id.library_more_rows)
+        lists.removeAllViews()
+        more.removeAllViews()
+        val inflater = LayoutInflater.from(view.context)
         LibraryTab.arranged(LibraryLayout.order, LibraryLayout.hidden, hiddenRows(server))
             .forEach { tab ->
-                val row = inflater.inflate(R.layout.library_row, rows, false) as TextView
+                val parent = if (tab.main) lists else more
+                val row = inflater.inflate(R.layout.library_row, parent, false) as TextView
                 row.setText(tab.title)
                 row.setCompoundDrawablesRelativeWithIntrinsicBounds(tab.icon, 0, 0, 0)
-                row.setOnClickListener { open(tab) }
-                rows.addView(row)
+                row.setOnClickListener {
+                    LibraryNavigation.open(findNavController(), it.context, tab)
+                }
+                parent.addView(row)
             }
-    }
-
-    private fun open(tab: LibraryTab) {
-        val title = getString(tab.title)
-        when (tab) {
-            LibraryTab.ALBUMS -> openAlbums(
-                title,
-                Settings.lastAlbumSortOrder.takeIf { it.isNotEmpty() } ?: SortOrder.BY_NAME.name
-            )
-
-            LibraryTab.NEWEST -> openAlbums(title, SortOrder.NEWEST.name)
-
-            LibraryTab.RECENT -> openAlbums(title, SortOrder.RECENT.name)
-
-            else -> findNavController().navigate(directionsFor(tab, title))
-        }
-    }
-
-    /** Where a row goes; the album rows are handled in [open]. */
-    private fun directionsFor(tab: LibraryTab, title: String): NavDirections = when (tab) {
-        LibraryTab.ARTISTS -> NavigationGraphDirections.toArtistList(title = title)
-
-        LibraryTab.STARRED -> NavigationGraphDirections.toTrackCollection(getStarred = true)
-
-        LibraryTab.RANDOM -> NavigationGraphDirections.toTrackCollection(getRandom = true)
-
-        LibraryTab.GENRES -> NavigationGraphDirections.toGenreList()
-
-        LibraryTab.FOLDERS -> NavigationGraphDirections.toMediaLibrary()
-
-        LibraryTab.BOOKMARKS -> NavigationGraphDirections.toBookmarks()
-
-        LibraryTab.VIDEOS -> NavigationGraphDirections.toTrackCollection(getVideos = true)
-
-        LibraryTab.PODCASTS -> ActionOnlyNavDirections(R.id.podcastFragment)
-
-        LibraryTab.DOWNLOADS -> ActionOnlyNavDirections(R.id.downloadsFragment)
-
-        LibraryTab.SHARES -> ActionOnlyNavDirections(R.id.sharesFragment)
-
-        LibraryTab.CHAT -> ActionOnlyNavDirections(R.id.chatFragment)
-
-        LibraryTab.ALBUMS, LibraryTab.NEWEST, LibraryTab.RECENT ->
-            error("Album rows open through openAlbums")
-    }
-
-    private fun openAlbums(title: String, order: String) {
-        val args = NavigationGraphDirections.toAlbumList(
-            AlbumListType.NEWEST,
-            title = title,
-            size = Settings.maxAlbums
-        ).arguments
-        args.putString(AlbumListFragment.ARG_ORDER_TYPE, order)
-        findNavController().navigate(R.id.albumListFragment, args)
     }
 
     private fun scanSdCardIfEnabled() {

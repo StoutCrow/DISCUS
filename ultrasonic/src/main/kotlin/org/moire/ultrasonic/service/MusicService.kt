@@ -155,6 +155,10 @@ interface MusicService {
     @Throws(Exception::class)
     fun getSongsByGenre(genre: String, count: Int, offset: Int): MusicDirectory
 
+    /** One page of every song in the library. */
+    @Throws(Exception::class)
+    fun getSongs(count: Int, offset: Int): MusicDirectory
+
     @Throws(Exception::class)
     fun getStarred(): SearchResult
 

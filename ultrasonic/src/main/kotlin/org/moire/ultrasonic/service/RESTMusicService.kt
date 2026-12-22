@@ -577,6 +577,22 @@ open class RESTMusicService(
         return response.body()!!.genresList.toDomainEntityList()
     }
 
+    /** An empty search is how OpenSubsonic servers list everything. */
+    @Throws(Exception::class)
+    override fun getSongs(count: Int, offset: Int): MusicDirectory {
+        val response = API.search3(
+            query = "",
+            artistCount = 0,
+            albumCount = 0,
+            songCount = count,
+            songOffset = offset
+        ).execute().throwOnFailure()
+
+        return MusicDirectory().apply {
+            addAll(response.body()!!.searchResult.toDomainEntity(activeServerId).songs)
+        }
+    }
+
     @Throws(Exception::class)
     override fun getSongsByGenre(genre: String, count: Int, offset: Int): MusicDirectory {
         val response = API.getSongsByGenre(genre, count, offset, null).execute().throwOnFailure()

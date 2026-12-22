@@ -259,7 +259,7 @@ open class TrackCollectionFragment :
     }
 
     private fun loadMoreTracks() {
-        if (displayRandom() || navArgs.genreName != null) {
+        if (displayRandom() || navArgs.getSongs || navArgs.genreName != null) {
             getLiveData(append = true)
         }
     }
@@ -834,6 +834,9 @@ open class TrackCollectionFragment :
                 } else if (genreName != null) {
                     setTitle(genreName)
                     listModel.getSongsForGenre(genreName, size, offset, append)
+                } else if (navArgs.getSongs) {
+                    setTitle(R.string.main_songs_title)
+                    listModel.getSongs(append)
                 } else if (getStarredTracks) {
                     setTitle(getString(R.string.main_songs_starred))
                     listModel.getStarred()

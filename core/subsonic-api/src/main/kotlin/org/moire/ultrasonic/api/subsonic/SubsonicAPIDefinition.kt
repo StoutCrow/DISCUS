@@ -136,7 +136,8 @@ interface SubsonicAPIDefinition {
         @Query("albumCount") albumCount: Int? = null,
         @Query("albumOffset") albumOffset: Int? = null,
         @Query("songCount") songCount: Int? = null,
-        @Query("musicFolderId") musicFolderId: String? = null
+        @Query("musicFolderId") musicFolderId: String? = null,
+        @Query("songOffset") songOffset: Int? = null
     ): Call<SearchThreeResponse>
 
     @GET("getPlaylist.view")
@@ -189,8 +190,12 @@ interface SubsonicAPIDefinition {
     @GET("getOpenSubsonicExtensions.view")
     fun getOpenSubsonicExtensions(): Call<OpenSubsonicExtensionsResponse>
 
+    /** OpenSubsonic. [enhanced] asks for word times; servers without them ignore it. */
     @GET("getLyricsBySongId.view")
-    fun getLyricsBySongId(@Query("id") id: String): Call<GetLyricsBySongIdResponse>
+    fun getLyricsBySongId(
+        @Query("id") id: String,
+        @Query("enhanced") enhanced: Boolean = true
+    ): Call<GetLyricsBySongIdResponse>
 
     @GET("getSimilarSongs2.view")
     fun getSimilarSongs2(

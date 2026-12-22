@@ -57,4 +57,18 @@ class TrackDaoTest {
 
         assertEquals(setOf("new", "other"), dao.get().map { it.id }.toSet())
     }
+
+    @Test
+    fun `song pages follow the title and never repeat or skip a song`() {
+        val titles = listOf("banana", "Apple", "cherry", "apple", "Date")
+        dao.upsert(titles.mapIndexed { i, title -> Track(id = "$i", serverId = 1, title = title) })
+
+        val pages = (0..2).map { page -> dao.page(size = 2, offset = page * 2).map { it.title } }
+
+        assertEquals(
+            listOf(listOf("Apple", "apple"), listOf("banana", "cherry"), listOf("Date")),
+            pages
+        )
+        assertEquals(emptyList<Track>(), dao.page(size = 2, offset = 6))
+    }
 }

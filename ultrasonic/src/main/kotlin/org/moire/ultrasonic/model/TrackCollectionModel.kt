@@ -32,6 +32,8 @@ import org.moire.ultrasonic.util.CommunicationError
 import org.moire.ultrasonic.util.Util
 import timber.log.Timber
 
+private const val SONGS_PAGE = 200
+
 /*
 * Model for retrieving different collections of tracks from the API
 */
@@ -149,6 +151,27 @@ class TrackCollectionModel(
 
             // Update current offset
             loadedUntil = newOffset
+        }
+    }
+
+    /** Every song in the library, one page at a time. */
+    suspend fun getSongs(append: Boolean) {
+        val shown = if (append) currentList.value.orEmpty() else emptyList()
+        val offset = if (append) loadedUntil + SONGS_PAGE else 0
+        showHeader = false
+        withContext(Dispatchers.IO) {
+            // Server unreachable: the local songs still show (serverOrNull).
+            val page = serverOrNull {
+                musicServiceFactory.getMusicService().getSongs(SONGS_PAGE, offset).getChildren()
+            }
+            val songs = page.orEmpty()
+            currentListIsSortable = false
+            updateList(
+                if (songs.size < SONGS_PAGE) unifiedLibrary.withSdSongs(shown, songs) else songs,
+                append
+            )
+            // A page that failed is asked for again on the next scroll.
+            if (page != null) loadedUntil = offset
         }
     }
 

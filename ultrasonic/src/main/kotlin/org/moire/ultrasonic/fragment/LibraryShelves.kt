@@ -25,25 +25,27 @@ import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
+import org.moire.ultrasonic.view.SortOrder
 import timber.log.Timber
 
 /**
  * The album shelves at the top of the Library home: Recently Added and Recently Played, as
- * rows of covers. A shelf with nothing to show (offline, a new server) stays hidden.
+ * rows of covers. Its title opens the full list. A shelf with nothing to show (offline, a new server) stays hidden.
  */
 class LibraryShelves(
     private val container: LinearLayout,
     private val musicServiceFactory: MusicServiceFactory,
     private val activeServerProvider: ActiveServerProvider,
     imageLoaderProvider: ImageLoaderProvider,
+    onOpenAll: (title: Int, order: SortOrder) -> Unit,
     onAlbumClick: (Album) -> Unit
 ) {
     private val shelves = listOf(
-        Shelf(R.string.main_albums_newest, AlbumListType.NEWEST),
-        Shelf(R.string.main_albums_recent, AlbumListType.RECENT)
+        Shelf(R.string.main_albums_newest, AlbumListType.NEWEST, SortOrder.NEWEST),
+        Shelf(R.string.main_albums_recent, AlbumListType.RECENT, SortOrder.RECENT)
     )
 
-    private class Shelf(@StringRes val title: Int, val type: AlbumListType) {
+    private class Shelf(@StringRes val title: Int, val type: AlbumListType, val order: SortOrder) {
         lateinit var view: View
         lateinit var adapter: ShelfAdapter
     }
@@ -52,7 +54,10 @@ class LibraryShelves(
         val inflater = LayoutInflater.from(container.context)
         shelves.forEach { shelf ->
             shelf.view = inflater.inflate(R.layout.library_shelf, container, false)
-            shelf.view.findViewById<TextView>(R.id.shelf_title).setText(shelf.title)
+            shelf.view.findViewById<TextView>(R.id.shelf_title).apply {
+                setText(shelf.title)
+                setOnClickListener { onOpenAll(shelf.title, shelf.order) }
+            }
             shelf.adapter = ShelfAdapter(imageLoaderProvider, onAlbumClick)
             shelf.view.findViewById<RecyclerView>(R.id.shelf_list).apply {
                 layoutManager = LinearLayoutManager(context, RecyclerView.HORIZONTAL, false)

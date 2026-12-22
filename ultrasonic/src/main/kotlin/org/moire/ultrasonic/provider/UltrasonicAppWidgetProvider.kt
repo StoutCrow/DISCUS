@@ -14,12 +14,17 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.os.Bundle
+import android.view.ContextThemeWrapper
 import android.view.KeyEvent
 import android.view.View.GONE
 import android.view.View.VISIBLE
 import android.widget.RemoteViews
+import androidx.annotation.AttrRes
 import androidx.core.graphics.ColorUtils
+import com.google.android.material.R as MaterialR
+import com.google.android.material.color.MaterialColors
 import java.util.concurrent.Executors
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.activity.NavigationActivity
@@ -28,6 +33,7 @@ import org.moire.ultrasonic.receiver.UltrasonicIntentReceiver
 import org.moire.ultrasonic.util.Constants
 import org.moire.ultrasonic.util.CoverColor
 import org.moire.ultrasonic.util.ThemeSettings
+import org.moire.ultrasonic.util.UiUtil
 import timber.log.Timber
 
 /**
@@ -161,25 +167,46 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
             ).isNotEmpty()
         }
 
-        /** System colours, lightly tinted by the cover when cover colours are on. */
+        /** Repaints the widgets after a change of theme, accent or cover colours. */
+        fun refresh(context: Context) {
+            if (!hasInstances(context)) return
+            updateTrackAndState(context, null)
+            val song = track
+            if (song != null && coverColor == null && coverTintEnabled()) {
+                loadCoverColor(context, song)
+            }
+        }
+
+        /**
+         * The app's own theme and accent, lightly tinted by the cover when cover colours are on.
+         * Every colour is set here, the text too: a colour left to the layout is picked by the
+         * home screen, whose light or dark mode can differ from the one the background got.
+         */
         private fun updateColours(context: Context, views: RemoteViews) {
-            var background = context.getColor(R.color.widget_bg)
-            var accent = context.getColor(R.color.widget_accent)
-            var onAccent = context.getColor(R.color.widget_on_accent)
+            // Not the user's style here: setting the same one again below would do nothing.
+            val themed = ContextThemeWrapper(context, R.style.UltrasonicTheme_Base)
+            UiUtil.applyTheme(themed)
+            fun colour(@AttrRes attr: Int) = MaterialColors.getColor(themed, attr, Color.GRAY)
+
+            val text = colour(MaterialR.attr.colorOnSurface)
+            var background = colour(MaterialR.attr.colorSurfaceContainer)
+            var accent = colour(androidx.appcompat.R.attr.colorPrimary)
+            var onAccent = colour(MaterialR.attr.colorOnPrimary)
             val cover = coverColor
             if (cover != null && coverTintEnabled()) {
                 background = ColorUtils.blendARGB(background, cover, TINT_AMOUNT)
-                accent = CoverColor.accent(background, context.getColor(R.color.widget_text), cover)
+                accent = CoverColor.accent(background, text, cover)
                 onAccent = if (ColorUtils.calculateLuminance(accent) > LUMINANCE_SPLIT) {
-                    android.graphics.Color.BLACK
+                    Color.BLACK
                 } else {
-                    android.graphics.Color.WHITE
+                    Color.WHITE
                 }
             }
             views.setInt(R.id.widget_bg, "setColorFilter", background)
             views.setInt(R.id.control_play_bg, "setColorFilter", accent)
             views.setInt(R.id.control_play, "setColorFilter", onAccent)
-            val text = context.getColor(R.color.widget_text)
+            views.setTextColor(R.id.title, text)
+            views.setTextColor(R.id.artist, colour(MaterialR.attr.colorOnSurfaceVariant))
             views.setInt(R.id.control_previous, "setColorFilter", text)
             views.setInt(R.id.control_next, "setColorFilter", text)
         }

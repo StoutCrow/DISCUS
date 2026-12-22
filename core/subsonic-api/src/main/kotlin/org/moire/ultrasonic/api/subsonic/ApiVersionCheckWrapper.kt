@@ -110,7 +110,8 @@ internal class ApiVersionCheckWrapper(
         albumCount: Int?,
         albumOffset: Int?,
         songCount: Int?,
-        musicFolderId: String?
+        musicFolderId: String?,
+        songOffset: Int?
     ): Call<SearchThreeResponse> {
         checkVersion(V1_8_0)
         checkParamVersion(musicFolderId, V1_12_0)
@@ -121,7 +122,8 @@ internal class ApiVersionCheckWrapper(
             albumCount,
             albumOffset,
             songCount,
-            musicFolderId
+            musicFolderId,
+            songOffset
         )
     }
 

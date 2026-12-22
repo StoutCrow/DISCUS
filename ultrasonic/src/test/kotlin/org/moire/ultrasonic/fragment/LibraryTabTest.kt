@@ -14,14 +14,15 @@ import org.moire.ultrasonic.R
 
 class LibraryTabTest {
     @Test
-    fun `home rows come in library order, drawer pages last`() {
+    fun `home rows come in library order, main lists first`() {
         assertEquals(
             listOf(
-                "ARTISTS", "ALBUMS", "NEWEST", "RECENT", "STARRED", "RANDOM", "GENRES",
-                "FOLDERS", "PODCASTS", "DOWNLOADS", "BOOKMARKS", "SHARES", "CHAT", "VIDEOS"
+                "ARTISTS", "ALBUMS", "SONGS", "GENRES", "STARRED",
+                "RANDOM", "PODCASTS", "DOWNLOADS", "BOOKMARKS", "SHARES", "CHAT", "VIDEOS"
             ),
             LibraryTab.entries.map { it.name }
         )
+        assertEquals(LibraryTab.STARRED, LibraryTab.entries.last { it.main })
     }
 
     @Test
@@ -39,6 +40,13 @@ class LibraryTabTest {
         assertEquals(listOf(LibraryTab.GENRES, LibraryTab.ARTISTS), order.take(2))
         assertEquals(LibraryTab.ALBUMS, order[2])
         assertEquals(LibraryTab.entries.size, order.size)
+    }
+
+    @Test
+    fun `an order saved before the main lists came first still puts them first`() {
+        val order = LibraryTab.ordered("RANDOM,NEWEST,FOLDERS,STARRED,ARTISTS")
+        assertEquals(listOf(LibraryTab.STARRED, LibraryTab.ARTISTS), order.take(2))
+        assertEquals(LibraryTab.RANDOM, order.first { !it.main })
     }
 
     @Test

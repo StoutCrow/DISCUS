@@ -8,6 +8,7 @@ import org.moire.ultrasonic.domain.Track
 
 @Dao
 @Entity(tableName = "tracks")
+@Suppress("TooManyFunctions") // one DAO per table: the track queries belong together
 interface TrackDao : GenericDao<Track> {
     /**
      * Clear the whole database
@@ -69,6 +70,9 @@ interface TrackDao : GenericDao<Track> {
      */
     @Query("SELECT * FROM tracks WHERE genre LIKE :id ORDER BY title ASC LIMIT :offset,:size")
     fun byGenre(id: String, size: Int, offset: Int = 0): List<Track>
+
+    @Query("SELECT * FROM tracks ORDER BY title COLLATE NOCASE, id LIMIT :size OFFSET :offset")
+    fun page(size: Int, offset: Int): List<Track>
 
     /** Track rows per album, to see which mirrored albums are incomplete. */
     @Query("SELECT albumId, COUNT(*) AS count FROM tracks WHERE albumId IN (:ids) GROUP BY albumId")

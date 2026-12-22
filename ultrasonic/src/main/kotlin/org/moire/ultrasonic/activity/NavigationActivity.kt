@@ -67,9 +67,12 @@ import org.moire.ultrasonic.app.UApp
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.LibraryAccessState
 import org.moire.ultrasonic.data.ServerSettingDao
+import org.moire.ultrasonic.fragment.LibraryNavigation
+import org.moire.ultrasonic.fragment.LibrarySectionBar
 import org.moire.ultrasonic.fragment.SearchFragment
 import org.moire.ultrasonic.model.ServerSettingsModel
 import org.moire.ultrasonic.provider.SearchSuggestionProvider
+import org.moire.ultrasonic.provider.UltrasonicAppWidgetProvider
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlaybackRepository
@@ -216,7 +219,12 @@ class NavigationActivity : ScopeActivity() {
 
         setupNavigationMenu(navController)
 
-        navController.addOnDestinationChangedListener { _, destination, _ ->
+        val sections = LibrarySectionBar(findViewById(R.id.library_sections)) { tab ->
+            LibraryNavigation.open(navController, this, tab)
+        }
+
+        navController.addOnDestinationChangedListener { _, destination, arguments ->
+            sections.show(LibraryNavigation.sectionOf(destination.id, arguments))
             val dest: String = try {
                 resources.getResourceName(destination.id)
             } catch (ignored: Resources.NotFoundException) {
@@ -271,6 +279,7 @@ class NavigationActivity : ScopeActivity() {
 
         lifecycleScope.launch {
             UltrasonicBus.themeChangedEvent.collect {
+                UltrasonicAppWidgetProvider.refresh(applicationContext)
                 recreate()
             }
         }

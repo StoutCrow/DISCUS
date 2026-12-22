@@ -10,6 +10,7 @@
     <string name="sheet.more">More</string>
     <string name="sheet.select">Select</string>
     <string name="bottom_nav.library">Library</string>
+    <string name="library.more">More</string>
     <string name="library_edit.button">Edit</string>
     <string name="library_edit.title">Library rows</string>
     <string name="library_edit.reset">Reset</string>

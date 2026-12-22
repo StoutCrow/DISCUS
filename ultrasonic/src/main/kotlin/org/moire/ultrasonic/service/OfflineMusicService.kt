@@ -385,6 +385,11 @@ class OfflineMusicService(private val activeServerProvider: ActiveServerProvider
         throw OfflineException("Starred not available in offline mode")
 
     @Throws(Exception::class)
+    override fun getSongs(count: Int, offset: Int): MusicDirectory = MusicDirectory().apply {
+        addAll(metaDatabase.localMediaCatalogDao().page(count, offset).map(::catalogTrack))
+    }
+
+    @Throws(Exception::class)
     override fun getSongsByGenre(genre: String, count: Int, offset: Int): MusicDirectory {
         val songs = cachedTracks.byGenre(genre, count, offset)
         val dir = MusicDirectory()

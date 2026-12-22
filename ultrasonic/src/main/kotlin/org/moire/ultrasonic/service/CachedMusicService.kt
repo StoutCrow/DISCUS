@@ -620,6 +620,13 @@ class CachedMusicService(
         musicService.getSongsByGenre(genre, count, offset)
 
     @Throws(Exception::class)
+    override fun getSongs(count: Int, offset: Int): MusicDirectory {
+        checkSettingsChanged()
+        if (!mirrored()) return musicService.getSongs(count, offset)
+        return MusicDirectory().apply { addAll(cachedTracks.page(count, offset)) }
+    }
+
+    @Throws(Exception::class)
     override fun getShares(refresh: Boolean): List<Share> = musicService.getShares(refresh)
 
     @Throws(Exception::class)

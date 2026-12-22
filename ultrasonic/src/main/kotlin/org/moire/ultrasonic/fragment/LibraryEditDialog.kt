@@ -46,6 +46,8 @@ object LibraryEditDialog {
             ): Boolean {
                 val a = from.bindingAdapterPosition
                 val b = to.bindingAdapterPosition
+                // The main lists and the rows under "More" stay in their own group.
+                if (rows[a].main != rows[b].main) return false
                 rows.add(b, rows.removeAt(a))
                 adapter.notifyItemMoved(a, b)
                 return true

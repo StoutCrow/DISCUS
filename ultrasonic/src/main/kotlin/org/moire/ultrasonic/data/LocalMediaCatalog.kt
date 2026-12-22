@@ -89,6 +89,11 @@ interface LocalMediaCatalogDao {
     )
     fun get(serverId: Int, trackId: String): LocalMediaCatalogEntry?
 
+    @Query(
+        "SELECT * FROM local_media_catalog WHERE complete = 1 ORDER BY titleSort, remoteTrackId LIMIT :size OFFSET :offset"
+    )
+    fun page(size: Int, offset: Int): List<LocalMediaCatalogEntry>
+
     @Query("SELECT COUNT(*) FROM local_media_catalog WHERE localPath = :path")
     fun referencesToPath(path: String): Int
 

@@ -32,7 +32,7 @@
     <fragment
         android:id="@+id/mainFragment"
         android:name="org.moire.ultrasonic.fragment.MainFragment"
-        android:label="@string/common.appname">
+        android:label="@string/bottom_nav.library">
     </fragment>
 
     <fragment
@@ -78,6 +78,10 @@
             app:argType="boolean" />
         <argument
             android:name="getStarred"
+            android:defaultValue="false"
+            app:argType="boolean" />
+        <argument
+            android:name="getSongs"
             android:defaultValue="false"
             app:argType="boolean" />
         <argument
