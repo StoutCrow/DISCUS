@@ -60,7 +60,7 @@ object SongInfoDialog {
                 val result = withContext(Dispatchers.IO) { client.find(query) }
                 if (!dialog.isShowing) return@launch
                 result
-                    .onSuccess { showCandidates(fragment, dialog, body, it) }
+                    .onSuccess { showCandidates(fragment, dialog, body, track, it) }
                     .onFailure {
                         lookupButton.isEnabled = true
                         setMessage(body, context.getString(R.string.song_info_failed, it.message))
@@ -73,20 +73,21 @@ object SongInfoDialog {
         fragment: Fragment,
         dialog: Dialog,
         body: LinearLayout,
+        track: Track,
         found: List<RecordingInfo>
     ) {
         val context = body.context
         when {
             found.isEmpty() -> setMessage(body, context.getString(R.string.song_info_none))
 
-            found.size == 1 -> showDetail(fragment, dialog, body, found[0])
+            found.size == 1 -> showDetail(fragment, dialog, body, track, found[0])
 
             else -> {
                 setMessage(body, context.getString(R.string.song_info_pick))
                 found.forEach { rec ->
                     addText(body, candidateLabel(context, rec)).apply {
                         setPadding(0, dp(context, ROW_PAD_DP), 0, dp(context, ROW_PAD_DP))
-                        setOnClickListener { pick(fragment, dialog, body, rec) }
+                        setOnClickListener { pick(fragment, dialog, body, track, rec) }
                     }
                 }
             }
@@ -94,7 +95,13 @@ object SongInfoDialog {
     }
 
     /** Search hits carry no contributors, so a pick fetches the full record by its id. */
-    private fun pick(fragment: Fragment, dialog: Dialog, body: LinearLayout, rec: RecordingInfo) {
+    private fun pick(
+        fragment: Fragment,
+        dialog: Dialog,
+        body: LinearLayout,
+        track: Track,
+        rec: RecordingInfo
+    ) {
         setMessage(body, body.context.getString(R.string.song_info_working))
         fragment.lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -102,7 +109,7 @@ object SongInfoDialog {
             }
             if (!dialog.isShowing) return@launch
             result
-                .onSuccess { showDetail(fragment, dialog, body, it) }
+                .onSuccess { showDetail(fragment, dialog, body, track, it) }
                 .onFailure {
                     setMessage(body, body.context.getString(R.string.song_info_failed, it.message))
                 }
@@ -113,6 +120,7 @@ object SongInfoDialog {
         fragment: Fragment,
         dialog: Dialog,
         body: LinearLayout,
+        track: Track,
         rec: RecordingInfo
     ) {
         val context = body.context
@@ -133,9 +141,11 @@ object SongInfoDialog {
             addText(body, context.getString(R.string.song_info_no_contributors))
         }
         rec.contributors.forEach { addText(body, contributorLabel(context, it)) }
+        val choice = CoverChoice()
         rec.releases.firstOrNull()?.let {
-            AlternateCovers.addEntry(fragment, client, body, it) { dialog.isShowing }
+            AlternateCovers.addEntry(fragment, client, body, it, choice) { dialog.isShowing }
         }
+        SongEditSection.add(fragment, body, track, rec, choice)
     }
 
     private fun contributorLabel(context: Context, c: Contributor): String {

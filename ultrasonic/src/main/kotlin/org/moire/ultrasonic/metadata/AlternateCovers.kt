@@ -36,6 +36,7 @@ internal object AlternateCovers {
         client: MusicBrainzClient,
         body: LinearLayout,
         release: ReleaseInfo,
+        choice: CoverChoice,
         isShowing: () -> Boolean
     ) {
         val context = body.context
@@ -52,7 +53,7 @@ internal object AlternateCovers {
                 val result = withContext(Dispatchers.IO) { runCatching { load(client, release) } }
                 if (!isShowing()) return@launch
                 result
-                    .onSuccess { show(body, entry, it) }
+                    .onSuccess { show(body, entry, it, choice) }
                     .onFailure {
                         entry.text = context.getString(R.string.song_info_failed, it.message)
                     }
@@ -73,23 +74,34 @@ internal object AlternateCovers {
     private fun show(
         body: LinearLayout,
         entry: TextView,
-        covers: List<Pair<CoverImage, Bitmap>>
+        covers: List<Pair<CoverImage, Bitmap>>,
+        choice: CoverChoice
     ) {
         val context = body.context
         if (covers.isEmpty()) {
             entry.text = context.getString(R.string.song_info_covers_none)
             return
         }
-        entry.text = context.getString(R.string.song_info_covers)
+        entry.text = context.getString(R.string.song_info_covers_choose)
         val row = LinearLayout(context)
+        val thumbs = mutableListOf<Pair<ImageView, String?>>()
         val size = dp(context, THUMB_DP)
         covers.forEach { (image, bitmap) ->
+            val url = image.fullUrl ?: image.thumb500 ?: image.thumb250
+            val thumb = ImageView(context).apply {
+                setImageBitmap(bitmap)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                contentDescription = image.types.joinToString(", ")
+                setOnClickListener {
+                    choice.url = url
+                    thumbs.forEach { (view, viewUrl) ->
+                        view.alpha = if (viewUrl == url) 1f else DIMMED
+                    }
+                }
+            }
+            thumbs += thumb to url
             row.addView(
-                ImageView(context).apply {
-                    setImageBitmap(bitmap)
-                    scaleType = ImageView.ScaleType.CENTER_CROP
-                    contentDescription = image.types.joinToString(", ")
-                },
+                thumb,
                 LinearLayout.LayoutParams(size, size).apply { rightMargin = dp(context, GAP_DP) }
             )
         }
@@ -100,4 +112,5 @@ internal object AlternateCovers {
         (value * context.resources.displayMetrics.density).toInt()
 
     private const val ENTRY_SP = 15f
+    private const val DIMMED = 0.4f
 }

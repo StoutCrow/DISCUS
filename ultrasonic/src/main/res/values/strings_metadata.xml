@@ -18,4 +18,12 @@
     <string name="song_info_candidate">%1$s · %2$s · %3$s</string>
     <string name="song_info_covers">Alternate covers</string>
     <string name="song_info_covers_none">No other covers on the Cover Art Archive.</string>
+    <string name="song_info_covers_choose">Alternate covers (tap one to choose it)</string>
+    <string name="song_info_accept_date">Save release date %1$s</string>
+    <string name="song_info_accept_first">Save first release date %1$s</string>
+    <string name="song_info_accept_credits">Save credits (%1$d)</string>
+    <string name="song_info_save">Save on phone</string>
+    <string name="song_info_saved">Saved on this phone. Pack file: %1$s</string>
+    <string name="song_info_share">Share pack</string>
+    <string name="song_info_nothing_ticked">Tick something to save, or tap a cover.</string>
 </resources>
