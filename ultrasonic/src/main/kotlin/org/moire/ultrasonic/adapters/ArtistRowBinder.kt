@@ -7,12 +7,12 @@
 
 package org.moire.ultrasonic.adapters
 
+import android.content.res.Resources
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
@@ -35,11 +35,12 @@ class ArtistRowBinder(
     private val enableSections: Boolean = true,
     private val imageLoaderProvider: ImageLoaderProvider,
     private val activeServerProvider: ActiveServerProvider,
-    private val popupMenuFactory: PopupMenuFactory
+    private val popupMenuFactory: PopupMenuFactory,
+    private val grid: Boolean = false
 ) : ItemViewBinder<ArtistOrIndex, ArtistRowBinder.ViewHolder>(),
     SectionedBinder {
 
-    val layout = R.layout.list_item_artist
+    val layout = if (grid) R.layout.grid_item_artist else R.layout.list_item_artist
     val contextMenuLayout = R.menu.context_menu_artist
 
     override fun onBindViewHolder(holder: ViewHolder, item: ArtistOrIndex) {
@@ -140,15 +141,31 @@ class ArtistRowBinder(
         var section: TextView = itemView.findViewById(R.id.row_section)
         var textView: TextView = itemView.findViewById(R.id.row_artist_name)
         var albums: TextView = itemView.findViewById(R.id.row_artist_albums)
-        var layout: RelativeLayout = itemView.findViewById(R.id.containing_layout)
+        var layout: View = itemView.findViewById(R.id.containing_layout)
         var coverArt: ImageView = itemView.findViewById(R.id.cover_art)
         var coverArtId: String? = null
     }
 
     override fun onCreateViewHolder(inflater: LayoutInflater, parent: ViewGroup): ViewHolder =
-        ViewHolder(inflater.inflate(layout, parent, false))
+        ViewHolder(inflater.inflate(layout, parent, false)).also {
+            // Square pictures: a grid column gives the width, the height follows it.
+            if (grid) {
+                val column = (parent.width - parent.paddingLeft - parent.paddingRight) /
+                    ArtistGrid.columns(parent.resources)
+                it.coverArt.layoutParams.height =
+                    column - it.layout.paddingLeft - it.layout.paddingRight
+            }
+        }
 
     companion object {
         const val SECTION_KEY_DEFAULT = "#"
     }
+}
+
+/** How many artists fit side by side. */
+object ArtistGrid {
+    private const val COLUMN_DP = 120
+
+    fun columns(resources: Resources) =
+        (resources.configuration.screenWidthDp / COLUMN_DP).coerceAtLeast(2)
 }

@@ -83,7 +83,7 @@ val appPermanentStorage = module {
     viewModel { ChatViewModel() }
     viewModel { AlbumListModel(get(), get(), get(), get(), get()) }
     viewModel { ArtistListModel(get(), get(), get(), get(), get()) }
-    viewModel { GenreListModel(get(), get(), get(), get()) }
+    viewModel { GenreListModel(get(), get(), get(), get(), get()) }
     viewModel { PlaylistListModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { PodcastListModel(get(), get(), get(), get()) }
     viewModel { SearchListModel(get(), get(), get(), get(), get(), get()) }

@@ -20,6 +20,7 @@ import androidx.media3.common.StarRating
 import java.text.DateFormat
 import java.text.ParseException
 import java.util.Date
+import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.data.isSdTrackId
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.provider.AlbumArtContentProvider
@@ -70,7 +71,8 @@ fun Track.toMediaItem(mediaId: String = id): MediaItem {
     // No cache hit, generate it
     val filePath = localPath ?: FileUtil.getSongFile(this)
     val bitrate = Settings.maxBitRate
-    val uri = "$id|$bitrate|$filePath"
+    // The last part lets the player look for the same song among the phone's own files.
+    val uri = "$id|$bitrate|$filePath|${Uri.encode(PhoneCopies.keyOf(this))}"
 
     val artworkUri = AlbumArtContentProvider.mapArtworkToContentProviderUri(this)
 

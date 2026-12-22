@@ -40,7 +40,8 @@ fun isSdCardId(id: String?): Boolean =
 internal fun SdArtistRow.toArtist() = Artist(
     id = sdArtistId(sort),
     name = name?.takeIf { it.isNotBlank() } ?: UNKNOWN_ARTIST,
-    albumCount = albumCount
+    albumCount = albumCount,
+    coverArt = sdCoverId(samplePath)
 )
 
 internal fun SdAlbumRow.toAlbum(): Album {

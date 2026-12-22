@@ -6,7 +6,8 @@
     a:layout_width="match_parent"
     a:layout_height="wrap_content"
     a:layout_margin="8dp"
-    style="?attr/materialCardViewFilledStyle">
+    style="?attr/materialCardViewFilledStyle"
+    app:cardBackgroundColor="@android:color/transparent">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         a:id="@+id/containing_layout"
@@ -16,8 +17,9 @@
         a:clickable="true"
         a:focusable="true">
 
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             a:id="@+id/cover_art"
+            app:shapeAppearance="@style/ShelfCover"
             a:layout_width="match_parent"
             a:layout_height="0dp"
             a:layout_gravity="center_horizontal|center_vertical"
@@ -34,8 +36,10 @@
             a:layout_height="wrap_content"
             a:gravity="center_vertical"
             a:orientation="vertical"
-            a:padding="11dp"
-            a:paddingTop="0dp"
+            a:paddingStart="4dp"
+            a:paddingTop="6dp"
+            a:paddingEnd="4dp"
+            a:paddingBottom="4dp"
             app:layout_constraintEnd_toEndOf="@+id/cover_art"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/cover_art">

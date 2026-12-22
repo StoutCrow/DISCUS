@@ -12,10 +12,12 @@ import android.view.View
 import androidx.lifecycle.LiveData
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import androidx.recyclerview.widget.GridLayoutManager
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.NavigationGraphDirections
 import org.moire.ultrasonic.R
+import org.moire.ultrasonic.adapters.ArtistGrid
 import org.moire.ultrasonic.adapters.ArtistRowBinder
 import org.moire.ultrasonic.adapters.PopupMenuFactory
 import org.moire.ultrasonic.api.subsonic.models.AlbumListType
@@ -23,6 +25,8 @@ import org.moire.ultrasonic.domain.ArtistOrIndex
 import org.moire.ultrasonic.domain.Index
 import org.moire.ultrasonic.model.ArtistListModel
 import org.moire.ultrasonic.service.RadioStarter
+import org.moire.ultrasonic.util.Settings
+import org.moire.ultrasonic.util.UiModes
 
 /**
  * Displays the list of Artists or Indexes (folders) from the media library
@@ -53,6 +57,13 @@ class ArtistListFragment : EntryListFragment<ArtistOrIndex>() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setTitle(navArgs.title)
+        // Round pictures side by side in Complex; Simple, and lists without pictures, keep rows.
+        val grid = UiModes.profile.animations && Settings.shouldShowArtistPicture &&
+            activeServerProvider.shouldUseId3Tags()
+        if (grid) {
+            viewManager = GridLayoutManager(context, ArtistGrid.columns(resources))
+            listView?.layoutManager = viewManager
+        }
 
         viewAdapter.register(
             ArtistRowBinder(
@@ -60,7 +71,9 @@ class ArtistListFragment : EntryListFragment<ArtistOrIndex>() {
                 { menuItem, entry -> onContextMenuItemSelected(menuItem, entry) },
                 imageLoaderProvider = imageLoaderProvider,
                 activeServerProvider = activeServerProvider,
-                popupMenuFactory = popupMenuFactory
+                popupMenuFactory = popupMenuFactory,
+                enableSections = !grid,
+                grid = grid
             )
         )
     }

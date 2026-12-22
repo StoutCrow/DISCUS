@@ -6,6 +6,10 @@
 -->
 <resources>
     <!-- Library shelf covers: softly rounded, like the mini player's pill. -->
+    <style name="ArtistPicture" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
     <style name="ShelfCover" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">8dp</item>

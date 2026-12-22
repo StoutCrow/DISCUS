@@ -61,7 +61,8 @@ object RadioBuilder {
 }
 
 /**
- * "Start radio" (from a song or an artist) and "Shuffle all": builds a queue from the
+ * "Shuffle all" plays the whole library in a random order.
+ * "Start radio" (from a song or an artist) builds a queue from the
  * server's similar songs and top songs, local songs mixed in, random songs as the fill,
  * and plays it. The server is optional: offline, local songs alone make the queue.
  */
@@ -70,7 +71,8 @@ class RadioStarter(
     private val musicServiceFactory: MusicServiceFactory,
     private val dao: SdCardLibraryDao,
     private val unifiedLibrary: UnifiedLibraryRepository,
-    private val queue: PlaybackQueueActions
+    private val queue: PlaybackQueueActions,
+    private val allSongs: AllSongs
 ) {
     fun startFor(fragment: Fragment, seed: Track) = run(fragment) { forSong(seed) }
 
@@ -109,14 +111,7 @@ class RadioStarter(
         return RadioBuilder.build(null, similar, top, localOf(name), randomFill())
     }
 
-    internal fun everything(): List<Track> = RadioBuilder.build(
-        null,
-        emptyList(),
-        emptyList(),
-        emptyList(),
-        randomFill(SHUFFLE_ALL_SIZE),
-        SHUFFLE_ALL_SIZE
-    )
+    internal fun everything(): List<Track> = allSongs.load().shuffled()
 
     private fun service() = musicServiceFactory.getMusicService()
 
@@ -130,7 +125,8 @@ class RadioStarter(
         emptyList()
     }
 
-    private fun randomFill(size: Int = RadioBuilder.SIZE): List<Track> {
+    private fun randomFill(): List<Track> {
+        val size = RadioBuilder.SIZE
         val server = attempt { service().getRandomSongs(size).getChildren() }
             .orEmpty().filterIsInstance<Track>()
         // Same merge as the Random tab: server and local, deduped.
@@ -146,6 +142,5 @@ class RadioStarter(
 
     private companion object {
         const val TOP_COUNT = 20
-        const val SHUFFLE_ALL_SIZE = 200
     }
 }

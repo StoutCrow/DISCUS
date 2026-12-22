@@ -788,8 +788,16 @@ class NavigationActivity : ScopeActivity() {
         // The bar around it already takes the system inset; don't pad for it twice.
         ViewCompat.setOnApplyWindowInsetsListener(bottomNav) { _, insets -> insets }
         bottomNav.setupWithNavController(navController)
+        // A tab can come back at a list that several tabs share, such as Albums. NavigationUI
+        // then reports "not selected" and the old tab stays lit, so always select the tapped one.
+        bottomNav.setOnItemSelectedListener { item ->
+            item.onNavDestinationSelected(navController)
+            true
+        }
         bottomNav.setOnItemReselectedListener { item ->
-            navController.popBackStack(item.itemId, false)
+            if (!navController.popBackStack(item.itemId, false)) {
+                item.onNavDestinationSelected(navController)
+            }
         }
     }
 

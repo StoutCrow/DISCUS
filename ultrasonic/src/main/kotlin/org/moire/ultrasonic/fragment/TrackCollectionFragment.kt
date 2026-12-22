@@ -51,6 +51,7 @@ import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
 import org.moire.ultrasonic.model.TrackCollectionModel
+import org.moire.ultrasonic.service.AllSongs
 import org.moire.ultrasonic.service.CachedMusicService
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.MusicServiceFactory
@@ -121,6 +122,7 @@ open class TrackCollectionFragment :
     private val videoPlayer: VideoPlayer by inject()
     private val serviceFactory: MusicServiceFactory by inject()
     private val radioStarter: RadioStarter by inject()
+    private val allSongs: AllSongs by inject()
     private val keepList: KeepList by inject()
 
     override val listModel: TrackCollectionModel by viewModel()
@@ -598,14 +600,8 @@ open class TrackCollectionFragment :
         shuffle: Boolean = false,
         insertionMode: QueueInsertionMode = QueueInsertionMode.CLEAR
     ) {
-        var hasSubFolders = false
-
-        for (item in viewAdapter.getCurrentList()) {
-            if (item is MusicDirectory.Child && item.isDirectory) {
-                hasSubFolders = true
-                break
-            }
-        }
+        val hasSubFolders = viewAdapter.getCurrentList()
+            .any { it is MusicDirectory.Child && it.isDirectory }
 
         val isArtist = navArgs.isArtist
 
@@ -621,7 +617,12 @@ open class TrackCollectionFragment :
         } else {
             viewLifecycleOwner.lifecycleScope.launch {
                 playbackQueue.add(
-                    tracks = getAllTracks(),
+                    // The Songs list loads in pages; play all of them, not only those on screen.
+                    tracks = if (navArgs.getSongs) {
+                        withContext(Dispatchers.IO) { allSongs.load() }
+                    } else {
+                        getAllTracks()
+                    },
                     insertionMode = insertionMode,
                     autoPlay = insertionMode != QueueInsertionMode.APPEND,
                     shuffle = shuffle

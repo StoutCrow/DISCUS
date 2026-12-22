@@ -5,11 +5,14 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 import org.moire.ultrasonic.data.LocalPlaylists
 import org.moire.ultrasonic.data.LocalStars
+import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.data.SdCardLibraryDatabase
 import org.moire.ultrasonic.data.UnifiedLibraryRepository
 import org.moire.ultrasonic.lyrics.LrcLib
 import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.lyrics.OnlineLyrics
+import org.moire.ultrasonic.service.AllSongs
+import org.moire.ultrasonic.service.LibraryAlbums
 import org.moire.ultrasonic.service.RadioStarter
 import org.moire.ultrasonic.sync.syncModule
 import org.moire.ultrasonic.util.SdCardLibraryScanner
@@ -32,5 +35,8 @@ val localLibraryModule = module {
     }
     single { LyricsLoader(androidContext(), get(), get(), get()) }
     single { LocalPlaylists(androidContext(), get()) }
-    single { RadioStarter(get(), get(), get(), get()) }
+    single { PhoneCopies(get()) }
+    single { LibraryAlbums(get(), get(), get()) }
+    single { AllSongs(get(), get()) }
+    single { RadioStarter(get(), get(), get(), get(), get()) }
 }

@@ -16,6 +16,9 @@ import android.provider.SearchRecentSuggestions
 import android.view.View
 import androidx.annotation.StringRes
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.CheckBoxPreference
 import androidx.preference.EditTextPreference
 import androidx.preference.ListPreference
@@ -23,6 +26,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import java.io.File
 import kotlin.math.ceil
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.activity.NavigationActivity
@@ -118,6 +122,16 @@ class SettingsFragment :
         setupClearImageCachePreference()
         setupCacheLocationPreference()
         setupBluetoothDevicePreferences()
+
+        // The heavy animations depend on the mode and on the battery, which can change meanwhile.
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                RichMotion.states.collect {
+                    updatePreferenceSummaries(RichMotion.KEY)
+                    updatePowerStatus()
+                }
+            }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -165,9 +179,6 @@ class SettingsFragment :
                 updatePowerStatus()
                 updatePreferenceSummaries(RichMotion.KEY)
             }
-
-            // The heavy animations depend on the mode.
-            getString(R.string.setting_key_ui_mode) -> updatePreferenceSummaries(RichMotion.KEY)
 
             getString(R.string.setting_key_hide_media) -> {
                 setHideMedia(sharedPreferences.getBoolean(key, false))

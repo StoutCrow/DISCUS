@@ -12,6 +12,7 @@ import androidx.core.content.getSystemService
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import org.moire.ultrasonic.app.UApp
 
 /** The "Heavy animations" setting. [ALWAYS] overrides the weak phone check, never the battery. */
@@ -57,10 +58,12 @@ object RichMotion {
     )
 
     /** Follows the mode and the phone's battery and heat while it is collected. */
+    val states: Flow<RichMotionState>
+        get() = combine(UiModes.mode, PowerMonitor.state) { _, _ -> state() }
+            .distinctUntilChanged()
+
     val enabled: Flow<Boolean>
-        get() = combine(UiModes.mode, PowerMonitor.state) { _, _ ->
-            state() == RichMotionState.ON
-        }.distinctUntilChanged()
+        get() = states.map { it == RichMotionState.ON }.distinctUntilChanged()
 
     fun resolve(
         mode: UiProfile,

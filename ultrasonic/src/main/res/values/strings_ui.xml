@@ -21,6 +21,9 @@
     <string name="settings.lyrics_online_on">For every song, with word timing when LRCLIB has it</string>
     <string name="settings.lyrics_online_ask">Only when I ask</string>
     <string name="settings.lyrics_online_off">Never</string>
+    <string name="settings.phone_first_title">Play the phone\'s file first</string>
+    <string name="settings.phone_first_summary">When a song is on the server and in the phone\'s music, play it from the phone. It still syncs as the server\'s song.</string>
+    <string name="library.random_albums">Random albums</string>
     <string name="library.more">More</string>
     <string name="library_edit.button">Edit</string>
     <string name="library_edit.title">Library rows</string>

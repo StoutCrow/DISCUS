@@ -17,11 +17,10 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 
-private const val COVER_DP = 128
-
-/** Album covers on a Library shelf (Recently Added, Recently Played). */
+/** Album covers of [coverDp] on a Library shelf. */
 class ShelfAdapter(
     private val imageLoaderProvider: ImageLoaderProvider,
+    private val coverDp: Int,
     private val onClick: (Album) -> Unit
 ) : RecyclerView.Adapter<ShelfAdapter.Holder>() {
     private var albums: List<Album> = emptyList()
@@ -42,6 +41,12 @@ class ShelfAdapter(
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.library_shelf_item, parent, false)
         return Holder(view).also { holder ->
+            val px = coverPx(view)
+            holder.cover.layoutParams.apply {
+                width = px
+                height = px
+            }
+            view.layoutParams.width = px + view.paddingStart + view.paddingEnd
             view.setOnClickListener {
                 albums.getOrNull(holder.bindingAdapterPosition)?.let(onClick)
             }
@@ -50,12 +55,16 @@ class ShelfAdapter(
 
     override fun getItemCount() = albums.size
 
+    fun albumAt(position: Int): Album? = albums.getOrNull(position)
+
+    private fun coverPx(view: View) = (coverDp * view.resources.displayMetrics.density).toInt()
+
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val album = albums[position]
         holder.album.text = album.title ?: album.album
         holder.artist.text = album.artist.orEmpty()
-        // Decode near the shown size (128dp), not the full cover.
-        val px = (COVER_DP * holder.cover.resources.displayMetrics.density).toInt()
+        // Decode near the shown size, not the full cover.
+        val px = coverPx(holder.cover)
         imageLoaderProvider.getImageLoader().loadImage(
             holder.cover,
             album,

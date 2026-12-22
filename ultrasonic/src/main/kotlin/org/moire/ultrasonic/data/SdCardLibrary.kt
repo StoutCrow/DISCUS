@@ -111,7 +111,12 @@ fun SdCardTrackEntry.toTrack(): Track = Track(
 data class PathStamp(val path: String, val dateModified: Long)
 
 /** One artist as seen by browsing: tracks grouped on the normalized artist name. */
-data class SdArtistRow(val name: String?, val sort: String, val albumCount: Long)
+data class SdArtistRow(
+    val name: String?,
+    val sort: String,
+    val albumCount: Long,
+    val samplePath: String? = null
+)
 
 /** One album as seen by browsing: tracks grouped on normalized artist and album name. */
 data class SdAlbumRow(
@@ -143,7 +148,8 @@ interface SdCardLibraryDao {
     fun search(query: String): List<SdCardTrackEntry>
 
     @Query(
-        "SELECT MIN(artist) AS name, artistSort AS sort, COUNT(DISTINCT albumSort) AS albumCount " +
+        "SELECT MIN(artist) AS name, artistSort AS sort, " +
+            "COUNT(DISTINCT albumSort) AS albumCount, MIN(path) AS samplePath " +
             "FROM sd_card_catalog GROUP BY artistSort ORDER BY artistSort"
     )
     fun artists(): List<SdArtistRow>

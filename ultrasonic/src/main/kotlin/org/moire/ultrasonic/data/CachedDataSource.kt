@@ -23,10 +23,17 @@ import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.util.Storage
 import timber.log.Timber
 
+/** [phoneCopy] gives the path of the same song among the phone's own files, if there is one. */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-class CachedDataSource(private var upstreamDataSource: DataSource) : BaseDataSource(true) {
+class CachedDataSource(
+    private var upstreamDataSource: DataSource,
+    private val phoneCopy: (key: String) -> String? = { null }
+) : BaseDataSource(true) {
 
-    class Factory(private var upstreamDataSourceFactory: DataSource.Factory) : DataSource.Factory {
+    class Factory(
+        private var upstreamDataSourceFactory: DataSource.Factory,
+        private val phoneCopy: (key: String) -> String? = { null }
+    ) : DataSource.Factory {
 
         override fun createDataSource(): CachedDataSource = createDataSourceInternal(
             upstreamDataSourceFactory.createDataSource()
@@ -34,7 +41,8 @@ class CachedDataSource(private var upstreamDataSource: DataSource) : BaseDataSou
 
         private fun createDataSourceInternal(upstreamDataSource: DataSource): CachedDataSource =
             CachedDataSource(
-                upstreamDataSource
+                upstreamDataSource,
+                phoneCopy
             )
     }
 
@@ -65,7 +73,14 @@ class CachedDataSource(private var upstreamDataSource: DataSource) : BaseDataSou
             sourceMediaId,
             dataSpec.position
         )
-        val cacheLength = checkCache(path)
+        var cacheLength = checkCache(path)
+        if (cacheLength <= 0) {
+            val copy = components.getOrNull(PHONE_KEY_PART)?.let { phoneCopy(Uri.decode(it)) }
+            if (copy != null) {
+                Timber.i("CachedDatasource: playing the phone's copy")
+                cacheLength = checkCache(copy)
+            }
+        }
 
         // We have found an item in the cache, return early
         if (cacheLength > 0) {
@@ -244,5 +259,9 @@ class CachedDataSource(private var upstreamDataSource: DataSource) : BaseDataSou
         openedFile = true
 
         return length
+    }
+
+    private companion object {
+        const val PHONE_KEY_PART = 3
     }
 }

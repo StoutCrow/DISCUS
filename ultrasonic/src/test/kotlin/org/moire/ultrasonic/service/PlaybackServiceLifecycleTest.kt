@@ -29,6 +29,7 @@ import org.mockito.kotlin.whenever
 import org.moire.ultrasonic.app.UApp
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.LibraryAccessState
+import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.data.ServerSetting
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.robolectric.Robolectric
@@ -72,6 +73,7 @@ class PlaybackServiceLifecycleTest {
                     single { playbackStateSerializer }
                     single { ratingManager }
                     single { imageLoaderProvider }
+                    single { PhoneCopies(mock()) }
                 }
             )
         }

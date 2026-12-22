@@ -1,67 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Library home: the main lists, the album shelves, then everything else under More. -->
+<!--
+  The Library home. Complex opens with a row of large covers whose colour tints the top of the
+  page; then, in both modes, tiles for the main lists, the album shelves and More.
+-->
 <androidx.core.widget.NestedScrollView xmlns:a="http://schemas.android.com/apk/res/android"
     a:layout_width="match_parent"
     a:layout_height="match_parent">
 
-    <LinearLayout
+    <FrameLayout
         a:layout_width="match_parent"
-        a:layout_height="wrap_content"
-        a:orientation="vertical">
+        a:layout_height="wrap_content">
 
-        <LinearLayout
-            a:id="@+id/library_rows"
+        <View
+            a:id="@+id/library_backdrop"
             a:layout_width="match_parent"
-            a:layout_height="wrap_content"
-            a:orientation="vertical" />
-
-        <com.google.android.material.button.MaterialButton
-            a:id="@+id/shuffle_all"
-            style="@style/Widget.Material3.Button.TonalButton.Icon"
-            a:layout_width="match_parent"
-            a:layout_height="wrap_content"
-            a:layout_marginStart="16dp"
-            a:layout_marginTop="8dp"
-            a:layout_marginEnd="16dp"
-            a:text="@string/shuffle.all"
-            app:icon="@drawable/media_shuffle"
-            xmlns:app="http://schemas.android.com/apk/res-auto" />
-
-        <!-- Album shelves (Recently Added, Recently Played); each hides when empty. -->
-        <LinearLayout
-            a:id="@+id/library_shelves"
-            a:layout_width="match_parent"
-            a:layout_height="wrap_content"
-            a:orientation="vertical" />
+            a:layout_height="360dp"
+            a:importantForAccessibility="no" />
 
         <LinearLayout
             a:layout_width="match_parent"
             a:layout_height="wrap_content"
-            a:gravity="center_vertical"
-            a:orientation="horizontal"
-            a:paddingStart="16dp"
-            a:paddingEnd="4dp">
+            a:orientation="vertical"
+            a:paddingBottom="16dp">
 
-            <TextView
-                a:layout_width="0dp"
+            <LinearLayout
+                a:id="@+id/library_featured"
+                a:layout_width="match_parent"
                 a:layout_height="wrap_content"
-                a:layout_weight="1"
-                a:accessibilityHeading="true"
-                a:text="@string/library.more"
-                a:textAppearance="?attr/textAppearanceTitleMedium" />
+                a:orientation="vertical" />
 
-            <com.google.android.material.button.MaterialButton
-                a:id="@+id/library_edit"
-                style="@style/Widget.Material3.Button.TextButton"
-                a:layout_width="wrap_content"
-                a:layout_height="48dp"
-                a:text="@string/library_edit.button" />
+            <LinearLayout
+                a:id="@+id/library_rows"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:layout_marginTop="8dp"
+                a:orientation="vertical"
+                a:paddingStart="12dp"
+                a:paddingEnd="12dp" />
+
+            <LinearLayout
+                a:id="@+id/library_shelves"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:orientation="vertical" />
+
+            <LinearLayout
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:gravity="center_vertical"
+                a:orientation="horizontal"
+                a:paddingStart="16dp"
+                a:paddingEnd="4dp">
+
+                <TextView
+                    a:layout_width="0dp"
+                    a:layout_height="wrap_content"
+                    a:layout_weight="1"
+                    a:accessibilityHeading="true"
+                    a:text="@string/library.more"
+                    a:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                <com.google.android.material.button.MaterialButton
+                    a:id="@+id/library_edit"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    a:layout_width="wrap_content"
+                    a:layout_height="48dp"
+                    a:text="@string/library_edit.button" />
+            </LinearLayout>
+
+            <LinearLayout
+                a:id="@+id/library_more_rows"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:orientation="vertical"
+                a:paddingStart="12dp"
+                a:paddingEnd="12dp" />
         </LinearLayout>
-
-        <LinearLayout
-            a:id="@+id/library_more_rows"
-            a:layout_width="match_parent"
-            a:layout_height="wrap_content"
-            a:orientation="vertical" />
-    </LinearLayout>
+    </FrameLayout>
 </androidx.core.widget.NestedScrollView>

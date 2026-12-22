@@ -56,10 +56,13 @@ class LyricsLoader(
         if (saved != null && saved.detail > own.detail) saved else own
     }
 
-    /** Whether to search online without being asked: allowed, online, and [shown] can improve. */
+    /**
+     * Whether to search online without being asked: allowed, and [shown] can improve. The Offline
+     * server does not rule it out: it means no music server, not no internet.
+     */
     suspend fun shouldSearch(track: Track, shown: LyricsDoc): Boolean =
         OnlineLyricsSettings.mode == OnlineLyricsSettings.ON &&
-            shown.detail < MOST_DETAIL && !activeServerProvider.isOffline() &&
+            shown.detail < MOST_DETAIL &&
             withContext(Dispatchers.IO) { onlineLyrics.worthSearching(track) }
 
     /** Searches online; null when nothing there beats [shown]. */

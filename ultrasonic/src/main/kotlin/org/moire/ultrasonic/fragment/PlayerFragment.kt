@@ -345,7 +345,10 @@ class PlayerFragment :
         hollowStarDrawable = ResourcesCompat.getDrawable(resources, hollowStar, null)!!
         fullStarDrawable = ResourcesCompat.getDrawable(resources, fullStar, null)!!
         setLayerDrawableColors(hollowStarDrawable as LayerDrawable)
-        setLayerDrawableColors(fullStarDrawable as LayerDrawable)
+        setLayerDrawableColors(
+            fullStarDrawable as LayerDrawable,
+            androidx.appcompat.R.attr.colorAccent
+        )
 
         hollowHeartDrawable = ResourcesCompat.getDrawable(resources, hollowHeart, null)!!
         fullHeartDrawable = ResourcesCompat.getDrawable(resources, fullHeart, null)!!

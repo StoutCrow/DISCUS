@@ -10,6 +10,7 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import org.moire.ultrasonic.data.ActiveServerProvider
+import org.moire.ultrasonic.data.UnifiedLibraryRepository
 import org.moire.ultrasonic.domain.Genre
 import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.service.MusicServiceFactory
@@ -22,7 +23,8 @@ class GenreListModel(
     applicationContext: Context,
     activeServerProvider: ActiveServerProvider,
     musicServiceFactory: MusicServiceFactory,
-    communicationError: CommunicationError
+    communicationError: CommunicationError,
+    private val unifiedLibrary: UnifiedLibraryRepository
 ) : GenericListModel(
     applicationContext,
     activeServerProvider,
@@ -51,6 +53,9 @@ class GenreListModel(
     ) {
         super.load(isOffline, useId3Tags, musicService, refresh)
 
-        genres.postValue(musicService.getGenres(refresh))
+        val server = serverOrNull { musicService.getGenres(refresh) }.orEmpty()
+        val known = server.map { it.name }
+        val phone = unifiedLibrary.withSdGenres(known).drop(known.size).map { Genre(it, it) }
+        genres.postValue((server + phone).sortedBy { it.name.lowercase() })
     }
 }

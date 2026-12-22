@@ -60,6 +60,7 @@ import org.moire.ultrasonic.audiofx.EqualizerController
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.CachedDataSource
 import org.moire.ultrasonic.data.LibraryAccessState
+import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.data.isSdTrackId
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.imageloader.ArtworkBitmapLoader
@@ -100,6 +101,7 @@ class PlaybackService :
     private val downloadManager: DownloadManager by inject()
     private val musicServiceFactory: MusicServiceFactory by inject()
     private val playbackStateSerializer: PlaybackStateSerializer by inject()
+    private val phoneCopies: PhoneCopies by inject()
     private val ratingManager: RatingManager by inject()
     private val imageLoaderProvider: ImageLoaderProvider by inject()
 
@@ -422,12 +424,14 @@ class PlaybackService :
         val catalog = activeServerProvider.offlineMetaDatabase.localMediaCatalogDao()
         return items.map { item ->
             val track = item.toTrack()
+            // Songs on the phone itself never depend on a server or on a download.
+            if (isSdTrackId(track.id)) return@map item
             val serverId = if (track.serverId > 0) {
                 track.serverId
             } else {
                 activeServerProvider.getSelectedServerId()
             }
-            catalog.get(serverId, track.id)?.let { entry ->
+            val downloaded = catalog.get(serverId, track.id)?.let { entry ->
                 if (entry.complete && Storage.isPathExists(entry.localPath)) {
                     // Queue entries may still contain a path generated while online. Keep
                     // them untouched when it already resolves, rebuild them so
@@ -441,6 +445,7 @@ class PlaybackService :
                     null
                 }
             }
+            downloaded ?: item.takeIf { phoneCopies.find(track) != null }
         }
     }
 
@@ -548,7 +553,7 @@ class PlaybackService :
         val okHttpDataSource = OkHttpDataSource.Factory(client)
         val resolvingDataSource = ResolvingDataSource.Factory(okHttpDataSource, resolver)
         val cacheDataSourceFactory: DataSource.Factory =
-            CachedDataSource.Factory(resolvingDataSource)
+            CachedDataSource.Factory(resolvingDataSource, phoneCopies::find)
 
         // Create the player
         val player = ExoPlayer.Builder(this)
@@ -909,7 +914,11 @@ class PlaybackService :
         }
 
         launch {
-            downloadManager.download(nextSongs, isHighPriority = true)
+            // What plays from the phone's own files needs no download.
+            val needed = withContext(Dispatchers.IO) {
+                nextSongs.filter { phoneCopies.find(it) == null }
+            }
+            downloadManager.download(needed, isHighPriority = true)
         }
     }
 

@@ -236,6 +236,12 @@
             app:iconSpaceReserved="false"/>
         <CheckBoxPreference
             a:defaultValue="true"
+            a:key="phone_first"
+            a:summary="@string/settings.phone_first_summary"
+            a:title="@string/settings.phone_first_title"
+            app:iconSpaceReserved="false"/>
+        <CheckBoxPreference
+            a:defaultValue="true"
             a:key="@string/setting_key.hardware_offload"
             a:summary="@string/settings.use_hw_offload_description"
             a:title="@string/settings.use_hw_offload_title"
