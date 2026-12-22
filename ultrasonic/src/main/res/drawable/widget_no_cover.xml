@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fixed colours: the home screen draws this and does not know the app's theme. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="88dp"
+    android:height="88dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#7A7A76"
+        android:pathData="M0,0h48v48h-48z" />
+    <path
+        android:fillColor="#F3F3F1"
+        android:pathData="M24,14v11.1c-0.6,-0.3 -1.3,-0.5 -2,-0.5 -2.6,0 -4.7,2.1 -4.7,4.7S19.4,34 22,34s4.7,-2.1 4.7,-4.7V18h5.3v-4z" />
+</vector>

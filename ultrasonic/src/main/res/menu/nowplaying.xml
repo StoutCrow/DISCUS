@@ -12,7 +12,8 @@
 
     <item
         a:id="@+id/menu_lyrics"
-        app:showAsAction="never"
+        a:icon="@drawable/ic_lyrics"
+        app:showAsAction="always"
         a:title="@string/download.menu_lyrics"/>
     <item
         a:id="@+id/menu_show_album"

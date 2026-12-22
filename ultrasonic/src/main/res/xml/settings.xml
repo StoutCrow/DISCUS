@@ -41,6 +41,14 @@
             a:title="@string/settings.lyrics_sweep_title"
             app:iconSpaceReserved="false"/>
         <ListPreference
+            a:defaultValue="ask"
+            a:entries="@array/lyricsOnlineNames"
+            a:entryValues="@array/lyricsOnlineValues"
+            a:key="lyrics_online"
+            a:title="@string/settings.lyrics_online_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true"/>
+        <ListPreference
             a:defaultValue="@string/setting_key.theme_day_night"
             a:entries="@array/themeNames"
             a:entryValues="@array/themeValues"

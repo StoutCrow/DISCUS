@@ -30,6 +30,7 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.activity.NavigationActivity
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.receiver.UltrasonicIntentReceiver
+import org.moire.ultrasonic.service.PlaybackStateSerializer
 import org.moire.ultrasonic.util.Constants
 import org.moire.ultrasonic.util.CoverColor
 import org.moire.ultrasonic.util.ThemeSettings
@@ -47,6 +48,7 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray
     ) {
         updateTrackAndState(context, appWidgetIds)
+        restoreTrack(context)
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -56,6 +58,7 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
         newOptions: Bundle?
     ) {
         updateTrackAndState(context!!, intArrayOf(appWidgetId))
+        restoreTrack(context)
     }
 
     companion object {
@@ -78,6 +81,10 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
         @Volatile
         private var coverColor: Int? = null
 
+        // Whether [track] is known, from the player or from the saved queue.
+        @Volatile
+        private var trackKnown = false
+
         private val worker by lazy { Executors.newSingleThreadExecutor() }
 
         /**
@@ -85,6 +92,7 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
          */
         fun notifyTrackChange(context: Context, currentSong: Track?) {
             track = currentSong
+            trackKnown = true
             coverColor = null
             if (!hasInstances(context)) return
             // The widget won't update correctly if only the track or the state is updated
@@ -104,6 +112,24 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
         }
 
         private fun coverTintEnabled() = ThemeSettings.coverColours
+
+        /**
+         * After a restart the player has not reported a song yet: shows the one from the saved
+         * queue, which is also the one the play button resumes.
+         */
+        private fun restoreTrack(context: Context) {
+            if (trackKnown) return
+            worker.execute {
+                val saved = try {
+                    PlaybackStateSerializer(context).deserializeNow()
+                } catch (all: Exception) {
+                    Timber.w(all, "Widget: could not read the saved queue")
+                    null
+                }
+                val song = saved?.songs?.getOrNull(saved.currentPlayingIndex) ?: return@execute
+                if (!trackKnown) notifyTrackChange(context, song)
+            }
+        }
 
         /** Reads the cover off the main thread, then repaints the widgets with its colour. */
         private fun loadCoverColor(context: Context, song: Track) {
@@ -228,7 +254,7 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
             if (currentSong == null) {
                 views.setTextViewText(R.id.title, context.getText(R.string.widget_nothing_playing))
                 views.setViewVisibility(R.id.artist, GONE)
-                views.setImageViewResource(R.id.appwidget_coverart, R.drawable.unknown_album)
+                views.setImageViewResource(R.id.appwidget_coverart, R.drawable.widget_no_cover)
             } else {
                 views.setTextViewText(R.id.title, currentSong.title)
                 views.setTextViewText(R.id.artist, currentSong.artist)
@@ -240,12 +266,12 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
                     } else {
                         views.setImageViewResource(
                             R.id.appwidget_coverart,
-                            R.drawable.unknown_album
+                            R.drawable.widget_no_cover
                         )
                     }
                 } catch (all: Exception) {
                     Timber.e(all, "Failed to load cover art")
-                    views.setImageViewResource(R.id.appwidget_coverart, R.drawable.unknown_album)
+                    views.setImageViewResource(R.id.appwidget_coverart, R.drawable.widget_no_cover)
                 }
             }
             linkButtons(context, views, currentSong != null)

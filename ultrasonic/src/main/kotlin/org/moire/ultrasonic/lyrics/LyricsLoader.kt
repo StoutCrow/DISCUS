@@ -19,6 +19,7 @@ import androidx.media3.extractor.metadata.id3.BinaryFrame
 import androidx.media3.extractor.metadata.vorbis.VorbisComment
 import androidx.media3.inspector.MetadataRetriever
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -45,15 +46,46 @@ fun siblingLrcPath(audioPath: String): String =
 class LyricsLoader(
     private val context: Context,
     private val musicServiceFactory: MusicServiceFactory,
-    private val activeServerProvider: ActiveServerProvider
+    private val activeServerProvider: ActiveServerProvider,
+    private val onlineLyrics: OnlineLyrics
 ) {
+    /** The song's own lyrics, or those found online earlier when they follow it more exactly. */
     suspend fun load(track: Track): LyricsDoc = withContext(Dispatchers.IO) {
-        if (!isSdTrackId(track.id) && !activeServerProvider.isOffline()) {
-            fromServer(track)?.let { return@withContext it }
+        val own = ownLyrics(track)
+        val saved = onlineLyrics.saved(track)
+        if (saved != null && saved.detail > own.detail) saved else own
+    }
+
+    /** Whether to search online without being asked: allowed, online, and [shown] can improve. */
+    suspend fun shouldSearch(track: Track, shown: LyricsDoc): Boolean =
+        OnlineLyricsSettings.mode == OnlineLyricsSettings.ON &&
+            shown.detail < MOST_DETAIL && !activeServerProvider.isOffline() &&
+            withContext(Dispatchers.IO) { onlineLyrics.worthSearching(track) }
+
+    /** Searches online; null when nothing there beats [shown]. */
+    @Throws(IOException::class)
+    suspend fun search(track: Track, shown: LyricsDoc): LyricsDoc? = withContext(Dispatchers.IO) {
+        val found = onlineLyrics.search(track)
+        Timber.i("Online lyrics: detail %d, shown %d", found?.detail ?: 0, shown.detail)
+        found?.takeIf { it.detail > shown.detail }
+    }
+
+    private fun ownLyrics(track: Track): LyricsDoc {
+        val online = !isSdTrackId(track.id) && !activeServerProvider.isOffline()
+        val sources = sequence {
+            if (online) yield("server" to fromServer(track))
+            yield("lrc file" to fromLrcFile(track))
+            yield("tags" to fromEmbedded(track))
         }
-        fromLrcFile(track)?.let { return@withContext it }
-        fromEmbedded(track)?.let { return@withContext it }
-        LyricsDoc.EMPTY
+        val (source, doc) = sources.firstOrNull { it.second != null } ?: ("none" to null)
+        Timber.i(
+            "Lyrics from %s: synced=%b, %d lines, %d with word times",
+            source,
+            doc?.synced,
+            doc?.lines?.size ?: 0,
+            doc?.lines?.count { it.words.isNotEmpty() } ?: 0
+        )
+        return doc ?: LyricsDoc.EMPTY
     }
 
     private fun fromServer(track: Track): LyricsDoc? {

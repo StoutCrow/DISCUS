@@ -29,6 +29,7 @@ class SyllableTextView(context: Context) : AppCompatTextView(context) {
     private var positionMs = 0L
     private var accent = 0
     private val brush = TextPaint()
+    private val base = TextPaint()
     private val density = resources.displayMetrics.density
 
     fun sing(syllables: List<Syllable>, positionMs: Long, accent: Int) {
@@ -57,6 +58,7 @@ class SyllableTextView(context: Context) : AppCompatTextView(context) {
             return
         }
         brush.set(paint)
+        base.set(paint)
         canvas.withSave {
             translate(totalPaddingLeft.toFloat(), totalPaddingTop.toFloat())
             syllables.forEach { drawSyllable(this, lines, it) }
@@ -100,7 +102,7 @@ class SyllableTextView(context: Context) : AppCompatTextView(context) {
     ) {
         // 0 at both ends of the note, 1 in the middle.
         val swell = sin(progress * PI).toFloat()
-        colour(left, right, progress)
+        val sweeping = progress > 0f && progress < 1f
         if (swell > 0f) {
             val radius = (if (long) LONG_GLOW_DP else GLOW_DP) * density
             val alpha = ((if (long) LONG_GLOW_ALPHA else GLOW_ALPHA) * swell).toInt()
@@ -115,6 +117,12 @@ class SyllableTextView(context: Context) : AppCompatTextView(context) {
                 val stretch = 1f + STRETCH * swell
                 scale(stretch, stretch, (left + right) / 2, baseline)
             }
+            if (sweeping) {
+                // The rest of the word stays plain below, so only what is sung glows.
+                base.color = currentTextColor
+                drawText(text, from, to, left, baseline, base)
+            }
+            colour(left, right, progress)
             drawText(text, from, to, left, baseline, brush)
         }
     }
@@ -135,7 +143,7 @@ class SyllableTextView(context: Context) : AppCompatTextView(context) {
                     edge,
                     0f,
                     accent,
-                    currentTextColor,
+                    ColorUtils.setAlphaComponent(accent, 0),
                     Shader.TileMode.CLAMP
                 )
             }

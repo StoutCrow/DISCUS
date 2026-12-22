@@ -29,7 +29,7 @@
             a:contentDescription="@string/widget_open_player"
             a:focusable="true"
             a:scaleType="centerCrop"
-            a:src="@drawable/unknown_album" />
+            a:src="@drawable/widget_no_cover" />
 
         <LinearLayout
             a:id="@+id/appwidget_top"

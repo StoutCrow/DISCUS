@@ -97,3 +97,15 @@ data class LyricsDoc(val lines: List<LyricLine>, val synced: Boolean) {
         ).takeUnless { it.isEmpty } ?: EMPTY
     }
 }
+
+/** How exactly these lyrics follow the song: none, plain text, line times or word times. */
+val LyricsDoc.detail: Int
+    get() = when {
+        isEmpty -> 0
+        !synced -> 1
+        lines.none { it.words.isNotEmpty() } -> 2
+        else -> MOST_DETAIL
+    }
+
+/** The [LyricsDoc.detail] of word times. */
+const val MOST_DETAIL = 3

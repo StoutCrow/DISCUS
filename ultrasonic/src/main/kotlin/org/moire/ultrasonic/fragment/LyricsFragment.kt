@@ -28,6 +28,7 @@ import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.children
 import androidx.core.view.doOnNextLayout
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -36,6 +37,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.io.IOException
 import kotlin.coroutines.resume
 import kotlin.math.abs
 import kotlinx.coroutines.Job
@@ -46,9 +49,11 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.R
+import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
 import org.moire.ultrasonic.lyrics.LyricsDoc
 import org.moire.ultrasonic.lyrics.LyricsLoader
+import org.moire.ultrasonic.lyrics.OnlineLyricsSettings
 import org.moire.ultrasonic.lyrics.Syllable
 import org.moire.ultrasonic.lyrics.sungFraction
 import org.moire.ultrasonic.lyrics.syllables
@@ -60,6 +65,7 @@ import org.moire.ultrasonic.util.ThemeSettings
 import org.moire.ultrasonic.util.UiUtil.applyTheme
 import org.moire.ultrasonic.util.toTrack
 import org.moire.ultrasonic.view.SyllableTextView
+import timber.log.Timber
 
 private const val PAUSED_TICK_MS = 1000L
 private const val USER_SCROLL_HOLD_MS = 3000L
@@ -94,6 +100,7 @@ class LyricsFragment :
     private var artistView: TextView? = null
     private var titleView: TextView? = null
     private var messageView: TextView? = null
+    private var findButton: View? = null
     private var listView: RecyclerView? = null
     private val adapter = LyricsAdapter { index -> onLineClicked(index) }
     override var swipeRefresh: SwipeRefreshLayout? = null
@@ -130,6 +137,7 @@ class LyricsFragment :
             titleView?.visibility = View.GONE
         }
         messageView = view.findViewById(R.id.lyrics_text)
+        findButton = view.findViewById(R.id.lyrics_find)
         listView = view.findViewById<RecyclerView>(R.id.lyrics_list).also {
             it.layoutManager = LinearLayoutManager(requireContext())
             it.adapter = adapter
@@ -179,7 +187,10 @@ class LyricsFragment :
                 }
                 showMessage(getString(R.string.lyrics_loading))
                 loadJob = viewLifecycleOwner.lifecycleScope.launch {
-                    show(loader.load(track))
+                    val found = loader.load(track)
+                    show(found)
+                    findButton?.setOnClickListener { askToSearch(track) }
+                    if (loader.shouldSearch(track, found)) search(track, found, quiet = true)
                 }
             }
     }
@@ -189,14 +200,58 @@ class LyricsFragment :
         currentIndex = -1
         if (newDoc.isEmpty) {
             showMessage(getString(R.string.lyrics_empty))
+            findButton?.isVisible = playerViewModel.uiState.value.currentMediaItem != null &&
+                OnlineLyricsSettings.mode != OnlineLyricsSettings.OFF
         } else {
             messageView?.visibility = View.GONE
+            findButton?.isVisible = false
             adapter.submit(newDoc.lines.map { it.text }, newDoc.synced)
             listView?.doOnNextLayout { if (adapter.rich) fadeByDistance(it as RecyclerView) }
         }
     }
 
+    /** Asks before the song's name leaves the phone, until the user allows it for every song. */
+    private fun askToSearch(track: Track) {
+        fun searchNow() {
+            loadJob?.cancel()
+            loadJob = viewLifecycleOwner.lifecycleScope.launch {
+                search(track, LyricsDoc.EMPTY, quiet = false)
+            }
+        }
+        if (OnlineLyricsSettings.mode == OnlineLyricsSettings.ON) return searchNow()
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.lyrics_online_ask_title)
+            .setMessage(R.string.lyrics_online_ask_text)
+            .setPositiveButton(R.string.lyrics_online_always) { _, _ ->
+                OnlineLyricsSettings.mode = OnlineLyricsSettings.ON
+                searchNow()
+            }
+            .setNegativeButton(R.string.lyrics_online_once) { _, _ -> searchNow() }
+            .setNeutralButton(R.string.common_cancel, null)
+            .show()
+    }
+
+    /** [quiet]: the user did not ask, so only a find changes the screen. */
+    private suspend fun search(track: Track, shown: LyricsDoc, quiet: Boolean) {
+        if (!quiet) showMessage(getString(R.string.lyrics_loading))
+        val found = try {
+            loader.search(track, shown)
+        } catch (e: IOException) {
+            Timber.i(e, "Could not search for lyrics online")
+            if (!quiet) {
+                showMessage(getString(R.string.lyrics_online_failed))
+                findButton?.isVisible = true
+            }
+            return
+        }
+        when {
+            found != null -> show(found)
+            !quiet -> showMessage(getString(R.string.lyrics_online_none))
+        }
+    }
+
     private fun showMessage(text: String) {
+        findButton?.isVisible = false
         adapter.submit(emptyList(), false)
         messageView?.text = text
         messageView?.visibility = View.VISIBLE

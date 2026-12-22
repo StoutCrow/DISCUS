@@ -10,6 +10,17 @@
     <string name="sheet.more">More</string>
     <string name="sheet.select">Select</string>
     <string name="bottom_nav.library">Library</string>
+    <string name="lyrics.online_find">Find lyrics online</string>
+    <string name="lyrics.online_ask_title">Look for lyrics on LRCLIB?</string>
+    <string name="lyrics.online_ask_text">Discus sends the song\'s title, artist, album and length to lrclib.net, a free lyrics site. What it finds is saved on this phone only. Your server and music files stay as they are.</string>
+    <string name="lyrics.online_always">For every song</string>
+    <string name="lyrics.online_once">Just this song</string>
+    <string name="lyrics.online_none">No lyrics for this song on LRCLIB</string>
+    <string name="lyrics.online_failed">Could not reach LRCLIB. Try again later.</string>
+    <string name="settings.lyrics_online_title">Find lyrics online</string>
+    <string name="settings.lyrics_online_on">For every song, with word timing when LRCLIB has it</string>
+    <string name="settings.lyrics_online_ask">Only when I ask</string>
+    <string name="settings.lyrics_online_off">Never</string>
     <string name="library.more">More</string>
     <string name="library_edit.button">Edit</string>
     <string name="library_edit.title">Library rows</string>
