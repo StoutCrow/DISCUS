@@ -80,7 +80,7 @@ object SongInfoDialog {
         when {
             found.isEmpty() -> setMessage(body, context.getString(R.string.song_info_none))
 
-            found.size == 1 -> showDetail(fragment, dialog, body, track, found[0])
+            found.size == 1 -> showDetail(fragment, body, track, found[0])
 
             else -> {
                 setMessage(body, context.getString(R.string.song_info_pick))
@@ -109,7 +109,7 @@ object SongInfoDialog {
             }
             if (!dialog.isShowing) return@launch
             result
-                .onSuccess { showDetail(fragment, dialog, body, track, it) }
+                .onSuccess { showDetail(fragment, body, track, it) }
                 .onFailure {
                     setMessage(body, body.context.getString(R.string.song_info_failed, it.message))
                 }
@@ -118,7 +118,6 @@ object SongInfoDialog {
 
     private fun showDetail(
         fragment: Fragment,
-        dialog: Dialog,
         body: LinearLayout,
         track: Track,
         rec: RecordingInfo
@@ -143,7 +142,7 @@ object SongInfoDialog {
         rec.contributors.forEach { addText(body, contributorLabel(context, it)) }
         val choice = CoverChoice()
         rec.releases.firstOrNull()?.let {
-            AlternateCovers.addEntry(fragment, client, body, it, choice) { dialog.isShowing }
+            AlternateCovers.addEntry(fragment, client, body, it, choice)
         }
         SongEditSection.add(fragment, body, track, rec, choice)
     }

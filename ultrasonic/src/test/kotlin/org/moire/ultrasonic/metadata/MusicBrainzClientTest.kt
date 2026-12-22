@@ -44,7 +44,11 @@ class MusicBrainzClientTest {
         val client = MusicBrainzClient("1")
         val release = ReleaseInfo("rel", null, null, null, null, "rg", null)
 
-        assertTrue(runCatching { client.coverArt(release) }.exceptionOrNull() is IllegalStateException)
+        assertTrue(
+            runCatching {
+                client.coverArt(release)
+            }.exceptionOrNull() is IllegalStateException
+        )
         assertTrue(
             runCatching { client.imageBytes("https://example.org/a.jpg") }
                 .exceptionOrNull() is IllegalStateException

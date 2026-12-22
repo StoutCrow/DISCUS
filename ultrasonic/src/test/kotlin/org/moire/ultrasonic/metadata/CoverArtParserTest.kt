@@ -25,7 +25,8 @@ class CoverArtParserTest {
     fun `front cover comes first and urls are https`() {
         val images = CoverArtParser.parse(listing)
 
-        assertEquals(listOf("100", "200", "300"), images.map { it.id })
+        // the booklet page has no url at all, so it is dropped
+        assertEquals(listOf("100", "200"), images.map { it.id })
         assertTrue(images[0].isFront)
         assertEquals("Deluxe", images[0].comment)
         assertEquals("https://coverartarchive.org/release/rel-1/100-250.jpg", images[0].thumb250)

@@ -30,14 +30,13 @@ internal object AlternateCovers {
     private const val THUMB_DP = 120
     private const val GAP_DP = 8
 
-    /** Adds the tap target for [release] to [body]; [isShowing] guards late results. */
+    /** Adds the tap target for [release] to [body]; a late result is dropped. */
     fun addEntry(
         fragment: Fragment,
         client: MusicBrainzClient,
         body: LinearLayout,
         release: ReleaseInfo,
-        choice: CoverChoice,
-        isShowing: () -> Boolean
+        choice: CoverChoice
     ) {
         val context = body.context
         val entry = TextView(context).apply {
@@ -51,7 +50,7 @@ internal object AlternateCovers {
             entry.text = context.getString(R.string.song_info_working)
             fragment.lifecycleScope.launch {
                 val result = withContext(Dispatchers.IO) { runCatching { load(client, release) } }
-                if (!isShowing()) return@launch
+                if (!entry.isAttachedToWindow) return@launch
                 result
                     .onSuccess { show(body, entry, it, choice) }
                     .onFailure {
