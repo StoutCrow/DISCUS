@@ -76,6 +76,7 @@ import org.moire.ultrasonic.sync.OutboxProcessor
 import org.moire.ultrasonic.util.Constants
 import org.moire.ultrasonic.util.CoroutinePatterns
 import org.moire.ultrasonic.util.CoverColor
+import org.moire.ultrasonic.util.HardwarePlayback
 import org.moire.ultrasonic.util.NotificationUtil
 import org.moire.ultrasonic.util.NotificationUtil.stopForegroundRemoveNotification
 import org.moire.ultrasonic.util.Settings
@@ -172,6 +173,9 @@ class PlaybackService :
                 (player as? ExoPlayer)?.pauseAtEndOfMediaItems = SleepTimer.shared.stopsAtTrackEnd
                 ensureFadeLoop()
             }
+        }
+        launch(Dispatchers.Main) {
+            HardwarePlayback.states.collect { (player as? ExoPlayer)?.setOffload(it) }
         }
     }
 
@@ -576,11 +580,9 @@ class PlaybackService :
         player.preloadConfiguration = ExoPlayer.PreloadConfiguration(GAPLESS_PRELOAD_US)
 
         // Enable audio offload
-        val useHwOffload = Settings.useHwOffload
+        val useHwOffload = HardwarePlayback.allowed()
         Timber.i("Playback local backend created: hardwareOffload=%s", useHwOffload)
-        if (useHwOffload) {
-            player.enableOffload()
-        }
+        player.setOffload(useHwOffload)
 
         // Setup Equalizer
         equalizer = EqualizerController.create(player.audioSessionId)
@@ -588,14 +590,17 @@ class PlaybackService :
         return player
     }
 
-    private fun ExoPlayer.enableOffload() {
+    private fun ExoPlayer.setOffload(on: Boolean) {
+        val mode = if (on) {
+            TrackSelectionParameters.AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_ENABLED
+        } else {
+            TrackSelectionParameters.AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_DISABLED
+        }
         trackSelectionParameters = trackSelectionParameters.buildUpon()
             .setAudioOffloadPreferences(
                 TrackSelectionParameters.AudioOffloadPreferences
                     .Builder()
-                    .setAudioOffloadMode(
-                        TrackSelectionParameters.AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_ENABLED
-                    )
+                    .setAudioOffloadMode(mode)
                     .build()
             ).build()
     }

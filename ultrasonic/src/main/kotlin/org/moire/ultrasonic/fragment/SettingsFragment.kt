@@ -48,6 +48,7 @@ import org.moire.ultrasonic.util.ErrorDialog
 import org.moire.ultrasonic.util.FileUtil.albumArtDirectory
 import org.moire.ultrasonic.util.FileUtil.ultrasonicDirectory
 import org.moire.ultrasonic.util.FormatUtil.formatBytes
+import org.moire.ultrasonic.util.HardwarePlayback
 import org.moire.ultrasonic.util.InfoDialog
 import org.moire.ultrasonic.util.PowerProfile
 import org.moire.ultrasonic.util.PowerProfiles
@@ -520,6 +521,14 @@ class SettingsFragment :
         }
 
         showArtistPicture?.isEnabled = id3TagsEnabled
+
+        findPreference<Preference>(getString(R.string.setting_key_hardware_offload))?.setSummary(
+            if (HardwarePlayback.heldBack) {
+                R.string.settings_use_hw_offload_held
+            } else {
+                R.string.settings_use_hw_offload_description
+            }
+        )
     }
 
     private fun setHideMedia(hide: Boolean) {

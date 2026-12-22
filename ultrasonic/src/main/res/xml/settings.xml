@@ -256,7 +256,7 @@
             a:title="@string/settings.phone_first_title"
             app:iconSpaceReserved="false"/>
         <CheckBoxPreference
-            a:defaultValue="true"
+            a:defaultValue="false"
             a:key="@string/setting_key.hardware_offload"
             a:summary="@string/settings.use_hw_offload_description"
             a:title="@string/settings.use_hw_offload_title"

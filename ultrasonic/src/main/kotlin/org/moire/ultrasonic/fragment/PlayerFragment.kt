@@ -1283,10 +1283,13 @@ class PlayerFragment :
             }
         }
 
+        override fun onSettled(settled: Boolean) {
+            complex?.onCovers(settled)
+        }
+
         override fun onColours(colours: IntArray, settled: Boolean) {
             if (!ThemeSettings.coverColours) return
             motion?.setColours(colours, fade = settled)
-            complex?.onCovers(settled)
             if (settled) setAccent(colours)
         }
 

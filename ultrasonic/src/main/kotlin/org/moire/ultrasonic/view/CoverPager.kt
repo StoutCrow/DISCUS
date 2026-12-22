@@ -31,7 +31,10 @@ class CoverPager(private val pager: ViewPager2, private val listener: Listener) 
         /** Read the cover's colours and hand them to [setColours]. */
         fun loadColours(track: Track)
 
-        /** The background for what is on screen; [settled] when no finger or glide moves it. */
+        /** Whether the covers rest: no finger or glide moves them. */
+        fun onSettled(settled: Boolean)
+
+        /** The background for what is on screen; [settled] as in [onSettled]. */
         fun onColours(colours: IntArray, settled: Boolean)
 
         /** The cover that is or will be in front, as a place in the queue. */
@@ -149,6 +152,8 @@ class CoverPager(private val pager: ViewPager2, private val listener: Listener) 
     }
 
     private fun showColours(position: Int, offset: Float) {
+        // Also for covers whose colours are not known, or never will be.
+        listener.onSettled(offset == 0f)
         val here = tracks.getOrNull(position)?.let { colours[it.id] }
         val next = tracks.getOrNull(position + 1)?.let { colours[it.id] }
         val mixed = when {

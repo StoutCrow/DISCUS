@@ -14,7 +14,11 @@ import kotlin.math.log10
 import kotlin.math.pow
 import kotlin.math.sin
 
-/** How loud a short piece of sound is in [bands] steps from deep to high, each 0 to 1. */
+/**
+ * How loud a short piece of sound is in [bands] steps from deep to high, each 0 to 1. Each step
+ * is measured against its own loudest moment of the last seconds, so quiet songs and quiet
+ * instruments move as much as loud ones.
+ */
 class Spectrum(private val bands: Int) {
     private val real = FloatArray(SIZE)
     private val imaginary = FloatArray(SIZE)
@@ -24,6 +28,12 @@ class Spectrum(private val bands: Int) {
     private val cosines = FloatArray(SIZE / 2) { cos(2 * PI * it / SIZE).toFloat() }
     private val sines = FloatArray(SIZE / 2) { -sin(2 * PI * it / SIZE).toFloat() }
 
+    // The loudest of the last seconds in each step, in dB.
+    private val tops = FloatArray(bands) { START_DB }
+
+    /** Another song or another place in it. */
+    fun reset() = tops.fill(START_DB)
+
     /** [sound]: [SIZE] samples between -1 and 1, [rate] of them a second. */
     fun read(sound: FloatArray, rate: Int): FloatArray {
         for (i in 0 until SIZE) {
@@ -32,13 +42,16 @@ class Spectrum(private val bands: Int) {
             imaginary[i] = 0f
         }
         transform()
+        val fall = FALL_DB * SIZE / rate
         return FloatArray(bands) { band ->
             val low = bin(band, rate)
             val high = bin(band + 1, rate).coerceAtLeast(low + 1)
             var peak = 0f
             for (i in low until high) peak = maxOf(peak, hypot(real[i], imaginary[i]))
             // Music has less energy the higher it gets, but does not sound that way.
-            level(peak * FULL_SCALE / SIZE, LIFT_DB * band / bands)
+            val decibels = decibels(peak * FULL_SCALE / SIZE) + LIFT_DB * band / bands
+            tops[band] = maxOf(tops[band] - fall, decibels, LEAST_DB)
+            (1 + (decibels - tops[band]) / RANGE_DB).coerceIn(0f, 1f).pow(CONTRAST)
         }
     }
 
@@ -47,10 +60,7 @@ class Spectrum(private val bands: Int) {
         return (pitch * SIZE / rate).toInt().coerceIn(1, SIZE / 2 - 1)
     }
 
-    private fun level(loudness: Float, lift: Float): Float {
-        val decibels = DECIBELS * log10(loudness.coerceAtLeast(SILENCE)) + lift
-        return ((decibels - QUIET_DB) / (LOUD_DB - QUIET_DB)).coerceIn(0f, 1f)
-    }
+    private fun decibels(loudness: Float) = DECIBELS * log10(loudness.coerceAtLeast(SILENCE))
 
     /** The fast Fourier transform; the input is already in bit-reversed order. */
     private fun transform() {
@@ -86,8 +96,18 @@ class Spectrum(private val bands: Int) {
         private const val HIGHEST_HZ = 12_000f
         private const val SILENCE = 1e-6f
         private const val DECIBELS = 20
-        private const val QUIET_DB = -52f
-        private const val LOUD_DB = -8f
+
+        // Tried on four songs, each also 20 dB quieter: the bars use about half of their length
+        // in all of them. Against a fixed loudness it was a sixth in a quiet song.
+        private const val RANGE_DB = 24f
+        private const val CONTRAST = 1.5f
+
+        /** How much of the loudest moment is forgotten in a second. */
+        private const val FALL_DB = 4f
+        private const val START_DB = -20f
+
+        /** Hiss below this does not become movement. */
+        private const val LEAST_DB = -45f
         private const val LIFT_DB = 16f
     }
 }

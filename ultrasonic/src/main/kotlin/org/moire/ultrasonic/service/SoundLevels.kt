@@ -62,6 +62,7 @@ object SoundLevels : TeeAudioProcessor.AudioBufferSink {
         channels = channelCount
         filled = 0
         heardAt = 0.0
+        spectrum.reset()
     }
 
     override fun handleBuffer(buffer: ByteBuffer) {

@@ -154,5 +154,6 @@
         <item>waves</item>
         <item>particles</item>
     </string-array>
-    <string name="settings.visualizer_summary">In Complex mode, the music moves around the record. Does not work with hardware playback</string>
+    <string name="settings.visualizer_summary">In Complex mode, the music moves around the record</string>
+    <string name="settings.use_hw_offload_held">Not in use while the visualizer is on: the visualizer needs the sound that this keeps from the app</string>
 </resources>
