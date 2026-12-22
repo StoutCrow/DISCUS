@@ -99,6 +99,7 @@ import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.metadata.SongInfoDialog
 import org.moire.ultrasonic.model.PlayerViewModel
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.MusicServiceFactory
@@ -754,6 +755,12 @@ class PlayerFragment :
                     track?.title.orEmpty()
                 )
                 Navigation.findNavController(requireView()).navigate(action)
+                return true
+            }
+
+            R.id.menu_item_song_info -> {
+                val current = track ?: return false
+                SongInfoDialog.show(this, current)
                 return true
             }
 

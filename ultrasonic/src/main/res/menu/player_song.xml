@@ -10,6 +10,9 @@
         a:id="@+id/menu_item_add_to_playlist"
         a:title="@string/download.add_to_playlist" />
     <item
+        a:id="@+id/menu_item_song_info"
+        a:title="@string/song_info_menu" />
+    <item
         a:id="@+id/menu_item_start_radio"
         a:title="@string/radio.start" />
 </menu>
