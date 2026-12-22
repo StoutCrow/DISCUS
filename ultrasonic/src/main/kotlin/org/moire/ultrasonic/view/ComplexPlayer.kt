@@ -1,0 +1,140 @@
+/*
+ * ComplexPlayer.kt
+ * Copyright (C) 2009-2026 Ultrasonic developers
+ *
+ * Distributed under terms of the GNU GPLv3 license.
+ */
+
+package org.moire.ultrasonic.view
+
+import android.content.res.ColorStateList
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.view.Gravity
+import android.view.View
+import android.widget.LinearLayout
+import android.widget.SeekBar
+import android.widget.TextView
+import androidx.core.view.isVisible
+import com.google.android.material.R as MaterialR
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.imageview.ShapeableImageView
+import org.moire.ultrasonic.R
+import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.util.CoverColor
+import org.moire.ultrasonic.util.CoverColour
+
+/**
+ * What Complex mode adds to the player, after Monochrome: records that turn, a round play button
+ * in the cover's colour, the format as a badge, the next song and the song's waveform. Simple
+ * mode does not create it.
+ */
+class ComplexPlayer(
+    private val root: View,
+    covers: CoverPager,
+    private val loadCover: (ShapeableImageView, Track) -> Unit
+) {
+    val spin = DiscSpin(covers::front)
+
+    /** The play button's colour. */
+    var fill = 0
+        private set
+
+    private val coversView: View = root.findViewById(R.id.current_playing_covers)
+    private val density = root.resources.displayMetrics.density
+    private val buttons = listOf<MaterialButton>(
+        root.findViewById(R.id.button_start),
+        root.findViewById(R.id.button_pause)
+    )
+    private val progress: SeekBar = root.findViewById(R.id.current_playing_progress_bar)
+    private val plainBar: Drawable = progress.progressDrawable
+
+    // Landscape has no room for it.
+    private val upNext: View? = root.findViewById(R.id.player_up_next)
+    private var next: Track? = null
+    private var queueShown = false
+
+    init {
+        covers.discs = true
+        buttons.forEach(::makeRound)
+        root.findViewById<TextView>(R.id.current_playing_bitrate_format).apply {
+            setBackgroundResource(R.drawable.player_badge)
+            setTypeface(typeface, Typeface.BOLD)
+            val side = (BADGE_PAD_DP * density).toInt()
+            // The background brought its own padding.
+            setPadding(side, 0, side, 0)
+        }
+        setColour(null)
+    }
+
+    private fun makeRound(button: MaterialButton) {
+        val size = (BUTTON_DP * density).toInt()
+        val gap = (BUTTON_GAP_DP * density).toInt()
+        button.layoutParams = LinearLayout.LayoutParams(size, size).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setMargins(gap, 0, gap, 0)
+        }
+        button.cornerRadius = size / 2
+        button.iconSize = (ICON_DP * density).toInt()
+    }
+
+    /** [cover]: the cover's main colour, or null for the theme's own look. */
+    fun setColour(cover: Int?) {
+        fill = cover?.let(CoverColor::bright)
+            ?: MaterialColors.getColor(root, MaterialR.attr.colorOnSurface)
+        buttons.forEach {
+            it.backgroundTintList = ColorStateList.valueOf(fill)
+            it.iconTint = ColorStateList.valueOf(CoverColour.ICON_DARK)
+        }
+    }
+
+    /** The lyrics lie on the page itself: neither a card nor the record is behind them. */
+    fun setLyrics(on: Boolean) {
+        spin.covered = on
+        root.findViewById<View>(R.id.player_lyrics)?.background = null
+        coversView.alpha = if (on) 0f else 1f
+    }
+
+    fun setNext(track: Track?) {
+        if (track?.id != next?.id && track != null) {
+            root.findViewById<TextView>(R.id.up_next_song)?.text =
+                listOfNotNull(track.title, track.artist).joinToString(" \u00B7 ")
+            root.findViewById<ShapeableImageView>(R.id.up_next_cover)
+                ?.let { loadCover(it, track) }
+        }
+        next = track
+        upNext?.isVisible = next != null && !queueShown
+    }
+
+    /** The queue shows the next song itself. */
+    fun setQueueShown(shown: Boolean) {
+        queueShown = shown
+        setNext(next)
+    }
+
+    fun onNextTap(action: () -> Unit) = upNext?.setOnClickListener { action() }
+
+    /** The song's waveform as the progress bar, or the plain bar without one. */
+    fun setWaveform(peaks: FloatArray?) {
+        val bar = if (peaks == null) {
+            plainBar
+        } else {
+            WaveformDrawable(
+                peaks,
+                WAVE_DP * density,
+                root.context.getColorStateList(R.color.player_wave_rest).defaultColor,
+                density
+            ).asProgress()
+        }
+        if (bar !== progress.progressDrawable) progress.progressDrawable = bar
+    }
+
+    private companion object {
+        const val BUTTON_DP = 68
+        const val BUTTON_GAP_DP = 8
+        const val ICON_DP = 40
+        const val WAVE_DP = 30
+        const val BADGE_PAD_DP = 8
+    }
+}

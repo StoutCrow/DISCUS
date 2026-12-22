@@ -1,6 +1,7 @@
 package org.moire.ultrasonic.adapters
 
 import android.graphics.Color
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Build
 import android.view.MenuInflater
@@ -14,6 +15,7 @@ import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.lifecycle.MutableLiveData
@@ -50,8 +52,11 @@ import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.util.FormatUtil
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.ThemeSettings
+import org.moire.ultrasonic.util.UiMode
+import org.moire.ultrasonic.util.UiModes
 import org.moire.ultrasonic.util.UiUtil.themeColor
 import org.moire.ultrasonic.util.ViewSettings
+import org.moire.ultrasonic.view.PlayingBars
 
 const val INDICATOR_THICKNESS_INDEFINITE = 5
 const val INDICATOR_THICKNESS_DEFINITE = 10
@@ -59,6 +64,7 @@ const val INDICATOR_THICKNESS_DEFINITE = 10
 // A little above the 40dp row thumbnail, so it stays sharp on dense screens.
 private const val THUMBNAIL_DECODE_DP = 48
 private const val CURRENT_ROW_ALPHA = 0x18
+private const val BARS_DP = 20
 
 /**
  * Used to display songs and videos in a `ListView`.
@@ -124,6 +130,8 @@ class TrackViewHolder(
 
     private var cover: ImageView = view.findViewById(R.id.song_cover)
     private var tintJob: Job? = null
+    private var barsJob: Job? = null
+    private var isInQueue = false
     private var badgeJob: Job? = null
     private val phoneCopies by lazy {
         KoinJavaComponent.get<PhoneCopies>(PhoneCopies::class.java)
@@ -170,14 +178,8 @@ class TrackViewHolder(
         if (isPlayingCached) tintPlayIcon(song)
     }
 
-    // The fill is neutral and see-through, for the player's coloured page is behind some rows;
-    // the cover colour goes on the play icon only (tintPlayIcon).
-    private fun currentRowColor(): Int = MaterialColors.compositeARGBWithAlpha(
-        MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurface),
-        CURRENT_ROW_ALPHA
-    )
-
     private fun markWhilePlaying(song: Track, inQueue: Boolean) {
+        isInQueue = inQueue
         playbackSubscription = scope.launch(Dispatchers.Main) {
             playback.snapshot.collect {
                 // A list has its own order: the song that plays is marked wherever it stands.
@@ -188,6 +190,8 @@ class TrackViewHolder(
                         it.currentMediaItem?.mediaId == song.id
                     }
                 )
+                barsJob?.cancel()
+                if (isPlayingCached) barsJob = bars?.follow(scope, it.isPlaying)
             }
         }
     }
@@ -215,7 +219,7 @@ class TrackViewHolder(
         cancelSubscriptions()
         bindCover(song, always = showPlayingInPlayOrder, never = numbered)
         number?.isVisible = numbered
-        number?.text = song.track?.takeIf { it > 0 }?.toString() ?: NO_NUMBER
+        showNumber()
         markWhilePlaying(song, inQueue = showPlayingInPlayOrder)
 
         busSubscription = scope.launch(Dispatchers.Main) {
@@ -302,6 +306,7 @@ class TrackViewHolder(
         ratingSubscription?.cancel()
         playbackSubscription?.cancel()
         tintJob?.cancel()
+        barsJob?.cancel()
         badgeJob?.cancel()
     }
 
@@ -311,26 +316,57 @@ class TrackViewHolder(
         scope = CoroutinePatterns.loggingScope(Dispatchers.IO)
     }
 
-    private val playingIcon by lazy {
-        ContextCompat.getDrawable(view.context, R.drawable.ic_stat_play)!!.mutate()
+    /** Complex mode has moving bars in place of the icon. */
+    private val bars: PlayingBars? by lazy {
+        if (UiModes.current != UiMode.COMPLEX) return@lazy null
+        PlayingBars(
+            (BARS_DP * view.resources.displayMetrics.density).toInt(),
+            view.context.themeColor(com.google.android.material.R.attr.colorOnSurface)
+        )
+    }
+
+    private val playingIcon: Drawable by lazy {
+        bars ?: ContextCompat.getDrawable(view.context, R.drawable.ic_stat_play)!!.mutate()
+    }
+
+    /** On an album page the bars take the place of the number. */
+    private fun showNumber() {
+        val label = number ?: return
+        val marked = isPlayingCached && label.isVisible && bars != null
+        label.foreground = if (marked) bars else null
+        label.text = if (marked) {
+            ""
+        } else {
+            entry?.track?.takeIf { it > 0 }?.toString() ?: NO_NUMBER
+        }
     }
 
     @Suppress("MagicNumber")
     private fun setPlayIcon(isPlaying: Boolean) {
         if (isPlaying && !isPlayingCached) {
             isPlayingCached = true
+            showNumber()
             title.setCompoundDrawablesWithIntrinsicBounds(
-                playingIcon,
+                playingIcon.takeUnless { number?.foreground === it },
                 null,
                 null,
                 null
             )
-            // Flat: a fill only, no elevation.
-            songLayout.setBackgroundColor(currentRowColor())
+            // Flat and see-through: the player's coloured page is behind some rows.
+            val text = MaterialColors.getColor(
+                view,
+                com.google.android.material.R.attr.colorOnSurface
+            )
+            songLayout.setBackgroundColor(ColorUtils.setAlphaComponent(text, CURRENT_ROW_ALPHA))
             entry?.let(::tintPlayIcon)
         } else if (!isPlaying && isPlayingCached) {
             isPlayingCached = false
             tintJob?.cancel()
+            bars?.moves = false
+            showNumber()
+            title.setTextColor(
+                view.context.themeColor(com.google.android.material.R.attr.colorOnSurface)
+            )
             title.setCompoundDrawablesWithIntrinsicBounds(
                 0,
                 0,
@@ -356,17 +392,20 @@ class TrackViewHolder(
                 CoverColor.dominant(image)
             }.getOrNull() ?: return@launch
             if (!isPlayingCached || entry?.id != song.id) return@launch
-            playingIcon.setTint(
-                CoverColor.accent(
-                    MaterialColors.getColor(view, COLOR_NEUTRAL),
-                    MaterialColors.getColor(
-                        view,
-                        com.google.android.material.R.attr.colorOnSurface
-                    ),
-                    cover
-                )
+            val accent = CoverColor.accent(
+                MaterialColors.getColor(view, COLOR_NEUTRAL),
+                MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurface),
+                cover,
+                if (bars == null) CoverColor.MIN_CONTRAST else CoverColor.TEXT_CONTRAST
             )
+            playingIcon.setTint(accent)
             title.invalidate()
+            // The player's queue lies on the cover's colour already.
+            if (bars == null || isInQueue) return@launch
+            title.setTextColor(accent)
+            songLayout.setBackgroundColor(
+                ColorUtils.setAlphaComponent(accent, CURRENT_ROW_ALPHA)
+            )
         }
     }
     private fun setupRating(track: Track) {

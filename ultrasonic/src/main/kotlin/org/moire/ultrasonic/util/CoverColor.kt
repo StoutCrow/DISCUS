@@ -133,10 +133,10 @@ object CoverColor {
      * least 3:1 contrast (the minimum for icons and the progress bar), so dark or pale covers
      * still give a visible play button.
      */
-    fun accent(surface: Int, onSurface: Int, cover: Int): Int {
+    fun accent(surface: Int, onSurface: Int, cover: Int, contrast: Double = MIN_CONTRAST): Int {
         var step = 0f
         var colour = cover or OPAQUE
-        while (ColorUtils.calculateContrast(colour, surface or OPAQUE) < MIN_CONTRAST &&
+        while (ColorUtils.calculateContrast(colour, surface or OPAQUE) < contrast &&
             step < 1f
         ) {
             step += STEP
@@ -166,6 +166,20 @@ object CoverColor {
         return colour
     }
 
+    /** The cover's colour, bright enough to fill a button on a dark page under a dark icon. */
+    fun bright(cover: Int): Int {
+        val hsl = FloatArray(HSL_PARTS)
+        ColorUtils.colorToHSL(cover, hsl)
+        val real = (chroma(cover) / FULL_HUE).coerceAtMost(1f)
+        hsl[1] *= real
+        // A grey button has to be lighter than a coloured one to look like a button.
+        hsl[2] = hsl[2].coerceIn(BRIGHT_GREY + (BRIGHT - BRIGHT_GREY) * real, BRIGHTEST)
+        return ColorUtils.HSLToColor(hsl)
+    }
+
+    /** The contrast that text needs, for [accent]. */
+    const val TEXT_CONTRAST = 4.5
+
     /** Large enough a picture to read colours from. */
     const val READ_PX = 96
 
@@ -178,6 +192,9 @@ object CoverColor {
     private const val WASH_STEP = 0.05f
     private const val FULL_HUE = 48f
     private const val HSL_PARTS = 3
+    private const val BRIGHT = 0.66f
+    private const val BRIGHT_GREY = 0.82f
+    private const val BRIGHTEST = 0.88f
     private const val SHADE = 0.7f
     private const val OTHER_HUE = 40f
     private const val OTHER_SHARE = 40
@@ -187,7 +204,7 @@ object CoverColor {
     private const val BLUE = 4
     private const val CIRCLE = 360f
     private const val WASH_CONTRAST = 8.0
-    private const val MIN_CONTRAST = 3.0
+    const val MIN_CONTRAST = 3.0
     private const val STEP = 0.1f
     private const val OPAQUE = 0xFF000000.toInt()
     private const val SAMPLE = 32

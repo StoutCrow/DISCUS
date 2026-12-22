@@ -18,6 +18,7 @@ import org.moire.ultrasonic.service.RadioStarter
 import org.moire.ultrasonic.sync.syncModule
 import org.moire.ultrasonic.util.SdCardLibraryScanner
 import org.moire.ultrasonic.util.Util
+import org.moire.ultrasonic.util.Waveforms
 
 /**
  * Registers the SD-card local library feature (docs/local-library-design.md). Kept separate
@@ -40,6 +41,7 @@ val localLibraryModule = module {
         val servers = get<ActiveServerProvider>()
         PhoneCopies(get(), offline = servers::isOffline)
     }
+    single { Waveforms(androidContext(), get()) }
     single { LibraryAlbums(get(), get(), get()) }
     single { AllSongs(get(), get()) }
     single { RadioStarter(get(), get(), get(), get(), get()) }

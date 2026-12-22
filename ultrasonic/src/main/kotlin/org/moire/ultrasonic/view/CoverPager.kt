@@ -10,6 +10,7 @@ import android.annotation.SuppressLint
 import android.util.LruCache
 import android.view.LayoutInflater
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.core.graphics.ColorUtils
@@ -84,6 +85,21 @@ class CoverPager(private val pager: ViewPager2, private val listener: Listener) 
         pager.registerOnPageChangeCallback(callback)
     }
 
+    /** Records instead of square covers. */
+    var discs = false
+        @SuppressLint("NotifyDataSetChanged") // every cover changes its shape
+        set(value) {
+            if (field == value) return
+            field = value
+            pager.adapter?.notifyDataSetChanged()
+        }
+
+    /** The cover at rest in front, once it is laid out. */
+    fun front(): View? {
+        val list = pager.getChildAt(0) as? RecyclerView
+        return (list?.findViewHolderForAdapterPosition(pager.currentItem) as? Page)?.cover
+    }
+
     fun setSwipes(on: Boolean) {
         pager.isUserInputEnabled = on
     }
@@ -150,18 +166,22 @@ class CoverPager(private val pager: ViewPager2, private val listener: Listener) 
                 .inflate(R.layout.player_cover, parent, false)
             view.setOnClickListener { listener.onTap() }
             view.setOnTouchListener { _, event -> listener.onTouch(event) }
-            return Page(view as ImageView)
+            return Page(view)
         }
 
         override fun getItemCount() = tracks.size
 
         override fun onBindViewHolder(holder: Page, position: Int) {
             val track = tracks[position]
+            holder.cover.disc = discs
+            holder.cover.rotation = 0f
             listener.loadCover(holder.cover, track)
         }
     }
 
-    private class Page(val cover: ImageView) : RecyclerView.ViewHolder(cover)
+    private class Page(view: View) : RecyclerView.ViewHolder(view) {
+        val cover: RoundedCoverView = view.findViewById(R.id.player_page_cover)
+    }
 
     private companion object {
         const val COLOURS_KEPT = 50

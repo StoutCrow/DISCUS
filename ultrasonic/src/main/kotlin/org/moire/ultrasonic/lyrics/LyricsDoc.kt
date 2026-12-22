@@ -98,6 +98,21 @@ data class LyricsDoc(val lines: List<LyricLine>, val synced: Boolean) {
     }
 }
 
+/** Three dots that fill up while the song has not started to sing, when that takes a while. */
+fun LyricsDoc.withIntro(): LyricsDoc {
+    val sung = lines.dropWhile { it.text.isBlank() }
+    val start = sung.firstOrNull()?.timeMs ?: return this
+    if (!synced || start < SHORTEST_INTRO_MS) return this
+    val dots = List(DOTS) {
+        LyricWord(it * 2, start * it / DOTS, start * (it + 1) / DOTS)
+    }
+    return copy(lines = listOf(LyricLine(0, INTRO, dots)) + sung)
+}
+
+private const val SHORTEST_INTRO_MS = 4_000L
+private const val DOTS = 3
+private const val INTRO = "\u25CF \u25CF \u25CF"
+
 /** How exactly these lyrics follow the song: none, plain text, line times or word times. */
 val LyricsDoc.detail: Int
     get() = when {

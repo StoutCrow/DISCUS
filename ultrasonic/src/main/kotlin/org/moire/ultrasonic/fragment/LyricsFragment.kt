@@ -58,11 +58,14 @@ import org.moire.ultrasonic.lyrics.OnlineLyricsSettings
 import org.moire.ultrasonic.lyrics.Syllable
 import org.moire.ultrasonic.lyrics.sungFraction
 import org.moire.ultrasonic.lyrics.syllables
+import org.moire.ultrasonic.lyrics.withIntro
 import org.moire.ultrasonic.model.PlayerViewModel
 import org.moire.ultrasonic.util.PowerProfiles
 import org.moire.ultrasonic.util.RefreshableFragment
 import org.moire.ultrasonic.util.RichMotion
 import org.moire.ultrasonic.util.ThemeSettings
+import org.moire.ultrasonic.util.UiMode
+import org.moire.ultrasonic.util.UiModes
 import org.moire.ultrasonic.util.UiUtil.applyTheme
 import org.moire.ultrasonic.util.toTrack
 import org.moire.ultrasonic.view.SyllableTextView
@@ -82,6 +85,15 @@ private const val MIN_SWEEP_SATURATION = 0.25f
 private const val FADE = 0.35f
 private const val CURRENT_SCALE = 1.08f
 private const val GROW_MS = 300L
+
+// Complex mode, after Monochrome: large lines from the left, the current one near the top.
+private const val LARGE_TEXT_SP = 28f
+private const val ANCHOR = 0.5f
+private const val LARGE_ANCHOR = 0.3f
+private const val UNSUNG_ALPHA = 0x66
+private const val OPAQUE_ALPHA = 0xFF
+private const val MOST_BLUR = 4
+private const val FADE_STEP = 0.14f
 
 private const val HSL_PARTS = 3
 
@@ -103,7 +115,8 @@ class LyricsFragment :
     private var messageView: TextView? = null
     private var findButton: View? = null
     private var listView: RecyclerView? = null
-    private val adapter = LyricsAdapter { index -> onLineClicked(index) }
+    private val adapter =
+        LyricsAdapter(UiModes.current == UiMode.COMPLEX) { index -> onLineClicked(index) }
     override var swipeRefresh: SwipeRefreshLayout? = null
 
     private var doc: LyricsDoc = LyricsDoc.EMPTY
@@ -113,6 +126,10 @@ class LyricsFragment :
     private var syllables: List<Syllable> = emptyList()
     private var loadJob: Job? = null
     private var lastUserScroll = 0L
+
+    /** Complex mode's look; the lyrics are built again after the mode was changed. */
+    private val large = UiModes.current == UiMode.COMPLEX
+    private var blurs = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -154,6 +171,8 @@ class LyricsFragment :
                 override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                     if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
                         lastUserScroll = SystemClock.elapsedRealtime()
+                        // Someone who looks for a line wants to read them all.
+                        if (large) recyclerView.children.forEach { sharpen(it) }
                     }
                 }
 
@@ -168,6 +187,12 @@ class LyricsFragment :
                 launch { followTrack() }
                 launch { followPosition() }
                 launch { RichMotion.enabled.collect(::setRich) }
+                launch {
+                    RichMotion.light.collect {
+                        blurs = it
+                        focus()
+                    }
+                }
             }
         }
     }
@@ -204,7 +229,7 @@ class LyricsFragment :
     }
 
     private fun show(newDoc: LyricsDoc) {
-        doc = newDoc
+        doc = if (large) newDoc.withIntro() else newDoc
         currentIndex = -1
         if (newDoc.isEmpty) {
             showMessage(getString(R.string.lyrics_empty))
@@ -213,8 +238,11 @@ class LyricsFragment :
         } else {
             messageView?.visibility = View.GONE
             findButton?.isVisible = false
-            adapter.submit(newDoc.lines.map { it.text }, newDoc.synced)
-            listView?.doOnNextLayout { if (adapter.rich) fadeByDistance(it as RecyclerView) }
+            adapter.submit(doc.lines.map { it.text }, doc.synced)
+            listView?.doOnNextLayout {
+                if (adapter.rich) fadeByDistance(it as RecyclerView)
+                focus()
+            }
         }
     }
 
@@ -282,7 +310,26 @@ class LyricsFragment :
         }
     }
 
+    /** Large lines fade and blur with each line between them and the current one. */
+    private fun focus() {
+        val list = listView ?: return
+        if (!large || !doc.synced) return
+        if (SystemClock.elapsedRealtime() - lastUserScroll < USER_SCROLL_HOLD_MS) return
+        list.children.forEach {
+            val away = abs(list.getChildAdapterPosition(it) - currentIndex.coerceAtLeast(0))
+                .coerceAtMost(MOST_BLUR)
+            it.alpha = 1f - FADE_STEP * away
+            (it as SyllableTextView).blur(if (blurs) away else 0)
+        }
+    }
+
+    private fun sharpen(row: View) {
+        row.alpha = 1f
+        (row as SyllableTextView).blur(0)
+    }
+
     private fun fadeByDistance(list: RecyclerView) {
+        if (large) return focus()
         val middle = list.height / 2f
         if (middle <= 0f) return
         list.children.forEach {
@@ -315,6 +362,8 @@ class LyricsFragment :
                 }
                 val index = doc.lineIndexAt(position)
                 moveTo(index)
+                // Also for the rows that came in since; it changes only what is different.
+                focus()
                 paintSweep(index, position)
             }
             if (smooth) {
@@ -346,9 +395,13 @@ class LyricsFragment :
         }
         // A near-grey cover (black and white art) would sweep in a dull grey that reads as
         // dimmer than the unsung text, so those fall back to the chosen accent.
-        val accent = (parentFragment as? PlayerFragment)?.coverAccent
-            ?.takeIf { hsl(it)[1] >= MIN_SWEEP_SATURATION }
-            ?: MaterialColors.getColor(list, androidx.appcompat.R.attr.colorPrimary)
+        val accent = if (large) {
+            MaterialColors.getColor(list, MaterialR.attr.colorOnSurface)
+        } else {
+            (parentFragment as? PlayerFragment)?.coverAccent
+                ?.takeIf { hsl(it)[1] >= MIN_SWEEP_SATURATION }
+                ?: MaterialColors.getColor(list, androidx.appcompat.R.attr.colorPrimary)
+        }
         val holder = list.findViewHolderForAdapterPosition(index) as? LyricsAdapter.Holder
         if (adapter.rich && sweeping) {
             holder?.text?.sing(syllables, positionMs, accent)
@@ -371,13 +424,15 @@ class LyricsFragment :
         if (target != null) {
             // The next line is on screen: glide it to the middle with an eased scroll. A short
             // scroll is cheap even on slow phones, so both modes use it.
-            val dy = (target.top + target.height / 2) - list.height / 2
+            val anchor = if (large) LARGE_ANCHOR else ANCHOR
+            val dy = (target.top + target.height / 2) - (list.height * anchor).toInt()
             list.smoothScrollBy(0, dy, DecelerateInterpolator(), LINE_SCROLL_MS)
         } else {
             // Far away (a seek, or the first sync): jump there.
             manager.scrollToPositionWithOffset(
                 index,
-                list.height / 2 - list.height / CENTRE_DIVISOR
+                ((if (large) LARGE_ANCHOR else ANCHOR) * list.height).toInt() -
+                    list.height / CENTRE_DIVISOR
             )
         }
     }
@@ -390,7 +445,7 @@ class LyricsFragment :
         moveTo(index)
     }
 
-    private class LyricsAdapter(private val onClick: (Int) -> Unit) :
+    private class LyricsAdapter(private val large: Boolean, private val onClick: (Int) -> Unit) :
         RecyclerView.Adapter<LyricsAdapter.Holder>() {
         /** The current line grows into place instead of only turning bold. */
         var rich = false
@@ -412,6 +467,8 @@ class LyricsFragment :
             var shader: Shader? = null
             override fun updateDrawState(tp: TextPaint) {
                 tp.shader = shader
+                // A gradient is dimmed by the text's own colour, which can be see-through.
+                tp.alpha = OPAQUE_ALPHA
             }
         }
 
@@ -518,7 +575,7 @@ class LyricsFragment :
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 )
-                gravity = Gravity.CENTER
+                gravity = if (large) Gravity.START or Gravity.CENTER_VERTICAL else Gravity.CENTER
                 setPadding(pad * 2, pad, pad * 2, pad)
                 minHeight = (MIN_ROW_DP * density).toInt()
             }
@@ -535,14 +592,20 @@ class LyricsFragment :
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val view = holder.text
             view.stopSinging()
+            view.forgetBlur()
             // Spannable, so the sweep can move its colour span in place.
             view.setText(lines[position], TextView.BufferType.SPANNABLE)
-            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SP)
+            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (large) LARGE_TEXT_SP else TEXT_SP)
             val isCurrent = synced && position == current
-            view.setTypeface(null, if (isCurrent) Typeface.BOLD else Typeface.NORMAL)
+            view.setTypeface(null, if (isCurrent || large) Typeface.BOLD else Typeface.NORMAL)
             // Colour only tells the current line apart; everything else stays muted.
             if (isCurrent || !synced) {
-                view.setTextColor(MaterialColors.getColor(view, MaterialR.attr.colorOnSurface))
+                val lit = MaterialColors.getColor(view, MaterialR.attr.colorOnSurface)
+                // Large lines are sung in white, so what is not sung yet is dim.
+                val dim = large && isCurrent && ThemeSettings.lyricsWordSweep
+                view.setTextColor(
+                    if (dim) ColorUtils.setAlphaComponent(lit, UNSUNG_ALPHA) else lit
+                )
             } else {
                 view.setTextColor(view.context.getColorStateList(R.color.lyrics_quiet))
             }
@@ -554,6 +617,7 @@ class LyricsFragment :
         /** Animated only when the row still shows the same line, not when it is recycled. */
         private fun grow(holder: Holder, position: Int, scale: Float) {
             val sameLine = holder.line == position
+            if (large) holder.text.pivotX = 0f
             holder.line = position
             val view = holder.text
             view.animate().cancel()

@@ -122,10 +122,14 @@ import org.moire.ultrasonic.util.PowerProfiles
 import org.moire.ultrasonic.util.RichMotion
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.ThemeSettings
+import org.moire.ultrasonic.util.UiMode
+import org.moire.ultrasonic.util.UiModes
 import org.moire.ultrasonic.util.UiUtil
 import org.moire.ultrasonic.util.UiUtil.toast
+import org.moire.ultrasonic.util.Waveforms
 import org.moire.ultrasonic.util.toTrack
 import org.moire.ultrasonic.view.AutoRepeatButton
+import org.moire.ultrasonic.view.ComplexPlayer
 import org.moire.ultrasonic.view.CoverPager
 import org.moire.ultrasonic.view.PlayerMotion
 import timber.log.Timber
@@ -218,6 +222,9 @@ class PlayerFragment :
     private lateinit var fullHeartDrawable: Drawable
 
     private var motion: PlayerMotion? = null
+    private var complex: ComplexPlayer? = null
+    private var waveJob: Job? = null
+    private val waveforms: Waveforms by inject()
     private var _binding: CurrentPlayingBinding? = null
 
     // This property is only valid between onCreateView and
@@ -361,7 +368,14 @@ class PlayerFragment :
         fiveStar5ImageView.setOnClickListener { setSongRating(5) }
         heartRatingImageView.setOnClickListener { setSongHeartRating() }
 
-        coverPager = CoverPager(coversView, coverListener)
+        val pager = CoverPager(coversView, coverListener).also { coverPager = it }
+        // The mode is changed in the settings, and the player is built again after those.
+        if (UiModes.current == UiMode.COMPLEX) {
+            complex = ComplexPlayer(view, pager) { cover, track ->
+                imageLoaderProvider.executeOn { it.loadImage(cover, track, false, 0) }
+            }.also { it.onNextTap(::toggleFullScreenAlbumArt) }
+            complex?.setQueueShown(playlistFlipper.displayedChild == 1)
+        }
         versions = SongVersions(
             bitrateFormatTextView,
             viewLifecycleOwner.lifecycleScope,
@@ -586,6 +600,8 @@ class PlayerFragment :
         // The cover glow is painted on the activity's view: take it off with the player.
         motion?.release()
         motion = null
+        complex?.spin?.stop()
+        complex = null
         _binding = null
         super.onDestroyView()
     }
@@ -864,6 +880,7 @@ class PlayerFragment :
             root.addView(song, root.indexOfChild(playlistFlipper) + if (queue) 0 else 1)
         }
         smallCover.isVisible = queue
+        complex?.setQueueShown(queue)
         albumTextView.isVisible = !queue
         root.findViewById<View>(R.id.song_rating).isVisible = !queue
     }
@@ -1114,9 +1131,24 @@ class PlayerFragment :
         track?.let { versions?.show(it) }
 
         showPlace(playOrderIndex)
+        complex?.setNext(queueTracks.getOrNull(playOrderIndex + 1))
+        showWaveform(track)
         imageLoaderProvider.executeOn { it.loadImage(smallCover, track, false, 0) }
         showCoverColours()
         updateSongRatingDisplay()
+    }
+
+    private fun showWaveform(track: Track?) {
+        val look = complex ?: return
+        waveJob?.cancel()
+        waveJob = viewLifecycleOwner.lifecycleScope.launch {
+            // Until it is known, the plain bar: never the last song's waveform.
+            look.setWaveform(null)
+            if (track == null) return@launch
+            // Someone who skips through songs does not wait for each of them.
+            delay(WAVE_WAIT_MS)
+            look.setWaveform(waveforms.of(track))
+        }
     }
 
     /** The song's place in the queue and how long the whole queue plays. */
@@ -1139,10 +1171,13 @@ class PlayerFragment :
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 playerMotion.setVisible(true)
+                complex?.spin?.visible = true
                 try {
+                    launch { RichMotion.light.collect { complex?.spin?.allowed = it } }
                     RichMotion.enabled.collect(playerMotion::setRich)
                 } finally {
                     playerMotion.setVisible(false)
+                    complex?.spin?.visible = false
                 }
             }
         }
@@ -1174,6 +1209,7 @@ class PlayerFragment :
         view?.findViewById<View>(R.id.player_lyrics)?.isVisible = on
         lyricsButton.isSelected = on
         motion?.setLyrics(on)
+        complex?.setLyrics(on)
     }
 
     private val coverListener = object : CoverPager.Listener {
@@ -1222,7 +1258,10 @@ class PlayerFragment :
         override fun onColours(colours: IntArray, settled: Boolean) {
             if (!ThemeSettings.coverColours) return
             motion?.setColours(colours, fade = settled)
-            if (settled) setAccent(colours)
+            if (settled) {
+                setAccent(colours)
+                coversView.post { complex?.spin?.update() }
+            }
         }
 
         override fun onFront(position: Int) {
@@ -1259,10 +1298,15 @@ class PlayerFragment :
         val pages = colours?.map { CoverColor.wash(text, it) }
             ?: listOf(MaterialColors.getColor(root, android.R.attr.colorBackground))
         coverAccent = colours?.let { CoverColor.accent(pages.first(), text, it.first()) }
-        // The progress bar takes the app's accent, as far as it shows on this page.
+        complex?.setColour(colours?.first())
+        // The progress bar takes the app's accent, as far as it shows on this page. The
+        // waveform is in the play button's colour.
         val chosen = MaterialColors.getColor(root, androidx.appcompat.R.attr.colorPrimary)
         progressBar.progressTintList =
-            ColorStateList.valueOf(CoverColor.accent(pages.last(), text, chosen))
+            ColorStateList.valueOf(
+                complex?.fill?.takeIf { colours != null }
+                    ?: CoverColor.accent(pages.last(), text, chosen)
+            )
     }
 
     private fun updateMediaButtonActivationState() {
@@ -1320,6 +1364,7 @@ class PlayerFragment :
         val waiting = playbackState == Player.STATE_BUFFERING &&
             playerViewModel.uiState.value.playWhenReady
         motion?.setPlaying(isPlaying || waiting)
+        complex?.spin?.playing = isPlaying
         when (playbackState) {
             Player.STATE_READY -> {
                 pauseButton.isVisible = isPlaying
@@ -1528,6 +1573,7 @@ class PlayerFragment :
     companion object {
         private const val COVER_TRIES = 4
         private const val COVER_RETRY_MS = 3_000L
+        private const val WAVE_WAIT_MS = 600L
 
         private const val PERCENTAGE_OF_SCREEN_FOR_SWIPE = 5
         private const val ALPHA_FULL = 1f

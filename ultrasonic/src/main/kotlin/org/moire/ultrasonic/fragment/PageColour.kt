@@ -32,7 +32,8 @@ import timber.log.Timber
 /** Colours the top of [fragment]'s page from a cover, while its view lives. */
 class PageColour(
     private val fragment: Fragment,
-    private val imageLoaderProvider: ImageLoaderProvider
+    private val imageLoaderProvider: ImageLoaderProvider,
+    private val onColour: (Int) -> Unit = {}
 ) {
     val backdrop: PageBackdrop? = fragment.requireActivity().findViewById(R.id.page_backdrop)
     private var job: Job? = null
@@ -60,6 +61,7 @@ class PageColour(
             val colour = try {
                 val image = load().await()
                 val main = withContext(Dispatchers.Default) { CoverColor.dominant(image) }
+                onColour(main)
                 ColorUtils.setAlphaComponent(main, STRENGTH)
             } catch (cancelled: CancellationException) {
                 throw cancelled

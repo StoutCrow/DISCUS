@@ -8,6 +8,7 @@ package org.moire.ultrasonic.view
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.text.Layout
@@ -42,6 +43,32 @@ class SyllableTextView(context: Context) : AppCompatTextView(context) {
         this.positionMs = positionMs
         this.accent = accent
         invalidate()
+    }
+
+    private var plain = 0
+    private var blurred = 0
+
+    /**
+     * Lines further from the current one are blurrier: only the soft shadow of the text is
+     * drawn. That works on every Android version and is drawn once, not on every frame.
+     */
+    fun blur(level: Int) {
+        if (level == blurred) return
+        if (blurred == 0) plain = currentTextColor
+        blurred = level
+        if (level == 0) {
+            setShadowLayer(0f, 0f, 0f, 0)
+            setTextColor(plain)
+        } else {
+            setShadowLayer(level * BLUR_DP * density, 0f, 0f, plain)
+            setTextColor(Color.TRANSPARENT)
+        }
+    }
+
+    /** A row that is used again starts sharp; its colour is set right after. */
+    fun forgetBlur() {
+        if (blurred != 0) setShadowLayer(0f, 0f, 0f, 0)
+        blurred = 0
     }
 
     fun stopSinging() {
@@ -137,6 +164,8 @@ class SyllableTextView(context: Context) : AppCompatTextView(context) {
             else -> {
                 val feather = textSize * FEATHER
                 val edge = left + (right - left + feather) * progress
+                // The gradient is dimmed by the brush's own colour, which can be see-through.
+                brush.color = accent
                 brush.shader = LinearGradient(
                     edge - feather,
                     0f,
@@ -153,6 +182,7 @@ class SyllableTextView(context: Context) : AppCompatTextView(context) {
     private companion object {
         /** Width of the soft edge of the sweep, in text sizes. */
         const val FEATHER = 0.7f
+        const val BLUR_DP = 1.3f
         const val RISE_DP = 2f
         const val STRETCH = 0.09f
         const val GLOW_DP = 4f

@@ -37,6 +37,16 @@ private const val SD_ID_PARTS = 3
 fun siblingLrcPath(audioPath: String): String =
     audioPath.substringBeforeLast('.', audioPath) + ".lrc"
 
+/** The song's file, when it is one of the phone's own. */
+fun localAudioUri(track: Track): Uri? {
+    track.path?.let { path ->
+        if (File(path).canRead()) return File(path).toUri()
+    }
+    val mediaId = sdMediaStoreId(track.id) ?: return null
+    val volume = track.id.split(':').takeIf { it.size >= SD_ID_PARTS }?.get(1) ?: return null
+    return ContentUris.withAppendedId(MediaStore.Audio.Media.getContentUri(volume), mediaId)
+}
+
 /**
  * Finds the lyrics of a track, in this order: OpenSubsonic getLyricsBySongId, legacy
  * getLyrics, a sibling `.lrc`, lyrics embedded in the file (USLT, SYLT, Vorbis LYRICS).
@@ -147,19 +157,9 @@ class LyricsLoader(
         return null
     }
 
-    private fun audioUri(track: Track): Uri? {
-        track.path?.let { path ->
-            if (File(path).canRead()) return File(path).toUri()
-        }
-        val mediaId = sdMediaStoreId(track.id) ?: return null
-        val volume = track.id.split(':').takeIf { it.size >= SD_ID_PARTS }?.get(1)
-            ?: return null
-        return ContentUris.withAppendedId(MediaStore.Audio.Media.getContentUri(volume), mediaId)
-    }
-
     @OptIn(UnstableApi::class)
     private fun fromEmbedded(track: Track): LyricsDoc? {
-        val uri = audioUri(track) ?: return null
+        val uri = localAudioUri(track) ?: return null
         return try {
             MetadataRetriever.Builder(context, MediaItem.fromUri(uri)).build().use { retriever ->
                 val groups = retriever.retrieveTrackGroups().get(

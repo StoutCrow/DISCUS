@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Complex mode: the song after this one; a tap opens the queue. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:id="@+id/player_up_next"
+    a:layout_width="match_parent"
+    a:layout_height="56dp"
+    a:layout_marginStart="28dp"
+    a:layout_marginEnd="28dp"
+    a:layout_marginBottom="8dp"
+    a:background="@drawable/player_card"
+    a:gravity="center_vertical"
+    a:orientation="horizontal"
+    a:paddingStart="10dp"
+    a:paddingEnd="14dp"
+    a:visibility="gone">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        a:id="@+id/up_next_cover"
+        a:layout_width="36dp"
+        a:layout_height="36dp"
+        a:importantForAccessibility="no"
+        a:scaleType="centerCrop"
+        app:shapeAppearance="@style/RowCover" />
+
+    <LinearLayout
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_marginStart="12dp"
+        a:layout_weight="1"
+        a:orientation="vertical">
+
+        <TextView
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content"
+            a:text="@string/player.up_next"
+            a:textAppearance="?attr/textAppearanceBodySmall"
+            a:textColor="@color/player_muted" />
+
+        <TextView
+            a:id="@+id/up_next_song"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:singleLine="true"
+            a:textAppearance="?attr/textAppearanceBodyMedium"
+            a:textColor="?attr/colorOnSurface" />
+    </LinearLayout>
+</LinearLayout>

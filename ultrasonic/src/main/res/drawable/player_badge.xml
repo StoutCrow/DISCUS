@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Behind the song's format in Complex mode. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetTop="7dp"
+    android:insetBottom="7dp">
+    <ripple android:color="?attr/colorControlHighlight">
+        <item>
+            <shape>
+                <corners android:radius="6dp" />
+                <solid android:color="@color/player_faint" />
+            </shape>
+        </item>
+    </ripple>
+</inset>

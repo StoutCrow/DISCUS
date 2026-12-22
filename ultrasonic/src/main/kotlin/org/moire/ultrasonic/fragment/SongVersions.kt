@@ -89,7 +89,7 @@ class SongVersions(
 
     private fun facts(kbps: Int?, suffix: String?): String = listOfNotNull(
         kbps?.takeIf { it > 0 }?.let { label.context.getString(R.string.song_details_kbps, it) },
-        suffix
+        suffix?.uppercase()
     ).joinToString(" ")
 
     private fun kbps(bytes: Long?, seconds: Int?): Int? =

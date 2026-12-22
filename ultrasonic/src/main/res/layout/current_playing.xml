@@ -56,4 +56,6 @@
     <include layout="@layout/player_slider" />
 
     <include layout="@layout/media_buttons" />
+
+    <include layout="@layout/player_up_next" />
 </LinearLayout>

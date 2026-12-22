@@ -65,6 +65,14 @@ object RichMotion {
     val enabled: Flow<Boolean>
         get() = states.map { it == RichMotionState.ON }.distinctUntilChanged()
 
+    /**
+     * For motion that costs almost nothing, like the turning record: also on weak phones, but
+     * never in Simple, on a low battery or with animations turned off.
+     */
+    val light: Flow<Boolean>
+        get() = states.map { it == RichMotionState.ON || it == RichMotionState.WEAK_PHONE }
+            .distinctUntilChanged()
+
     fun resolve(
         mode: UiProfile,
         power: PowerResolution,
