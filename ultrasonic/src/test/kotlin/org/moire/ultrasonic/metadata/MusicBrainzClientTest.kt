@@ -10,7 +10,10 @@ class MusicBrainzClientTest {
     fun `limiter spaces requests one second apart`() {
         var now = 0L
         val sleeps = mutableListOf<Long>()
-        val limiter = RequestLimiter(1000, { now }, { sleeps += it; now += it })
+        val limiter = RequestLimiter(1000, { now }, {
+            sleeps += it
+            now += it
+        })
 
         limiter.acquire() // first goes straight through
         now += 300

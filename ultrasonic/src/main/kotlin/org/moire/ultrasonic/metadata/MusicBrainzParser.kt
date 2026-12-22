@@ -62,18 +62,17 @@ object MusicBrainzParser {
         for (rel in relations) {
             when (text(rel, "target-type")) {
                 "artist" -> contributor(rel, null)?.let { found += it }
-                "work" -> {
-                    val work = rel.path("work")
-                    val workTitle = text(work, "title")
-                    for (inner in work.path("relations")) {
-                        if (text(inner, "target-type") == "artist") {
-                            contributor(inner, workTitle)?.let { found += it }
-                        }
-                    }
-                }
+                "work" -> found += workContributors(rel.path("work"))
             }
         }
         return found.distinct()
+    }
+
+    private fun workContributors(work: JsonNode): List<Contributor> {
+        val title = text(work, "title")
+        return work.path("relations")
+            .filter { text(it, "target-type") == "artist" }
+            .mapNotNull { contributor(it, title) }
     }
 
     private fun contributor(rel: JsonNode, viaWork: String?): Contributor? {

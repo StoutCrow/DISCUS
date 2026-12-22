@@ -18,6 +18,8 @@ data class PartialDate(val year: Int, val month: Int? = null, val day: Int? = nu
     }
 
     companion object {
+        private val validMonths = 1..12
+        private val validDays = 1..31
         private val pattern = Regex("""^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$""")
 
         /** Parses "YYYY", "YYYY-MM" or "YYYY-MM-DD"; anything else is null. */
@@ -26,7 +28,9 @@ data class PartialDate(val year: Int, val month: Int? = null, val day: Int? = nu
             val (year, month, day) = match.destructured
             val m = month.toIntOrNull()
             val d = day.toIntOrNull()
-            if ((m != null && m !in 1..12) || (d != null && d !in 1..31)) return null
+            val badMonth = m != null && m !in validMonths
+            val badDay = d != null && d !in validDays
+            if (badMonth || badDay) return null
             return PartialDate(year.toInt(), m, d)
         }
     }

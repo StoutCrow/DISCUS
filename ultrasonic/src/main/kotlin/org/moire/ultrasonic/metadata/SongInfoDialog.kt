@@ -78,7 +78,9 @@ object SongInfoDialog {
         val context = body.context
         when {
             found.isEmpty() -> setMessage(body, context.getString(R.string.song_info_none))
+
             found.size == 1 -> showDetail(body, found[0])
+
             else -> {
                 setMessage(body, context.getString(R.string.song_info_pick))
                 found.forEach { rec ->
@@ -135,13 +137,12 @@ object SongInfoDialog {
         return "${c.name}: $label"
     }
 
-    private fun candidateLabel(context: Context, rec: RecordingInfo): String =
-        context.getString(
-            R.string.song_info_candidate,
-            rec.title.orEmpty(),
-            rec.artistCredit.orEmpty(),
-            rec.bestDate?.toString().orEmpty()
-        )
+    private fun candidateLabel(context: Context, rec: RecordingInfo): String = context.getString(
+        R.string.song_info_candidate,
+        rec.title.orEmpty(),
+        rec.artistCredit.orEmpty(),
+        rec.bestDate?.toString().orEmpty()
+    )
 
     private fun setMessage(body: LinearLayout, text: String) {
         body.removeAllViews()

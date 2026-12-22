@@ -79,7 +79,9 @@ class MusicBrainzClient(
     }
 
     private fun get(url: HttpUrl): String {
-        check(contact != CONTACT_PLACEHOLDER) { "MusicBrainz contact not set; live requests refused" }
+        check(contact != CONTACT_PLACEHOLDER) {
+            "MusicBrainz contact not set; live requests refused"
+        }
         limiter.acquire()
         val request = Request.Builder().url(url).header("User-Agent", userAgent).build()
         http.newCall(request).execute().use { response ->
