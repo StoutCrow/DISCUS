@@ -17,6 +17,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import kotlinx.coroutines.flow.Flow
 
 /**
  * The user's own data about songs: ratings, stars, play counts, the queue of changes waiting
@@ -328,6 +329,9 @@ interface OverlayDao {
 
     @Query("SELECT COUNT(*) FROM pending_op")
     fun pendingCount(): Int
+
+    @Query("SELECT COUNT(*) FROM pending_op")
+    fun pendingCounts(): Flow<Int>
 
     @Query("SELECT MIN(nextAttemptAt) FROM pending_op WHERE paused = 0")
     fun earliestAttempt(): Long?

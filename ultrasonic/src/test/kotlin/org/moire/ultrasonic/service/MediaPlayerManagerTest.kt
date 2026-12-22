@@ -41,6 +41,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
@@ -269,8 +270,16 @@ class MediaPlayerManagerControllerTests {
         verify(mockController, times(2)).pause()
 
         whenever(mockController.isPlaying).thenReturn(false)
+        whenever(mockController.playbackState).thenReturn(Player.STATE_READY)
         repository.togglePlayPause()
         verify(mockController, times(2)).play()
+        verify(mockController, never()).prepare()
+
+        // After an error the player has to load the song again first.
+        whenever(mockController.playbackState).thenReturn(Player.STATE_IDLE)
+        repository.togglePlayPause()
+        verify(mockController).prepare()
+        verify(mockController, times(3)).play()
 
         repository.stop()
         verify(mockController).stop()

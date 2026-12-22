@@ -10,7 +10,9 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.preference.CheckBoxPreference
 import androidx.preference.ListPreference
@@ -76,6 +78,7 @@ class SyncSettingsFragment : PreferenceFragmentCompat() {
             Toast.makeText(requireContext(), R.string.sync_now_started, Toast.LENGTH_SHORT).show()
             true
         }
+        followPending()
         showFirstRunNotice()
         listOf("syncPeriodic", "syncWifiOnly").forEach { key ->
             findPreference<CheckBoxPreference>(key)?.setOnPreferenceChangeListener { _, _ ->
@@ -94,11 +97,6 @@ class SyncSettingsFragment : PreferenceFragmentCompat() {
         serverDao.loadAllServerSettings().observe(viewLifecycleOwner) { list ->
             showServers(list.sortedBy { it.index })
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        refreshPending()
     }
 
     private fun showServers(servers: List<ServerSetting>) {
@@ -163,12 +161,13 @@ class SyncSettingsFragment : PreferenceFragmentCompat() {
         }
     }
 
-    private fun refreshPending() {
-        lifecycleScope.launch {
-            val count = withContext(Dispatchers.IO) { overlay.pendingCount() }
-            findPreference<Preference>("syncPending")?.apply {
-                title = getString(R.string.sync_pending, count)
-                summary = getString(R.string.sync_pending_summary)
+    /** Also counts down while a sync sends them. */
+    private fun followPending() {
+        val row = findPreference<Preference>("syncPending") ?: return
+        row.summary = getString(R.string.sync_pending_summary)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                overlay.pendingCounts().collect { row.title = getString(R.string.sync_pending, it) }
             }
         }
     }

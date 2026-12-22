@@ -151,7 +151,16 @@ class MediaPlayerManager(
     override suspend fun play() = withController("play") { play() }
     override suspend fun pause() = withController { pause() }
     override suspend fun togglePlayPause() = withController {
-        if (isPlaying) pause() else play()
+        if (isPlaying) {
+            pause()
+        } else {
+            // After an error or at the end of the queue, play alone does nothing.
+            when (playbackState) {
+                Player.STATE_IDLE -> prepare()
+                Player.STATE_ENDED -> seekToDefaultPosition()
+            }
+            play()
+        }
     }
     override suspend fun stop() = withController { stop() }
     override suspend fun shutdown() = withController {

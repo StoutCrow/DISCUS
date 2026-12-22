@@ -14,6 +14,7 @@ import org.moire.ultrasonic.data.overlay.PendingOpRow
 import org.moire.ultrasonic.data.overlay.TrackLinkRow
 import org.moire.ultrasonic.data.overlay.UserTrackState
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.playlist.PlaylistPlan
 import org.moire.ultrasonic.playlist.PlaylistSync
 import org.moire.ultrasonic.playlist.ServerPlaylist
 import org.moire.ultrasonic.playlist.ServerSong
@@ -191,14 +192,25 @@ class LibrarySync(
 
     /** Linked device playlists: plan and apply, as the "Keep in sync" switch promised. */
     private fun reconcilePlaylists(serverId: Int): Int {
-        var applied = 0
+        val plans = planPlaylists(serverId)
+        for ((plan, snapshot) in plans) playlistSync.apply(plan, snapshot)
+        return plans.size
+    }
+
+    /** What [run] would do to the linked playlists of a server, for the preview. Blocking. */
+    fun previewPlaylists(serverId: Int): List<PlaylistPreview> =
+        planPlaylists(serverId).mapNotNull { (plan, snapshot) ->
+            PlaylistPreview.of(overlay.playlist(plan.localId)?.name ?: snapshot.name, plan)
+        }
+
+    private fun planPlaylists(serverId: Int): List<Pair<PlaylistPlan, ServerPlaylist>> {
         val linked = overlay.playlists().mapNotNull { local ->
             overlay.playlistLinks(local.id).firstOrNull { it.serverId == serverId }?.let {
                 local to
                     it
             }
         }
-        for ((local, link) in linked) {
+        return linked.mapNotNull { (local, link) ->
             val dir = service(serverId).getPlaylist(link.remoteId, local.name)
             val snapshot = ServerPlaylist(
                 link.remoteId,
@@ -217,10 +229,7 @@ class LibrarySync(
                     )
                 }
             )
-            val plan = playlistSync.plan(local.id, serverId, snapshot) ?: continue
-            playlistSync.apply(plan, snapshot)
-            applied++
+            playlistSync.plan(local.id, serverId, snapshot)?.let { it to snapshot }
         }
-        return applied
     }
 }

@@ -24,11 +24,13 @@ import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.ServerSettingDao
 import org.moire.ultrasonic.data.overlay.OverlayDao
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
+import org.moire.ultrasonic.playlist.PlaylistSyncAction
 import org.moire.ultrasonic.sync.LibrarySync
 import org.moire.ultrasonic.sync.MergeAction
 import org.moire.ultrasonic.sync.OpKind
 import org.moire.ultrasonic.sync.PendingModel
 import org.moire.ultrasonic.sync.PendingRow
+import org.moire.ultrasonic.sync.PlaylistPreview
 import org.moire.ultrasonic.sync.PreviewModel
 import org.moire.ultrasonic.sync.PreviewRow
 import org.moire.ultrasonic.sync.RatingSyncEngine
@@ -108,7 +110,8 @@ class SyncPreviewFragment : SyncListFragment() {
                     }
                     val plan = engine.plan(server.id, snapshots.fetch(server.id))
                     found += plan
-                    previews += model.preview(server.name, plan)
+                    val playlists = librarySync.previewPlaylists(server.id)
+                    previews += model.preview(server.name, plan, playlists)
                 } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                     Timber.w(e, "Preview failed")
                     previews += model.failed(server.id, server.name, e.message)
@@ -140,9 +143,26 @@ class SyncPreviewFragment : SyncListFragment() {
                         p.conflicts
                     )
             )
+            p.playlists.forEach { screen.row(it.name, playlistSummary(it)) }
             p.rows.forEach { screen.row(rowTitle(it), rowSummary(it)) }
             if (p.moreRows > 0) screen.row(getString(R.string.sync_more_rows, p.moreRows))
         }
+    }
+
+    /** Playlists have no part in "Apply": "Sync now" changes them. */
+    private fun playlistSummary(playlist: PlaylistPreview): String {
+        val where = when (playlist.action) {
+            PlaylistSyncAction.PUSH -> R.string.sync_playlist_push
+            PlaylistSyncAction.PULL -> R.string.sync_playlist_pull
+            PlaylistSyncAction.MERGE -> R.string.sync_playlist_merge
+            PlaylistSyncAction.NONE -> null
+        }
+        val songs = where?.let {
+            val changes = playlist.changes
+            getString(it, changes.added, changes.removed, changes.moved)
+        }
+        val name = playlist.newName?.let { getString(R.string.sync_playlist_name, it) }
+        return listOfNotNull(songs, name).joinToString(" ")
     }
 
     private fun rowTitle(row: PreviewRow) = row.song.ifEmpty { getString(R.string.sync_value_none) }

@@ -130,7 +130,10 @@ class AlbumListFragment :
         viewManager = if (layoutType == LayoutType.LIST) {
             LinearLayoutManager(this.context)
         } else {
-            GridLayoutManager(this.context, ViewSettings.albumColumns).also(::fillWidth)
+            GridLayoutManager(
+                this.context,
+                ViewSettings.albumColumns(resources.configuration)
+            ).also(::fillWidth)
         }
 
         listView!!.layoutManager = viewManager
@@ -198,7 +201,7 @@ class AlbumListFragment :
         if (isOnline && !useId3) {
             supported.add(SortOrder.HIGHEST)
         }
-        if (isOnline) {
+        if (isOnline || useId3) {
             supported.add(SortOrder.RANDOM)
         }
         if (isOnline) {

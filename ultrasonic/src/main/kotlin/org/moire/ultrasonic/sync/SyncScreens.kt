@@ -10,6 +10,9 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import org.moire.ultrasonic.data.overlay.OverlayDao
 import org.moire.ultrasonic.data.overlay.SyncRunSummary
+import org.moire.ultrasonic.playlist.DiffSummary
+import org.moire.ultrasonic.playlist.PlaylistPlan
+import org.moire.ultrasonic.playlist.PlaylistSyncAction
 
 /** One line of the preview: what would change for one song. Plain data, so the screen only draws it. */
 data class PreviewRow(
@@ -22,6 +25,24 @@ data class PreviewRow(
     val conflict: Boolean
 )
 
+/** One linked playlist that would change. Its songs are counted on the side that is overwritten. */
+data class PlaylistPreview(
+    val name: String,
+    /** The name both sides would get, when it changes. */
+    val newName: String?,
+    val action: PlaylistSyncAction,
+    val changes: DiffSummary
+) {
+    companion object {
+        /** Null when [plan] changes nothing. */
+        fun of(name: String, plan: PlaylistPlan): PlaylistPreview? {
+            if (plan.pending) return null
+            if (plan.result.action == PlaylistSyncAction.NONE && plan.name == null) return null
+            return PlaylistPreview(name, plan.name, plan.result.action, plan.result.summary)
+        }
+    }
+}
+
 /** The preview of one server: counts first, then the first [PreviewModel.MAX_ROWS] lines. */
 data class ServerPreview(
     val serverId: Int,
@@ -31,15 +52,20 @@ data class ServerPreview(
     val conflicts: Int,
     val rows: List<PreviewRow>,
     val moreRows: Int,
+    val playlists: List<PlaylistPreview> = emptyList(),
     /** Set when the server could not be read; the counts are then zero. */
     val error: String? = null
 ) {
-    val isEmpty: Boolean get() = pulls == 0 && pushes == 0
+    val isEmpty: Boolean get() = pulls == 0 && pushes == 0 && playlists.isEmpty()
 }
 
 /** Turns plans into the preview screen's rows. */
 class PreviewModel(private val dao: OverlayDao) {
-    fun preview(serverName: String, plan: SyncPlan): ServerPreview {
+    fun preview(
+        serverName: String,
+        plan: SyncPlan,
+        playlists: List<PlaylistPreview> = emptyList()
+    ): ServerPreview {
         val shown = plan.items.filter {
             it.decision.action == MergeAction.PULL || it.decision.action == MergeAction.PUSH
         }
@@ -50,12 +76,13 @@ class PreviewModel(private val dao: OverlayDao) {
             pushes = plan.pushes,
             conflicts = plan.conflicts,
             rows = shown.take(MAX_ROWS).map { row(it) },
-            moreRows = (shown.size - MAX_ROWS).coerceAtLeast(0)
+            moreRows = (shown.size - MAX_ROWS).coerceAtLeast(0),
+            playlists = playlists
         )
     }
 
     fun failed(serverId: Int, serverName: String, message: String?) =
-        ServerPreview(serverId, serverName, 0, 0, 0, emptyList(), 0, message.orEmpty())
+        ServerPreview(serverId, serverName, 0, 0, 0, emptyList(), 0, error = message.orEmpty())
 
     private fun row(item: PlanItem): PreviewRow {
         val identity = dao.identity(item.key.value)

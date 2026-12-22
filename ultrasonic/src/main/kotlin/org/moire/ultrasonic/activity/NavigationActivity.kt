@@ -40,8 +40,6 @@ import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.FragmentContainerView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.media3.common.Player.STATE_BUFFERING
-import androidx.media3.common.Player.STATE_READY
 import androidx.navigation.NavController
 import androidx.navigation.findNavController
 import androidx.navigation.fragment.NavHostFragment
@@ -283,7 +281,7 @@ class NavigationActivity : ScopeActivity() {
 
         lifecycleScope.launch {
             playback.snapshot.collect {
-                if (it.playbackState == STATE_READY || it.playbackState == STATE_BUFFERING) {
+                if (it.currentMediaItem != null) {
                     showNowPlaying()
                 } else {
                     hideNowPlaying()
@@ -721,12 +719,10 @@ class NavigationActivity : ScopeActivity() {
         }
 
         if (nowPlayingView != null) {
-            val state = playback.snapshot.value
-            val playerState = state.playbackState
-            if (playerState == STATE_BUFFERING || playerState == STATE_READY) {
-                if (state.currentMediaItem != null) {
-                    nowPlayingView?.visibility = View.VISIBLE
-                }
+            // Whatever the player's state: a song that failed to load, such as one from the
+            // server without a connection, is still the way back to the queue.
+            if (playback.snapshot.value.currentMediaItem != null) {
+                nowPlayingView?.visibility = View.VISIBLE
             } else {
                 hideNowPlaying()
             }
