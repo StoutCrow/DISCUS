@@ -69,7 +69,7 @@ private const val REANCHOR_MS = 250L
 private const val MIN_SWEEP_SATURATION = 0.25f
 
 // Heavy animations: how far the lines at the edges fade, and how much the current one grows.
-private const val FADE = 0.55f
+private const val FADE = 0.35f
 private const val CURRENT_SCALE = 1.08f
 private const val GROW_MS = 300L
 

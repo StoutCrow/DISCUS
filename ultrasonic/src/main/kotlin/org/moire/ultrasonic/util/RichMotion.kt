@@ -41,7 +41,7 @@ object RichMotion {
     // Phones sold with 3 GB report a little less than that; those with 2 GB stay below this.
     private const val WEAK_PHONE_BYTES = 2_500_000_000L
 
-    private val weakPhone: Boolean by lazy {
+    val weakPhone: Boolean by lazy {
         val manager = UApp.applicationContext().getSystemService<ActivityManager>()
         val memory = ActivityManager.MemoryInfo()
         manager?.getMemoryInfo(memory)

@@ -51,15 +51,27 @@ class CoverGlow : Drawable() {
             invalidateSelf()
         }
 
+    private var colours: IntArray? = null
+
+    /** Weaker colours, for when text lies on top of them. */
+    var faint = false
+        set(value) {
+            if (field == value) return
+            field = value
+            colours?.let { setColours(basePaint.color, it) }
+        }
+
     fun setColours(base: Int, colours: IntArray) {
         basePaint.color = base
+        this.colours = colours
         spots.forEachIndexed { i, spot ->
             val colour = colours[i % colours.size]
+            val strength = if (faint) spot.strength / FAINT_DIVISOR else spot.strength
             spot.paint.shader = RadialGradient(
                 0f,
                 0f,
                 1f,
-                ColorUtils.setAlphaComponent(colour, spot.strength),
+                ColorUtils.setAlphaComponent(colour, strength),
                 ColorUtils.setAlphaComponent(colour, Color.TRANSPARENT),
                 Shader.TileMode.CLAMP
             )
@@ -90,6 +102,7 @@ class CoverGlow : Drawable() {
     override fun getOpacity(): Int = PixelFormat.OPAQUE
 
     private companion object {
+        const val FAINT_DIVISOR = 3
         const val RADIUS = 0.95f
         const val RISE = 0.3f
     }

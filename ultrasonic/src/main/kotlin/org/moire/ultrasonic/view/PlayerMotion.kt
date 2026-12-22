@@ -12,9 +12,9 @@ import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.animation.DecelerateInterpolator
-import android.view.animation.LinearInterpolator
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.color.MaterialColors
+import org.moire.ultrasonic.util.RichMotion
 
 /**
  * The look behind and around the player's cover. By default the cover's colour is a still glow
@@ -25,6 +25,7 @@ class PlayerMotion(private val cover: View, private val backdrop: View) {
     private var rich = false
     private var playing = false
     private var visible = false
+    private var lyrics = false
     private var accent: Int? = null
     private var palette: IntArray? = null
     private var shownPalette: IntArray? = null
@@ -33,7 +34,6 @@ class PlayerMotion(private val cover: View, private val backdrop: View) {
 
     private var bleed: GradientDrawable? = null
     private var glow: CoverGlow? = null
-    private var drift: ValueAnimator? = null
     private var recolour: ValueAnimator? = null
     private var scale: ValueAnimator? = null
 
@@ -51,6 +51,13 @@ class PlayerMotion(private val cover: View, private val backdrop: View) {
         playing = on
         updateDrift()
         scaleCover(restScale())
+    }
+
+    /** Behind lyrics the colours go faint, and on a weak phone they hold still. */
+    fun setLyrics(on: Boolean) {
+        lyrics = on
+        glow?.faint = on
+        updateDrift()
     }
 
     /** Only a visible player moves. */
@@ -92,8 +99,9 @@ class PlayerMotion(private val cover: View, private val backdrop: View) {
 
     /** Stops everything and takes the colours off the shared background view. */
     fun release() {
-        listOf(drift, recolour, scale).forEach { it?.cancel() }
-        drift = null
+        backdrop.removeCallbacks(driftStep)
+        recolour?.cancel()
+        scale?.cancel()
         backdrop.background = null
     }
 
@@ -158,7 +166,10 @@ class PlayerMotion(private val cover: View, private val backdrop: View) {
     }
 
     private fun showGlow(colours: IntArray) {
-        val drawable = glow ?: CoverGlow().also { glow = it }
+        val drawable = glow ?: CoverGlow().also {
+            it.faint = lyrics
+            glow = it
+        }
         bleed = null
         if (backdrop.background !== drawable) backdrop.background = drawable
         val from = shownPalette
@@ -184,27 +195,24 @@ class PlayerMotion(private val cover: View, private val backdrop: View) {
         }
     }
 
+    // A timer, not an animator: the blur moves so slowly that 20 steps a second look smooth,
+    // and every step redraws the whole screen.
+    private val driftStep = object : Runnable {
+        override fun run() {
+            val target = glow ?: return
+            target.phase = (target.phase + DRIFT_STEP_MS.toFloat() / DRIFT_MS) % 1f
+            backdrop.postDelayed(this, DRIFT_STEP_MS)
+        }
+    }
+
     private fun updateDrift() {
-        val target = glow
-        if (target == null || !visible || !playing) {
-            drift?.pause()
-            return
+        backdrop.removeCallbacks(driftStep)
+        // The lyrics redraw on every frame already; both together stutter on a weak phone.
+        val busy = lyrics && RichMotion.weakPhone
+        val moving = visible && playing && !busy
+        if (moving && glow != null) {
+            backdrop.postDelayed(driftStep, DRIFT_STEP_MS)
         }
-        val running = drift ?: ValueAnimator.ofFloat(0f, 1f).also { animator ->
-            drift = animator
-            animator.duration = DRIFT_MS
-            animator.repeatCount = ValueAnimator.INFINITE
-            animator.interpolator = LinearInterpolator()
-            var last = 0L
-            animator.addUpdateListener {
-                // Slow movement looks the same at half the frames and costs half as much.
-                if (it.currentPlayTime - last in 0 until FRAME_MS) return@addUpdateListener
-                last = it.currentPlayTime
-                glow?.phase = it.animatedValue as Float
-            }
-            animator.start()
-        }
-        if (running.isPaused) running.resume()
     }
 
     private companion object {
@@ -217,6 +225,6 @@ class PlayerMotion(private val cover: View, private val backdrop: View) {
         const val SCALE_MS = 400L
         const val RECOLOUR_MS = 900L
         const val DRIFT_MS = 24_000L
-        const val FRAME_MS = 30L
+        const val DRIFT_STEP_MS = 50L
     }
 }

@@ -1147,6 +1147,7 @@ class PlayerFragment :
     private fun observeRichMotion() {
         val backdrop = activity?.findViewById<View>(R.id.navigation_content) ?: return
         val playerMotion = PlayerMotion(albumArtImageView, backdrop).also { motion = it }
+        playerMotion.setLyrics(childFragmentManager.findFragmentById(R.id.player_lyrics) != null)
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 playerMotion.setVisible(true)
@@ -1179,6 +1180,7 @@ class PlayerFragment :
             box.visibility = View.VISIBLE
             albumArtImageView.visibility = View.INVISIBLE
         }
+        motion?.setLyrics(existing == null)
         return true
     }
 
