@@ -7,6 +7,7 @@
 
 package org.moire.ultrasonic.adapters
 
+import android.content.res.Resources
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -50,6 +51,12 @@ class LibraryTile(val view: View) {
 
     companion object {
         private const val COVER_DP = 60
+        private const val COLUMN_DP = 200
+        private const val MOST_COLUMNS = 4
+
+        /** How many tiles fit side by side: two upright, more when the phone lies down. */
+        fun columns(resources: Resources): Int =
+            (resources.configuration.screenWidthDp / COLUMN_DP).coerceIn(2, MOST_COLUMNS)
 
         fun create(parent: ViewGroup) = LibraryTile(
             LayoutInflater.from(parent.context).inflate(R.layout.library_tile, parent, false)

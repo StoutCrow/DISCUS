@@ -19,6 +19,7 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.NavigationGraphDirections
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.adapters.GenreTileBinder
+import org.moire.ultrasonic.adapters.LibraryTile
 import org.moire.ultrasonic.domain.Genre
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
 import org.moire.ultrasonic.model.GenreListModel
@@ -55,7 +56,7 @@ class SelectGenreFragment : MultiListFragment<Genre>() {
         setTitle(this, R.string.main_genres_title)
         emptyTextView.setText(R.string.select_genre_empty)
 
-        viewManager = GridLayoutManager(context, 2)
+        viewManager = GridLayoutManager(context, LibraryTile.columns(resources))
         listView?.layoutManager = viewManager
         // The tiles bring 4dp of their own: together the 16dp of every other page.
         listView?.sidePadding(TILE_EDGE_DP)

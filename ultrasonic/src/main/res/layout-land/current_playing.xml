@@ -13,19 +13,18 @@
         a:layout_height="0dp"
         a:layout_weight="1"
         a:baselineAligned="false"
+        a:clipChildren="false"
         a:orientation="horizontal">
 
         <ViewFlipper
             a:id="@+id/current_playing_playlist_flipper"
             a:layout_width="0dp"
             a:layout_height="match_parent"
-            a:layout_weight="1">
+            a:layout_marginBottom="12dp"
+            a:layout_weight="1"
+            a:clipChildren="false">
 
-            <androidx.viewpager2.widget.ViewPager2
-                a:id="@+id/current_playing_covers"
-                a:layout_width="match_parent"
-                a:layout_height="match_parent"
-                a:layout_marginBottom="12dp" />
+            <include layout="@layout/player_artwork" />
 
             <include
                 a:id="@+id/playlist"

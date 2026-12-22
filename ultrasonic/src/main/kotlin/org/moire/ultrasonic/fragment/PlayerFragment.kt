@@ -747,14 +747,7 @@ class PlayerFragment :
             }
 
             R.id.menu_lyrics -> {
-                // Portrait shows lyrics in place of the cover; landscape has no room for that.
-                if (toggleLyricsInPlace()) return true
-                // The lyrics view follows the playing song; the arguments are only a label.
-                val action = PlayerFragmentDirections.playerToLyrics(
-                    track?.artist.orEmpty(),
-                    track?.title.orEmpty()
-                )
-                Navigation.findNavController(requireView()).navigate(action)
+                toggleLyrics()
                 return true
             }
 
@@ -909,6 +902,7 @@ class PlayerFragment :
         queueButton.isSelected = queue
         val lyrics = root.findViewById<View>(R.id.player_lyrics)
         lyricsButton.isSelected = !queue && lyrics?.isVisible == true
+        complex?.setQueueShown(queue)
         val song = root.findViewById<View>(R.id.player_song)
         // Landscape always has the song beside the queue.
         if (song.parent !== root) return
@@ -917,7 +911,6 @@ class PlayerFragment :
             root.addView(song, root.indexOfChild(playlistFlipper) + if (queue) 0 else 1)
         }
         smallCover.isVisible = queue
-        complex?.setQueueShown(queue)
         albumTextView.isVisible = !queue
         root.findViewById<View>(R.id.song_rating).isVisible = !queue
     }
@@ -1223,17 +1216,13 @@ class PlayerFragment :
         }
     }
 
-    /**
-     * Shows or hides the lyrics over the cover's box. Returns false when this layout has no
-     * room for them (landscape), so the caller opens the lyrics screen instead.
-     */
-    private fun toggleLyricsInPlace(): Boolean {
-        if (view?.findViewById<View>(R.id.player_lyrics) == null) return false
+    /** Shows or hides the lyrics over the cover's box. */
+    private fun toggleLyrics() {
         val existing = childFragmentManager.findFragmentById(R.id.player_lyrics)
         val queue = playlistFlipper.displayedChild == 1
         if (queue) toggleFullScreenAlbumArt()
         // From the queue the button always brings the lyrics up.
-        if (queue && existing != null) return true
+        if (queue && existing != null) return
         val change = childFragmentManager.beginTransaction()
         if (existing != null) {
             change.remove(existing)
@@ -1242,7 +1231,6 @@ class PlayerFragment :
         }
         change.commit()
         showLyrics(existing == null)
-        return true
     }
 
     private fun showLyrics(on: Boolean) {

@@ -13,18 +13,15 @@ import android.graphics.Paint
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.View
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.exp
 import kotlin.math.min
-import kotlin.math.sin
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.service.SoundLevels
 import org.moire.ultrasonic.util.RichMotion
 
 /**
- * The visualizer: bars around the record that follow the music, deep sounds at the bottom and
- * high ones at the top, the same on both sides. It lies behind the covers and is as large.
+ * The visualizer: it moves around the record with the music, deep sounds at the bottom and high
+ * ones at the top, the same on both sides. It lies behind the covers and is as large. What it
+ * looks like is a [RingStyle].
  */
 class SoundRing(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     /** All of these have to hold: playing, on screen, allowed by the battery and settings. */
@@ -50,27 +47,27 @@ class SoundRing(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             invalidate()
         }
 
+    /** The height above and below this view that it may draw over. */
+    var spare = 0
+
+    /** The height it needs above and below the covers. */
+    val leastRoom get() = (LEAST_DP * density).toInt()
+
     private val density = resources.displayMetrics.density
     private val margin = resources.getDimensionPixelSize(R.dimen.player_cover_margin)
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        // Square ends: round ones cost a weak phone almost twice as much.
-        strokeCap = Paint.Cap.BUTT
-        strokeWidth = BAR_DP * density
-    }
-    private val bars = 2 * SoundLevels.BANDS
-    private val across = FloatArray(bars) { sin(angle(it)).toFloat() }
-    private val down = FloatArray(bars) { cos(angle(it)).toFloat() }
+
+    // Square ends: round ones cost a weak phone almost twice as much.
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.BUTT }
     private val shown = FloatArray(SoundLevels.BANDS)
-    private val lines = FloatArray(bars * POINTS)
+    private val frame = RingFrame(shown)
+    private var art = RingStyle.BARS.create(density)
     private var strength = 0f
     private var last = 0L
 
-    /** From the bottom, half of the bars go up on the right and half on the left. */
-    private fun angle(bar: Int): Double {
-        val step = PI / SoundLevels.BANDS * (bar % SoundLevels.BANDS + HALF_STEP)
-        return if (bar < SoundLevels.BANDS) step else -step
+    fun setStyle(style: RingStyle) {
+        art = style.create(density)
+        invalidate()
     }
-
     private val runs get() = playing && visible && allowed && !covered && settled
 
     private inline fun change(set: () -> Unit) {
@@ -94,7 +91,8 @@ class SoundRing(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         ease(passed)
         place()
         paint.alpha = (ALPHA * strength).toInt()
-        canvas.drawLines(lines, paint)
+        frame.passed = passed
+        art.draw(canvas, frame, paint)
         // Half as often on a weak phone: the record needs its time to turn smoothly.
         if (RichMotion.weakPhone) {
             postInvalidateDelayed(WEAK_STEP_MS)
@@ -114,34 +112,22 @@ class SoundRing(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
     private fun place() {
         val record = min(width - 2 * margin, height) / 2f * RoundedCoverView.DISC
-        val from = record + GAP_DP * density
-        val rest = REST_DP * density
-        val room = min(LONGEST_DP * density, width / 2f - from - 2 * rest)
-        for (bar in 0 until bars) {
-            val to = from + rest + room * strength * shown[bar % SoundLevels.BANDS]
-            val at = bar * POINTS
-            lines[at] = width / 2f + across[bar] * from
-            lines[at + 1] = height / 2f + down[bar] * from
-            lines[at + 2] = width / 2f + across[bar] * to
-            lines[at + LAST_POINT] = height / 2f + down[bar] * to
-        }
+        frame.x = width / 2f
+        frame.y = height / 2f
+        frame.from = record + GAP_DP * density
+        val free = min(frame.x, frame.y + spare) - frame.from - EDGE_DP * density
+        frame.room = free.coerceIn(0f, LONGEST_DP * density)
+        frame.strength = strength
     }
-
-    /** How much of the way is done after [passed] ms when it takes about [time]. */
-    private fun part(passed: Long, time: Float) = 1 - exp(-passed / time)
-
     override fun onDetachedFromWindow() {
         SoundLevels.wanted = false
         super.onDetachedFromWindow()
     }
 
     private companion object {
-        const val POINTS = 4
-        const val LAST_POINT = 3
-        const val HALF_STEP = 0.5
-        const val BAR_DP = 3
         const val GAP_DP = 6
-        const val REST_DP = 2
+        const val EDGE_DP = 4
+        const val LEAST_DP = 20
         const val LONGEST_DP = 30
         const val ALPHA = 210
         const val UP_MS = 35f

@@ -41,7 +41,6 @@ class ComplexPlayer(
 ) {
     val spin = DiscSpin(covers::front)
 
-    // Landscape has no room for it.
     private val ring: SoundRing? =
         root.findViewById<SoundRing>(R.id.player_sound_ring)?.takeIf { ThemeSettings.visualizer }
     private var lyricsShown = false
@@ -67,6 +66,7 @@ class ComplexPlayer(
     init {
         covers.discs = true
         ring?.isVisible = true
+        ring?.setStyle(RingStyle.parse(ThemeSettings.visualizerStyle))
         root.findViewById<MaterialButton>(R.id.button_previous)
             .setIconResource(R.drawable.player_skip_previous)
         root.findViewById<MaterialButton>(R.id.button_next)

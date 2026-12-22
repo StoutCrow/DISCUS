@@ -75,6 +75,15 @@
             a:summary="@string/settings.visualizer_summary"
             a:title="@string/settings.visualizer_title"
             app:iconSpaceReserved="false"/>
+        <ListPreference
+            a:defaultValue="bars"
+            a:dependency="visualizer"
+            a:entries="@array/visualizerStyleNames"
+            a:entryValues="@array/visualizerStyleValues"
+            a:key="visualizer_style"
+            a:title="@string/settings.visualizer_style_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true"/>
         <CheckBoxPreference
             a:defaultValue="false"
             a:key="@string/setting_key.display_bitrate_with_artist"

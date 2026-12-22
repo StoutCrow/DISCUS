@@ -32,8 +32,11 @@ object ThemeSettings {
     /** The playing song's cover tints the player, its lyrics, the mini player and the widget. */
     var coverColours by BooleanSetting(KEY_COVER_COLOURS, true)
 
-    /** Complex mode: bars around the record that follow the music. */
+    /** Complex mode: something around the record follows the music. */
     var visualizer by BooleanSetting("visualizer", true)
+
+    /** What that looks like: the key of a RingStyle. */
+    var visualizerStyle by StringSetting("visualizer_style", "bars")
 
     /** The theme overlay for an accent key, or null for the theme's own colours. */
     @StyleRes

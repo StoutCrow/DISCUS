@@ -19,6 +19,11 @@
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
     </style>
+    <!-- The tabs when the phone lies down: a little lower than usual. -->
+    <style name="LowTabIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:height">26dp</item>
+    </style>
+
     <style name="ShelfCover" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">8dp</item>

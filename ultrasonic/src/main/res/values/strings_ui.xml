@@ -137,5 +137,22 @@
     <string name="length.hours">%d h</string>
     <string name="player.queue_place">%1$d of %2$d</string>
     <string name="settings.visualizer_title">Visualizer</string>
-    <string name="settings.visualizer_summary">In Complex mode, bars around the record follow the music. Does not work with hardware playback</string>
+    <string name="settings.visualizer_style_title">Visualizer style</string>
+    <string name="settings.visualizer_bars">Bars</string>
+    <string name="settings.visualizer_pixels">Pixels</string>
+    <string name="settings.visualizer_waves">Waves</string>
+    <string name="settings.visualizer_particles">Particles</string>
+    <string-array name="visualizerStyleNames">
+        <item>@string/settings.visualizer_bars</item>
+        <item>@string/settings.visualizer_pixels</item>
+        <item>@string/settings.visualizer_waves</item>
+        <item>@string/settings.visualizer_particles</item>
+    </string-array>
+    <string-array name="visualizerStyleValues" translatable="false">
+        <item>bars</item>
+        <item>pixels</item>
+        <item>waves</item>
+        <item>particles</item>
+    </string-array>
+    <string name="settings.visualizer_summary">In Complex mode, the music moves around the record. Does not work with hardware playback</string>
 </resources>

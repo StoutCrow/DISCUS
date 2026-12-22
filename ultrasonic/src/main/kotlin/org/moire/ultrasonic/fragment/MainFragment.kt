@@ -157,7 +157,7 @@ class MainFragment : ScopeFragment() {
     private fun showRows(view: View, server: ServerSetting) {
         val lists = view.findViewById<LinearLayout>(R.id.library_rows)
         val more = view.findViewById<LinearLayout>(R.id.library_more_rows)
-        val columns = if (resources.configuration.screenWidthDp >= WIDE_DP) WIDE_COLUMNS else 2
+        val columns = LibraryTile.columns(resources)
         val (main, others) = LibraryTab
             .arranged(LibraryLayout.order, LibraryLayout.hidden, hiddenRows(server))
             .partition { it.main }
@@ -204,9 +204,6 @@ class MainFragment : ScopeFragment() {
         }
     }
 }
-
-private const val WIDE_DP = 600
-private const val WIDE_COLUMNS = 3
 
 interface FilterableFragment {
     fun setLayoutType(newType: LayoutType) {}

@@ -52,6 +52,14 @@ class LibraryShelves(
         lateinit var adapter: ShelfAdapter
     }
 
+    /** A phone that lies down is too low for the largest covers and their titles. */
+    private val largeCoverDp =
+        if (container.resources.configuration.screenHeightDp < LOW_SCREEN_DP) {
+            LOW_COVER_DP
+        } else {
+            LARGE_COVER_DP
+        }
+
     init {
         val inflater = LayoutInflater.from(container.context)
         shelves.forEachIndexed { i, shelf ->
@@ -62,7 +70,7 @@ class LibraryShelves(
                 setText(shelf.title)
                 setOnClickListener { onOpenAll(shelf.title, shelf.order) }
             }
-            val coverDp = if (large) LARGE_COVER_DP else COVER_DP
+            val coverDp = if (large) largeCoverDp else COVER_DP
             shelf.adapter = ShelfAdapter(imageLoaderProvider, coverDp, onAlbumClick)
             shelf.view.findViewById<RecyclerView>(R.id.shelf_list).apply {
                 layoutManager = LinearLayoutManager(context, RecyclerView.HORIZONTAL, false)
@@ -119,6 +127,8 @@ class LibraryShelves(
         const val SHELF_SIZE = 15
         const val COVER_DP = 128
         const val LARGE_COVER_DP = 208
+        const val LOW_COVER_DP = 144
+        const val LOW_SCREEN_DP = 480
         const val SHRINK = 0.12f
     }
 }
