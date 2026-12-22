@@ -27,6 +27,7 @@ import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.util.LayoutType
+import org.moire.ultrasonic.util.SongText
 
 /**
  * Creates a Row in a RecyclerView which contains the details of an Album
@@ -45,7 +46,7 @@ open class AlbumRowDelegate(
 
     override fun onBindViewHolder(holder: ListViewHolder, item: Album) {
         holder.album.text = item.title
-        holder.artist.text = item.artist
+        holder.artist.text = SongText.line(SongText.artists(item.artist), SongText.year(item.year))
         holder.details.setOnClickListener { onItemClick(item) }
         holder.coverArt.setOnClickListener { onItemClick(item) }
         holder.details.setOnLongClickListener {

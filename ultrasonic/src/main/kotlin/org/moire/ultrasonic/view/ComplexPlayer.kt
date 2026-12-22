@@ -7,10 +7,12 @@
 
 package org.moire.ultrasonic.view
 
+import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.SeekBar
@@ -24,6 +26,7 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.util.CoverColor
 import org.moire.ultrasonic.util.CoverColour
+import org.moire.ultrasonic.util.SongText
 
 /**
  * What Complex mode adds to the player, after Monochrome: records that turn, a round play button
@@ -57,6 +60,10 @@ class ComplexPlayer(
 
     init {
         covers.discs = true
+        root.findViewById<MaterialButton>(R.id.button_previous)
+            .setIconResource(R.drawable.player_skip_previous)
+        root.findViewById<MaterialButton>(R.id.button_next)
+            .setIconResource(R.drawable.player_skip_next)
         buttons.forEach(::makeRound)
         root.findViewById<TextView>(R.id.current_playing_bitrate_format).apply {
             setBackgroundResource(R.drawable.player_badge)
@@ -99,7 +106,7 @@ class ComplexPlayer(
     fun setNext(track: Track?) {
         if (track?.id != next?.id && track != null) {
             root.findViewById<TextView>(R.id.up_next_song)?.text =
-                listOfNotNull(track.title, track.artist).joinToString(" \u00B7 ")
+                SongText.line(track.title, SongText.artists(track.artist))
             root.findViewById<ShapeableImageView>(R.id.up_next_cover)
                 ?.let { loadCover(it, track) }
         }
@@ -113,7 +120,12 @@ class ComplexPlayer(
         setNext(next)
     }
 
-    fun onNextTap(action: () -> Unit) = upNext?.setOnClickListener { action() }
+    /** A tap opens the queue; [onTouch] hears swipes that start on the card. */
+    @SuppressLint("ClickableViewAccessibility") // taps still arrive as clicks
+    fun onNextTap(onTouch: (MotionEvent) -> Boolean, action: () -> Unit) {
+        upNext?.setOnClickListener { action() }
+        upNext?.setOnTouchListener { _, event -> onTouch(event) }
+    }
 
     /** The song's waveform as the progress bar, or the plain bar without one. */
     fun setWaveform(peaks: FloatArray?) {

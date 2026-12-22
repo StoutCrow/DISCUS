@@ -74,11 +74,6 @@ class PlayerViewModel(private val playback: PlaybackRepository) : ViewModel() {
 
     fun setBackend(backend: PlaybackBackend) = command { playback.setBackend(backend) }
 
-    fun seekBy(offsetMs: Long) = command {
-        val position = playback.readProgress().currentPositionMs
-        playback.seekTo((position + offsetMs).coerceAtLeast(0))
-    }
-
     fun toggleShuffle(): Boolean {
         val enabled = !uiState.value.shuffleModeEnabled
         command { playback.setShuffleModeEnabled(enabled) }

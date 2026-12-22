@@ -22,7 +22,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.Navigation
-import androidx.navigation.fragment.findNavController
 import com.google.android.material.R as MaterialR
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -43,7 +42,6 @@ import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
 import org.koin.androidx.scope.ScopeFragment
 import org.koin.androidx.viewmodel.ext.android.viewModel
-import org.moire.ultrasonic.NavigationGraphDirections
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.model.NowPlayingUiState
@@ -55,7 +53,7 @@ import org.moire.ultrasonic.util.CoverColor
 import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.util.GestureSettings
 import org.moire.ultrasonic.util.RetryBackoff
-import org.moire.ultrasonic.util.Settings
+import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.util.ThemeSettings
 import org.moire.ultrasonic.util.UiUtil.applyTheme
 import org.moire.ultrasonic.util.Util.getNotificationImageSize
@@ -147,7 +145,7 @@ class NowPlayingFragment : ScopeFragment() {
             val file = state.currentMediaItem?.toTrack()
             if (file != null) {
                 val title = file.title
-                val artist = file.artist
+                val artist = SongText.artists(file.artist)
                 val size = getNotificationImageSize(requireContext())
 
                 // render() runs on every state change (play, pause, seek): reload the cover
@@ -178,16 +176,6 @@ class NowPlayingFragment : ScopeFragment() {
 
                 nowPlayingTrack!!.text = title
                 nowPlayingArtist!!.text = artist
-
-                nowPlayingAlbumArtImage!!.setOnClickListener {
-                    val id3 = Settings.id3TagsEnabled
-                    val action = NavigationGraphDirections.toTrackCollection(
-                        isAlbum = true,
-                        id = if (id3) file.albumId else file.parent,
-                        name = file.album
-                    )
-                    findNavController().navigate(action)
-                }
             }
         } catch (all: Exception) {
             Timber.w(all, "Failed to get notification cover art")
@@ -259,7 +247,7 @@ class NowPlayingFragment : ScopeFragment() {
         }
     }
 
-    /** Tap opens the player, a swipe up dismisses, a sideways drag changes song. */
+    /** A tap or a swipe up opens the player, a swipe down dismisses, a sideways drag changes song. */
     private fun handleOnTouch(view: View, event: MotionEvent): Boolean {
         // Raw coordinates: the pill moves under the finger.
         val deltaX = event.rawX - downX
@@ -282,6 +270,8 @@ class NowPlayingFragment : ScopeFragment() {
                 when {
                     sideways && abs(deltaX) > far ->
                         if (deltaX > 0) viewModel.seekToPrevious() else viewModel.seekToNext()
+
+                    -deltaY > far -> view.performClick()
 
                     deltaY > far -> UltrasonicBus.publishDismissNowPlayingCommand()
 

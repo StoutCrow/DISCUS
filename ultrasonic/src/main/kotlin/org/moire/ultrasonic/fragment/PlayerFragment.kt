@@ -121,6 +121,7 @@ import org.moire.ultrasonic.util.GestureSettings
 import org.moire.ultrasonic.util.PowerProfiles
 import org.moire.ultrasonic.util.RichMotion
 import org.moire.ultrasonic.util.Settings
+import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.util.ThemeSettings
 import org.moire.ultrasonic.util.UiMode
 import org.moire.ultrasonic.util.UiModes
@@ -224,6 +225,7 @@ class PlayerFragment :
     private var motion: PlayerMotion? = null
     private var complex: ComplexPlayer? = null
     private var waveJob: Job? = null
+    private var scrubbing = false
     private val waveforms: Waveforms by inject()
     private var _binding: CurrentPlayingBinding? = null
 
@@ -373,7 +375,7 @@ class PlayerFragment :
         if (UiModes.current == UiMode.COMPLEX) {
             complex = ComplexPlayer(view, pager) { cover, track ->
                 imageLoaderProvider.executeOn { it.loadImage(cover, track, false, 0) }
-            }.also { it.onNextTap(::toggleFullScreenAlbumArt) }
+            }.also { it.onNextTap(gestureScanner::onTouchEvent, ::toggleFullScreenAlbumArt) }
             complex?.setQueueShown(playlistFlipper.displayedChild == 1)
         }
         versions = SongVersions(
@@ -443,10 +445,17 @@ class PlayerFragment :
         progressBar.setOnSeekBarChangeListener(object : OnSeekBarChangeListener {
             override fun onStopTrackingTouch(seekBar: SeekBar) {
                 playerViewModel.seekTo(progressBar.progress.toLong())
+                scrubbing = false
             }
 
-            override fun onStartTrackingTouch(seekBar: SeekBar) {}
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {}
+            override fun onStartTrackingTouch(seekBar: SeekBar) {
+                scrubbing = true
+            }
+
+            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                positionTextView.text = FormatUtil.formatTotalDuration(progress.toLong(), true)
+            }
         })
 
         initPlaylistDisplay()
@@ -502,7 +511,11 @@ class PlayerFragment :
             }
         }
 
-        view.setOnTouchListener { _, event -> gestureScanner.onTouchEvent(event) }
+        view.setOnTouchListener { _, event ->
+            gestureScanner.onTouchEvent(event)
+            // Else the rest of a swipe that starts beside the controls would not arrive.
+            true
+        }
     }
 
     private fun updateShuffleButtonState(isEnabled: Boolean) {
@@ -872,6 +885,8 @@ class PlayerFragment :
         val root = _binding?.root as? LinearLayout ?: return
         val queue = playlistFlipper.displayedChild == 1
         queueButton.isSelected = queue
+        val lyrics = root.findViewById<View>(R.id.player_lyrics)
+        lyricsButton.isSelected = !queue && lyrics?.isVisible == true
         val song = root.findViewById<View>(R.id.player_song)
         // Landscape always has the song beside the queue.
         if (song.parent !== root) return
@@ -1098,6 +1113,7 @@ class PlayerFragment :
             queueTracks = state.queueInPlayOrder.map { it.mediaItem.toTrack() }
             viewAdapter.submitList(queueTracks)
             showPlace(state.currentPlayOrderIndex)
+            complex?.setNext(queueTracks.getOrNull(state.currentPlayOrderIndex + 1))
         }
         emptyTextView.setText(R.string.playlist_empty)
         coverPager?.show(queueTracks, state.currentPlayOrderIndex)
@@ -1121,12 +1137,12 @@ class PlayerFragment :
         currentSong = track
         val details = Settings.showNowPlayingDetails
         songTitleTextView.text = track?.title
-        artistTextView.text = track?.artist
-        albumTextView.text = track?.album
-        if (track?.year != null && details) {
-            albumTextView.append(String.format(Locale.ROOT, " (%d)", track.year))
+        artistTextView.text = SongText.artists(track?.artist)
+        albumTextView.text = if (details) {
+            SongText.line(track?.album, SongText.year(track?.year), track?.genre)
+        } else {
+            track?.album
         }
-        if (details && !track?.genre.isNullOrEmpty()) albumTextView.append(" · ${track?.genre}")
         bitrateFormatTextView.isVisible = track != null && details
         track?.let { versions?.show(it) }
 
@@ -1153,12 +1169,10 @@ class PlayerFragment :
 
     /** The song's place in the queue and how long the whole queue plays. */
     private fun showPlace(playOrderIndex: Int) {
-        queuePlaceView.text = String.format(
-            Locale.getDefault(),
-            "%d / %d · %s",
-            playOrderIndex + 1,
-            queueTracks.size,
-            FormatUtil.formatTotalDuration(queueTracks.sumOf { (it.duration ?: 0).toLong() })
+        val seconds = queueTracks.sumOf { (it.duration ?: 0).toLong() }
+        queuePlaceView.text = SongText.line(
+            getString(R.string.player_queue_place, playOrderIndex + 1, queueTracks.size),
+            SongText.length(resources, seconds)
         )
     }
 
@@ -1311,11 +1325,15 @@ class PlayerFragment :
 
     private fun updateMediaButtonActivationState() {
         val commands = playerViewModel.uiState.value.availableCommands
-        nextButton.isEnabled = commands.contains(Player.COMMAND_SEEK_TO_NEXT)
-        previousButton.isEnabled = commands.contains(Player.COMMAND_SEEK_TO_PREVIOUS)
+        // Dimmed where there is no other song, but holding them still moves within this one.
+        nextButton.alpha = if (commands.contains(Player.COMMAND_SEEK_TO_NEXT)) 1f else DISABLED
+        val previous = commands.contains(Player.COMMAND_SEEK_TO_PREVIOUS)
+        previousButton.alpha = if (previous) 1f else DISABLED
     }
 
     private fun updateSeekBar(progress: PlaybackProgress) {
+        // The bar follows the finger, not the song.
+        if (scrubbing) return
         val state = playerViewModel.uiState.value
         val millisPlayed = progress.currentPositionMs.coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
         val reportedDuration = progress.durationMs
@@ -1402,17 +1420,18 @@ class PlayerFragment :
 
         // Left/right swipes belong to CoverPager.
 
-        // Top to Bottom swipe
+        // Mostly sideways: not meant for these.
+        if (absY < abs(velocityX)) return false
+
+        // Down: close the player
         if (e2Y - e1Y > swipeDistance && absY > swipeVelocity) {
-            networkAndStorageChecker.warnIfNetworkOrStorageUnavailable()
-            playerViewModel.seekBy(30_000)
+            findNavController().navigateUp()
             return true
         }
 
-        // Bottom to Top swipe
+        // Up: open the queue
         if (e1Y - e2Y > swipeDistance && absY > swipeVelocity) {
-            networkAndStorageChecker.warnIfNetworkOrStorageUnavailable()
-            playerViewModel.seekBy(-8_000)
+            if (playlistFlipper.displayedChild == 0) toggleFullScreenAlbumArt()
             return true
         }
         return false
@@ -1573,7 +1592,8 @@ class PlayerFragment :
     companion object {
         private const val COVER_TRIES = 4
         private const val COVER_RETRY_MS = 3_000L
-        private const val WAVE_WAIT_MS = 600L
+        private const val WAVE_WAIT_MS = 1_500L
+        private const val DISABLED = 0.38f
 
         private const val PERCENTAGE_OF_SCREEN_FOR_SWIPE = 5
         private const val ALPHA_FULL = 1f

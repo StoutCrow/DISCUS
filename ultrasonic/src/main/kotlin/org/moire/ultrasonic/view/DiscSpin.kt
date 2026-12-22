@@ -9,11 +9,10 @@ package org.moire.ultrasonic.view
 
 import android.os.SystemClock
 import android.view.View
-import org.moire.ultrasonic.util.RichMotion
 
 /**
  * Turns the record in [front] while music plays. It stops where it is and goes on from there.
- * It moves in steps, larger ones on a weak phone: each step has the whole player drawn again.
+ * It moves on every frame: fewer steps look choppy. Instead, it only turns while it is seen.
  */
 class DiscSpin(private val front: () -> View?) {
     /** All of these have to hold: playing, on screen, allowed by the battery and settings. */
@@ -28,7 +27,6 @@ class DiscSpin(private val front: () -> View?) {
     var covered = false
         set(value) = change(field != value) { field = value }
 
-    private val stepMs = if (RichMotion.weakPhone) WEAK_STEP_MS else STEP_MS
     private var disc: View? = null
     private var last = 0L
     private val step = Runnable(::turn)
@@ -45,7 +43,7 @@ class DiscSpin(private val front: () -> View?) {
         stop()
         disc = next
         last = SystemClock.uptimeMillis()
-        next?.postOnAnimationDelayed(step, stepMs)
+        next?.postOnAnimation(step)
     }
 
     private fun turn() {
@@ -53,7 +51,7 @@ class DiscSpin(private val front: () -> View?) {
         val now = SystemClock.uptimeMillis()
         record.rotation = (record.rotation + FULL_TURN * (now - last) / TURN_MS) % FULL_TURN
         last = now
-        record.postOnAnimationDelayed(step, stepMs)
+        record.postOnAnimation(step)
     }
 
     fun stop() {
@@ -64,7 +62,5 @@ class DiscSpin(private val front: () -> View?) {
     private companion object {
         const val FULL_TURN = 360f
         const val TURN_MS = 20_000L
-        const val STEP_MS = 24L
-        const val WEAK_STEP_MS = 50L
     }
 }

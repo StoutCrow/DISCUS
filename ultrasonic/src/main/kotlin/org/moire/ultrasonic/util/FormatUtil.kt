@@ -151,7 +151,7 @@ object FormatUtil {
             String.format(Locale.ROOT, "%s > %s", suffix, transcodedSuffix)
         }
 
-        val artistName = song.artist
+        val artistName = song.artist?.let(SongText::artists)
 
         if (artistName != null) {
             if (Settings.shouldDisplayBitrateWithArtist && (

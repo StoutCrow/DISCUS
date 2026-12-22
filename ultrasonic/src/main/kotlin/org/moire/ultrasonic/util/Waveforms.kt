@@ -12,6 +12,7 @@ import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
+import android.os.Process
 import android.os.SystemClock
 import androidx.core.net.toUri
 import java.io.File
@@ -46,7 +47,7 @@ class Waveforms(private val context: Context, private val copies: PhoneCopies) {
             if (PowerProfiles.resolution().backgroundPaused) return@withContext null
             val uri = source(track, key) ?: return@withContext null
             val started = SystemClock.elapsedRealtime()
-            val peaks = listen(uri) { ensureActive() } ?: return@withContext null
+            val peaks = quietly { listen(uri) { ensureActive() } } ?: return@withContext null
             Timber.i("Waveform read in %d ms", SystemClock.elapsedRealtime() - started)
             file.writeBytes(peaks.toBytes())
             peaks
@@ -55,6 +56,17 @@ class Waveforms(private val context: Context, private val copies: PhoneCopies) {
         } catch (e: Exception) {
             Timber.i(e, "No waveform for a song")
             null
+        }
+    }
+
+    /** The music and the screen go first. */
+    private inline fun <T> quietly(work: () -> T): T {
+        val before = Process.getThreadPriority(Process.myTid())
+        Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+        try {
+            return work()
+        } finally {
+            Process.setThreadPriority(before)
         }
     }
 
@@ -79,6 +91,8 @@ class Waveforms(private val context: Context, private val copies: PhoneCopies) {
             if (!format.containsKey(MediaFormat.KEY_DURATION)) return null
             extractor.selectTrack(index)
             val decoder = MediaCodec.createDecoderByType(format.mime()!!).also { codec = it }
+            // Not in real time: the player's own decoder is.
+            format.setInteger(MediaFormat.KEY_PRIORITY, 1)
             decoder.configure(format, null, null, 0)
             decoder.start()
             val length = format.getLong(MediaFormat.KEY_DURATION)

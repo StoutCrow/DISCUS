@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The song on the player: title, album and artist with the heart and the song's menu beside
+<!-- The song on the player: title, artist and album with the heart and the song's menu beside
      them, then the stars. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:a="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -38,7 +38,7 @@
         app:layout_goneMarginStart="0dp" />
 
     <TextView
-        a:id="@+id/current_playing_album"
+        a:id="@+id/current_playing_artist"
         a:layout_width="0dp"
         a:layout_height="wrap_content"
         a:layout_marginStart="14dp"
@@ -54,7 +54,7 @@
         app:layout_goneMarginStart="0dp" />
 
     <TextView
-        a:id="@+id/current_playing_artist"
+        a:id="@+id/current_playing_album"
         a:layout_width="0dp"
         a:layout_height="wrap_content"
         a:layout_marginStart="14dp"
@@ -62,11 +62,11 @@
         a:layout_marginTop="3dp"
         a:ellipsize="end"
         a:singleLine="true"
-        a:textAppearance="?attr/textAppearanceBodyLarge"
-        a:textColor="?attr/colorOnSurface"
+        a:textAppearance="?attr/textAppearanceBodyMedium"
+        a:textColor="@color/player_muted"
         app:layout_constraintEnd_toStartOf="@+id/song_rating_heart"
         app:layout_constraintStart_toEndOf="@+id/player_small_cover"
-        app:layout_constraintTop_toBottomOf="@+id/current_playing_album"
+        app:layout_constraintTop_toBottomOf="@+id/current_playing_artist"
         app:layout_goneMarginStart="0dp" />
 
     <androidx.constraintlayout.widget.Barrier
@@ -74,7 +74,7 @@
         a:layout_width="wrap_content"
         a:layout_height="wrap_content"
         app:barrierDirection="bottom"
-        app:constraint_referenced_ids="player_small_cover,current_playing_artist" />
+        app:constraint_referenced_ids="player_small_cover,current_playing_artist,current_playing_album" />
 
     <ImageView
         a:id="@+id/song_rating_heart"

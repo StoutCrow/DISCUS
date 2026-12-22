@@ -51,6 +51,7 @@ import org.moire.ultrasonic.util.CoverColor
 import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.util.FormatUtil
 import org.moire.ultrasonic.util.Settings
+import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.util.ThemeSettings
 import org.moire.ultrasonic.util.UiMode
 import org.moire.ultrasonic.util.UiModes
@@ -245,7 +246,9 @@ class TrackViewHolder(
 
         val entryDescription = FormatUtil.readableEntryDescription(song)
 
-        artist.text = entryDescription.artist
+        // An album page says the year at its top; the queue is about what comes next.
+        val year = song.year.takeUnless { numbered || showPlayingInPlayOrder }
+        artist.text = SongText.line(entryDescription.artist, SongText.year(year))
         title.text = entryDescription.title
         duration.text = entryDescription.duration
         bindSourceBadge(song)

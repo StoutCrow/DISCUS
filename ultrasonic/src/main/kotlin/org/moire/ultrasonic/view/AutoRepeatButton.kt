@@ -42,6 +42,10 @@ class AutoRepeatButton : MaterialButton {
                     performClick()
                 }
                 isPressed = false
+            } else if (action == MotionEvent.ACTION_CANCEL) {
+                // Without this the button would go on by itself.
+                removeCallbacks(repeatClickWhileButtonHeldRunnable)
+                isPressed = false
             }
 
             // Returning true here prevents performClick() from getting called

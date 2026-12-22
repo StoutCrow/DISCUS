@@ -4,9 +4,9 @@ import android.content.res.Resources
 import java.util.HashSet
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.MusicDirectory
-import org.moire.ultrasonic.util.FormatUtil
 import org.moire.ultrasonic.util.FormatUtil.getGrandparent
 import org.moire.ultrasonic.util.Settings.shouldUseFolderForArtistName
+import org.moire.ultrasonic.util.SongText
 
 class AlbumHeader(var entries: List<MusicDirectory.Child>, var name: String?) {
     var isAllVideo: Boolean
@@ -94,18 +94,18 @@ class AlbumHeader(var entries: List<MusicDirectory.Child>, var name: String?) {
         }
     }
 
-    /** The top of the page; an [album] also names its artist, genre and year. */
+    /** The top of the page; an [album] also names its artist, year and genre. */
     fun toPage(resources: Resources, album: Boolean): PageHeader {
-        val facts = listOfNotNull(
-            genres.singleOrNull()?.takeIf { album && it.isNotBlank() },
-            years.singleOrNull()?.takeIf { album }?.toString(),
+        val details = SongText.line(
+            SongText.year(years.singleOrNull()).takeIf { album },
+            genres.singleOrNull().takeIf { album },
             resources.getQuantityString(R.plurals.n_songs, childCount, childCount),
-            FormatUtil.formatTotalDuration(totalDuration).takeIf { totalDuration > 0 }
+            SongText.length(resources, totalDuration)
         )
         return PageHeader(
             title = name,
-            subtitle = if (album) artistName(resources) else null,
-            details = facts.joinToString(PageHeader.SEPARATOR),
+            subtitle = if (album) SongText.artists(artistName(resources)) else null,
+            details = details,
             entry = entries.firstOrNull { !it.coverArt.isNullOrEmpty() } ?: entries.firstOrNull()
         )
     }
