@@ -559,7 +559,7 @@ class PlaybackService :
             CachedDataSource.Factory(resolvingDataSource, phoneCopies::find)
 
         // Create the player
-        val player = ExoPlayer.Builder(this)
+        val player = ExoPlayer.Builder(this, ListeningRenderersFactory(this))
             .setAudioAttributes(getAudioAttributes(), true)
             .setWakeMode(getWakeModeFlag())
             .setHandleAudioBecomingNoisy(true)
@@ -817,6 +817,7 @@ class PlaybackService :
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            SoundLevels.setPlaying(isPlaying)
             startupLogger.onIsPlayingChanged(isPlaying, player)
             if (isPlaying) failureTracker.onPlaybackRecovered()
             updateWidgetPlayerState(isPlaying)

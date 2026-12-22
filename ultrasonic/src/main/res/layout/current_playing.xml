@@ -30,6 +30,14 @@
                 a:layout_height="wrap_content"
                 a:clipChildren="false">
 
+                <!-- The visualizer, only in Complex mode. -->
+                <org.moire.ultrasonic.view.SoundRing
+                    a:id="@+id/player_sound_ring"
+                    a:layout_width="match_parent"
+                    a:layout_height="match_parent"
+                    a:importantForAccessibility="no"
+                    a:visibility="gone" />
+
                 <androidx.viewpager2.widget.ViewPager2
                     a:id="@+id/current_playing_covers"
                     a:layout_width="match_parent"

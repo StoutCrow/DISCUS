@@ -27,6 +27,7 @@ import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.util.CoverColor
 import org.moire.ultrasonic.util.CoverColour
 import org.moire.ultrasonic.util.SongText
+import org.moire.ultrasonic.util.ThemeSettings
 
 /**
  * What Complex mode adds to the player, after Monochrome: records that turn, a round play button
@@ -39,6 +40,11 @@ class ComplexPlayer(
     private val loadCover: (ShapeableImageView, Track) -> Unit
 ) {
     val spin = DiscSpin(covers::front)
+
+    // Landscape has no room for it.
+    private val ring: SoundRing? =
+        root.findViewById<SoundRing>(R.id.player_sound_ring)?.takeIf { ThemeSettings.visualizer }
+    private var lyricsShown = false
 
     /** The play button's colour. */
     var fill = 0
@@ -60,6 +66,7 @@ class ComplexPlayer(
 
     init {
         covers.discs = true
+        ring?.isVisible = true
         root.findViewById<MaterialButton>(R.id.button_previous)
             .setIconResource(R.drawable.player_skip_previous)
         root.findViewById<MaterialButton>(R.id.button_next)
@@ -86,10 +93,33 @@ class ComplexPlayer(
         button.iconSize = (ICON_DP * density).toInt()
     }
 
+    fun setPlaying(on: Boolean) {
+        spin.playing = on
+        ring?.playing = on
+    }
+
+    fun setVisible(on: Boolean) {
+        spin.visible = on
+        ring?.visible = on
+    }
+
+    /** Whether the battery and the settings let it move. */
+    fun setAllowed(on: Boolean) {
+        spin.allowed = on
+        ring?.allowed = on
+    }
+
+    /** [settled]: no finger moves the covers. */
+    fun onCovers(settled: Boolean) {
+        ring?.settled = settled
+        if (settled) coversView.post(spin::update)
+    }
+
     /** [cover]: the cover's main colour, or null for the theme's own look. */
     fun setColour(cover: Int?) {
         fill = cover?.let(CoverColor::bright)
             ?: MaterialColors.getColor(root, MaterialR.attr.colorOnSurface)
+        ring?.colour = fill
         buttons.forEach {
             it.backgroundTintList = ColorStateList.valueOf(fill)
             it.iconTint = ColorStateList.valueOf(CoverColour.ICON_DARK)
@@ -99,6 +129,8 @@ class ComplexPlayer(
     /** The lyrics lie on the page itself: neither a card nor the record is behind them. */
     fun setLyrics(on: Boolean) {
         spin.covered = on
+        lyricsShown = on
+        ring?.covered = on || queueShown
         root.findViewById<View>(R.id.player_lyrics)?.background = null
         coversView.alpha = if (on) 0f else 1f
     }
@@ -117,6 +149,7 @@ class ComplexPlayer(
     /** The queue shows the next song itself. */
     fun setQueueShown(shown: Boolean) {
         queueShown = shown
+        ring?.covered = shown || lyricsShown
         setNext(next)
     }
 

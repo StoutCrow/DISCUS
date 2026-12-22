@@ -95,14 +95,14 @@ class RoundedCoverView(context: Context, attrs: AttributeSet?) :
         invalidateOutline()
     }
 
-    private companion object {
-        const val CORNER_DP = 12
-        const val RING_DP = 1.5f
-        const val RING_COLOUR = 0xC8FFFFFF.toInt()
+    companion object {
+        private const val CORNER_DP = 12
+        private const val RING_DP = 1.5f
+        private const val RING_COLOUR = 0xC8FFFFFF.toInt()
 
         // Parts of the radius, after Monochrome's player.
         const val DISC = 0.94f
-        const val HOLE = 0.14f
-        const val INNER_RING = 0.22f
+        private const val HOLE = 0.14f
+        private const val INNER_RING = 0.22f
     }
 }

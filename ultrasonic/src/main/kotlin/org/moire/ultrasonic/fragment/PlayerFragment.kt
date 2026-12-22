@@ -1204,13 +1204,13 @@ class PlayerFragment :
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 playerMotion.setVisible(true)
-                complex?.spin?.visible = true
+                complex?.setVisible(true)
                 try {
-                    launch { RichMotion.light.collect { complex?.spin?.allowed = it } }
+                    launch { RichMotion.light.collect { complex?.setAllowed(it) } }
                     RichMotion.enabled.collect(playerMotion::setRich)
                 } finally {
                     playerMotion.setVisible(false)
-                    complex?.spin?.visible = false
+                    complex?.setVisible(false)
                 }
             }
         }
@@ -1291,10 +1291,8 @@ class PlayerFragment :
         override fun onColours(colours: IntArray, settled: Boolean) {
             if (!ThemeSettings.coverColours) return
             motion?.setColours(colours, fade = settled)
-            if (settled) {
-                setAccent(colours)
-                coversView.post { complex?.spin?.update() }
-            }
+            complex?.onCovers(settled)
+            if (settled) setAccent(colours)
         }
 
         override fun onFront(position: Int) {
@@ -1401,7 +1399,7 @@ class PlayerFragment :
         val waiting = playbackState == Player.STATE_BUFFERING &&
             playerViewModel.uiState.value.playWhenReady
         motion?.setPlaying(isPlaying || waiting)
-        complex?.spin?.playing = isPlaying
+        complex?.setPlaying(isPlaying)
         when (playbackState) {
             Player.STATE_READY -> {
                 pauseButton.isVisible = isPlaying
