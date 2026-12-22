@@ -1,6 +1,8 @@
-﻿# Discus Android benchmark vs other music apps (Samsung A11)
+# Discus Android benchmark vs other music apps (Samsung A11)
 
-Measured 2026-12-20 on SM-A115A (A11), Android 12, 720x1560, ~1.8 GB RAM, USB-attached over adb (serial R95NA04LF1Z), by `dev/bench.ps1`. Raw numbers: `dev/bench-results.json` (first full run). Protocol: ANDROID-BUILD-PLAN.md section 5. Battery stage: NOT DONE yet (see section 5).
+> A record of one day's measurements. Simple and Complex mode were redrawn on 2026-12-21, after these runs: Simple now shows covers and cover colours too, and Complex caps covers at 1024 px. Treat the numbers as a baseline to repeat, not as today's speed. `ANDROID-BUILD-PLAN.md` is in the `discus-docs` repository.
+
+Measured 2026-12-20 on SM-A115A (A11), Android 12, 720x1560, ~1.8 GB RAM, USB-attached over adb, by `dev/bench.ps1`. Raw numbers: `dev/bench-results.json` (first full run). Protocol: ANDROID-BUILD-PLAN.md section 5. Battery stage: NOT DONE yet (see section 5).
 
 > **Correction (follow-up, section 7):** the tables in sections 2-4 were measured with Discus in **Complex** mode (Settings > Mode read "Complex" when I checked afterwards; the very first screenshot showed row thumbnails, which only Complex draws). The "88% janky" run was not reproduced in 20 later trials. The +61 MB growth is Complex-mode Songs-list behaviour (Simple grows about +17 MB). Read section 7 first.
 
@@ -79,7 +81,7 @@ Frame counts are not "work done": Ultrasonic rendered 1844 frames with an empty 
 
 ## 5. Battery: not measured
 
-The phone was charging on AC at 100% over USB, so the charge counter is meaningless; `dumpsys battery unplug` would fake it and was deliberately not used. A wireless address I was given (192.168.12.105:5555) turned out to be the user's Android TV, not the A11; my one `adb connect` to it failed with `unauthorized` and it was disconnected. No wireless address for the phone exists, so battery was skipped. Playback would also need a queue prepared in Discus and Symfonium and the battery at 40-90% (it was 100%).
+The phone was charging on AC at 100% over USB, so the charge counter is meaningless; `dumpsys battery unplug` would fake it and was deliberately not used. A wireless address I was given turned out to be the user's Android TV, not the A11; my one `adb connect` to it failed with `unauthorized` and it was disconnected. No wireless address for the phone exists, so battery was skipped. Playback would also need a queue prepared in Discus and Symfonium and the battery at 40-90% (it was 100%).
 
 Still needed: unplug, battery 40-90%, 15-min local-track playback in Discus then Symfonium with `batterystats --reset`, screen off, plus a control run. Not measured; no battery figures claimed.
 

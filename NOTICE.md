@@ -1,8 +1,9 @@
 # Notice: sources of ideas and code
 
-Discus is a fork of Ultrasonic (GPL-3.0). This file records what was borrowed from other projects.
+Discus is a fork of [Ultrasonic](https://gitlab.com/ultrasonic/ultrasonic) (GPL-3.0), and most of its code is Ultrasonic's.
+Their README is kept as [docs/UPSTREAM-README.md](docs/UPSTREAM-README.md). This file records what was borrowed from other projects.
 
-## Code copied from other projects
+## Code copied from projects other than Ultrasonic
 
 None. The synced lyrics, sleep timer, scrobble queue, crossfade, local playlists and radio features
 were written from scratch against the public OpenSubsonic API description.

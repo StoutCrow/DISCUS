@@ -1,5 +1,7 @@
 # Failed tool calls audit: "Android features round 2" and "Android remaining gaps"
 
+> A record of two early working sessions. You don't need it to use or build Discus.
+
 Read-only audit of two earlier subagent runs. Nothing was edited, built or run on the phone, other than this file.
 
 - "Android features round 2": task `a05af9d594a058ad4`. Reported "10 failed".

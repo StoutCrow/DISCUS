@@ -1,70 +1,55 @@
-# Ultrasonic
+# Discus
 
-Ultrasonic is free and open-source music streaming Android client for
-[OpenSubsonic API][subapi] (version 1.7.0 or higher) compatible
-servers.
+An Android music player for your own library. It plays from a Subsonic or OpenSubsonic server, such as Navidrome, and from music on your phone's SD card, in one merged library.
 
-## Help wanted
+Discus is a fork of [Ultrasonic](https://gitlab.com/ultrasonic/ultrasonic) and keeps its licence, GPL-3.0. Most of the code is Ultrasonic's. Discus is a separate app and the Ultrasonic team doesn't support it, so please don't send them Discus bugs.
 
-We currently don't have that much time to spend developing Ultrasonic, so any
-contributions or active developers are always welcomed.
-Have a look at [CONTRIBUTING](docs/CONTRIBUTING.md) to get started.
+**Status:** version 4.9.0, taken from Ultrasonic's development branch in late 2026 and changed since. There is no store listing or release yet, so you build it yourself.
 
-## Download
+## What Discus adds
 
-App is available to download at following stores:
+- **Your SD card in the same library.** Server and card songs share the lists, marked Server or Local. A song that is in both shows once.
+- **Synced lyrics,** word by word where the source has word times, from the server, an `.lrc` file or the song's tags.
+- **Ratings and stars that sync,** on the device first and then with each server you choose. You can preview a sync and undo it.
+- **Playlists that travel:** import M3U, M3U8 and PLS files, export M3U8, and link a playlist on the phone to one on the server.
+- **An offline copy of the library,** plus albums, playlists and starred songs that stay downloaded.
+- **Radio** from a song or artist, **Shuffle all**, a **sleep timer** and a fade between albums.
+- **Power profiles** that do less when the battery is low or the phone is hot.
+- **Two looks:** Simple, light on the battery, and Complex, with moving colours.
+- A Library home you can rearrange, swipes you can change, and a new widget.
 
-[<img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png" alt="Get it on Google Play" height="70">](https://play.google.com/store/apps/details?id=org.moire.ultrasonic)
-[<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="70">](https://f-droid.org/packages/org.moire.ultrasonic/)
-[<img src="https://ultrasonic.gitlab.io/assets/img/get-it-on-gitlab.png" alt="Get it on GitLab" height="70">](https://gitlab.com/ultrasonic/ultrasonic/-/releases)
+Everything Ultrasonic does is still here: several servers, downloads, Android Auto, jukebox, podcasts, bookmarks, shares, chat, ReplayGain and an equalizer.
 
-**Warning**: All three versions (Google Play, F-Droid and the APKs) are not
-compatible (not signed by the same key)! You must uninstall one to install
-the other, which will delete all your data.
+## Requirements
 
-If you want to use the version downloaded from F-Droid or from GitLab with
-**Android Auto**, you must enable Unknown Sources as it is described in
-[this wiki page][wikiaa].
+- Android 8.0 or later. Playing music from the SD card needs Android 10 or later.
+- A Subsonic or OpenSubsonic server (API 1.7.0 or higher), or an SD card with music, or both.
 
-## Bugs and issues
+Discus installs beside Ultrasonic, because it has its own app ID, `org.moire.discus`.
 
-First, see if your issue haven’t been yet reported [here][issues], otherwise
-open [a new issue][newissue].
+## Build it
+
+You need JDK 21 and the Android SDK, platform 37.
+
+```sh
+./gradlew assembleDebug
+```
+
+The APK lands in `ultrasonic/build/outputs/apk/debug/`. Install it with `adb install -r <file>`. [Developing](docs/DEVELOPING.md) covers the rest.
 
 ## Documentation
 
-See [documentation](docs/).
+| Page | Read it for |
+|---|---|
+| [Using Discus](docs/USING.md) | Setup, the library, lyrics, playlists, sync, offline, settings and common problems |
+| [Developing](docs/DEVELOPING.md) | Building, checks, code layout, where data is kept, known gaps |
+| [All documentation](docs/README.md) | The full list, with what is current and what is a record |
 
-## Contributing
+## Related repositories
 
-See [CONTRIBUTING](docs/CONTRIBUTING.md).
+- **DiscusDesktop:** the Windows player.
+- **discus-docs:** the design specs that both apps follow.
 
-## Supported (tested) OpenSubsonic API implementations
+## Credits and licence
 
-- [Tocata][tocata]
-- [Navidrome][navidrome]
-- [Ampache][ampache]
-- [gonic][gonic]
-- [Supysonic][supysonic]
-
-Other *OpenSubsonic API* implementations should work as well as long as
-they follow API [documentation][subapi].
-
-## License
-
-This software is licensed under the terms of the GNU General Public License
-version 3 (GPLv3).
-
-Full text of the license is available in the [LICENSE](LICENSE) file and
-[online][gpl3].
-
-[wikiaa]: https://gitlab.com/ultrasonic/ultrasonic/-/wikis/Using-Ultrasonic-with-Android-Auto
-[issues]: https://gitlab.com/ultrasonic/ultrasonic/-/issues
-[newissue]: https://gitlab.com/ultrasonic/ultrasonic/-/issues/new
-[tocata]: https://github.com/ogarcia/tocata
-[navidrome]: https://github.com/navidrome/navidrome
-[ampache]: https://github.com/ampache/ampache
-[gonic]: https://github.com/sentriz/gonic
-[supysonic]: https://github.com/spl0k/supysonic
-[subapi]: https://opensubsonic.netlify.app
-[gpl3]: https://opensource.org/licenses/gpl-3.0.html
+Discus is free software under the [GNU GPL, version 3](LICENSE). Ultrasonic is the work of the Ultrasonic developers, and their copyright notices stay in the source. Their own README is kept as [UPSTREAM-README](docs/UPSTREAM-README.md). [NOTICE](NOTICE.md) records where new ideas came from.

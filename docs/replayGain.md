@@ -1,11 +1,11 @@
-# replayGain
+# ReplayGain
 
-Ultrasonic supports replayGain for volume normalization across songs and albums. A deep dive on
+Discus supports replayGain for volume normalization across songs and albums. A deep dive on
 replayGain is available at the [Hydrogenaudio Wiki](https://wiki.hydrogenaudio.org/index.php?title=ReplayGain_1.0_specification).
 
 ## Usage
 
-replayGain can be enabled in the Ultrasonic settings. The following modes are supported:
+Turn it on with **Settings > ReplayGain Mode**. The following modes are supported:
  * **Disabled**
    * replayGain is turned off.
  * **Prefer Track**
@@ -29,7 +29,7 @@ number of tools are listed at the
 
 ## Implementation Details
 
-Ultrasonic is able to pull replayGain metadata from tags embedded in id3 tags and vorbis comments of
+Discus is able to pull replayGain metadata from tags embedded in id3 tags and vorbis comments of
 media. Currently it supports the following tags (case insensitive):
  * REPLAYGAIN_TRACK_GAIN
  * REPLAYGAIN_ALBUM_GAIN
@@ -40,7 +40,7 @@ When the server sends an OpenSubsonic `replayGain` object (trackGain, albumGain,
 values are used first and the embedded tags are the fallback. Gains are applied as attenuation only:
 the volume is clamped to 0..1, so a positive gain never amplifies.
 
-If neither is present for a given song Ultrasonic will playback the song at full volume.
+If neither is present for a given song Discus will play the song at full volume.
 This can result in significant volume differences when mixing tagged and untagged songs, it's
 recommended to tag all songs with replayGain metadata or disable replayGain.
 
@@ -54,4 +54,5 @@ are ignored.
 
 ## Unsupported Features
 
-Currently pre-amplification and clipping prevention are unimplemented.
+Pre-amplification is not implemented. There is no separate clipping prevention either, and none is needed
+while gains only ever lower the volume.

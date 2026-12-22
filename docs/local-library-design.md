@@ -1,5 +1,13 @@
 # Local SD-card library: design note
 
+> A design record. Three things turned out differently from the plan below:
+>
+> - The card is scanned each time the Library home opens. The `ContentObserver` was not built.
+> - Card songs can be starred and rated. That data lives in `discus-overlay`, not in the scan's table.
+> - Playlist files on the card are found too, and other files can be imported.
+>
+> For how it works now, see [Developing](DEVELOPING.md).
+
 Status: implemented (scan, SD catalog, search and artist/album/track browse via `UnifiedLibraryRepository`; app renamed Discus). Also done: SD tracks merged into a server album's track list, genre (first page), starred (device-local stars) and random lists; source badge; cover art from embedded tags or cover.jpg; Simple/Complex mode (util/UiMode.kt). Known limit: Android 11+ scoped storage hides image files from `File.listFiles()`, so folder/cover images are looked for there first and then through MediaStore (`SdCoverArt`, by file name and parent folder; needs the images permission READ_MEDIA_IMAGES). Without that permission, or for images MediaStore has not indexed (e.g. folders with a .nomedia file), only embedded tag art shows. Scope: tasks 1, 3, 4 from the brief (local scan, SD-card downloads, unified view). Task 2 (streaming) is unchanged.
 
 ## What the codebase already has
@@ -33,7 +41,9 @@ This is additive to, not a replacement for, the existing online/offline switch: 
 - `DownloadManager`/`local_media_catalog` — untouched; SD-card scanning is a separate table and a separate scanner, never writes into it.
 - The existing online/offline mode switch in `ActiveServerProvider`/`MusicServiceFactory` — untouched; the unified view is a new layer on top, not a replacement.
 
-## Open questions for confirmation
+## Questions asked at the time (all settled)
+
+The Koin module, the Settings switch and the name Discus with its own app ID were all adopted.
 
 1. OK to add a new Koin module (`LocalLibraryModule`) registering the scanner + `SdCardLibraryDao` + `UnifiedLibraryRepository`, following the existing `applicationModule` pattern?
 2. OK to gate the SD scan behind a Settings toggle (default on, since the brief wants it as a core feature) plus the runtime audio permission prompt?

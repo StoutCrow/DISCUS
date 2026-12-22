@@ -1,5 +1,11 @@
 # What the sync can see of a server's ratings
 
+> **With "Keep the library on this device" on**, and once the first full copy is done, the limits below
+> mostly go away: the copy lists every song, so un-starring done elsewhere arrives, and every copied
+> song's rating is read. Ratings changed in another client can still take up to a week to show, because
+> that is how often every album is fetched again (`LibrarySync.kt`, `LibraryMirror.kt`). The rest of this
+> page describes the sync without that copy.
+
 The rating sync compares three values per song: the last value both sides agreed on, the value on
 this device, and the value the server reports now. The server side comes from
 `StarredSnapshotSource`, so this is what it can and cannot see.

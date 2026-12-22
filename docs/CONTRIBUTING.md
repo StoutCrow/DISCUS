@@ -1,4 +1,6 @@
-# Contributing
+# Contributing to Ultrasonic
+
+> This is Ultrasonic's guide, for sending changes to Ultrasonic on GitLab. For work on Discus, see [Developing](DEVELOPING.md).
 
 Ultrasonic development is a community project, and contributions are
 welcomed.
@@ -22,7 +24,7 @@ for critical bug fixes.
 ### Here are a few guidelines you should follow before submitting:
 
 1. **License Acceptance:** All contributions must be licensed as [GNU
-   GPLv3](LICENSE) to be accepted. Use `git commit --signoff` to acknowledge
+   GPLv3](../LICENSE) to be accepted. Use `git commit --signoff` to acknowledge
    this.
 2. **No Breakage**: New features or changes to existing ones must not
    degrade the user experience.
