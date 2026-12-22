@@ -36,8 +36,8 @@ import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.NavigationGraphDirections
 import org.moire.ultrasonic.R
+import org.moire.ultrasonic.adapters.PlaylistRowBinder
 import org.moire.ultrasonic.adapters.PopupMenuFactory
-import org.moire.ultrasonic.adapters.TextRowBinder
 import org.moire.ultrasonic.data.isLocalPlaylistId
 import org.moire.ultrasonic.data.isOverlayPlaylistId
 import org.moire.ultrasonic.domain.Playlist
@@ -110,33 +110,28 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
 
         viewAdapter.register(
             Playlist::class.java,
-            TextRowBinder(
-                textResolver = {
-                    if (isLocalPlaylistId(it.id) || isOverlayPlaylistId(it.id)) {
-                        getString(R.string.playlist_local_row, it.name)
-                    } else {
-                        it.name
-                    }
-                },
-                onItemClick = { onItemClick(it) },
-                onContextMenuItemClick = { menuItem, item ->
-                    onContextMenuItemSelected(menuItem, item)
-                },
-                contextMenuLayout = {
-                    // Local (M3U) lists are read-only: only play and shuffle.
-                    if (isOverlayPlaylistId(it.id)) {
-                        R.menu.select_playlist_context_device
-                    } else if (activeServerProvider.isOffline() || isLocalPlaylistId(it.id)) {
-                        R.menu.select_playlist_context_offline
-                    } else {
-                        R.menu.select_playlist_context
-                    }
-                },
-                popupMenuFactory = popupMenuFactory
+            PlaylistRowBinder(
+                viewLifecycleOwner.lifecycleScope,
+                imageLoaderProvider,
+                previewOf = listModel::preview,
+                onClick = ::onItemClick,
+                openMenu = ::openMenu
             )
         )
     }
 
+    private fun openMenu(row: View, playlist: Playlist) {
+        // Local (M3U) lists are read-only: only play and shuffle.
+        val menu = if (isOverlayPlaylistId(playlist.id)) {
+            R.menu.select_playlist_context_device
+        } else if (activeServerProvider.isOffline() || isLocalPlaylistId(playlist.id)) {
+            R.menu.select_playlist_context_offline
+        } else {
+            R.menu.select_playlist_context
+        }
+        popupMenuFactory.createPopupMenu(row, menu)
+            .setOnMenuItemClickListener { onContextMenuItemSelected(it, playlist) }
+    }
     override fun onItemClick(item: Playlist) {
         val action = NavigationGraphDirections.toTrackCollection(
             id = item.id,

@@ -15,8 +15,10 @@ import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.UnifiedLibraryRepository
 import org.moire.ultrasonic.data.isSdCardId
+import org.moire.ultrasonic.data.songsOnce
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.domain.Genre
+import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.service.CachedMusicService
 import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.service.MusicServiceFactory
@@ -44,8 +46,13 @@ class AlbumListModel(
      */
     val genreSelectionRequest: MutableLiveData<List<String>> = MutableLiveData()
 
+    /** For an artist's page: their songs, and the id of their picture. */
+    val artistSongs: MutableLiveData<List<Track>> = MutableLiveData()
+    val artistCover: MutableLiveData<String?> = MutableLiveData()
+
     private var lastType: AlbumListType? = null
     private var loadedUntil: Int = 0
+    private var albumsOfArtist: List<Album> = emptyList()
 
     /**
      * Central entry point for loading the album list: launches on the ViewModel scope and
@@ -68,6 +75,7 @@ class AlbumListModel(
         launchWithLoadingIndicator {
             if (byArtist) {
                 getAlbumsOfArtist(artistId!!, artistName)
+                completeArtist(artistId, artistName)
             } else if (orderType == SortOrder.BY_GENRE) {
                 fetchAlbumsByGenre(
                     refresh = refresh,
@@ -127,23 +135,59 @@ class AlbumListModel(
         genreSelectionRequest.postValue(genres)
     }
 
+    /** The picture and the songs of an artist whose albums are known; the page works without. */
+    private suspend fun completeArtist(id: String, name: String?) = withContext(Dispatchers.IO) {
+        val service = musicServiceFactory.getMusicService()
+        if (activeServerProvider.shouldUseId3Tags()) {
+            val server = serverOrNull { service.getArtists(false) }.orEmpty()
+            artistCover.postValue(
+                unifiedLibrary.withSdArtists(server)
+                    .firstOrNull { it.id == id || it.name == name }?.coverArt
+            )
+        }
+        val albums = albumsOfArtist
+        // One request per album: an artist with very many is played from the albums instead.
+        if (!isOffline() && albums.size > MAX_ALBUMS_FOR_SONGS) return@withContext
+        artistSongs.postValue(
+            songsOnce(
+                albums.flatMap { album -> serverOrNull { songsOf(service, album) }.orEmpty() }
+                    .filter { !it.isVideo }
+            )
+        )
+    }
+
+    private fun songsOf(service: MusicService, album: Album): List<Track> {
+        unifiedLibrary.directory(album.id)?.let { return it.getTracks() }
+        val directory = if (activeServerProvider.shouldUseId3Tags()) {
+            service.getAlbumAsDir(album.id, album.title, false)
+        } else {
+            service.getMusicDirectory(album.id, album.title, false)
+        }
+        return unifiedLibrary.withSdTracksOfAlbum(directory.getChildren()).filterIsInstance<Track>()
+    }
+
+    private fun showArtistAlbums(albums: List<Album>) {
+        albumsOfArtist = albums
+        list.postValue(albums)
+    }
+
     suspend fun getAlbumsOfArtist(id: String, name: String?) {
         withContext(Dispatchers.IO) {
             if (isSdCardId(id)) {
-                list.postValue(unifiedLibrary.directory(id)?.getAlbums().orEmpty())
+                showArtistAlbums(unifiedLibrary.directory(id)?.getAlbums().orEmpty())
                 return@withContext
             }
             val service = musicServiceFactory.getMusicService()
             // Render the Room cache first, then replace it with a fresh server response.
             // Keeping this independent of `refresh` also makes manual refreshes responsive.
-            list.postValue(
+            showArtistAlbums(
                 unifiedLibrary.withSdAlbumsOfArtist(
                     name,
                     service.getAlbumsOfArtist(id, name, false)
                 )
             )
             if (!activeServerProvider.isOffline()) {
-                list.postValue(
+                showArtistAlbums(
                     unifiedLibrary.withSdAlbumsOfArtist(
                         name,
                         service.getAlbumsOfArtist(id, name, true)
@@ -308,6 +352,10 @@ class AlbumListModel(
         AlbumListType.FREQUENT -> false
         AlbumListType.RECENT -> false
         else -> true
+    }
+
+    private companion object {
+        const val MAX_ALBUMS_FOR_SONGS = 12
     }
 }
 

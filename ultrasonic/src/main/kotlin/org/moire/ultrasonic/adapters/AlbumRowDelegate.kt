@@ -15,9 +15,12 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.R as AppCompatR
 import androidx.media3.common.HeartRating
 import androidx.recyclerview.widget.RecyclerView
 import com.drakeet.multitype.ItemViewDelegate
+import com.google.android.material.R as MaterialR
+import com.google.android.material.color.MaterialColors
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.data.RatingUpdate
 import org.moire.ultrasonic.domain.Album
@@ -65,7 +68,7 @@ open class AlbumRowDelegate(
             true
         }
         holder.coverArtId = item.coverArt
-        holder.star.setImageResource(if (item.starred) starDrawable else starHollowDrawable)
+        showStar(holder.star, item.starred)
         holder.star.setOnClickListener { onStarClick(item, holder.star) }
 
         // Bind the load request synchronously: Coil keys its requests per view and
@@ -115,12 +118,17 @@ open class AlbumRowDelegate(
         )
     }
 
+    private fun showStar(star: ImageView, starred: Boolean) {
+        star.setImageResource(if (starred) starDrawable else starHollowDrawable)
+        star.tintStar(starred)
+    }
+
     /**
      * Handles the star / unstar action for an album
      */
     private fun onStarClick(entry: Album, star: ImageView) {
         entry.starred = !entry.starred
-        star.setImageResource(if (entry.starred) starDrawable else starHollowDrawable)
+        showStar(star, entry.starred)
 
         UltrasonicBus.publishRatingSubmitted(
             RatingUpdate(
@@ -152,3 +160,11 @@ class AlbumGridDelegate(
 ) : AlbumRowDelegate(onItemClick, onContextMenuClick, imageLoaderProvider, popupMenuFactory) {
     override var layoutType = LayoutType.COVER
 }
+
+/** A star that is not set stays quiet, so that a list of them does not shout. */
+internal fun ImageView.tintStar(starred: Boolean) = setColorFilter(
+    MaterialColors.getColor(
+        this,
+        if (starred) AppCompatR.attr.colorPrimary else MaterialR.attr.colorOnSurfaceVariant
+    )
+)

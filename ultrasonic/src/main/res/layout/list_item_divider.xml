@@ -1,16 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
-    a:orientation="vertical"
-    a:layout_width="fill_parent"
-    a:layout_height="wrap_content">
-
-    <TextView
-        a:id="@+id/text"
-        a:text="@string/search.artists"
-        a:layout_width="fill_parent"
-        a:layout_height="wrap_content"
-        a:gravity="center_vertical"
-        a:paddingStart="6dp"
-        style="@style/Ultrasonic.Label" />
-</LinearLayout>
-
+<TextView xmlns:a="http://schemas.android.com/apk/res/android"
+    a:id="@+id/text"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:accessibilityHeading="true"
+    a:paddingStart="16dp"
+    a:paddingTop="16dp"
+    a:paddingEnd="16dp"
+    a:paddingBottom="4dp"
+    a:text="@string/search.artists"
+    a:textAppearance="?attr/textAppearanceTitleMedium" />

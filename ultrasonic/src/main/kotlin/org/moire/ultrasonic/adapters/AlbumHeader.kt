@@ -1,12 +1,14 @@
 package org.moire.ultrasonic.adapters
 
+import android.content.res.Resources
 import java.util.HashSet
-import org.moire.ultrasonic.domain.Identifiable
+import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.MusicDirectory
+import org.moire.ultrasonic.util.FormatUtil
 import org.moire.ultrasonic.util.FormatUtil.getGrandparent
 import org.moire.ultrasonic.util.Settings.shouldUseFolderForArtistName
 
-class AlbumHeader(var entries: List<MusicDirectory.Child>, var name: String?) : Identifiable {
+class AlbumHeader(var entries: List<MusicDirectory.Child>, var name: String?) {
     var isAllVideo: Boolean
         private set
 
@@ -80,9 +82,31 @@ class AlbumHeader(var entries: List<MusicDirectory.Child>, var name: String?) : 
         processEntries(entries)
     }
 
-    override val id: String
-        get() = "HEADER"
+    private fun artistName(resources: Resources): String {
+        // A guest on one song does not make an album one of various artists.
+        val most = entries.mapNotNull {
+            it.artist
+        }.groupingBy { it }.eachCount().maxByOrNull { it.value }
+        return when {
+            most != null && most.value * 2 > childCount -> most.key
+            grandParents.size == 1 -> grandParents.first()
+            else -> resources.getString(R.string.common_various_artists)
+        }
+    }
 
-    override val longId: Long
-        get() = -1L
+    /** The top of the page; an [album] also names its artist, genre and year. */
+    fun toPage(resources: Resources, album: Boolean): PageHeader {
+        val facts = listOfNotNull(
+            genres.singleOrNull()?.takeIf { album && it.isNotBlank() },
+            years.singleOrNull()?.takeIf { album }?.toString(),
+            resources.getQuantityString(R.plurals.n_songs, childCount, childCount),
+            FormatUtil.formatTotalDuration(totalDuration).takeIf { totalDuration > 0 }
+        )
+        return PageHeader(
+            title = name,
+            subtitle = if (album) artistName(resources) else null,
+            details = facts.joinToString(PageHeader.SEPARATOR),
+            entry = entries.firstOrNull { !it.coverArt.isNullOrEmpty() } ?: entries.firstOrNull()
+        )
+    }
 }

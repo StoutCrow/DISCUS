@@ -92,6 +92,7 @@ import org.moire.ultrasonic.util.UiUtil.themeColor
 import org.moire.ultrasonic.util.UncaughtExceptionHandler
 import org.moire.ultrasonic.util.Util
 import org.moire.ultrasonic.util.toMediaItem
+import org.moire.ultrasonic.view.PageBackdrop
 import timber.log.Timber
 
 /**
@@ -223,12 +224,15 @@ class NavigationActivity : ScopeActivity() {
 
         setupNavigationMenu(navController)
 
+        val backdrop = findViewById<PageBackdrop>(R.id.page_backdrop)
         val sections = LibrarySectionBar(findViewById(R.id.library_sections)) { tab ->
             LibraryNavigation.open(navController, this, tab)
         }
 
         navController.addOnDestinationChangedListener { _, destination, arguments ->
             sections.show(LibraryNavigation.sectionOf(destination.id, arguments))
+            // The page that opens brings its own colour, if it has one.
+            backdrop.leave()
             val dest: String = try {
                 resources.getResourceName(destination.id)
             } catch (ignored: Resources.NotFoundException) {
@@ -758,6 +762,7 @@ class NavigationActivity : ScopeActivity() {
                 else -> 0
             }
             view.setPadding(bars.left, bars.top, bars.right, bottom)
+            findViewById<PageBackdrop>(R.id.page_backdrop).inset = bars.top
             bottomBar?.isVisible = !bottomBarHidden()
             // The bottom bar sits over the system navigation bar; the player screen, which
             // hides the bottom bar, takes the same inset itself.

@@ -7,16 +7,6 @@
     a:layout_width="match_parent"
     a:layout_height="match_parent">
 
-    <FrameLayout
-        a:layout_width="match_parent"
-        a:layout_height="wrap_content">
-
-        <View
-            a:id="@+id/library_backdrop"
-            a:layout_width="match_parent"
-            a:layout_height="360dp"
-            a:importantForAccessibility="no" />
-
         <LinearLayout
             a:layout_width="match_parent"
             a:layout_height="wrap_content"
@@ -76,5 +66,4 @@
                 a:paddingStart="12dp"
                 a:paddingEnd="12dp" />
         </LinearLayout>
-    </FrameLayout>
 </androidx.core.widget.NestedScrollView>

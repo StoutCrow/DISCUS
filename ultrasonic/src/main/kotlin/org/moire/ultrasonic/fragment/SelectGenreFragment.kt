@@ -57,6 +57,8 @@ class SelectGenreFragment : MultiListFragment<Genre>() {
 
         viewManager = GridLayoutManager(context, 2)
         listView?.layoutManager = viewManager
+        // The tiles bring 4dp of their own: together the 16dp of every other page.
+        listView?.sidePadding(TILE_EDGE_DP)
         val covers = UiModes.profile.animations
         viewAdapter.register(
             Genre::class.java,
@@ -78,5 +80,9 @@ class SelectGenreFragment : MultiListFragment<Genre>() {
             offset = 0
         )
         findNavController().navigate(action)
+    }
+
+    private companion object {
+        const val TILE_EDGE_DP = 12
     }
 }

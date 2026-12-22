@@ -1,104 +1,84 @@
+/*
+ * HeaderViewBinder.kt
+ * Copyright (C) 2009-2026 Ultrasonic developers
+ *
+ * Distributed under terms of the GNU GPLv3 license.
+ */
+
 package org.moire.ultrasonic.adapters
 
-import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.drakeet.multitype.ItemViewBinder
-import java.lang.ref.WeakReference
-import java.util.Random
+import com.google.android.material.imageview.ShapeableImageView
+import com.google.android.material.shape.ShapeAppearanceModel
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
-import org.moire.ultrasonic.util.FormatUtil
+import org.moire.ultrasonic.util.FileUtil
+import org.moire.ultrasonic.view.FilterButtonBar
 
-/**
- * This Binder can bind a list of entries into a Header
- */
-class HeaderViewBinder(context: Context, private val imageLoaderProvider: ImageLoaderProvider) :
-    ItemViewBinder<AlbumHeader, HeaderViewBinder.ViewHolder>() {
-
-    private val weakContext: WeakReference<Context> = WeakReference(context)
-    private val random: Random = Random()
-
-    // Set our layout files
-    val layout = R.layout.list_header_album
-
-    override fun onCreateViewHolder(inflater: LayoutInflater, parent: ViewGroup): ViewHolder =
-        ViewHolder(inflater.inflate(layout, parent, false))
+/** Shows a [PageHeader] with Play and Shuffle for everything on the page. */
+class HeaderViewBinder(
+    private val imageLoaderProvider: ImageLoaderProvider,
+    private val onPlay: (shuffle: Boolean) -> Unit,
+    /** Opens what the subtitle names; null when it leads nowhere. */
+    private val onSubtitle: () -> (() -> Unit)? = { null },
+    private val setupSort: (FilterButtonBar) -> Unit = {}
+) : ItemViewBinder<PageHeader, HeaderViewBinder.ViewHolder>() {
 
     class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val coverArtView: ImageView = itemView.findViewById(R.id.select_album_art)
-        val titleView: TextView = itemView.findViewById(R.id.select_album_title)
-        val artistView: TextView = itemView.findViewById(R.id.select_album_artist)
-        val durationView: TextView = itemView.findViewById(R.id.select_album_duration)
-        val songCountView: TextView = itemView.findViewById(R.id.select_album_song_count)
-        val yearView: TextView = itemView.findViewById(R.id.select_album_year)
-        val genreView: TextView = itemView.findViewById(R.id.select_album_genre)
+        val cover: ShapeableImageView = itemView.findViewById(R.id.header_cover)
+        val title: TextView = itemView.findViewById(R.id.header_title)
+        val subtitle: TextView = itemView.findViewById(R.id.header_subtitle)
+        val details: TextView = itemView.findViewById(R.id.header_details)
+        val buttons: View = itemView.findViewById(R.id.header_buttons)
+        val play: View = itemView.findViewById(R.id.header_play)
+        val shuffle: View = itemView.findViewById(R.id.header_shuffle)
+        val sort: FilterButtonBar = itemView.findViewById(R.id.filter_button_bar)
     }
 
-    override fun onBindViewHolder(holder: ViewHolder, item: AlbumHeader) {
-        val context = weakContext.get() ?: return
-        val resources = context.resources
+    override fun onCreateViewHolder(inflater: LayoutInflater, parent: ViewGroup): ViewHolder =
+        ViewHolder(inflater.inflate(R.layout.list_header_page, parent, false)).also {
+            it.play.setOnClickListener { onPlay(false) }
+            it.shuffle.setOnClickListener { onPlay(true) }
+            setupSort(it.sort)
+        }
 
-        val artworkSelection = random.nextInt(item.childCount)
-
-        // Bind the load request synchronously: Coil keys its requests per view and
-        // retargets them when the holder is rebound, so a background dispatcher hop is
-        // not needed and would only risk binding the request to a stale holder.
-        imageLoaderProvider.getImageLoader().loadImage(
-            holder.coverArtView,
-            item.entries[artworkSelection],
-            true,
-            0
+    override fun onBindViewHolder(holder: ViewHolder, item: PageHeader) {
+        holder.title.text = item.title
+        holder.title.isVisible = !item.title.isNullOrEmpty()
+        holder.subtitle.text = item.subtitle
+        holder.subtitle.isVisible = !item.subtitle.isNullOrEmpty()
+        val open = onSubtitle()
+        holder.subtitle.setOnClickListener(
+            open?.let { action ->
+                View.OnClickListener { action() }
+            }
         )
+        holder.subtitle.isClickable = open != null
+        holder.details.text = item.details
+        holder.buttons.isVisible = item.playable
+        holder.sort.isVisible = item.sortable
 
-        if (item.name != null) {
-            holder.titleView.isVisible = true
-            holder.titleView.text = item.name
+        val shape = if (item.round) R.style.ArtistPicture else R.style.PageCover
+        holder.cover.shapeAppearanceModel =
+            ShapeAppearanceModel.builder(holder.itemView.context, shape, 0).build()
+        val loader = imageLoaderProvider.getImageLoader()
+        if (item.artistCover != null) {
+            loader.loadImage(
+                view = holder.cover,
+                id = item.artistCover,
+                key = FileUtil.getArtistArtKey(item.title, false),
+                large = false,
+                size = 0,
+                defaultResourceId = R.drawable.ic_contact_picture
+            )
         } else {
-            holder.titleView.isVisible = false
+            loader.loadImage(holder.cover, item.entry, true, 0)
         }
-
-        // Don't show a header if all entries are videos
-        if (item.isAllVideo) {
-            return
-        }
-
-        val artist: String = when {
-            item.artists.size == 1 -> item.artists.iterator().next()
-            item.grandParents.size == 1 -> item.grandParents.iterator().next()
-            else -> context.resources.getString(R.string.common_various_artists)
-        }
-        holder.artistView.text = artist
-
-        val genre: String = if (item.genres.size == 1) {
-            item.genres.iterator().next()
-        } else {
-            context.resources.getString(R.string.common_multiple_genres)
-        }
-
-        holder.genreView.text = genre
-
-        val year: String = if (item.years.size == 1) {
-            item.years.iterator().next().toString()
-        } else {
-            resources.getString(R.string.common_multiple_years)
-        }
-
-        holder.yearView.text = year
-
-        val songs = resources.getQuantityString(
-            R.plurals.n_songs,
-            item.childCount,
-            item.childCount
-        )
-        holder.songCountView.text = songs
-
-        val duration = FormatUtil.formatTotalDuration(item.totalDuration)
-        holder.durationView.text = duration
     }
 }

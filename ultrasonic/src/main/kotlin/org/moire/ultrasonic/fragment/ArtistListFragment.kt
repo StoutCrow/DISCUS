@@ -63,6 +63,7 @@ class ArtistListFragment : EntryListFragment<ArtistOrIndex>() {
         if (grid) {
             viewManager = GridLayoutManager(context, ArtistGrid.columns(resources))
             listView?.layoutManager = viewManager
+            listView?.sidePadding(GRID_EDGE_DP)
         }
 
         viewAdapter.register(
@@ -115,5 +116,9 @@ class ArtistListFragment : EntryListFragment<ArtistOrIndex>() {
         }
 
         findNavController().navigate(action)
+    }
+
+    private companion object {
+        const val GRID_EDGE_DP = 8
     }
 }

@@ -1,58 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  ~ list_item_artist.xml
-  ~ Copyright (C) 2009-2023 Ultrasonic developers
-  ~
-  ~ Distributed under terms of the GNU GPLv3 license.
-  -->
-
-<RelativeLayout xmlns:a="http://schemas.android.com/apk/res/android"
+<!-- An artist in a list: the letter where a new one starts, a round picture, name and albums. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     a:id="@+id/containing_layout"
     a:layout_width="match_parent"
-    a:layout_height="wrap_content"
-    a:background="?android:attr/selectableItemBackground"
+    a:layout_height="64dp"
+    a:background="?attr/selectableItemBackground"
     a:clickable="true"
-    a:focusable="true">
+    a:focusable="true"
+    a:gravity="center_vertical"
+    a:orientation="horizontal"
+    a:paddingStart="16dp"
+    a:paddingEnd="16dp">
 
     <TextView
         a:id="@+id/row_section"
-        a:layout_width="wrap_content"
+        a:layout_width="32dp"
         a:layout_height="wrap_content"
-        a:gravity="center_horizontal|center_vertical"
-        a:minWidth="56dip"
-        a:minHeight="56dip"
-        a:paddingStart="8dip"
-        a:paddingEnd="8dip"
-        a:textAppearance="?android:attr/textAppearanceLarge"
+        a:textAppearance="?attr/textAppearanceTitleMedium"
         a:textColor="?attr/colorPrimary"
         tools:text="A" />
 
     <com.google.android.material.imageview.ShapeableImageView
         a:id="@+id/cover_art"
-        a:layout_width="40dp"
-        a:layout_height="40dp"
-        a:layout_gravity="center_horizontal|center_vertical"
-        a:layout_marginStart="2dp"
-        a:layout_marginTop="8dp"
-        a:layout_marginEnd="10dp"
-        a:layout_toEndOf="@+id/row_section"
-        a:scaleType="fitCenter"
-        a:src="@drawable/ic_contact_picture"
-        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.MediumComponent" />
-
-    <!-- Name, then the album count in a muted colour. -->
-    <LinearLayout
-        a:layout_width="fill_parent"
-        a:layout_height="wrap_content"
+        a:layout_width="48dp"
+        a:layout_height="48dp"
         a:layout_marginEnd="12dp"
-        a:layout_toEndOf="@+id/cover_art"
-        a:gravity="center_vertical"
-        a:minHeight="56dip"
-        a:orientation="vertical"
-        a:paddingStart="3dip"
-        a:paddingEnd="3dip">
+        a:importantForAccessibility="no"
+        a:scaleType="centerCrop"
+        a:src="@drawable/ic_contact_picture"
+        app:shapeAppearance="@style/ArtistPicture" />
+
+    <LinearLayout
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_weight="1"
+        a:orientation="vertical">
 
         <TextView
             a:id="@+id/row_artist_name"
@@ -60,16 +44,16 @@
             a:layout_height="wrap_content"
             a:ellipsize="end"
             a:singleLine="true"
-            a:textAppearance="?android:attr/textAppearanceMedium" />
+            a:textAppearance="?attr/textAppearanceBodyLarge"
+            a:textColor="?attr/colorOnSurface" />
 
         <TextView
             a:id="@+id/row_artist_albums"
             a:layout_width="match_parent"
             a:layout_height="wrap_content"
             a:singleLine="true"
-            a:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            a:textAppearance="?attr/textAppearanceBodyMedium"
             a:textColor="?attr/colorOnSurfaceVariant"
             a:visibility="gone" />
     </LinearLayout>
-
-</RelativeLayout>
+</LinearLayout>

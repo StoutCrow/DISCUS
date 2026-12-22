@@ -13,6 +13,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.R as MaterialR
@@ -56,7 +57,6 @@ class MainFragment : ScopeFragment() {
     private val libraryAlbums: LibraryAlbums by inject()
     private val imageLoaderProvider: ImageLoaderProvider by inject()
 
-    private var backdrop: LibraryBackdrop? = null
     private var mainTiles: Map<LibraryTab, LibraryTile> = emptyMap()
     private var tileAlbums: List<Album> = emptyList()
 
@@ -103,14 +103,15 @@ class MainFragment : ScopeFragment() {
             }
         }
         val complex = UiModes.profile.animations
-        backdrop = if (complex) {
-            LibraryBackdrop(
-                view.findViewById(R.id.library_backdrop),
-                viewLifecycleOwner.lifecycleScope,
-                imageLoaderProvider
-            )
-        } else {
-            null
+        val colour = PageColour(this, imageLoaderProvider)
+        (view as NestedScrollView).setOnScrollChangeListener {
+                _: View,
+                _: Int,
+                y: Int,
+                _: Int,
+                _: Int
+            ->
+            colour.backdrop?.moveUp(y)
         }
         val shelves = LibraryShelves(
             view.findViewById(R.id.library_shelves),
@@ -130,7 +131,7 @@ class MainFragment : ScopeFragment() {
                 )
             )
         }
-        shelves.onFront = { backdrop?.follow(it) }
+        shelves.onFront = colour::follow
         // Some rows depend on the server, so the rows follow server switches and offline mode.
         showRows(view, activeServerProvider.getActiveServer())
         viewLifecycleOwner.lifecycleScope.launch {
@@ -190,8 +191,6 @@ class MainFragment : ScopeFragment() {
     }
 
     override fun onDestroyView() {
-        backdrop?.stop()
-        backdrop = null
         mainTiles = emptyMap()
         super.onDestroyView()
     }

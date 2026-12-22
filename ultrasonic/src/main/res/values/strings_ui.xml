@@ -33,7 +33,7 @@
     <string name="settings.lyrics_sweep_title">Highlight words as they\'re sung</string>
     <string name="settings.lyrics_sweep_summary">Off lights the whole current line at once</string>
     <string name="settings.accent_cover_title">Colours from the cover</string>
-    <string name="settings.accent_cover_summary">The playing song\'s cover tints the player, its lyrics and the mini player</string>
+    <string name="settings.accent_cover_summary">The playing song\'s cover tints the player, its lyrics and the mini player; a Library page takes the colour of its own cover</string>
     <string name="settings.accent_default">Discus</string>
     <string name="settings.accent_green">Green</string>
     <string name="settings.accent_blue">Blue</string>

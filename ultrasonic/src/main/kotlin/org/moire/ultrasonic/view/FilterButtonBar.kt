@@ -1,183 +1,90 @@
 /*
  * FilterButtonBar.kt
- * Copyright (C) 2009-2022 Ultrasonic developers
+ * Copyright (C) 2009-2026 Ultrasonic developers
  *
  * Distributed under terms of the GNU GPLv3 license.
  */
 
 package org.moire.ultrasonic.view
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.AttributeSet
+import android.view.Gravity
 import android.view.LayoutInflater
-import android.widget.ArrayAdapter
-import androidx.appcompat.content.res.AppCompatResources
-import androidx.appcompat.widget.AppCompatAutoCompleteTextView
-import androidx.constraintlayout.widget.ConstraintLayout
+import android.view.Menu
+import android.widget.LinearLayout
+import android.widget.PopupMenu
 import androidx.core.view.isVisible
-import com.google.android.material.chip.Chip
-import com.google.android.material.textfield.TextInputLayout
+import com.google.android.material.button.MaterialButton
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.util.LayoutType
-import timber.log.Timber
 
-/**
- * This Widget provides a FilterBar, which allow to set the layout options
- * or sort order of a linked fragment
- */
-class FilterButtonBar : ConstraintLayout {
-    private var adapter: ArrayAdapter<TranslatedSortOrder>? = null
+/** The line above a list with its sort order and the switch between rows and covers. */
+class FilterButtonBar(context: Context, attrs: AttributeSet?) : LinearLayout(context, attrs) {
     private var orderChangedListener: ((SortOrder) -> Unit)? = null
     private var layoutTypeChangedListener: ((LayoutType) -> Unit)? = null
     private var layoutType: LayoutType = LayoutType.LIST
-    private var viewTypeToggle: Chip? = null
-    private var sortOrderMenu: TextInputLayout? = null
-    private var sortOrderOptions: AppCompatAutoCompleteTextView? = null
+    private var orders: List<SortOrder> = emptyList()
+    private val sortButton: MaterialButton
+    private val viewToggle: MaterialButton
 
-    constructor(context: Context) : super(context) {
-        setup()
-    }
-
-    constructor(context: Context, attrs: AttributeSet) : super(context, attrs) {
-        val inflater = LayoutInflater.from(context)
-        inflater.inflate(R.layout.filter_button_bar, this)
-        setup()
-    }
-
-    /**
-     * Set which capabilities are supported by
-     * the linked fragment and configure the UI accordingly
-     *
-     * @param caps
-     * @param currentSortOrder
-     */
-    fun configureWithCapabilities(caps: ViewCapabilities, currentSortOrder: SortOrder? = null) {
-        viewTypeToggle!!.isVisible = caps.supportsGrid
-        sortOrderMenu!!.isVisible = caps.supportedSortOrders.isNotEmpty()
-
-        if (caps.supportedSortOrders.isNotEmpty()) {
-            Timber.i("Calculating order")
-            val translatedOrders = caps.supportedSortOrders.map {
-                TranslatedSortOrder(
-                    sortOrder = it,
-                    string = context.getString(getStringForSortOrder(it))
-                )
-            }
-
-            // Set the current SortOrder, fall back to the first in the list if none was specified.
-            val selected = currentSortOrder?.takeIf { it in caps.supportedSortOrders }
-                ?: translatedOrders.first().sortOrder
-            sortOrderOptions!!.setText(context.getString(getStringForSortOrder(selected)), false)
-
-            adapter!!.clear()
-            // Next line addresses a bug in Android components:
-            // https://github.com/material-components/material-components-android/issues/1464
-            adapter!!.filter.filter("")
-            adapter!!.addAll(translatedOrders)
+    init {
+        orientation = HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        LayoutInflater.from(context).inflate(R.layout.filter_button_bar, this)
+        sortButton = findViewById(R.id.sort_order_button)
+        viewToggle = findViewById(R.id.view_toggle_button)
+        sortButton.setOnClickListener { chooseOrder() }
+        viewToggle.setOnClickListener {
+            setLayoutType(other(layoutType))
+            layoutTypeChangedListener?.invoke(layoutType)
         }
     }
 
-    /**
-     * This listener is called when the user has changed the layout type.
-     * Register a callback from the linked fragment here, to trigger a relayout
-     *
-     * @param callback
-     * @receiver
-     */
+    /** Shows what the list supports, sorted by [currentSortOrder] or else its first order. */
+    fun configureWithCapabilities(caps: ViewCapabilities, currentSortOrder: SortOrder? = null) {
+        orders = caps.supportedSortOrders
+        viewToggle.isVisible = caps.supportsGrid
+        sortButton.isVisible = orders.isNotEmpty()
+        val selected = currentSortOrder?.takeIf { it in orders } ?: orders.firstOrNull() ?: return
+        sortButton.setText(getStringForSortOrder(selected))
+    }
+
     fun setOnLayoutTypeChangedListener(callback: (LayoutType) -> Unit) {
         layoutTypeChangedListener = callback
     }
 
-    /**
-     * This listener is called when the user has changed the sort order.
-     * Register a callback from the linked fragment here, to trigger a resort
-     *
-     * @param callback
-     * @receiver
-     */
     fun setOnOrderChangedListener(callback: (SortOrder) -> Unit) {
         orderChangedListener = callback
     }
 
-    /**
-     * Setup the necessary bindings
-     */
-
-    fun setup() {
-        // Link layout toggle Chip
-        viewTypeToggle = findViewById(R.id.chip_view_toggle)
-        sortOrderMenu = findViewById(R.id.sort_order_menu)
-        sortOrderOptions = findViewById(R.id.sort_order_menu_options)
-
-        viewTypeToggle!!.setOnClickListener {
-            val newType = setLayoutType()
-            layoutTypeChangedListener?.let { it(newType) }
-        }
-
-        @SuppressLint("PrivateResource")
-        adapter = ArrayAdapter<TranslatedSortOrder>(
-            context,
-            com.google.android.material.R.layout.mtrl_auto_complete_simple_item,
-            mutableListOf<TranslatedSortOrder>()
-        )
-
-        sortOrderOptions!!.setAdapter(adapter)
-        sortOrderOptions!!.setOnItemClickListener { _, _, position, _ ->
-            val item = adapter!!.getItem(position)
-            item?.let { setOrderType(it.sortOrder) }
-        }
-    }
-
-    /**
-     * This function can be called from externally to set the layout type programmatically
-     *
-     * @param newType
-     */
-    fun setLayoutType(newType: LayoutType = toggleLayoutType()): LayoutType {
+    /** The button shows what a tap switches to. */
+    fun setLayoutType(newType: LayoutType) {
         layoutType = newType
-        updateToggleChipState(newType)
-        return newType
+        val toCovers = other(newType) == LayoutType.COVER
+        viewToggle.setIconResource(
+            if (toCovers) R.drawable.ic_baseline_view_grid else R.drawable.ic_baseline_view_list
+        )
+        viewToggle.contentDescription =
+            context.getString(if (toCovers) R.string.grid_view else R.string.list_view)
     }
 
-    private fun toggleLayoutType(): LayoutType = when (layoutType) {
-        LayoutType.LIST -> {
-            LayoutType.COVER
+    private fun chooseOrder() {
+        val popup = PopupMenu(context, sortButton)
+        orders.forEachIndexed { i, order ->
+            popup.menu.add(Menu.NONE, i, i, getStringForSortOrder(order))
         }
-
-        LayoutType.COVER -> {
-            LayoutType.LIST
+        popup.setOnMenuItemClickListener {
+            val order = orders[it.itemId]
+            sortButton.setText(getStringForSortOrder(order))
+            orderChangedListener?.invoke(order)
+            true
         }
+        popup.show()
     }
 
-    /**
-     * This function can be called from externally to set the layout type programmatically
-     *
-     * @param order
-     */
-    fun setOrderType(order: SortOrder) {
-        orderChangedListener?.let { it(order) }
-    }
-
-    private fun updateToggleChipState(layoutType: LayoutType) {
-        when (layoutType) {
-            LayoutType.COVER -> {
-                viewTypeToggle!!.chipIcon = AppCompatResources.getDrawable(
-                    context,
-                    R.drawable.ic_baseline_view_grid
-                )
-                viewTypeToggle!!.text = context.getString(R.string.grid_view)
-            }
-
-            LayoutType.LIST -> {
-                viewTypeToggle!!.chipIcon = AppCompatResources.getDrawable(
-                    context,
-                    R.drawable.ic_baseline_view_list
-                )
-                viewTypeToggle!!.text = context.getString(R.string.list_view)
-            }
-        }
-    }
+    private fun other(type: LayoutType) =
+        if (type == LayoutType.LIST) LayoutType.COVER else LayoutType.LIST
 
     private fun getStringForSortOrder(sortOrder: SortOrder): Int = when (sortOrder) {
         SortOrder.RANDOM -> R.string.main_albums_random
@@ -191,16 +98,6 @@ class FilterButtonBar : ConstraintLayout {
         SortOrder.STARRED -> R.string.main_albums_starred
         SortOrder.BY_YEAR -> R.string.main_albums_by_year
     }
-}
-
-/**
- * Wrapper which contains one sort order and the translated UI string for it
- *
- * @property sortOrder
- * @property string
- */
-data class TranslatedSortOrder(val sortOrder: SortOrder, val string: String) {
-    override fun toString() = string
 }
 
 /**

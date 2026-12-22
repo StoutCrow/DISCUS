@@ -25,6 +25,12 @@
     </style>
 
     <!-- Song row thumbnails (Complex mode): same softness, scaled to 40dp. -->
+    <!-- The large picture at the top of an album, playlist or genre. -->
+    <style name="PageCover" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
     <style name="RowCover" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">6dp</item>

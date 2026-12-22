@@ -25,7 +25,6 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.snackbar.Snackbar
 import java.util.Collections
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -41,9 +40,10 @@ import org.moire.ultrasonic.adapters.PopupMenuFactory
 import org.moire.ultrasonic.adapters.SwipeQueueDecor
 import org.moire.ultrasonic.adapters.TrackViewBinder
 import org.moire.ultrasonic.adapters.TrackViewHolder
-import org.moire.ultrasonic.adapters.aboveBottomBar
 import org.moire.ultrasonic.adapters.starFromSwipe
+import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.data.ActiveServerProvider
+import org.moire.ultrasonic.data.albumOrder
 import org.moire.ultrasonic.data.isLocalPlaylistId
 import org.moire.ultrasonic.data.isOverlayPlaylistId
 import org.moire.ultrasonic.domain.Identifiable
@@ -128,6 +128,8 @@ open class TrackCollectionFragment :
     override val listModel: TrackCollectionModel by viewModel()
 
     private var sortOrder: SortOrder? = null
+    private var pageTop: PageTop? = null
+    private var pageTitle: String? = null
 
     /**
      * The id of the main layout
@@ -183,10 +185,13 @@ open class TrackCollectionFragment :
 
         viewAdapter.register(
             HeaderViewBinder(
-                context = requireContext(),
-                imageLoaderProvider = imageLoaderProvider
+                imageLoaderProvider = imageLoaderProvider,
+                onPlay = { shuffle -> playAll(shuffle) },
+                onSubtitle = ::artistLink
             )
         )
+        pageTop = PageTop(this, listView!!, imageLoaderProvider)
+        pageTitle?.let { setTitle(it) }
 
         val reorder = canReorder()
         val dragHelper = attachGestures(listView!!, reorder)
@@ -213,7 +218,8 @@ open class TrackCollectionFragment :
                     !activeServerProvider.isOffline()
             },
             selectOnDemand = true,
-            onSelectRequested = ::enterSelectMode
+            onSelectRequested = ::enterSelectMode,
+            numbered = navArgs.isAlbum
         ).apply { startDrag = { holder -> dragHelper.startDrag(holder) } }
         trackBinder = binder
         viewAdapter.register(binder)
@@ -305,28 +311,29 @@ open class TrackCollectionFragment :
         }
 
         unpinButton?.setOnClickListener {
-            if (Settings.showConfirmationDialog) {
-                ConfirmationDialog.Builder(requireContext())
-                    .setMessage(R.string.common_unpin_selection_confirmation)
-                    .setPositiveButton(R.string.common_unpin) { _, _ ->
-                        unpinSelectedTracks()
-                    }.show()
-            } else {
-                unpinSelectedTracks()
-            }
+            confirmed(
+                R.string.common_unpin_selection_confirmation,
+                R.string.common_unpin,
+                ::unpinSelectedTracks
+            )
         }
 
         deleteButton?.setOnClickListener {
-            if (Settings.showConfirmationDialog) {
-                ConfirmationDialog.Builder(requireContext())
-                    .setMessage(R.string.common_delete_selection_confirmation)
-                    .setPositiveButton(R.string.common_delete) { _, _ ->
-                        deleteSelectedTracks()
-                    }.show()
-            } else {
-                deleteSelectedTracks()
-            }
+            confirmed(
+                R.string.common_delete_selection_confirmation,
+                R.string.common_delete,
+                ::deleteSelectedTracks
+            )
         }
+    }
+
+    /** Runs [action], after asking when the user wants to be asked. */
+    private fun confirmed(question: Int, button: Int, action: () -> Unit) {
+        if (!Settings.showConfirmationDialog) return action()
+        ConfirmationDialog.Builder(requireContext())
+            .setMessage(question)
+            .setPositiveButton(button) { _, _ -> action() }
+            .show()
     }
 
     private val menuProvider: MenuProvider = object : MenuProvider {
@@ -485,7 +492,12 @@ open class TrackCollectionFragment :
                 // Spring the row back: it is only a gesture, nothing leaves the list.
                 if (position != RecyclerView.NO_POSITION) viewAdapter.notifyItemChanged(position)
                 if (track != null && action != SwipeAction.STAR) {
-                    queueFromSwipe(track, next = action == SwipeAction.PLAY_NEXT)
+                    queueFromSwipe(
+                        track,
+                        next = action == SwipeAction.PLAY_NEXT,
+                        playback,
+                        playbackQueue
+                    )
                 }
             }
 
@@ -523,36 +535,6 @@ open class TrackCollectionFragment :
         return ItemTouchHelper(callback).also { it.attachToRecyclerView(list) }
     }
 
-    /** Swipe action: queue one song, then offer Undo (which takes it out of the queue again). */
-    private fun queueFromSwipe(track: Track, next: Boolean) {
-        val snapshot = playback.snapshot.value
-        val size = snapshot.queueInPlayOrder.size
-        val insertAt = if (next) (snapshot.currentMediaItemIndex + 1).coerceIn(0, size) else size
-        viewLifecycleOwner.lifecycleScope.launch(toastingExceptionHandler()) {
-            playbackQueue.add(
-                tracks = listOf(track),
-                insertionMode = if (next) {
-                    QueueInsertionMode.AFTER_CURRENT
-                } else {
-                    QueueInsertionMode.APPEND
-                },
-                autoPlay = size == 0
-            )
-        }
-        Snackbar.make(
-            requireView(),
-            if (next) R.string.swipe_playing_next else R.string.swipe_added_to_queue,
-            Snackbar.LENGTH_LONG
-        ).aboveBottomBar(requireActivity()).setAction(R.string.swipe_undo) {
-            lifecycleScope.launch(toastingExceptionHandler()) {
-                // The queue can change while the bar is up: only take out the song we added.
-                val added = playback.snapshot.value.queueInPlayOrder
-                    .firstOrNull { it.mediaItemIndex == insertAt }
-                if (added?.mediaItem?.mediaId == track.id) playback.removeMediaItem(insertAt)
-            }
-        }.show()
-    }
-
     private fun commitMove(fromPosition: Int, toPosition: Int) {
         val playlistId = navArgs.playlistId ?: return
         // Adapter positions include the header row; the playlist counts songs only.
@@ -580,6 +562,7 @@ open class TrackCollectionFragment :
     }
 
     override fun onDestroyView() {
+        pageTop = null
         super.onDestroyView()
     }
 
@@ -714,21 +697,15 @@ open class TrackCollectionFragment :
         Timber.i("Received list")
         val entryList: MutableList<MusicDirectory.Child> = it.toMutableList()
 
-        if (listModel.currentListIsSortable && Settings.shouldSortByDisc) {
+        if (navArgs.isAlbum) {
+            // An album shows its track numbers, so it is always in their order.
+            entryList.sortWith(albumOrder)
+        } else if (listModel.currentListIsSortable && Settings.shouldSortByDisc) {
             Collections.sort(entryList, EntryByDiscAndTrackComparator())
         }
 
-        var allVideos = true
-        var songCount = 0
-
-        for (entry in entryList) {
-            if (!entry.isVideo) {
-                allVideos = false
-            }
-            if (!entry.isDirectory) {
-                songCount++
-            }
-        }
+        val allVideos = entryList.all { entry -> entry.isVideo }
+        val songCount = entryList.count { entry -> !entry.isDirectory }
 
         // Hide select button for video lists and singular selection lists
         selectButton!!.isVisible = !allVideos && viewAdapter.hasMultipleSelection() && songCount > 0
@@ -741,16 +718,20 @@ open class TrackCollectionFragment :
 
         val isAlbumList = (navArgs.albumListType != null)
 
-        playAllButtonVisible = !(isAlbumList || entryList.isEmpty()) && !allVideos
+        val withHeader = songCount > 0 && listModel.showHeader && !allVideos
+        // The header has its own Play button.
+        playAllButtonVisible =
+            !(isAlbumList || entryList.isEmpty()) && !allVideos && !withHeader
         shareButtonVisible = !activeServerProvider.isOffline() && songCount > 0
 
         playAllButton?.isVisible = playAllButtonVisible
         shareButton?.isVisible = shareButtonVisible
 
-        if (songCount > 0 && listModel.showHeader) {
-            val intentAlbumName = navArgs.name
-            val albumHeader = AlbumHeader(it, intentAlbumName)
-            val mixedList: MutableList<Identifiable> = mutableListOf(albumHeader)
+        if (withHeader) {
+            val header = AlbumHeader(it, navArgs.name ?: pageTitle)
+                .toPage(resources, navArgs.isAlbum)
+            pageTop?.show(header)
+            val mixedList: MutableList<Identifiable> = mutableListOf(header)
             mixedList.addAll(entryList)
             viewAdapter.submitList(mixedList)
         } else {
@@ -768,16 +749,9 @@ open class TrackCollectionFragment :
         Timber.i("Processed list")
     }
 
-    internal fun getSelectedTracks(): List<Track> {
-        // Walk through selected set and get the Entries based on the saved ids.
-        return viewAdapter.getCurrentList().mapNotNull {
-            if (it is Track && viewAdapter.isSelected(it.longId)) {
-                it
-            } else {
-                null
-            }
-        }
-    }
+    internal fun getSelectedTracks(): List<Track> =
+        viewAdapter.getCurrentList().filterIsInstance<Track>()
+            .filter { viewAdapter.isSelected(it.longId) }
 
     @Suppress("UNCHECKED_CAST")
     private fun getAllTracks(): List<Track> = viewAdapter.getCurrentList().filter {
@@ -789,11 +763,29 @@ open class TrackCollectionFragment :
     }
 
     override fun setTitle(title: String?) {
+        pageTitle = title
         setTitle(this@TrackCollectionFragment, title)
     }
 
-    fun setTitle(id: Int) {
-        setTitle(this@TrackCollectionFragment, id)
+    fun setTitle(id: Int) = setTitle(getString(id))
+
+    /** Opens the artist of an album whose songs all name the same one. */
+    private fun artistLink(): (() -> Unit)? {
+        if (!navArgs.isAlbum || !activeServerProvider.shouldUseId3Tags()) return null
+        val songs = getAllTracks()
+        val id = songs.map { it.artistId }.distinct().singleOrNull() ?: return null
+        return {
+            findNavController().navigate(
+                NavigationGraphDirections.toAlbumList(
+                    type = AlbumListType.SORTED_BY_NAME,
+                    byArtist = true,
+                    id = id,
+                    title = songs.first().artist,
+                    size = 1000,
+                    offset = 0
+                )
+            )
+        }
     }
 
     @Suppress("LongMethod", "CyclomaticComplexMethod")
@@ -932,16 +924,10 @@ open class TrackCollectionFragment :
         return true
     }
 
-    private fun getClickedSong(item: MusicDirectory.Child): List<Track> {
-        // This can probably be done better
-        return viewAdapter.getCurrentList().mapNotNull {
-            if (it is Track && (it.id == item.id)) {
-                it
-            } else {
-                null
-            }
+    private fun getClickedSong(item: MusicDirectory.Child): List<Track> =
+        viewAdapter.getCurrentList().filterIsInstance<Track>().filter {
+            it.id == item.id
         }
-    }
 
     override fun onItemClick(item: MusicDirectory.Child) {
         when {

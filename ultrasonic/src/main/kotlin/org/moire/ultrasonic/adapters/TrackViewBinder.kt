@@ -38,6 +38,8 @@ class TrackViewBinder(
     val selectOnDemand: Boolean = false,
     /** Called by the sheet's "Select" row; the owner turns [selectMode] on. */
     val onSelectRequested: ((Track) -> Unit)? = null,
+    /** Track numbers in place of covers, for the songs of one album. */
+    val numbered: Boolean = false,
     /** A screen with its own dropdown (the queue) supplies it here; others get the sheet. */
     val createContextMenu: ((View, Track) -> PopupMenu)? = null
 ) : ItemViewBinder<Identifiable, TrackViewHolder>() {
@@ -79,7 +81,8 @@ class TrackViewBinder(
             checkable = checksShown,
             draggable = draggable,
             isSelected = diffAdapter.isSelected(track.longId),
-            showPlayingInPlayOrder = showPlayingInPlayOrder
+            showPlayingInPlayOrder = showPlayingInPlayOrder,
+            numbered = numbered
         )
 
         holder.itemView.setOnLongClickListener {

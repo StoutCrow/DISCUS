@@ -16,10 +16,18 @@
         a:clipToPadding="false"
         a:orientation="vertical">
 
+        <!-- The colour of a cover behind the top of a page, status bar and toolbar included. -->
+        <org.moire.ultrasonic.view.PageBackdrop
+            a:id="@+id/page_backdrop"
+            a:layout_width="match_parent"
+            a:layout_height="440dp"
+            a:importantForAccessibility="no" />
+
         <com.google.android.material.appbar.MaterialToolbar
             a:id="@+id/toolbar"
             a:layout_width="match_parent"
-            a:layout_height="?attr/actionBarSize" />
+            a:layout_height="?attr/actionBarSize"
+            a:background="@android:color/transparent" />
 
         <LinearLayout
             a:id="@+id/automatic_offline_banner"

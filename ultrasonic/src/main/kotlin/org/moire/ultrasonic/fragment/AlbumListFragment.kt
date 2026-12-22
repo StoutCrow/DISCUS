@@ -11,24 +11,35 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
+import androidx.core.view.isVisible
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.NavigationGraphDirections
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.adapters.AlbumGridDelegate
 import org.moire.ultrasonic.adapters.AlbumRowDelegate
+import org.moire.ultrasonic.adapters.DividerBinder
+import org.moire.ultrasonic.adapters.HeaderViewBinder
+import org.moire.ultrasonic.adapters.PageHeader
 import org.moire.ultrasonic.adapters.PopupMenuFactory
+import org.moire.ultrasonic.adapters.TrackViewBinder
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.domain.Album
+import org.moire.ultrasonic.domain.Identifiable
+import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.model.AlbumListModel
 import org.moire.ultrasonic.model.GenrePicker
+import org.moire.ultrasonic.service.DownloadManager
+import org.moire.ultrasonic.service.PlaybackQueueActions
+import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.service.QueueInsertionMode
 import org.moire.ultrasonic.util.LayoutType
 import org.moire.ultrasonic.util.Settings
@@ -53,7 +64,15 @@ class AlbumListFragment :
 
     private val popupMenuFactory: PopupMenuFactory by inject()
 
-    private var filterButtonBar: FilterButtonBar? = null
+    private val playbackQueue: PlaybackQueueActions by inject()
+    private val playback: PlaybackRepository by inject()
+    private val downloadManager: DownloadManager by inject()
+
+    private var pageTop: PageTop? = null
+
+    override val defaultObserver: (List<Album>) -> Unit = {
+        if (navArgs.byArtist) showArtist() else super.defaultObserver(it)
+    }
 
     /**
      * The ViewModel to use to get the data
@@ -111,10 +130,13 @@ class AlbumListFragment :
         viewManager = if (layoutType == LayoutType.LIST) {
             LinearLayoutManager(this.context)
         } else {
-            GridLayoutManager(this.context, ViewSettings.albumColumns)
+            GridLayoutManager(this.context, ViewSettings.albumColumns).also(::fillWidth)
         }
 
         listView!!.layoutManager = viewManager
+        // An artist's page has all of it already.
+        if (navArgs.byArtist) return
+        listView!!.sidePadding(if (layoutType == LayoutType.COVER) GRID_EDGE_DP else 0)
 
         // Attach our onScrollListener
         val scrollListener = object : EndlessScrollListener(viewManager, ALBUM_VISIBLE_THRESHOLD) {
@@ -216,9 +238,9 @@ class AlbumListFragment :
         savedInstanceState: Bundle?
     ): View? {
         // Every album list now opens as its own screen, so each one carries its sort bar;
-        // an artist's albums also get Play and Shuffle for all their songs.
+        // on an artist's page it is part of the header.
         val layout = if (navArgs.byArtist) {
-            R.layout.list_layout_artist
+            mainLayout
         } else {
             R.layout.list_layout_filterable
         }
@@ -236,8 +258,14 @@ class AlbumListFragment :
             fetchAlbums(refresh = true)
         }
 
-        setTitle(navArgs.title)
-        setupFilterBar(view)
+        // Load last layout from settings
+        layoutType = LayoutType.from(Settings.lastViewType)
+        if (navArgs.byArtist) {
+            setTitle("")
+        } else {
+            setTitle(navArgs.title)
+            setupFilterBar(view.findViewById(R.id.filter_button_bar))
+        }
 
         // Get a reference to the listView
         listView = view.findViewById(recyclerViewId)
@@ -268,25 +296,103 @@ class AlbumListFragment :
         }
 
         emptyTextView.setText(R.string.select_album_empty)
-        if (navArgs.byArtist) setupArtistHeader(view)
+        if (navArgs.byArtist) setupArtistPage()
     }
 
-    private fun setupArtistHeader(view: View) {
-        val artistId = navArgs.id ?: return
-        fun play(shuffle: Boolean) = contextMenuUtil.playTracksAndToast(
-            fragment = this,
-            insertionMode = QueueInsertionMode.CLEAR,
-            id = artistId,
-            name = navArgs.title,
-            shuffle = shuffle,
-            isArtist = true
+    /** An artist's page: picture, Play and Shuffle, then their albums and their songs. */
+    private fun setupArtistPage() {
+        val list = listView ?: return
+        pageTop = PageTop(this, list, imageLoaderProvider)
+        viewAdapter.register(
+            HeaderViewBinder(imageLoaderProvider, ::playArtist, setupSort = ::setupFilterBar)
         )
-        view.findViewById<View>(R.id.artist_play).setOnClickListener { play(shuffle = false) }
-        view.findViewById<View>(R.id.artist_shuffle).setOnClickListener { play(shuffle = true) }
-        val count = view.findViewById<TextView>(R.id.artist_album_count)
-        listModel.list.observe(viewLifecycleOwner) { albums ->
-            count.text = resources.getQuantityString(R.plurals.n_albums, albums.size, albums.size)
+        viewAdapter.register(DividerBinder())
+        // Last: it is registered for everything that has no binder of its own.
+        viewAdapter.register(
+            TrackViewBinder(
+                onItemClick = { track, _ -> playSongs(from = track) },
+                onContextMenuClick = { menuItem, track ->
+                    contextMenuUtil.handleContextMenuTracks(menuItem, listOf(track), this)
+                },
+                checkable = false,
+                draggable = false,
+                lifecycleOwner = viewLifecycleOwner,
+                popupMenuFactory = popupMenuFactory,
+                playback = playback,
+                activeServerProvider = activeServerProvider,
+                downloadManager = downloadManager
+            )
+        )
+        listModel.artistSongs.observe(viewLifecycleOwner) { showArtist() }
+        listModel.artistCover.observe(viewLifecycleOwner) { showArtist() }
+    }
+
+    private fun showArtist() {
+        val albums = listModel.list.value ?: return
+        val songs = listModel.artistSongs.value.orEmpty()
+        emptyView.isVisible = albums.isEmpty() && songs.isEmpty()
+        if (emptyView.isVisible) {
+            setTitle(navArgs.title)
+            viewAdapter.submitList(emptyList())
+            return
         }
+        val counts = listOfNotNull(
+            resources.getQuantityString(R.plurals.n_albums, albums.size, albums.size),
+            songs.size.takeIf { it > 0 }
+                ?.let { resources.getQuantityString(R.plurals.n_songs, it, it) }
+        )
+        val header = PageHeader(
+            title = navArgs.title,
+            details = counts.joinToString(PageHeader.SEPARATOR),
+            entry = albums.firstOrNull(),
+            artistCover = listModel.artistCover.value?.takeIf { it.isNotEmpty() },
+            round = true,
+            sortable = albums.size > 1
+        )
+        pageTop?.show(header)
+        val songRows = if (songs.isEmpty()) {
+            emptyList()
+        } else {
+            listOf(DividerBinder.Divider(R.string.search_songs)) + songs
+        }
+        viewAdapter.submitList(listOf<Identifiable>(header) + albums + songRows)
+    }
+
+    private fun playArtist(shuffle: Boolean) = contextMenuUtil.playTracksAndToast(
+        fragment = this,
+        insertionMode = QueueInsertionMode.CLEAR,
+        // Until the songs are here, the player collects them by the artist's id.
+        tracks = listModel.artistSongs.value.orEmpty(),
+        id = navArgs.id,
+        name = navArgs.title,
+        shuffle = shuffle,
+        isArtist = true
+    )
+
+    private fun playSongs(from: Track) {
+        val songs = listModel.artistSongs.value.orEmpty()
+        viewLifecycleOwner.lifecycleScope.launch {
+            playbackQueue.add(
+                tracks = songs,
+                autoPlay = true,
+                shuffle = false,
+                insertionMode = QueueInsertionMode.CLEAR,
+                startIndex = songs.indexOfFirst { it.id == from.id }.coerceAtLeast(0)
+            )
+        }
+    }
+
+    // Only an album takes one column of the grid; the header and the songs fill the width.
+    private fun fillWidth(grid: GridLayoutManager) {
+        grid.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+            override fun getSpanSize(position: Int): Int =
+                if (viewAdapter.getCurrentList().getOrNull(position) is Album) 1 else grid.spanCount
+        }
+    }
+
+    override fun onDestroyView() {
+        pageTop = null
+        super.onDestroyView()
     }
 
     /**
@@ -331,12 +437,9 @@ class AlbumListFragment :
         outState.putString(ARG_SELECTED_GENRE, selectedGenre)
     }
 
-    private fun setupFilterBar(view: View) {
-        // Load last layout from settings
-        layoutType = LayoutType.from(Settings.lastViewType)
-        filterButtonBar = view.findViewById(R.id.filter_button_bar)
-        filterButtonBar!!.setOnLayoutTypeChangedListener(::setLayoutType)
-        filterButtonBar!!.setOnOrderChangedListener(::setOrderType)
+    private fun setupFilterBar(bar: FilterButtonBar) {
+        bar.setOnLayoutTypeChangedListener(::setLayoutType)
+        bar.setOnOrderChangedListener(::setOrderType)
         // An artist's albums sort by name or year; the library lists offer every server order.
         val capabilities = if (navArgs.byArtist) {
             ViewCapabilities(
@@ -349,10 +452,9 @@ class AlbumListFragment :
         } else {
             viewCapabilities
         }
-        filterButtonBar!!.configureWithCapabilities(capabilities, orderType)
+        bar.configureWithCapabilities(capabilities, orderType)
 
-        // Set layout toggle Chip to correct state
-        filterButtonBar!!.setLayoutType(layoutType)
+        bar.setLayoutType(layoutType)
     }
 
     override fun onItemClick(item: Album) {
@@ -367,6 +469,7 @@ class AlbumListFragment :
 
     companion object {
         private const val ALBUM_VISIBLE_THRESHOLD = 20
+        private const val GRID_EDGE_DP = 8
 
         /** Key for the initial [LayoutType], stored in the arguments by the creator. */
         const val ARG_LAYOUT_TYPE = "album_list_layout_type"

@@ -29,6 +29,8 @@ import org.moire.ultrasonic.service.QueueInsertionMode
  */
 class BookmarksFragment : TrackCollectionFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        // Bookmarks are played one at a time, so no Play and Shuffle for all of them.
+        listModel.showHeader = false
         super.onViewCreated(view, savedInstanceState)
 
         setTitle(this, R.string.button_bar_bookmarks)

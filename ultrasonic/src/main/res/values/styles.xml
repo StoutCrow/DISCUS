@@ -50,14 +50,8 @@
         <item name="android:adjustViewBounds">true</item>
     </style>
 
-    <style tools:ignore="PrivateResource" name="Widget.ChipDropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.Dense.ExposedDropdownMenu">
-        <item name="shapeAppearance">?attr/shapeAppearanceSmallComponent</item>
-        <item name="boxStrokeColor">@color/m3_textfield_stroke_color</item>
-    </style>
-
     <style name="Theme.AppWidget.AppWidgetContainerCropped" parent="Theme.AppWidget.AppWidgetContainer">
         <!-- Apply padding to avoid the content of the widget colliding with the rounded corners -->
         <item name="appWidgetPadding">4dp</item>
     </style>
 </resources>
-

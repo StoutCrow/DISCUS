@@ -178,3 +178,9 @@ abstract class MultiListFragment<T : Identifiable> :
 
     abstract fun onItemClick(item: T)
 }
+
+/** Leaves [dp] free on both sides of a list whose items don't keep the page's edge themselves. */
+internal fun RecyclerView.sidePadding(dp: Int) {
+    val px = (dp * resources.displayMetrics.density).toInt()
+    setPadding(px, paddingTop, px, paddingBottom)
+}

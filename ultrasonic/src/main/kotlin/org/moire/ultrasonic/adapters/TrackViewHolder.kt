@@ -76,6 +76,7 @@ class TrackViewHolder(
     private var scope: CoroutineScope = CoroutinePatterns.loggingScope(Dispatchers.IO)
 
     companion object {
+        private const val NO_NUMBER = "\u2013"
         val COLOR_NEUTRAL = com.google.android.material.R.attr.colorSurfaceContainerHighest
     }
 
@@ -89,6 +90,7 @@ class TrackViewHolder(
 
     private var star: ImageView = view.findViewById(R.id.song_star)
     private var track: TextView = view.findViewById(R.id.song_track)
+    private val number: TextView? = view.findViewById(R.id.song_number)
     private var title: TextView = view.findViewById(R.id.song_title)
     private var artist: TextView = view.findViewById(R.id.song_artist)
     private var duration: TextView = view.findViewById(R.id.song_duration)
@@ -137,7 +139,8 @@ class TrackViewHolder(
     private fun bindSourceBadge(song: Track) {
         val local = isSdTrackId(song.id)
         if (local) source.setText(R.string.track_source_local)
-        source.isVisible = local && !song.isVideo
+        // Offline, every song is on the phone.
+        source.isVisible = local && !song.isVideo && !activeServerProvider.isOffline()
         if (local || song.isVideo) return
         badgeJob = scope.launch {
             if (phoneCopies.copy(PhoneCopies.keyOf(song)) == null) return@launch
@@ -149,11 +152,11 @@ class TrackViewHolder(
     }
 
     /** The player's queue always has covers; elsewhere they are a setting. */
-    private fun bindCover(song: Track, always: Boolean) {
-        val showCover = (always || ViewSettings.songCovers) && !song.isVideo
+    private fun bindCover(song: Track, always: Boolean, never: Boolean) {
+        val showCover = !never && (always || ViewSettings.songCovers) && !song.isVideo
         cover.isVisible = showCover
         if (showCover) {
-            // The thumbnail is 40dp: decode it near that size (48dp), not at the 200dp default.
+            // The thumbnail is 48dp: decode it at that size, not at the 200dp default.
             imageLoaderProvider.getImageLoader().loadImage(
                 cover,
                 song,
@@ -174,13 +177,29 @@ class TrackViewHolder(
         CURRENT_ROW_ALPHA
     )
 
+    private fun markWhilePlaying(song: Track, inQueue: Boolean) {
+        playbackSubscription = scope.launch(Dispatchers.Main) {
+            playback.snapshot.collect {
+                // A list has its own order: the song that plays is marked wherever it stands.
+                setPlayIcon(
+                    if (inQueue) {
+                        it.isCurrentTrackAt(bindingAdapterPosition, song.id, usePlayOrder = true)
+                    } else {
+                        it.currentMediaItem?.mediaId == song.id
+                    }
+                )
+            }
+        }
+    }
+
     @Suppress("ComplexMethod")
     fun setSong(
         song: Track,
         checkable: Boolean,
         draggable: Boolean,
         isSelected: Boolean = false,
-        showPlayingInPlayOrder: Boolean = false
+        showPlayingInPlayOrder: Boolean = false,
+        numbered: Boolean = false
     ) {
         val songChanged = entry?.id != song.id
         entry = song
@@ -194,14 +213,10 @@ class TrackViewHolder(
 
         // Create new Jobs for the new Subscriptions
         cancelSubscriptions()
-        bindCover(song, always = showPlayingInPlayOrder)
-        playbackSubscription = scope.launch(Dispatchers.Main) {
-            playback.snapshot.collect {
-                setPlayIcon(
-                    it.isCurrentTrackAt(bindingAdapterPosition, song.id, showPlayingInPlayOrder)
-                )
-            }
-        }
+        bindCover(song, always = showPlayingInPlayOrder, never = numbered)
+        number?.isVisible = numbered
+        number?.text = song.track?.takeIf { it > 0 }?.toString() ?: NO_NUMBER
+        markWhilePlaying(song, inQueue = showPlayingInPlayOrder)
 
         busSubscription = scope.launch(Dispatchers.Main) {
             UltrasonicBus.trackDownloadState.collect {
@@ -231,11 +246,9 @@ class TrackViewHolder(
         duration.text = entryDescription.duration
         bindSourceBadge(song)
 
-        if (Settings.shouldShowTrackNumber && song.track != null && song.track!! > 0) {
-            track.text = entryDescription.trackNumber
-        } else {
-            if (!track.isGone) track.isGone = true
-        }
+        val withNumber = Settings.shouldShowTrackNumber && !numbered && (song.track ?: 0) > 0
+        track.isVisible = withNumber
+        if (withNumber) track.text = entryDescription.trackNumber
 
         val checkValue = (checkable && !song.isVideo)
         if (check.isVisible != checkValue) check.isVisible = checkValue
@@ -449,6 +462,7 @@ class TrackViewHolder(
         }
 
         star.setImageDrawable(ratingDisplay)
+        star.tintStar(starred || (rating ?: 0) > 0)
     }
 
     private fun updateStatus(status: DownloadState, progress: Int?) {

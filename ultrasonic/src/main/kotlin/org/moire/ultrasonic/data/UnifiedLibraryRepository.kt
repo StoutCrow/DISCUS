@@ -8,6 +8,7 @@ package org.moire.ultrasonic.data
 
 import java.net.URLDecoder
 import java.net.URLEncoder
+import kotlin.math.abs
 import kotlin.random.Random
 import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.data.overlay.OverlayDao
@@ -68,6 +69,30 @@ fun trackKey(track: Track): String = if (sortKey(track.title).isEmpty()) {
 }
 
 /**
+ * Each song of one artist once, though it may be on a single and an album, or on the phone with
+ * another album name than on the server. A live or longer version differs in length and stays.
+ */
+fun songsOnce(songs: List<Track>): List<Track> {
+    val seen = HashMap<String, MutableList<Int?>>()
+    return songs.filter { song ->
+        val key = if (sortKey(song.title).isEmpty()) {
+            trackKey(song)
+        } else {
+            "${sortKey(song.artist)}|${sortKey(song.title)}"
+        }
+        val lengths = seen.getOrPut(key) { mutableListOf() }
+        val length = song.duration
+        val known = lengths.any {
+            it == length || (it != null && length != null && abs(it - length) <= SAME_LENGTH_S)
+        }
+        if (!known) lengths += length
+        !known
+    }
+}
+
+private const val SAME_LENGTH_S = 3
+
+/**
  * Runs an SD-card query. The SD card is a bonus: if its query fails (database closed, bad row),
  * the [server] list is shown unchanged instead of breaking the whole screen.
  */
@@ -96,10 +121,17 @@ internal fun mergeAlbumTracks(
     val extra = sd.filter { sortKey(it.artist) in artists && trackKey(it) !in known }
         .distinctBy(::trackKey)
     if (extra.isEmpty()) return server
-    return (server + extra).sortedWith(
-        compareBy({ (it as? Track)?.discNumber ?: 0 }, { (it as? Track)?.track ?: 0 })
-    )
+    return (server + extra).sortedWith(albumOrder)
 }
+
+/**
+ * The order of the songs on an album. Files often leave out the disc of a one-disc album, so no
+ * disc means the first.
+ */
+val albumOrder: Comparator<MusicDirectory.Child> = compareBy(
+    { (it as? Track)?.discNumber?.coerceAtLeast(1) ?: 1 },
+    { (it as? Track)?.track ?: 0 }
+)
 
 /**
  * Appends SD tracks to a server list (genre, starred), skipping tracks that are already
@@ -133,8 +165,11 @@ internal fun mergeArtists(server: List<ArtistOrIndex>, sd: List<SdArtistRow>): L
     return server + sd.filter { it.sort !in known }.map { it.toArtist() }
 }
 
+// Navidrome fills in only the title of an album.
+private fun Album.anyName() = listOf(name, album, title).firstOrNull { !it.isNullOrBlank() }
+
 internal fun mergeAlbums(server: List<Album>, sd: List<SdAlbumRow>): List<Album> {
-    val known = server.map { sortKey(it.artist) to sortKey(it.name ?: it.album) }.toSet()
+    val known = server.map { sortKey(it.artist) to sortKey(it.anyName()) }.toSet()
     return server + sd.filter { (it.artistSort to it.albumSort) !in known }.map { it.toAlbum() }
 }
 

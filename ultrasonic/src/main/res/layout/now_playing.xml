@@ -78,5 +78,6 @@
         a:max="1000"
         app:trackColor="@android:color/transparent"
         app:trackCornerRadius="1dp"
+        app:trackStopIndicatorSize="0dp"
         app:trackThickness="2dp" />
 </com.google.android.material.card.MaterialCardView>

@@ -37,6 +37,21 @@ class UnifiedLibraryRepositoryTest {
         mergeAlbums(server, sd).map { it.album } shouldBeEqualTo listOf("Arrival", "Waterloo")
     }
 
+    @Test
+    fun `a server album with only a title is matched too`() {
+        val server = listOf(Album(id = "1", album = "", title = "Arrival", artist = "ABBA"))
+        val sd = listOf(SdAlbumRow("Arrival", "arrival", "Abba", "abba", 10, 2000))
+
+        mergeAlbums(server, sd).map { it.id } shouldBeEqualTo listOf("1")
+    }
+
+    @Test
+    fun `an album without disc numbers on some songs stays in track order`() {
+        val songs = listOf(track("B", no = 2), track("A", no = 1).apply { discNumber = 1 })
+
+        songs.sortedWith(albumOrder).map { it.title } shouldBeEqualTo listOf("A", "B")
+    }
+
     private fun track(
         title: String,
         artist: String = "Abba",
