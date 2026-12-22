@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.metadata.SongInfoDialog
 import org.moire.ultrasonic.service.PlaybackQueueActions
 import org.moire.ultrasonic.service.QueueInsertionMode
 import org.moire.ultrasonic.subsonic.ShareHandler
@@ -154,6 +155,10 @@ class ContextMenuUtil(
                     fragment = fragment,
                     tracks = tracks
                 )
+            }
+
+            R.id.song_menu_info -> {
+                tracks.firstOrNull()?.let { SongInfoDialog.show(fragment, it) }
             }
 
             else -> return false

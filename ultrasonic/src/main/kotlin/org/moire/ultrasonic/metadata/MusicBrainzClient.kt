@@ -35,6 +35,9 @@ class MusicBrainzClient(
 
     val userAgent: String get() = "Discus/$versionName ( $contact )"
 
+    /** False until a real contact replaces [CONTACT_PLACEHOLDER]; no request is made before. */
+    val isContactSet: Boolean get() = contact != CONTACT_PLACEHOLDER
+
     /** Finds the song by its MusicBrainz track id when known, else searches (max 5 hits). */
     fun find(query: SongQuery): Result<List<RecordingInfo>> = runCatching {
         val id = query.musicBrainzTrackId

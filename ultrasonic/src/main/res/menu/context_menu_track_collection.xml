@@ -23,6 +23,9 @@
         a:id="@+id/song_menu_download"
         a:title="@string/common.download" />
     <item
+        a:id="@+id/song_menu_info"
+        a:title="@string/song_info_menu" />
+    <item
         a:id="@+id/song_menu_share"
         a:title="@string/menu.share" />
     <item
