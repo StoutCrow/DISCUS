@@ -77,7 +77,7 @@ class MediaPlayerManager(
         connection: ControllerConnection = controllerProvider.connection.value,
         playerError: androidx.media3.common.PlaybackException? = player.playerError
     ): PlaybackSnapshot {
-        val queue = player.currentTimeline.entriesInPlayOrder(player.shuffleModeEnabled)
+        val queue = queueOf(player.currentTimeline, player.shuffleModeEnabled)
         val currentMediaItemIndex = player.currentMediaItemIndex
         return PlaybackSnapshot(
             connection = connection,
@@ -101,6 +101,20 @@ class MediaPlayerManager(
             },
             playerError = playerError
         )
+    }
+
+    private var lastTimeline: Timeline? = null
+    private var lastShuffle = false
+    private var lastQueue: List<PlaybackQueueEntry> = emptyList()
+
+    /** The same list as long as the queue is the same, so nobody walks a long queue for nothing. */
+    private fun queueOf(timeline: Timeline, shuffle: Boolean): List<PlaybackQueueEntry> {
+        if (timeline !== lastTimeline || shuffle != lastShuffle) {
+            lastQueue = timeline.entriesInPlayOrder(shuffle)
+            lastTimeline = timeline
+            lastShuffle = shuffle
+        }
+        return lastQueue
     }
 
     private fun Timeline.entriesInPlayOrder(shuffle: Boolean): List<PlaybackQueueEntry> {

@@ -26,7 +26,8 @@
             a:layout_alignParentLeft="true"
             a:layout_marginStart="12dip"
             a:text="@string/util.no_time"
-            a:textAppearance="?android:attr/textAppearanceSmall" />
+            a:textAppearance="?android:attr/textAppearanceSmall"
+            a:textColor="@color/player_muted" />
 
         <TextView
             a:id="@+id/current_playing_duration"
@@ -36,6 +37,7 @@
             a:layout_marginEnd="12dip"
             a:text="@string/util.no_time"
             a:textAppearance="?android:attr/textAppearanceSmall"
+            a:textColor="@color/player_muted"
             tools:ignore="RelativeOverlap" />
 
     </RelativeLayout>

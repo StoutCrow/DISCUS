@@ -39,11 +39,13 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -73,6 +75,7 @@ import org.moire.ultrasonic.sync.Outbox
 import org.moire.ultrasonic.sync.OutboxProcessor
 import org.moire.ultrasonic.util.Constants
 import org.moire.ultrasonic.util.CoroutinePatterns
+import org.moire.ultrasonic.util.CoverColor
 import org.moire.ultrasonic.util.NotificationUtil
 import org.moire.ultrasonic.util.NotificationUtil.stopForegroundRemoveNotification
 import org.moire.ultrasonic.util.Settings
@@ -915,10 +918,17 @@ class PlaybackService :
 
         launch {
             // What plays from the phone's own files needs no download.
-            val needed = withContext(Dispatchers.IO) {
-                nextSongs.filter { phoneCopies.find(it) == null }
+            val (needed, onPhone) = withContext(Dispatchers.IO) {
+                nextSongs.partition { phoneCopies.find(it) == null }
             }
             downloadManager.download(needed, isHighPriority = true)
+            // Downloads bring their cover along; these are taken out of the phone's files, so
+            // the player and the notification have them in time.
+            val loader = imageLoaderProvider.getImageLoader()
+            onPhone.filterNot { it.coverArt.isNullOrEmpty() }.forEach {
+                runCatching { loader.getImage(it, large = true, CoverColor.READ_PX).await() }
+                    .onFailure { e -> if (e is CancellationException) throw e }
+            }
         }
     }
 

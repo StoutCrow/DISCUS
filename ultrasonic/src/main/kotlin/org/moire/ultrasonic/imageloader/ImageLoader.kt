@@ -23,6 +23,7 @@ import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -31,7 +32,9 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.api.subsonic.SubsonicAPIClient
 import org.moire.ultrasonic.api.subsonic.throwOnFailure
 import org.moire.ultrasonic.api.subsonic.toStreamResponse
+import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.data.isSdCoverId
+import org.moire.ultrasonic.data.isSdTrackId
 import org.moire.ultrasonic.data.sdCoverPath
 import org.moire.ultrasonic.domain.Artist
 import org.moire.ultrasonic.domain.MusicDirectory
@@ -68,7 +71,8 @@ class ImageLoader(
                 request.size,
                 minOf(profile.maxCoverPx, request.decodeCap),
                 // Drawn in an ImageView and never read back: keep the pixels on the GPU only.
-                hardware = true
+                hardware = true,
+                phoneKey = request.phoneKey
             )
         ) {
             crossfade(profile.animations)
@@ -107,6 +111,23 @@ class ImageLoader(
         }
     }
 
+    /** The cover of [track] as a Bitmap no larger than about [decodeCap]. */
+    fun getImage(track: Track, large: Boolean, decodeCap: Int): ListenableFuture<Bitmap> = future {
+        val key = withContext(Dispatchers.IO) { FileUtil.getAlbumArtKey(track, large) }
+        val id = track.coverArt ?: throw IOException("No cover")
+        val request = CoverArtRequest(
+            id,
+            key!!,
+            resolveSize(0, large),
+            decodeCap,
+            phoneKey = phoneKeyOf(track)
+        )
+        getCoverArt(request).await()
+    }
+
+    private fun phoneKeyOf(entry: MusicDirectory.Child?): String? =
+        (entry as? Track)?.takeUnless { isSdTrackId(it.id) }?.let(PhoneCopies::keyOf)
+
     /**
      * Load the cover of a given entry into a Bitmap
      */
@@ -144,7 +165,17 @@ class ImageLoader(
                 key = FileUtil.getAlbumArtKey(entry, large)
             }
 
-            loadImage(view, id, key, large, size, defaultResourceId, decodeCap, onResult)
+            loadImage(
+                view,
+                id,
+                key,
+                large,
+                size,
+                defaultResourceId,
+                decodeCap,
+                phoneKeyOf(entry),
+                onResult
+            )
         }
         view?.setTag(R.id.cover_load_job, job)
         return job
@@ -163,6 +194,7 @@ class ImageLoader(
         size: Int,
         defaultResourceId: Int = R.drawable.unknown_album,
         decodeCap: Int = Int.MAX_VALUE,
+        phoneKey: String? = null,
         onResult: ((Boolean) -> Unit)? = null
     ) {
         val requestedSize = resolveSize(size, large)
@@ -176,6 +208,7 @@ class ImageLoader(
                 placeHolderDrawableRes = defaultResourceId,
                 errorDrawableRes = defaultResourceId,
                 decodeCap = decodeCap,
+                phoneKey = phoneKey,
                 onResult = onResult
             )
             load(request)
@@ -308,6 +341,7 @@ sealed class ImageRequest(
         placeHolderDrawableRes: Int? = null,
         errorDrawableRes: Int? = null,
         val decodeCap: Int = Int.MAX_VALUE,
+        val phoneKey: String? = null,
         val onResult: ((Boolean) -> Unit)? = null
     ) : ImageRequest(
         placeHolderDrawableRes,

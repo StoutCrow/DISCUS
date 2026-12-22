@@ -1,25 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The song on the player: title, artist and album with the heart beside them, then details. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:a="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     a:id="@+id/download_button_bar_flipper"
-    a:layout_width="fill_parent"
+    a:layout_width="match_parent"
     a:layout_height="wrap_content"
     a:layout_marginStart="28dp"
-    a:layout_marginTop="10dp"
+    a:layout_marginTop="8dp"
     a:layout_marginEnd="28dp">
-
 
     <TextView
         a:id="@+id/current_playing_song"
         a:layout_width="0dp"
         a:layout_height="wrap_content"
+        a:layout_marginEnd="8dp"
         a:ellipsize="marquee"
-        a:gravity="left"
         a:singleLine="true"
-        a:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+        a:textAppearance="?attr/textAppearanceTitleLarge"
+        a:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@+id/song_rating_heart"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         tools:text="Title" />
 
@@ -27,44 +28,81 @@
         a:id="@+id/current_playing_artist"
         a:layout_width="0dp"
         a:layout_height="wrap_content"
-        a:layout_marginEnd="10dp"
+        a:layout_marginTop="2dp"
+        a:layout_marginEnd="8dp"
         a:ellipsize="end"
-        a:gravity="left"
         a:singleLine="true"
-        a:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-        app:layout_constraintEnd_toStartOf="@+id/current_playing_track"
+        a:textAppearance="?attr/textAppearanceBodyLarge"
+        app:layout_constraintEnd_toStartOf="@+id/song_rating_heart"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/current_playing_song"
         tools:text="Artist" />
+
+    <ImageView
+        a:id="@+id/song_rating_heart"
+        a:layout_width="48dp"
+        a:layout_height="48dp"
+        a:layout_marginEnd="-10dp"
+        a:background="?attr/selectableItemBackgroundBorderless"
+        a:contentDescription="@string/download.menu_star"
+        a:padding="10dp"
+        a:scaleType="fitCenter"
+        a:src="@drawable/rating_heart_hollow_layered"
+        app:layout_constraintBottom_toBottomOf="@+id/current_playing_artist"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/current_playing_song" />
 
     <TextView
         a:id="@+id/current_playing_album"
         a:layout_width="0dp"
         a:layout_height="wrap_content"
-        a:layout_marginEnd="10dp"
+        a:layout_marginTop="2dp"
         a:ellipsize="end"
-        a:gravity="start|left"
         a:singleLine="true"
-        a:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-        app:layout_constraintEnd_toStartOf="@+id/current_total_duration"
-        app:layout_constraintStart_toStartOf="@+id/current_playing_artist"
+        a:textAppearance="?attr/textAppearanceBodyMedium"
+        a:textColor="@color/player_muted"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/current_playing_artist"
         tools:text="Album" />
 
-    <TextView
-        a:id="@+id/current_playing_genre"
-        a:layout_width="0dp"
+    <LinearLayout
+        a:id="@+id/player_details"
+        a:layout_width="match_parent"
         a:layout_height="wrap_content"
-        a:layout_marginEnd="10dp"
-        a:ellipsize="end"
-        a:gravity="left"
-        a:singleLine="true"
-        a:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-        app:layout_constraintEnd_toStartOf="@+id/current_playing_bitrate_format"
-        app:layout_constraintStart_toStartOf="@+id/current_playing_album"
-        app:layout_constraintTop_toBottomOf="@+id/current_playing_album"
-        tools:text="Genre" />
+        a:gravity="center_vertical"
+        a:orientation="horizontal"
+        app:layout_constraintTop_toBottomOf="@+id/current_playing_album">
 
+        <TextView
+            a:id="@+id/current_playing_track"
+            style="@style/PlayerDetail"
+            tools:text="1 / 12" />
+
+        <TextView
+            a:id="@+id/current_total_duration"
+            style="@style/PlayerDetail"
+            a:text="@string/util.no_time" />
+
+        <TextView
+            a:id="@+id/current_playing_genre"
+            style="@style/PlayerDetail"
+            a:layout_width="0dp"
+            a:layout_weight="1"
+            a:ellipsize="end"
+            a:gravity="end"
+            tools:text="Genre" />
+
+        <TextView
+            a:id="@+id/current_playing_bitrate_format"
+            style="@style/PlayerDetail"
+            a:layout_marginEnd="0dp"
+            a:background="?attr/selectableItemBackground"
+            a:drawablePadding="2dp"
+            a:gravity="center_vertical"
+            a:minHeight="40dp"
+            tools:text="Phone · 320 kbps mp3" />
+    </LinearLayout>
 
     <TextView
         a:id="@+id/current_sleep_timer"
@@ -72,46 +110,9 @@
         a:layout_height="wrap_content"
         a:ellipsize="end"
         a:singleLine="true"
+        a:textAppearance="?attr/textAppearanceBodySmall"
         a:visibility="gone"
-        a:textAppearance="@style/TextAppearance.Material3.BodyMedium"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/current_playing_genre" />
-
-    <TextView
-        a:id="@+id/current_playing_track"
-        a:layout_width="0dp"
-        a:layout_height="wrap_content"
-        a:ellipsize="start"
-        a:gravity="right"
-        a:text="0 / 0"
-        a:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/current_playing_artist"
-        tools:ignore="HardcodedText" />
-
-    <TextView
-        a:id="@+id/current_total_duration"
-        a:layout_width="wrap_content"
-        a:layout_height="wrap_content"
-        a:ellipsize="start"
-        a:gravity="right"
-        a:text="@string/util.no_time"
-        a:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/current_playing_track" />
-
-    <TextView
-        a:id="@+id/current_playing_bitrate_format"
-        a:layout_width="wrap_content"
-        a:layout_height="wrap_content"
-        a:ellipsize="start"
-        a:gravity="right"
-        a:singleLine="true"
-        a:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/current_total_duration"
-        tools:text="Details" />
-
-
+        app:layout_constraintTop_toBottomOf="@+id/player_details" />
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -7,6 +7,7 @@
 
 package org.moire.ultrasonic.data
 
+import androidx.core.content.edit
 import java.io.File
 import kotlin.math.abs
 import org.moire.ultrasonic.domain.Track
@@ -18,21 +19,53 @@ object PhoneFirst {
     var on by BooleanSetting("phone_first", true)
 }
 
+/** The songs the user picked a version of; all others follow [PhoneFirst]. */
+object VersionChoice {
+    private const val SERVER = "versions_server"
+    private const val PHONE = "versions_phone"
+
+    private fun keys(set: String): Set<String> =
+        Settings.preferences.getStringSet(set, null).orEmpty()
+
+    /** A pick that is what plays anyway is not kept, so the song goes on following the setting. */
+    fun choose(key: String, phone: Boolean) = Settings.preferences.edit {
+        val exception = phone != PhoneFirst.on
+        putStringSet(PHONE, if (phone && exception) keys(PHONE) + key else keys(PHONE) - key)
+        putStringSet(SERVER, if (!phone && exception) keys(SERVER) + key else keys(SERVER) - key)
+    }
+
+    fun prefersPhone(key: String): Boolean = when (key) {
+        in keys(SERVER) -> false
+        in keys(PHONE) -> true
+        else -> PhoneFirst.on
+    }
+}
+
 /**
  * Finds the file on the phone that holds the same song as a server track. The song stays the
  * server's (stars, play counts and the queue use its id); only the sound comes from the phone.
  */
 class PhoneCopies(
     private val dao: SdCardLibraryDao,
-    private val enabled: () -> Boolean = { PhoneFirst.on && Settings.scanSdCardEnabled }
+    private val scans: () -> Boolean = { Settings.scanSdCardEnabled },
+    private val offline: () -> Boolean = { false },
+    private val prefersPhone: (key: String) -> Boolean = VersionChoice::prefersPhone
 ) {
-    /** The path of the phone's copy, or null when there is none or the setting is off. */
+    /** Without the server there is nothing to pick: the phone's version plays. */
+    val canPick: Boolean get() = !offline()
+
+    fun usesPhone(key: String): Boolean = offline() || prefersPhone(key)
+
+    /** The path of the phone's copy, or null when there is none or the server's is to play. */
     fun find(track: Track): String? = find(keyOf(track))
 
     /** [key] is made by [keyOf]. Reads the database: call it off the main thread. */
-    fun find(key: String): String? {
+    fun find(key: String): String? = if (usesPhone(key)) copy(key)?.path else null
+
+    /** The phone's copy, whichever version plays. Reads the database. */
+    fun copy(key: String): SdCardTrackEntry? {
         val parts = key.split('\n')
-        if (parts.size != KEY_PARTS || !enabled()) return null
+        if (parts.size != KEY_PARTS || !scans()) return null
         val duration = parts[0].toIntOrNull()
         val (artist, album, title) = parts.drop(1)
         if (duration == null || title.isEmpty()) return null
@@ -40,7 +73,7 @@ class PhoneCopies(
             dao.tracksByAlbumName(album).firstOrNull {
                 it.titleSort == title && it.artistSort == artist &&
                     it.duration.isNear(duration) && File(it.path).canRead()
-            }?.path
+            }
         }
     }
 

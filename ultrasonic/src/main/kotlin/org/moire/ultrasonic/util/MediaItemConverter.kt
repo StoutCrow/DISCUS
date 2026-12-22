@@ -17,6 +17,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MediaMetadata.MEDIA_TYPE_FOLDER_MIXED
 import androidx.media3.common.MediaMetadata.MEDIA_TYPE_MUSIC
 import androidx.media3.common.StarRating
+import java.io.File
 import java.text.DateFormat
 import java.text.ParseException
 import java.util.Date
@@ -31,7 +32,8 @@ private const val DESCRIPTION_EXTRAS_KEY_CONTENT_STYLE_GROUP_TITLE =
     "android.media.browse.CONTENT_STYLE_GROUP_TITLE_HINT"
 
 object MediaItemConverter {
-    private const val CACHE_SIZE = 250
+    // More than a long queue: a cache smaller than the queue misses on every song of it.
+    private const val CACHE_SIZE = 2000
     private const val CACHE_EXPIRY_MINUTES = 10L
 
     val mediaItemCache: LRUCache<String, TimeLimitedCache<MediaItem>> = LRUCache(CACHE_SIZE)
@@ -63,7 +65,7 @@ object MediaItemConverter {
 fun Track.toMediaItem(mediaId: String = id): MediaItem {
     // Catalog-backed offline tracks carry their exact local location in path. Keep generated
     // paths as the fallback for online and legacy tracks.
-    val localPath = path?.takeIf(Storage::isPathExists)
+    val localPath = existingPath(path)
     val cacheKey = mediaCacheKey(mediaId, serverId, localPath)
     val cachedItem = MediaItemConverter.mediaItemCache[cacheKey]?.get()
     if (cachedItem != null) return cachedItem
@@ -260,9 +262,12 @@ private fun MediaItem.cacheKey(
     mediaId,
     serverId,
     // A disk check per item is slow on long queues, and local SD songs never change path.
-    mediaMetadata.extras?.getString("path")
-        ?.takeIf { !isSdTrackId(mediaId) && Storage.isPathExists(it) }
+    existingPath(mediaMetadata.extras?.getString("path").takeIf { !isSdTrackId(mediaId) })
 )
+
+/** [path] if it is a file here. A server's relative path never is, so the disk is not asked. */
+private fun existingPath(path: String?): String? =
+    path?.takeIf { (File(it).isAbsolute || "://" in it) && Storage.isPathExists(it) }
 
 private fun safeParseDate(created: String?): Date? = if (created != null) {
     try {

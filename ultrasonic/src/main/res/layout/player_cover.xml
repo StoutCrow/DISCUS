@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One cover in the player's row of covers (CoverPager). -->
+<org.moire.ultrasonic.view.RoundedCoverView xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
+    a:contentDescription="@string/albumArt"
+    a:paddingStart="@dimen/player_cover_margin"
+    a:paddingEnd="@dimen/player_cover_margin"
+    a:scaleType="fitCenter" />

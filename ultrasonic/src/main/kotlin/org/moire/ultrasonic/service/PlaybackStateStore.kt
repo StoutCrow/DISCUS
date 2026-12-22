@@ -73,14 +73,17 @@ internal class PlaybackStateStore(
     }
 
     fun persist(player: Player, immediate: Boolean = false) {
+        // Only the references are taken here: turning a long queue into tracks looks at the
+        // disk for each song, which froze the screen on every song change.
+        val items = (0 until player.mediaItemCount).map(player::getMediaItemAt)
         val state = player.toPlaybackState()
         pendingWrite?.cancel()
         if (immediate) {
-            serializer.serializeNow(state)
+            serializer.serializeNow(state.copy(songs = items.map { it.toTrack() }))
         } else {
             pendingWrite = ioScope.launch {
                 delay(persistDelayMs)
-                serializer.serializeNow(state)
+                serializer.serializeNow(state.copy(songs = items.map { it.toTrack() }))
             }
         }
     }
@@ -91,8 +94,9 @@ internal class PlaybackStateStore(
         ioScope.cancel()
     }
 
+    /** Everything but the songs. */
     private fun Player.toPlaybackState() = PlaybackState(
-        songs = (0 until mediaItemCount).map { getMediaItemAt(it).toTrack() },
+        songs = emptyList(),
         currentPlayingIndex = currentMediaItemIndex,
         currentPlayingPosition = currentPosition.coerceIn(0, Int.MAX_VALUE.toLong()).toInt(),
         shufflePlay = shuffleModeEnabled,

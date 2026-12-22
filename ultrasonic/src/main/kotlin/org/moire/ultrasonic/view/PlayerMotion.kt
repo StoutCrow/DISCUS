@@ -7,56 +7,47 @@
 package org.moire.ultrasonic.view
 
 import android.animation.ValueAnimator
-import android.graphics.Outline
-import android.graphics.drawable.GradientDrawable
 import android.view.View
-import android.view.ViewOutlineProvider
 import android.view.animation.DecelerateInterpolator
 import androidx.core.graphics.ColorUtils
+import com.google.android.material.R as MaterialR
 import com.google.android.material.color.MaterialColors
+import org.moire.ultrasonic.util.CoverColor
 import org.moire.ultrasonic.util.RichMotion
 
 /**
- * The look behind and around the player's cover. By default the cover's colour is a still glow
- * from the top of the screen. With [rich] on, the cover leaves a margin where the colours drift
- * while music plays, it shrinks when paused, and a new cover settles into place.
+ * The look behind and around the player's cover. The cover's colours fill the screen, softened
+ * towards the theme's own background so that text stays readable. With [rich] on, they drift
+ * while music plays and the cover shrinks when paused.
  */
 class PlayerMotion(private val cover: View, private val backdrop: View) {
     private var rich = false
     private var playing = false
     private var visible = false
     private var lyrics = false
-    private var accent: Int? = null
-    private var palette: IntArray? = null
-    private var shownPalette: IntArray? = null
-    private var coverKey: String? = null
-    private var skipSettle = false
+    private var shown: IntArray? = null
 
-    private var bleed: GradientDrawable? = null
-    private var glow: CoverGlow? = null
+    private val glow = CoverGlow()
     private var recolour: ValueAnimator? = null
     private var scale: ValueAnimator? = null
 
     fun setRich(on: Boolean) {
-        if (rich == on) return
         rich = on
-        cover.outlineProvider = if (on) roundedCorners else ViewOutlineProvider.BACKGROUND
-        cover.clipToOutline = on
-        showBackdrop()
-        scaleCover(restScale())
+        glow.drifts = on
+        updateDrift()
+        scaleCover()
     }
 
     fun setPlaying(on: Boolean) {
         if (playing == on) return
         playing = on
         updateDrift()
-        scaleCover(restScale())
+        scaleCover()
     }
 
-    /** Behind lyrics the colours go faint, and on a weak phone they hold still. */
+    /** Behind lyrics the colours hold still on a weak phone. */
     fun setLyrics(on: Boolean) {
         lyrics = on
-        glow?.faint = on
         updateDrift()
     }
 
@@ -66,34 +57,33 @@ class PlayerMotion(private val cover: View, private val backdrop: View) {
         updateDrift()
     }
 
-    /** The accent in use now, or null for no cover colour; called for each step of its fade. */
-    fun setAccent(colour: Int?) {
-        accent = colour
-        if (colour == null) palette = null
-        if (!rich || colour == null) showBackdrop()
-    }
-
-    /** The cover's colours for the moving background. */
-    fun setPalette(colours: IntArray) {
-        palette = colours
-        if (rich) showBackdrop()
-    }
-
-    /** The finger already slid the next cover in: it needs no second entrance. */
-    fun coverWasSwiped() {
-        skipSettle = true
-    }
-
-    fun setCover(key: String?) {
-        if (key == coverKey) return
-        val first = coverKey == null
-        coverKey = key
-        val settle = rich && !first && !skipSettle
-        skipSettle = false
-        if (settle) {
-            scale?.cancel()
-            setScale(restScale() * SETTLE_FROM)
-            scaleCover(restScale())
+    /**
+     * The cover's colours (CoverColor.palette), or null for the plain background. They [fade]
+     * in, except while a finger moves the covers: then each step is already a small one.
+     */
+    fun setColours(colours: IntArray?, fade: Boolean) {
+        recolour?.cancel()
+        if (colours == null) {
+            shown = null
+            backdrop.background = null
+            return
+        }
+        val base = MaterialColors.getColor(backdrop, android.R.attr.colorBackground)
+        val text = MaterialColors.getColor(backdrop, MaterialR.attr.colorOnSurface)
+        val target = IntArray(colours.size) { CoverColor.wash(base, text, colours[it]) }
+        val from = shown
+        if (backdrop.background !== glow) backdrop.background = glow
+        if (!fade || from == null || from.contentEquals(target)) {
+            paint(target)
+            return
+        }
+        recolour = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = RECOLOUR_MS
+            addUpdateListener {
+                val step = it.animatedValue as Float
+                paint(IntArray(target.size) { i -> ColorUtils.blendARGB(from[i], target[i], step) })
+            }
+            start()
         }
     }
 
@@ -105,91 +95,21 @@ class PlayerMotion(private val cover: View, private val backdrop: View) {
         backdrop.background = null
     }
 
-    private val roundedCorners = object : ViewOutlineProvider() {
-        override fun getOutline(view: View, outline: Outline) {
-            val radius = CORNER_DP * view.resources.displayMetrics.density
-            outline.setRoundRect(0, 0, view.width, view.height, radius)
-        }
+    private fun paint(colours: IntArray) {
+        shown = colours
+        glow.setColours(colours)
     }
 
-    private fun restScale() = when {
-        !rich -> 1f
-        playing -> PLAYING_SCALE
-        else -> PAUSED_SCALE
-    }
-
-    private fun setScale(value: Float) {
-        cover.scaleX = value
-        cover.scaleY = value
-    }
-
-    private fun scaleCover(target: Float) {
+    private fun scaleCover() {
+        val target = if (rich && !playing) PAUSED_SCALE else 1f
         scale?.cancel()
         if (cover.scaleX == target) return
         scale = ValueAnimator.ofFloat(cover.scaleX, target).apply {
             duration = SCALE_MS
             interpolator = DecelerateInterpolator(2f)
-            addUpdateListener { setScale(it.animatedValue as Float) }
-            start()
-        }
-    }
-
-    private fun showBackdrop() {
-        val colours = palette
-        if (rich && colours != null) {
-            showGlow(colours)
-        } else {
-            recolour?.cancel()
-            shownPalette = null
-            glow = null
-            showBleed(accent)
-        }
-        updateDrift()
-    }
-
-    private fun base() = MaterialColors.getColor(backdrop, android.R.attr.colorBackground)
-
-    private fun showBleed(colour: Int?) {
-        if (colour == null) {
-            backdrop.background = null
-            bleed = null
-            return
-        }
-        val base = base()
-        val top = ColorUtils.blendARGB(base, colour, BLEED_STRENGTH)
-        val drawable = bleed ?: GradientDrawable().also {
-            it.orientation = GradientDrawable.Orientation.TOP_BOTTOM
-            bleed = it
-        }
-        drawable.colors = intArrayOf(top, base, base)
-        if (backdrop.background !== drawable) backdrop.background = drawable
-    }
-
-    private fun showGlow(colours: IntArray) {
-        val drawable = glow ?: CoverGlow().also {
-            it.faint = lyrics
-            glow = it
-        }
-        bleed = null
-        if (backdrop.background !== drawable) backdrop.background = drawable
-        val from = shownPalette
-        if (from.contentEquals(colours)) return
-        recolour?.cancel()
-        val base = base()
-        if (from == null) {
-            shownPalette = colours
-            drawable.setColours(base, colours)
-            return
-        }
-        recolour = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = RECOLOUR_MS
             addUpdateListener {
-                val step = it.animatedValue as Float
-                val now = IntArray(colours.size) { i ->
-                    ColorUtils.blendARGB(from[i], colours[i], step)
-                }
-                shownPalette = now
-                drawable.setColours(base, now)
+                cover.scaleX = it.animatedValue as Float
+                cover.scaleY = cover.scaleX
             }
             start()
         }
@@ -199,8 +119,7 @@ class PlayerMotion(private val cover: View, private val backdrop: View) {
     // and every step redraws the whole screen.
     private val driftStep = object : Runnable {
         override fun run() {
-            val target = glow ?: return
-            target.phase = (target.phase + DRIFT_STEP_MS.toFloat() / DRIFT_MS) % 1f
+            glow.phase = (glow.phase + DRIFT_STEP_MS.toFloat() / DRIFT_MS) % 1f
             backdrop.postDelayed(this, DRIFT_STEP_MS)
         }
     }
@@ -209,21 +128,14 @@ class PlayerMotion(private val cover: View, private val backdrop: View) {
         backdrop.removeCallbacks(driftStep)
         // The lyrics redraw on every frame already; both together stutter on a weak phone.
         val busy = lyrics && RichMotion.weakPhone
-        val moving = visible && playing && !busy
-        if (moving && glow != null) {
-            backdrop.postDelayed(driftStep, DRIFT_STEP_MS)
-        }
+        val moves = rich && visible && playing
+        if (moves && !busy) backdrop.postDelayed(driftStep, DRIFT_STEP_MS)
     }
 
     private companion object {
-        // How much of the cover colour shows at the top of the still background (0 = none).
-        const val BLEED_STRENGTH = 0.3f
-        const val PLAYING_SCALE = 0.9f
-        const val PAUSED_SCALE = 0.78f
-        const val CORNER_DP = 14
-        const val SETTLE_FROM = 0.92f
+        const val PAUSED_SCALE = 0.88f
         const val SCALE_MS = 400L
-        const val RECOLOUR_MS = 900L
+        const val RECOLOUR_MS = 300L
         const val DRIFT_MS = 24_000L
         const val DRIFT_STEP_MS = 50L
     }

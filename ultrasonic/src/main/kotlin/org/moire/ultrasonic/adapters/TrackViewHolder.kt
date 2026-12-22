@@ -34,6 +34,7 @@ import kotlinx.coroutines.withContext
 import org.koin.java.KoinJavaComponent
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.data.ActiveServerProvider
+import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.data.RatingUpdate
 import org.moire.ultrasonic.data.isSdTrackId
 import org.moire.ultrasonic.domain.Track
@@ -120,15 +121,30 @@ class TrackViewHolder(
 
     private var cover: ImageView = view.findViewById(R.id.song_cover)
     private var tintJob: Job? = null
+    private var badgeJob: Job? = null
+    private val phoneCopies by lazy {
+        KoinJavaComponent.get<PhoneCopies>(PhoneCopies::class.java)
+    }
     private val imageLoaderProvider by lazy {
         KoinJavaComponent.get<ImageLoaderProvider>(ImageLoaderProvider::class.java)
     }
 
-    /** Tags only tracks that live on this device; server tracks are the default, so no tag. */
+    /**
+     * Tags tracks that live on this device, alone or as a second version of the server's song;
+     * tracks only on the server are the default, so no tag.
+     */
     private fun bindSourceBadge(song: Track) {
         val local = isSdTrackId(song.id)
         if (local) source.setText(R.string.track_source_local)
         source.isVisible = local && !song.isVideo
+        if (local || song.isVideo) return
+        badgeJob = scope.launch {
+            if (phoneCopies.copy(PhoneCopies.keyOf(song)) == null) return@launch
+            withContext(Dispatchers.Main) {
+                source.setText(R.string.track_source_both)
+                source.isVisible = true
+            }
+        }
     }
 
     private fun bindCover(song: Track) {
@@ -267,6 +283,7 @@ class TrackViewHolder(
         ratingSubscription?.cancel()
         playbackSubscription?.cancel()
         tintJob?.cancel()
+        badgeJob?.cancel()
     }
 
     fun dispose() {
@@ -315,9 +332,8 @@ class TrackViewHolder(
         if (!ThemeSettings.coverColours || song.isVideo) return
         tintJob = scope.launch(Dispatchers.Main) {
             val cover = runCatching {
-                val key = withContext(Dispatchers.IO) { FileUtil.getAlbumArtKey(song, false) }
                 val image = imageLoaderProvider.getImageLoader()
-                    .getImage(song.coverArt, key, false, 0).await()
+                    .getImage(song, large = false, CoverColor.READ_PX).await()
                 CoverColor.dominant(image)
             }.getOrNull() ?: return@launch
             if (!isPlayingCached || entry?.id != song.id) return@launch

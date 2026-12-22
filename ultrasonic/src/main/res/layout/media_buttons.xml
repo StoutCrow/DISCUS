@@ -21,6 +21,7 @@
         a:scaleType="fitCenter"
         app:icon="@drawable/media_shuffle"
         app:iconGravity="textEnd"
+        app:iconTint="?attr/colorOnSurface"
         app:iconSize="20dp" />
 
     <org.moire.ultrasonic.view.AutoRepeatButton
@@ -36,6 +37,7 @@
         a:scaleType="fitCenter"
         app:icon="@drawable/media_backward"
         app:iconGravity="textEnd"
+        app:iconTint="?attr/colorOnSurface"
         app:iconSize="32dp" />
 
     <Button
@@ -51,6 +53,7 @@
         a:contentDescription="@string/buttons.play"
         app:icon="@drawable/media_start"
         app:iconGravity="textEnd"
+        app:iconTint="?attr/colorOnSurface"
         app:iconSize="48dp" />
 
     <Button
@@ -65,6 +68,7 @@
         a:scaleType="fitCenter"
         app:icon="@drawable/media_pause"
         app:iconGravity="textEnd"
+        app:iconTint="?attr/colorOnSurface"
         app:iconSize="48dp" />
 
     <org.moire.ultrasonic.view.AutoRepeatButton
@@ -80,6 +84,7 @@
         a:scaleType="fitCenter"
         app:icon="@drawable/media_forward"
         app:iconGravity="textEnd"
+        app:iconTint="?attr/colorOnSurface"
         app:iconSize="32dp" />
 
     <Button
@@ -95,6 +100,7 @@
         a:scaleType="fitCenter"
         app:icon="@drawable/media_repeat_off"
         app:iconGravity="textEnd"
+        app:iconTint="?attr/colorOnSurface"
         app:iconSize="20dp" />
 
     </LinearLayout>

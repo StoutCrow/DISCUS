@@ -41,13 +41,15 @@ import timber.log.Timber
  * It never changes what is downloaded or stored on disk, only the decoded copy in memory.
  * @property hardware decode into a GPU-only bitmap (no second copy in the native heap). Only for
  * requests whose result is drawn in an ImageView: such bitmaps cannot be read back by code.
+ * @property phoneKey for a server song: what its copy on the phone is found by (PhoneCopies).
  */
 data class CoverArtRequest(
     val id: String,
     val cacheKey: String,
     val size: Int,
     val decodeCap: Int = Int.MAX_VALUE,
-    val hardware: Boolean = false
+    val hardware: Boolean = false,
+    val phoneKey: String? = null
 ) {
     val decodeSize: Int
         get() = when {
@@ -75,14 +77,15 @@ class CoverArtKeyer : Keyer<CoverArtRequest> {
 class CoverArtFetcher(
     private val coverArtRequest: CoverArtRequest,
     private val options: Options,
-    private val client: SubsonicAPIClient
+    private val client: SubsonicAPIClient,
+    private val phoneCopy: (key: String) -> String?
 ) : Fetcher {
     override suspend fun fetch(): FetchResult {
         // Music from the SD card has no server cover: read it from the file itself.
         if (isSdCoverId(coverArtRequest.id)) return fetchLocal(sdCoverPath(coverArtRequest.id))
 
-        // Check the cache before sending out a network request
-        getCachedImage()?.let { return it }
+        // Check the cache and the phone before sending out a network request
+        (getCachedImage() ?: fetchPhoneCopy())?.let { return it }
 
         // If the other size variant of this image is currently being downloaded (e.g. the
         // offline cache task prefetches the large cover while a list row wants the small
@@ -134,6 +137,10 @@ class CoverArtFetcher(
             CoverArtDownloadRegistry.finish(file)
         }
     }
+
+    /** The same song on the phone has the cover inside: quicker, and there without a network. */
+    private fun fetchPhoneCopy(): FetchResult? = coverArtRequest.phoneKey?.let(phoneCopy)
+        ?.let { runCatching { fetchLocal(it) }.getOrNull() }
 
     private fun fetchLocal(path: String): FetchResult {
         // Reading the picture out of the tags is slow (MediaMetadataRetriever), and it used to
@@ -249,13 +256,15 @@ class CoverArtFetcher(
      * The client is resolved lazily through [clientProvider] at request time, because the
      * SubsonicAPIClient is regenerated whenever the active server changes.
      */
-    class Factory(private val clientProvider: () -> SubsonicAPIClient) :
-        Fetcher.Factory<CoverArtRequest> {
+    class Factory(
+        private val phoneCopy: (key: String) -> String? = { null },
+        private val clientProvider: () -> SubsonicAPIClient
+    ) : Fetcher.Factory<CoverArtRequest> {
         override fun create(
             data: CoverArtRequest,
             options: Options,
             imageLoader: coil3.ImageLoader
-        ): Fetcher = CoverArtFetcher(data, options, clientProvider())
+        ): Fetcher = CoverArtFetcher(data, options, clientProvider(), phoneCopy)
     }
 
     companion object {

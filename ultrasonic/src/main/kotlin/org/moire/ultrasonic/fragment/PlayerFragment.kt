@@ -11,6 +11,7 @@ import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Color.argb
 import android.graphics.Point
 import android.graphics.drawable.Drawable
@@ -57,6 +58,7 @@ import androidx.recyclerview.widget.ItemTouchHelper.ACTION_STATE_DRAG
 import androidx.recyclerview.widget.ItemTouchHelper.ACTION_STATE_IDLE
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.R as RM
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
@@ -90,6 +92,7 @@ import org.moire.ultrasonic.adapters.aboveBottomBar
 import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.app.UApp
 import org.moire.ultrasonic.data.ActiveServerProvider
+import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.data.RatingUpdate
 import org.moire.ultrasonic.databinding.CurrentPlayingBinding
 import org.moire.ultrasonic.domain.Identifiable
@@ -102,6 +105,7 @@ import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlaybackBackend
 import org.moire.ultrasonic.service.PlaybackProgress
+import org.moire.ultrasonic.service.PlaybackQueueEntry
 import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.service.RadioStarter
 import org.moire.ultrasonic.service.SleepTimer
@@ -125,7 +129,7 @@ import org.moire.ultrasonic.util.UiUtil.themeColor
 import org.moire.ultrasonic.util.UiUtil.toast
 import org.moire.ultrasonic.util.toTrack
 import org.moire.ultrasonic.view.AutoRepeatButton
-import org.moire.ultrasonic.view.CoverSwipe
+import org.moire.ultrasonic.view.CoverPager
 import org.moire.ultrasonic.view.PlayerMotion
 import timber.log.Timber
 
@@ -160,8 +164,15 @@ class PlayerFragment :
     private val radioStarter: RadioStarter by inject()
     private val popupMenuFactory: PopupMenuFactory by inject()
     private val communicationError: CommunicationError by inject()
+
+    /** The song on the screen; while a swipe settles it is ahead of the player. */
     private var currentSong: Track? = null
-    private var coverSwipe: CoverSwipe? = null
+    private var playingId: String? = null
+    private var shownQueue: List<PlaybackQueueEntry>? = null
+    private var queueTracks: List<Track> = emptyList()
+    private var versions: SongVersions? = null
+    private val phoneCopies: PhoneCopies by inject()
+    private var coverPager: CoverPager? = null
     private lateinit var viewManager: LinearLayoutManager
     private var progressJob: Job? = null
     private var ioScope = CoroutinePatterns.loggingScope(Dispatchers.IO)
@@ -184,7 +195,7 @@ class PlayerFragment :
     private lateinit var albumTextView: TextView
     private lateinit var genreTextView: TextView
     private lateinit var bitrateFormatTextView: TextView
-    private lateinit var albumArtImageView: ImageView
+    private lateinit var coversView: ViewPager2
     private lateinit var playlistView: RecyclerView
     private lateinit var positionTextView: TextView
     private lateinit var downloadTrackTextView: TextView
@@ -209,7 +220,6 @@ class PlayerFragment :
     private lateinit var fullHeartDrawable: Drawable
 
     private var motion: PlayerMotion? = null
-    private var tintJob: Job? = null
     private var tintAnimator: ValueAnimator? = null
     private var appliedAccent: Int? = null
     private var defaultIconTint: ColorStateList? = null
@@ -248,7 +258,7 @@ class PlayerFragment :
         albumTextView = view.findViewById(R.id.current_playing_album)
         genreTextView = view.findViewById(R.id.current_playing_genre)
         bitrateFormatTextView = view.findViewById(R.id.current_playing_bitrate_format)
-        albumArtImageView = view.findViewById(R.id.current_playing_album_art_image)
+        coversView = view.findViewById(R.id.current_playing_covers)
         positionTextView = view.findViewById(R.id.current_playing_position)
         downloadTrackTextView = view.findViewById(R.id.current_playing_track)
         downloadTotalDurationTextView = view.findViewById(R.id.current_total_duration)
@@ -344,21 +354,10 @@ class PlayerFragment :
 
         hollowStarDrawable = ResourcesCompat.getDrawable(resources, hollowStar, null)!!
         fullStarDrawable = ResourcesCompat.getDrawable(resources, fullStar, null)!!
-        setLayerDrawableColors(hollowStarDrawable as LayerDrawable)
-        setLayerDrawableColors(
-            fullStarDrawable as LayerDrawable,
-            androidx.appcompat.R.attr.colorAccent
-        )
-
         hollowHeartDrawable = ResourcesCompat.getDrawable(resources, hollowHeart, null)!!
         fullHeartDrawable = ResourcesCompat.getDrawable(resources, fullHeart, null)!!
-        setLayerDrawableColors(hollowHeartDrawable as LayerDrawable)
-        setLayerDrawableColors(
-            fullHeartDrawable as LayerDrawable,
-            androidx.appcompat.R.attr.colorAccent,
-            RM.attr.colorSurface
-        )
-
+        listOf(hollowStarDrawable, hollowHeartDrawable).forEach { tintRating(it, filled = false) }
+        listOf(fullStarDrawable, fullHeartDrawable).forEach { tintRating(it, filled = true) }
         fiveStar1ImageView.setOnClickListener { setSongRating(1) }
         fiveStar2ImageView.setOnClickListener { setSongRating(2) }
         fiveStar3ImageView.setOnClickListener { setSongRating(3) }
@@ -366,37 +365,13 @@ class PlayerFragment :
         fiveStar5ImageView.setOnClickListener { setSongRating(5) }
         heartRatingImageView.setOnClickListener { setSongHeartRating() }
 
-        coverSwipe = CoverSwipe(
-            albumArtImageView,
-            neighbour = ::coverNeighbour,
-            load = { target, track ->
-                imageLoaderProvider.executeOn { it.loadImage(target, track, true, 0) }
-            },
-            onCommit = { direction ->
-                motion?.coverWasSwiped()
-                networkAndStorageChecker.warnIfNetworkOrStorageUnavailable()
-                if (direction >
-                    0
-                ) {
-                    playerViewModel.seekToNext()
-                } else {
-                    // Not seekToPrevious(): that restarts the song after a few seconds.
-                    playerViewModel.seekToPreviousItem()
-                }
-            },
-            forward = gestureScanner::onTouchEvent
+        coverPager = CoverPager(coversView, coverListener)
+        versions = SongVersions(
+            bitrateFormatTextView,
+            viewLifecycleOwner.lifecycleScope,
+            phoneCopies,
+            playerViewModel::reopen
         )
-        albumArtImageView.setOnTouchListener { v, me ->
-            if (GestureSettings.coverSkips) {
-                coverSwipe?.onTouch(v, me) ?: false
-            } else {
-                gestureScanner.onTouchEvent(me)
-            }
-        }
-
-        albumArtImageView.setOnClickListener {
-            toggleFullScreenAlbumArt()
-        }
 
         previousButton.setOnClickListener {
             networkAndStorageChecker.warnIfNetworkOrStorageUnavailable()
@@ -475,7 +450,7 @@ class PlayerFragment :
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 playerViewModel.uiState.collect {
                     onPlaylistChanged()
-                    if (currentSong?.id != it.currentMediaItem?.mediaId) onTrackChanged()
+                    if (playingId != it.currentMediaItem?.mediaId) onTrackChanged()
                     updateTitle(it.playbackState)
                     updateButtonStates(it.playbackState)
                     updateShuffleButtonState(it.shuffleModeEnabled)
@@ -566,10 +541,12 @@ class PlayerFragment :
     @Suppress("TooGenericExceptionCaught")
     override fun onResume() {
         super.onResume()
+        coverPager?.setSwipes(GestureSettings.coverSkips)
         if (playerViewModel.uiState.value.currentMediaItem == null) {
             playlistFlipper.displayedChild = 1
         } else {
             // Download list and Album art must be updated when resumed
+            shownQueue = null
             onPlaylistChanged()
             onTrackChanged()
         }
@@ -613,8 +590,9 @@ class PlayerFragment :
     }
 
     override fun onDestroyView() {
-        coverSwipe?.cancel()
-        coverSwipe = null
+        coverPager?.release()
+        coverPager = null
+        versions = null
         cancel("CoroutineScope cancelled because the view was destroyed")
         // The cover glow is painted on the activity's view: take it off with the player.
         motion?.release()
@@ -1070,86 +1048,65 @@ class PlayerFragment :
     private fun onPlaylistChanged() {
         // Try to display playlist in play order
         val state = playerViewModel.uiState.value
-        val list = state.queueInPlayOrder.map { it.mediaItem }
+        if (state.queueInPlayOrder !== shownQueue) {
+            shownQueue = state.queueInPlayOrder
+            queueTracks = state.queueInPlayOrder.map { it.mediaItem.toTrack() }
+            viewAdapter.submitList(queueTracks)
+            showPlace(state.currentPlayOrderIndex)
+        }
         emptyTextView.setText(R.string.playlist_empty)
-        viewAdapter.submitList(list.map(MediaItem::toTrack))
+        coverPager?.show(queueTracks, state.currentPlayOrderIndex)
         progressIndicator.isVisible = false
-        emptyView.isVisible = list.isEmpty()
+        emptyView.isVisible = queueTracks.isEmpty()
 
         updateRepeatButtonState(state.repeatMode)
     }
 
     private fun onTrackChanged() {
         val state = playerViewModel.uiState.value
-        currentSong = state.currentMediaItem?.toTrack()
-
+        val track = state.currentMediaItem?.toTrack()
+        playingId = track?.id
         scrollToCurrent()
-        val totalDuration = state.queueInPlayOrder.sumOf {
-            (it.mediaItem.mediaMetadata.extras?.getInt("duration") ?: 0).toLong()
-        }
-        val totalSongs = state.queueInPlayOrder.size
-        val currentSongIndex = state.currentPlayOrderIndex + 1
-        val duration = FormatUtil.formatTotalDuration(totalDuration)
-        val trackFormat =
-            String.format(Locale.getDefault(), "%d / %d", currentSongIndex, totalSongs)
-        if (currentSong != null) {
-            songTitleTextView.text = currentSong!!.title
-            artistTextView.text = currentSong!!.artist
-            albumTextView.text = currentSong!!.album
-            if (currentSong!!.year != null && Settings.showNowPlayingDetails) {
-                albumTextView.append(String.format(Locale.ROOT, " (%d)", currentSong!!.year))
-            }
-
-            if (Settings.showNowPlayingDetails) {
-                genreTextView.text = currentSong!!.genre
-                genreTextView.isVisible =
-                    (currentSong!!.genre != null && currentSong!!.genre!!.isNotBlank())
-
-                var bitRate = ""
-                if (currentSong!!.bitRate != null && currentSong!!.bitRate!! > 0) {
-                    bitRate = String.format(
-                        UApp.applicationContext().getString(R.string.song_details_kbps),
-                        currentSong!!.bitRate
-                    )
-                }
-                bitrateFormatTextView.text = String.format(
-                    Locale.ROOT,
-                    "%s %s",
-                    bitRate,
-                    currentSong!!.suffix
-                )
-                bitrateFormatTextView.isVisible = true
-            } else {
-                genreTextView.isVisible = false
-                bitrateFormatTextView.isVisible = false
-            }
-
-            downloadTrackTextView.text = trackFormat
-            downloadTotalDurationTextView.text = duration
-            reloadCover()
-
-            updateSongRatingDisplay()
-        } else {
-            currentSong = null
-            songTitleTextView.text = null
-            artistTextView.text = null
-            albumTextView.text = null
-            genreTextView.text = null
-            bitrateFormatTextView.text = null
-            downloadTrackTextView.text = null
-            downloadTotalDurationTextView.text = null
-            reloadCover()
-        }
-
-        updateSongRatingDisplay()
-
+        showSong(track, state.currentPlayOrderIndex)
         updateMediaButtonActivationState()
+    }
+
+    /** Everything on the screen about one song, so that nothing changes before the rest. */
+    private fun showSong(track: Track?, playOrderIndex: Int) {
+        currentSong = track
+        val details = Settings.showNowPlayingDetails
+        songTitleTextView.text = track?.title
+        artistTextView.text = track?.artist
+        albumTextView.text = track?.album
+        if (track?.year != null && details) {
+            albumTextView.append(String.format(Locale.ROOT, " (%d)", track.year))
+        }
+        genreTextView.text = track?.genre
+        // Keeps its room when empty: it pushes the format to the edge.
+        genreTextView.visibility = if (details) View.VISIBLE else View.INVISIBLE
+        bitrateFormatTextView.isVisible = track != null && details
+        track?.let { versions?.show(it) }
+
+        showPlace(playOrderIndex)
+        showCoverColours()
+        updateSongRatingDisplay()
+    }
+
+    /** The song's place in the queue and how long the whole queue plays. */
+    private fun showPlace(playOrderIndex: Int) {
+        val shown = currentSong != null
+        downloadTrackTextView.isVisible = shown
+        downloadTotalDurationTextView.isVisible = shown
+        downloadTrackTextView.text =
+            String.format(Locale.getDefault(), "%d / %d", playOrderIndex + 1, queueTracks.size)
+        downloadTotalDurationTextView.text =
+            FormatUtil.formatTotalDuration(queueTracks.sumOf { (it.duration ?: 0).toLong() })
     }
 
     // Collected only while the screen is started, so nothing animates in the background.
     private fun observeRichMotion() {
         val backdrop = activity?.findViewById<View>(R.id.navigation_content) ?: return
-        val playerMotion = PlayerMotion(albumArtImageView, backdrop).also { motion = it }
+        val playerMotion = PlayerMotion(coversView, backdrop).also { motion = it }
         playerMotion.setLyrics(childFragmentManager.findFragmentById(R.id.player_lyrics) != null)
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -1173,62 +1130,90 @@ class PlayerFragment :
         if (existing != null) {
             childFragmentManager.beginTransaction().remove(existing).commit()
             box.visibility = View.GONE
-            albumArtImageView.visibility = View.VISIBLE
+            coversView.visibility = View.VISIBLE
         } else {
             childFragmentManager.beginTransaction()
                 .replace(R.id.player_lyrics, LyricsFragment())
                 .commit()
             // Exactly the cover's box: a long lyrics list must not push the rating row away.
-            box.layoutParams = box.layoutParams.apply { height = albumArtImageView.height }
+            box.layoutParams = box.layoutParams.apply { height = coversView.height }
             box.visibility = View.VISIBLE
-            albumArtImageView.visibility = View.INVISIBLE
+            coversView.visibility = View.INVISIBLE
         }
         motion?.setLyrics(existing == null)
         return true
     }
 
-    /** The track one step away in play order, or null (single item; no wrap unless repeat-all). */
-    private fun coverNeighbour(direction: Int): Track? {
-        val state = playerViewModel.uiState.value
-        val queue = state.queueInPlayOrder
-        if (queue.size < 2 || state.currentPlayOrderIndex < 0) return null
-        var target = state.currentPlayOrderIndex + direction
-        if (target !in queue.indices) {
-            if (state.repeatMode != Player.REPEAT_MODE_ALL) return null
-            target = (target + queue.size) % queue.size
+    private val coverListener = object : CoverPager.Listener {
+        override fun loadCover(view: ImageView, track: Track) {
+            view.setTag(R.id.cover_track, track.id)
+            loadCover(view, track, COVER_TRIES)
         }
-        return queue[target].mediaItem.toTrack()
+
+        /** A weak connection loses covers: ask again while this cover is still wanted. */
+        private fun loadCover(view: ImageView, track: Track, tries: Int) {
+            imageLoaderProvider.executeOn { loader ->
+                loader.loadImage(view, track, true, 0) { loaded ->
+                    when {
+                        view.getTag(R.id.cover_track) != track.id || _binding == null -> Unit
+
+                        loaded -> coverPager?.coverLoaded(track)
+
+                        tries > 1 -> view.postDelayed(
+                            {
+                                if (view.getTag(R.id.cover_track) == track.id) {
+                                    loadCover(view, track, tries - 1)
+                                }
+                            },
+                            COVER_RETRY_MS
+                        )
+                    }
+                }
+            }
+        }
+
+        override fun loadColours(track: Track) {
+            if (!ThemeSettings.coverColours || track.coverArt.isNullOrEmpty()) return
+            viewLifecycleOwner.lifecycleScope.launch {
+                val colours = runCatching {
+                    val image = imageLoaderProvider.getImageLoader()
+                        .getImage(track, large = true, CoverColor.READ_PX).await()
+                    withContext(Dispatchers.Default) { CoverColor.palette(image) }
+                }.onFailure {
+                    if (it is CancellationException) throw it
+                    Timber.w(it, "Could not read the cover colour")
+                }.getOrNull() ?: return@launch
+                coverPager?.setColours(track, colours)
+            }
+        }
+
+        override fun onColours(colours: IntArray, settled: Boolean) {
+            if (!ThemeSettings.coverColours) return
+            motion?.setColours(colours, fade = settled)
+            if (settled) setScreenTint(colours.first())
+        }
+
+        override fun onFront(position: Int) {
+            // Read again: the stars may have changed since the queue was listed.
+            val track = shownQueue?.getOrNull(position)?.mediaItem?.toTrack() ?: return
+            if (track.id != currentSong?.id) showSong(track, position)
+        }
+        override fun onChosen(playOrderIndex: Int) {
+            networkAndStorageChecker.warnIfNetworkOrStorageUnavailable()
+            playerViewModel.skipTo(playOrderIndex)
+        }
+
+        override fun onTap() = toggleFullScreenAlbumArt()
+
+        override fun onTouch(event: MotionEvent) = gestureScanner.onTouchEvent(event)
     }
 
-    /** Loads the cover for the current song, and tints the screen from it. */
-    private fun reloadCover() {
+    /** A song without readable colours, or colours turned off, gets the theme's own look. */
+    private fun showCoverColours() {
         val song = currentSong
-        imageLoaderProvider.executeOn {
-            it.loadImage(albumArtImageView, song, true, 0)
-        }
-        coverSwipe?.preload()
-        motion?.setCover(song?.id)
-        tintJob?.cancel()
-        tintJob = null
-        if (song == null || !ThemeSettings.coverColours) {
+        if (song == null || !ThemeSettings.coverColours || song.coverArt.isNullOrEmpty()) {
             setScreenTint(null)
-            return
-        }
-        tintJob = viewLifecycleOwner.lifecycleScope.launch {
-            val colours = runCatching {
-                val image = imageLoaderProvider.getImageLoader().getImage(
-                    song.coverArt,
-                    FileUtil.getAlbumArtKey(song, true),
-                    true,
-                    0
-                )
-                CoverColor.palette(image.await())
-            }.onFailure {
-                if (it is CancellationException) throw it
-                Timber.w(it, "Could not read the cover colour")
-            }.getOrNull()
-            setScreenTint(colours?.first())
-            colours?.let { motion?.setPalette(it) }
+            motion?.setColours(null, fade = false)
         }
     }
 
@@ -1241,7 +1226,11 @@ class PlayerFragment :
         tintAnimator?.cancel()
         val target = cover?.let {
             CoverColor.accent(
-                MaterialColors.getColor(root, RM.attr.colorSurface),
+                CoverColor.wash(
+                    MaterialColors.getColor(root, android.R.attr.colorBackground),
+                    MaterialColors.getColor(root, RM.attr.colorOnSurface),
+                    it
+                ),
                 MaterialColors.getColor(root, RM.attr.colorOnSurface),
                 it
             )
@@ -1276,7 +1265,6 @@ class PlayerFragment :
         }
         progressBar.progressTintList = tint
         progressBar.thumbTintList = tint
-        motion?.setAccent(colour)
     }
 
     private fun updateMediaButtonActivationState() {
@@ -1287,7 +1275,6 @@ class PlayerFragment :
 
     private fun updateSeekBar(progress: PlaybackProgress) {
         val state = playerViewModel.uiState.value
-        val isJukeboxEnabled = state.backend == PlaybackBackend.JUKEBOX
         val millisPlayed = progress.currentPositionMs.coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
         val reportedDuration = progress.durationMs
         val duration = if (reportedDuration != C.TIME_UNSET) {
@@ -1301,7 +1288,7 @@ class PlayerFragment :
             durationTextView.text = FormatUtil.formatTotalDuration(duration.toLong(), true)
             progressBar.max = if (duration == 0) 100 else duration // Work-around for apparent bug.
             progressBar.progress = millisPlayed
-            progressBar.isEnabled = state.isPlaying || isJukeboxEnabled
+            progressBar.isEnabled = true
         } else {
             positionTextView.setText(R.string.util_zero_time)
             durationTextView.setText(R.string.util_no_time)
@@ -1314,7 +1301,10 @@ class PlayerFragment :
     }
 
     private fun updateTitle(playbackState: Int) {
-        when (playbackState) {
+        // A paused player loads the next song too, but nobody waits for it.
+        val waiting = playerViewModel.uiState.value.playWhenReady
+        val quiet = playbackState == Player.STATE_BUFFERING && !waiting
+        when (if (quiet) Player.STATE_READY else playbackState) {
             Player.STATE_BUFFERING -> {
                 val downloadStatus = resources.getString(
                     R.string.download_playerstate_loading
@@ -1351,7 +1341,9 @@ class PlayerFragment :
 
     private fun updateButtonStates(playbackState: Int) {
         val isPlaying = playerViewModel.uiState.value.isPlaying
-        motion?.setPlaying(isPlaying || playbackState == Player.STATE_BUFFERING)
+        val waiting = playbackState == Player.STATE_BUFFERING &&
+            playerViewModel.uiState.value.playWhenReady
+        motion?.setPlaying(isPlaying || waiting)
         when (playbackState) {
             Player.STATE_READY -> {
                 pauseButton.isVisible = isPlaying
@@ -1359,8 +1351,8 @@ class PlayerFragment :
             }
 
             Player.STATE_BUFFERING -> {
-                pauseButton.isVisible = true
-                playButton.isVisible = false
+                pauseButton.isVisible = waiting
+                playButton.isVisible = !waiting
             }
 
             else -> {
@@ -1387,7 +1379,7 @@ class PlayerFragment :
         val e2Y = e2.y
         val absY = abs(velocityY)
 
-        // Left/right swipes are handled by CoverSwipe, which previews the neighbouring cover.
+        // Left/right swipes belong to CoverPager.
 
         // Top to Bottom swipe
         if (e2Y - e1Y > swipeDistance && absY > swipeVelocity) {
@@ -1436,17 +1428,14 @@ class PlayerFragment :
     private fun getStarForRating(rating: Int, position: Int): Drawable =
         if (rating > position) fullStarDrawable else hollowStarDrawable
 
-    private fun setLayerDrawableColors(
-        drawable: LayerDrawable,
-        innerColor: Int = RM.attr.colorSurface,
-        borderColor: Int = androidx.appcompat.R.attr.colorAccent
-    ) {
-        drawable.apply {
-            getDrawable(0).setTint(requireContext().themeColor(innerColor))
-            getDrawable(1).setTint(requireContext().themeColor(borderColor))
-        }
+    /** In the text colour, and hollow ones see-through: the page behind has the cover's colour. */
+    private fun tintRating(drawable: Drawable, filled: Boolean) {
+        val colour = requireContext().themeColor(RM.attr.colorOnSurface)
+        (drawable as LayerDrawable).getDrawable(
+            0
+        ).setTint(if (filled) colour else Color.TRANSPARENT)
+        drawable.getDrawable(1).setTint(colour)
     }
-
     private fun setSongRating(rating: Int) {
         if (currentSong == null) return
         currentSong?.userRating = rating
@@ -1569,6 +1558,8 @@ class PlayerFragment :
     }
 
     companion object {
+        private const val COVER_TRIES = 4
+        private const val COVER_RETRY_MS = 3_000L
         private const val TINT_FADE_MS = 300L
 
         private const val PERCENTAGE_OF_SCREEN_FOR_SWIPE = 5

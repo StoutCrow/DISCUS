@@ -42,6 +42,19 @@ class PlayerViewModel(private val playback: PlaybackRepository) : ViewModel() {
         }
     }
 
+    /** Goes to another song of the queue; a paused player stays paused. */
+    fun skipTo(playOrderIndex: Int) {
+        val mediaItemIndex = uiState.value.queueInPlayOrder.getOrNull(playOrderIndex)
+            ?.mediaItemIndex ?: return
+        command { playback.seekTo(mediaItemIndex, 0) }
+    }
+
+    /** Opens the current song again where it was, after another version of it was picked. */
+    fun reopen() = command {
+        playback.stop()
+        playback.prepare()
+    }
+
     fun removeAt(playOrderIndex: Int) {
         val mediaItemIndex = uiState.value.queueInPlayOrder.getOrNull(playOrderIndex)
             ?.mediaItemIndex ?: return

@@ -35,7 +35,7 @@ class PhoneCopiesTest {
         )
         val dao =
             mock<SdCardLibraryDao> { on { tracksByAlbumName("portal") } doReturn listOf(entry) }
-        return PhoneCopies(dao) { on }.find(track)
+        return PhoneCopies(dao, { true }) { on }.find(track)
     }
 
     @Test

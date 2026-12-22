@@ -1,0 +1,210 @@
+/*
+ * CoverPager.kt
+ * Copyright (C) 2009-2026 Ultrasonic developers
+ *
+ * Distributed under terms of the GNU GPLv3 license.
+ */
+package org.moire.ultrasonic.view
+
+import android.annotation.SuppressLint
+import android.util.LruCache
+import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.ViewGroup
+import android.widget.ImageView
+import androidx.core.graphics.ColorUtils
+import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager2.widget.ViewPager2
+import org.moire.ultrasonic.R
+import org.moire.ultrasonic.domain.Track
+
+/**
+ * The covers of the queue side by side on the player. The finger moves them freely, several at
+ * a time if it likes; the player is told only where they come to rest. In between, [Listener]
+ * hears the colours for the background, mixed from the two covers on screen.
+ */
+class CoverPager(private val pager: ViewPager2, private val listener: Listener) {
+    interface Listener {
+        fun loadCover(view: ImageView, track: Track)
+
+        /** Read the cover's colours and hand them to [setColours]. */
+        fun loadColours(track: Track)
+
+        /** The background for what is on screen; [settled] when no finger or glide moves it. */
+        fun onColours(colours: IntArray, settled: Boolean)
+
+        /** The cover that is or will be in front, as a place in the queue. */
+        fun onFront(position: Int)
+
+        /** The user chose another song by swiping. */
+        fun onChosen(playOrderIndex: Int)
+        fun onTap()
+        fun onTouch(event: MotionEvent): Boolean
+    }
+
+    private val colours = LruCache<String, IntArray>(COLOURS_KEPT)
+    private var tracks: List<Track> = emptyList()
+    private val choice = SwipeChoice()
+
+    private val callback = object : ViewPager2.OnPageChangeCallback() {
+        override fun onPageScrolled(position: Int, offset: Float, offsetPixels: Int) =
+            showColours(position, offset)
+
+        override fun onPageSelected(position: Int) {
+            if (choice.swiping) listener.onFront(position)
+        }
+
+        override fun onPageScrollStateChanged(state: Int) {
+            when (state) {
+                ViewPager2.SCROLL_STATE_DRAGGING -> choice.begin(pager.currentItem)
+
+                ViewPager2.SCROLL_STATE_IDLE -> {
+                    val chosen = choice.end(pager.currentItem)
+                    if (chosen != null) {
+                        listener.onChosen(chosen)
+                        pager.postDelayed(giveUp, ANSWER_MS)
+                    } else {
+                        follow()
+                    }
+                    showColours(pager.currentItem, 0f)
+                }
+            }
+        }
+    }
+
+    // The player did not go where the user swiped (an error, a changed queue): show its song.
+    private val giveUp = Runnable {
+        choice.forget()
+        follow()
+    }
+
+    init {
+        pager.adapter = Adapter()
+        pager.offscreenPageLimit = 1
+        pager.registerOnPageChangeCallback(callback)
+    }
+
+    fun setSwipes(on: Boolean) {
+        pager.isUserInputEnabled = on
+    }
+
+    /** The queue in play order and the player's place in it. */
+    @SuppressLint("NotifyDataSetChanged") // the queue changes as a whole
+    fun show(queue: List<Track>, current: Int) {
+        val changed =
+            queue.size != tracks.size || queue.indices.any { queue[it].id != tracks[it].id }
+        if (changed) {
+            tracks = queue
+            choice.forget()
+            pager.adapter?.notifyDataSetChanged()
+        }
+        choice.playing = current
+        follow(jump = changed)
+    }
+
+    /** The cover is there, so its colours can be read without a second download. */
+    fun coverLoaded(track: Track) {
+        if (colours[track.id] == null) listener.loadColours(track)
+    }
+
+    /** The colours [Listener.loadColours] was asked for. */
+    fun setColours(track: Track, found: IntArray) {
+        colours.put(track.id, found)
+        val front = tracks.getOrNull(pager.currentItem)
+        if (front?.id == track.id && pager.scrollState == ViewPager2.SCROLL_STATE_IDLE) {
+            showColours(pager.currentItem, 0f)
+        }
+    }
+
+    fun release() {
+        pager.removeCallbacks(giveUp)
+        pager.unregisterOnPageChangeCallback(callback)
+        pager.adapter = null
+    }
+
+    /** Goes to the player's song, unless a finger or an unanswered swipe has the covers. */
+    private fun follow(jump: Boolean = false) {
+        val target = choice.target() ?: return
+        pager.removeCallbacks(giveUp)
+        if (target !in tracks.indices) return
+        val steps = kotlin.math.abs(target - pager.currentItem)
+        if (steps != 0) pager.setCurrentItem(target, !jump && steps == 1)
+        listener.onFront(target)
+    }
+
+    private fun showColours(position: Int, offset: Float) {
+        val here = tracks.getOrNull(position)?.let { colours[it.id] }
+        val next = tracks.getOrNull(position + 1)?.let { colours[it.id] }
+        val mixed = when {
+            offset == 0f || next == null -> here
+            here == null -> next
+            else -> IntArray(here.size) { ColorUtils.blendARGB(here[it], next[it], offset) }
+        } ?: return
+        listener.onColours(mixed, offset == 0f)
+    }
+
+    private inner class Adapter : RecyclerView.Adapter<Page>() {
+        @SuppressLint("ClickableViewAccessibility") // taps still arrive as clicks
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Page {
+            val view = LayoutInflater.from(parent.context)
+                .inflate(R.layout.player_cover, parent, false)
+            view.setOnClickListener { listener.onTap() }
+            view.setOnTouchListener { _, event -> listener.onTouch(event) }
+            return Page(view as ImageView)
+        }
+
+        override fun getItemCount() = tracks.size
+
+        override fun onBindViewHolder(holder: Page, position: Int) {
+            val track = tracks[position]
+            listener.loadCover(holder.cover, track)
+        }
+    }
+
+    private class Page(val cover: ImageView) : RecyclerView.ViewHolder(cover)
+
+    private companion object {
+        const val COLOURS_KEPT = 50
+        const val ANSWER_MS = 2_000L
+    }
+}
+
+/**
+ * Whether the covers follow the player or the player follows the covers. Kept free of views so
+ * it can be tested.
+ */
+class SwipeChoice {
+    /** The player's song, as a place in the queue. */
+    var playing = -1
+        set(value) {
+            field = value
+            if (value == asked) asked = null
+        }
+
+    var swiping = false
+        private set
+    private var from = -1
+    private var asked: Int? = null
+
+    fun begin(page: Int) {
+        // A new touch before the last glide ended belongs to the same swipe.
+        if (!swiping) from = page
+        swiping = true
+    }
+
+    /** The song to play now that the covers rest on [page], or null when nothing was chosen. */
+    fun end(page: Int): Int? {
+        val chosen = swiping && page != from && page != playing
+        swiping = false
+        if (chosen) asked = page
+        return page.takeIf { chosen }
+    }
+
+    fun forget() {
+        swiping = false
+        asked = null
+    }
+
+    /** Where the covers should be, or null while the user decides or the player catches up. */
+    fun target(): Int? = playing.takeIf { !swiping && asked == null && it >= 0 }
+}

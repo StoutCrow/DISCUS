@@ -104,6 +104,26 @@ object CoverColor {
         return colour
     }
 
+    /**
+     * The cover colour as a page background: mixed into [base] as strongly as [text] on it
+     * allows. Muted text, which is weaker, then still reaches 4.5:1.
+     */
+    fun wash(base: Int, text: Int, cover: Int): Int {
+        var strength = WASH_STRENGTH
+        while (strength > 0f) {
+            val colour = ColorUtils.blendARGB(base or OPAQUE, cover or OPAQUE, strength)
+            if (ColorUtils.calculateContrast(text or OPAQUE, colour) >= WASH_CONTRAST) return colour
+            strength -= WASH_STEP
+        }
+        return base or OPAQUE
+    }
+
+    /** Large enough a picture to read colours from. */
+    const val READ_PX = 96
+
+    private const val WASH_STRENGTH = 0.6f
+    private const val WASH_STEP = 0.05f
+    private const val WASH_CONTRAST = 8.0
     private const val MIN_CONTRAST = 3.0
     private const val STEP = 0.1f
     private const val OPAQUE = 0xFF000000.toInt()

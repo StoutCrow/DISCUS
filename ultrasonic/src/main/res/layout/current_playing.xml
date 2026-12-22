@@ -29,12 +29,10 @@
                 a:layout_width="match_parent"
                 a:layout_height="wrap_content">
 
-                <androidx.appcompat.widget.AppCompatImageView
-                    a:id="@+id/current_playing_album_art_image"
+                <androidx.viewpager2.widget.ViewPager2
+                    a:id="@+id/current_playing_covers"
                     a:layout_width="match_parent"
-                    a:layout_height="wrap_content"
-                    a:scaleType="fitCenter"
-                    a:contentDescription="@string/albumArt"/>
+                    a:layout_height="wrap_content" />
 
                 <androidx.fragment.app.FragmentContainerView
                     a:id="@+id/player_lyrics"
@@ -43,93 +41,6 @@
                     a:visibility="gone" />
             </FrameLayout>
 
-                <Space
-                    a:layout_width="match_parent"
-                    a:layout_height="0dp"
-                    a:layout_weight="1" />
-
-                <LinearLayout
-                    a:id="@+id/song_rating"
-                    a:layout_width="match_parent"
-                    a:layout_height="48dp"
-                    a:layout_gravity="center"
-                    a:layout_marginHorizontal="40dp"
-                    a:orientation="horizontal"
-                    tools:ignore="UselessParent">
-
-                    <ImageView
-                        a:id="@+id/song_five_star_1"
-                        a:layout_width="0dip"
-                        a:layout_height="fill_parent"
-                        a:layout_weight="1"
-                        a:background="@android:color/transparent"
-                        a:focusable="false"
-                        a:gravity="center_vertical"
-                        a:importantForAccessibility="no"
-                        a:scaleType="fitCenter"
-                        a:src="@drawable/rating_star_hollow_layered" />
-
-                    <ImageView
-                        a:id="@+id/song_five_star_2"
-                        a:layout_width="0dip"
-                        a:layout_height="fill_parent"
-                        a:layout_weight="1"
-                        a:background="@android:color/transparent"
-                        a:focusable="false"
-                        a:gravity="center_vertical"
-                        a:importantForAccessibility="no"
-                        a:scaleType="fitCenter"
-                        a:src="@drawable/rating_star_hollow_layered" />
-
-                    <ImageView
-                        a:id="@+id/song_five_star_3"
-                        a:layout_width="0dip"
-                        a:layout_height="fill_parent"
-                        a:layout_weight="1"
-                        a:background="@android:color/transparent"
-                        a:focusable="false"
-                        a:gravity="center_vertical"
-                        a:importantForAccessibility="no"
-                        a:scaleType="fitCenter"
-                        a:src="@drawable/rating_star_hollow_layered" />
-
-                    <ImageView
-                        a:id="@+id/song_five_star_4"
-                        a:layout_width="0dip"
-                        a:layout_height="fill_parent"
-                        a:layout_weight="1"
-                        a:background="@android:color/transparent"
-                        a:focusable="false"
-                        a:gravity="center_vertical"
-                        a:importantForAccessibility="no"
-                        a:scaleType="fitCenter"
-                        a:src="@drawable/rating_star_hollow_layered" />
-
-                    <ImageView
-                        a:id="@+id/song_five_star_5"
-                        a:layout_width="0dip"
-                        a:layout_height="fill_parent"
-                        a:layout_weight="1"
-                        a:background="@android:color/transparent"
-                        a:focusable="false"
-                        a:gravity="center_vertical"
-                        a:importantForAccessibility="no"
-                        a:scaleType="fitCenter"
-                        a:src="@drawable/rating_star_hollow_layered" />
-
-                    <ImageView
-                        a:id="@+id/song_rating_heart"
-                        a:layout_width="0dip"
-                        a:layout_height="fill_parent"
-                        a:layout_weight="1"
-                        a:background="@android:color/transparent"
-                        a:focusable="false"
-                        a:gravity="center_vertical"
-                        a:importantForAccessibility="no"
-                        a:scaleType="fitCenter"
-                        a:src="@drawable/rating_heart_hollow_layered" />
-
-                </LinearLayout>
             <Space
                 a:layout_width="match_parent"
                 a:layout_height="0dp"
@@ -150,5 +61,77 @@
     <include layout="@layout/player_slider" />
 
     <include layout="@layout/media_buttons" />
+
+    <LinearLayout
+        a:id="@+id/song_rating"
+        a:layout_width="match_parent"
+        a:layout_height="40dp"
+        a:layout_gravity="center"
+        a:layout_marginHorizontal="96dp"
+        a:orientation="horizontal">
+
+        <ImageView
+            a:id="@+id/song_five_star_1"
+            a:layout_width="0dip"
+            a:layout_height="fill_parent"
+            a:layout_weight="1"
+            a:background="@android:color/transparent"
+            a:focusable="false"
+            a:gravity="center_vertical"
+            a:importantForAccessibility="no"
+            a:scaleType="fitCenter"
+            a:src="@drawable/rating_star_hollow_layered" />
+
+        <ImageView
+            a:id="@+id/song_five_star_2"
+            a:layout_width="0dip"
+            a:layout_height="fill_parent"
+            a:layout_weight="1"
+            a:background="@android:color/transparent"
+            a:focusable="false"
+            a:gravity="center_vertical"
+            a:importantForAccessibility="no"
+            a:scaleType="fitCenter"
+            a:src="@drawable/rating_star_hollow_layered" />
+
+        <ImageView
+            a:id="@+id/song_five_star_3"
+            a:layout_width="0dip"
+            a:layout_height="fill_parent"
+            a:layout_weight="1"
+            a:background="@android:color/transparent"
+            a:focusable="false"
+            a:gravity="center_vertical"
+            a:importantForAccessibility="no"
+            a:scaleType="fitCenter"
+            a:src="@drawable/rating_star_hollow_layered" />
+
+        <ImageView
+            a:id="@+id/song_five_star_4"
+            a:layout_width="0dip"
+            a:layout_height="fill_parent"
+            a:layout_weight="1"
+            a:background="@android:color/transparent"
+            a:focusable="false"
+            a:gravity="center_vertical"
+            a:importantForAccessibility="no"
+            a:scaleType="fitCenter"
+            a:src="@drawable/rating_star_hollow_layered" />
+
+        <ImageView
+            a:id="@+id/song_five_star_5"
+            a:layout_width="0dip"
+            a:layout_height="fill_parent"
+            a:layout_weight="1"
+            a:background="@android:color/transparent"
+            a:focusable="false"
+            a:gravity="center_vertical"
+            a:importantForAccessibility="no"
+            a:scaleType="fitCenter"
+            a:src="@drawable/rating_star_hollow_layered" />
+
+
+
+    </LinearLayout>
 
 </LinearLayout>

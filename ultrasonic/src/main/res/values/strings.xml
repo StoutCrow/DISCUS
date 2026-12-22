@@ -199,6 +199,10 @@
     <string name="track.select">Select track</string>
     <string name="player.seek">Position in track</string>
     <string name="track.source_local">Local</string>
+    <string name="track.source_both">Phone + server</string>
+    <string name="player.versions_title">Versions of this song</string>
+    <string name="player.version_phone">Phone · %s</string>
+    <string name="player.version_server">Server · %s</string>
     <string name="track.source_server">Server</string>
     <string name="settings.cache_location_error">Invalid cache location. Using default.</string>
     <string name="settings.cache_size">Cache Size</string>

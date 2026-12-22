@@ -73,14 +73,13 @@ class CachedDataSource(
             sourceMediaId,
             dataSpec.position
         )
-        var cacheLength = checkCache(path)
-        if (cacheLength <= 0) {
-            val copy = components.getOrNull(PHONE_KEY_PART)?.let { phoneCopy(Uri.decode(it)) }
-            if (copy != null) {
-                Timber.i("CachedDatasource: playing the phone's copy")
-                cacheLength = checkCache(copy)
-            }
+        val copy = components.getOrNull(PHONE_KEY_PART)?.let { phoneCopy(Uri.decode(it)) }
+        var cacheLength = -1L
+        if (copy != null) {
+            Timber.i("CachedDatasource: playing the phone's copy")
+            cacheLength = checkCache(copy)
         }
+        if (cacheLength <= 0) cacheLength = checkCache(path)
 
         // We have found an item in the cache, return early
         if (cacheLength > 0) {

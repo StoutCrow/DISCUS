@@ -3,6 +3,7 @@ package org.moire.ultrasonic.di
 import java.io.File
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
+import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.LocalPlaylists
 import org.moire.ultrasonic.data.LocalStars
 import org.moire.ultrasonic.data.PhoneCopies
@@ -35,7 +36,10 @@ val localLibraryModule = module {
     }
     single { LyricsLoader(androidContext(), get(), get(), get()) }
     single { LocalPlaylists(androidContext(), get()) }
-    single { PhoneCopies(get()) }
+    single {
+        val servers = get<ActiveServerProvider>()
+        PhoneCopies(get(), offline = servers::isOffline)
+    }
     single { LibraryAlbums(get(), get(), get()) }
     single { AllSongs(get(), get()) }
     single { RadioStarter(get(), get(), get(), get(), get()) }

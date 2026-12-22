@@ -21,6 +21,7 @@ import org.koin.core.component.get
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.moire.ultrasonic.BuildConfig
+import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.di.appPermanentStorage
 import org.moire.ultrasonic.di.applicationModule
 import org.moire.ultrasonic.di.baseNetworkModule
@@ -132,7 +133,11 @@ class UApp :
         .components {
             // The client is resolved lazily when a fetcher is created: the factory
             // rebuilds the SubsonicAPIClient whenever the active server changes.
-            add(CoverArtFetcher.Factory { get<MusicServiceFactory>().apiClient() })
+            add(
+                CoverArtFetcher.Factory({ get<PhoneCopies>().copy(it)?.path }) {
+                    get<MusicServiceFactory>().apiClient()
+                }
+            )
             add(CoverArtKeyer())
             add(AvatarFetcher.Factory { get<MusicServiceFactory>().apiClient() })
             add(AvatarKeyer())

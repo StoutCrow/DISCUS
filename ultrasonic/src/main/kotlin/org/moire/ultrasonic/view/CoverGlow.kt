@@ -7,11 +7,12 @@
 package org.moire.ultrasonic.view
 
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.ColorFilter
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.RadialGradient
+import android.graphics.Rect
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.ColorUtils
@@ -20,29 +21,23 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * The player's moving background: soft spots of the cover's colours that drift behind the
- * cover and fade out towards the controls. The gradients are built only when the colours
- * change; a frame just moves them.
+ * The player's background: the colours of the cover's upper and lower half run from the top of
+ * the screen to the bottom. With [drifts] on, soft spots of the same colours move over it. The
+ * gradients are built only when the colours change; a frame just moves them.
  */
 class CoverGlow : Drawable() {
     /** One spot: its resting place and how far it drifts, in parts of the width and height. */
-    private class Spot(
-        val x: Float,
-        val y: Float,
-        val drift: Float,
-        val turns: Int,
-        val strength: Int
-    ) {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private class Spot(val x: Float, val y: Float, val drift: Float, val colour: Int) {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
     }
 
-    // The lowest one sits behind the song's title, so it is the faintest. Whole turns per loop, so the loop has no visible seam.
     private val spots = listOf(
-        Spot(x = 0.5f, y = 0.12f, drift = 0.10f, turns = 1, strength = 0x70),
-        Spot(x = 0.1f, y = 0.10f, drift = 0.22f, turns = 1, strength = 0x70),
-        Spot(x = 0.9f, y = 0.55f, drift = 0.20f, turns = 1, strength = 0x48)
+        Spot(x = 0.1f, y = 0.10f, drift = 0.22f, colour = MAIN),
+        Spot(x = 0.9f, y = 0.35f, drift = 0.20f, colour = LOWER),
+        Spot(x = 0.2f, y = 0.80f, drift = 0.20f, colour = UPPER)
     )
-    private val basePaint = Paint()
+    private val basePaint = Paint(Paint.DITHER_FLAG)
+    private var colours: IntArray? = null
 
     /** Where the drift is, 0 to 1; 1 is the same picture as 0. */
     var phase = 0f
@@ -51,40 +46,56 @@ class CoverGlow : Drawable() {
             invalidateSelf()
         }
 
-    private var colours: IntArray? = null
-
-    /** Weaker colours, for when text lies on top of them. */
-    var faint = false
+    var drifts = false
         set(value) {
             if (field == value) return
             field = value
-            colours?.let { setColours(basePaint.color, it) }
+            build()
         }
 
-    fun setColours(base: Int, colours: IntArray) {
-        basePaint.color = base
-        this.colours = colours
-        spots.forEachIndexed { i, spot ->
-            val colour = colours[i % colours.size]
-            val strength = if (faint) spot.strength / FAINT_DIVISOR else spot.strength
-            spot.paint.shader = RadialGradient(
-                0f,
-                0f,
-                1f,
-                ColorUtils.setAlphaComponent(colour, strength),
-                ColorUtils.setAlphaComponent(colour, Color.TRANSPARENT),
-                Shader.TileMode.CLAMP
-            )
+    /** Main colour, then those of the cover's upper and lower half; already safe for text. */
+    fun setColours(newColours: IntArray) {
+        colours = newColours
+        build()
+    }
+
+    override fun onBoundsChange(bounds: Rect) = build()
+
+    private fun build() {
+        val now = colours ?: return
+        if (bounds.isEmpty) return
+        basePaint.shader = LinearGradient(
+            0f,
+            bounds.top.toFloat(),
+            0f,
+            bounds.bottom.toFloat(),
+            now[UPPER],
+            now[LOWER],
+            Shader.TileMode.CLAMP
+        )
+        if (drifts) {
+            spots.forEach {
+                val colour = now[it.colour]
+                it.paint.shader = RadialGradient(
+                    0f,
+                    0f,
+                    1f,
+                    ColorUtils.setAlphaComponent(colour, SPOT_ALPHA),
+                    ColorUtils.setAlphaComponent(colour, 0),
+                    Shader.TileMode.CLAMP
+                )
+            }
         }
         invalidateSelf()
     }
 
     override fun draw(canvas: Canvas) {
+        canvas.drawRect(bounds, basePaint)
+        if (!drifts) return
         val width = bounds.width().toFloat()
         val height = bounds.height().toFloat()
-        canvas.drawRect(bounds, basePaint)
         spots.forEachIndexed { i, spot ->
-            val angle = 2 * PI * (phase * spot.turns + i.toFloat() / spots.size)
+            val angle = 2 * PI * (phase + i.toFloat() / spots.size)
             val x = (spot.x + spot.drift * sin(angle).toFloat()) * width
             val y = (spot.y + spot.drift * RISE * sin(angle * 2).toFloat()) * height
             canvas.withTranslation(bounds.left + x, bounds.top + y) {
@@ -102,7 +113,10 @@ class CoverGlow : Drawable() {
     override fun getOpacity(): Int = PixelFormat.OPAQUE
 
     private companion object {
-        const val FAINT_DIVISOR = 3
+        const val MAIN = 0
+        const val UPPER = 1
+        const val LOWER = 2
+        const val SPOT_ALPHA = 0xD0
         const val RADIUS = 0.95f
         const val RISE = 0.3f
     }

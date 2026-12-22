@@ -217,9 +217,8 @@ class NowPlayingFragment : ScopeFragment() {
         }
         tintJob = viewLifecycleOwner.lifecycleScope.launch {
             val cover = runCatching {
-                val key = withContext(Dispatchers.IO) { FileUtil.getAlbumArtKey(track, false) }
                 val image = imageLoaderProvider.getImageLoader()
-                    .getImage(track.coverArt, key, false, 0).await()
+                    .getImage(track, large = false, CoverColor.READ_PX).await()
                 CoverColor.dominant(image)
             }.onFailure {
                 if (it is CancellationException) throw it
