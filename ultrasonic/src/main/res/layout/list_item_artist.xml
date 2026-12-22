@@ -22,7 +22,7 @@
         a:textColor="?attr/colorPrimary"
         tools:text="A" />
 
-    <com.google.android.material.imageview.ShapeableImageView
+    <org.moire.ultrasonic.view.CoverView
         a:id="@+id/cover_art"
         a:layout_width="48dp"
         a:layout_height="48dp"
@@ -30,7 +30,7 @@
         a:importantForAccessibility="no"
         a:scaleType="centerCrop"
         a:src="@drawable/ic_contact_picture"
-        app:shapeAppearance="@style/ArtistPicture" />
+        app:corner="1000dp" />
 
     <LinearLayout
         a:layout_width="0dp"

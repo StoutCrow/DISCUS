@@ -2,16 +2,20 @@ package org.moire.ultrasonic.service
 
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
+import org.mockito.kotlin.argThat
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.inOrder
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import org.moire.ultrasonic.domain.Track
 import org.robolectric.RobolectricTestRunner
 
 // Player.Commands.EMPTY (used by PlaybackSnapshot) triggers Android framework calls in its
@@ -137,6 +141,34 @@ class PlaybackQueueActionsTest {
             // insertAt = currentMediaItemIndex + 1 = 2; QueueAwarePlayer handles shuffle order
             verify(playback).addMediaItems(2, emptyList())
         }
+
+    @Test
+    fun `a song in a long list plays before the rest is added around it`() = runTest {
+        val playback = mock<PlaybackRepository>()
+        val chosen = PlaybackQueueEntry(0, MediaItem.Builder().setMediaId("s7").build())
+        whenever(playback.snapshot).thenReturn(
+            MutableStateFlow(PlaybackSnapshot(isPlaying = true, queueInPlayOrder = listOf(chosen)))
+        )
+
+        val toItem = { track: Track -> MediaItem.Builder().setMediaId(track.id).build() }
+        PlaybackQueueActions(playback, this, toItem).add(
+            tracks = (0 until 20).map { Track(id = "s$it") },
+            insertionMode = QueueInsertionMode.CLEAR,
+            autoPlay = true,
+            startIndex = 7
+        )
+        testScheduler.advanceUntilIdle()
+        coroutineContext[Job]?.children?.forEach { it.join() }
+
+        val order = inOrder(playback)
+        order.verify(playback).setMediaItems(argThat { ids() == names(7..11) }, eq(0), eq(0))
+        order.verify(playback).play()
+        order.verify(playback).addMediaItems(argThat { ids() == names(12..19) })
+        order.verify(playback).addMediaItems(eq(0), argThat { ids() == names(0..6) })
+    }
+
+    private fun List<MediaItem>.ids() = map { it.mediaId }
+    private fun names(range: IntRange) = range.map { "s$it" }
 
     private fun playback(
         shuffleEnabled: Boolean,

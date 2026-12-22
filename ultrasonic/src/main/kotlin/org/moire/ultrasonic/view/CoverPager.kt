@@ -113,12 +113,29 @@ class CoverPager(private val pager: ViewPager2, private val listener: Listener) 
         val changed =
             queue.size != tracks.size || queue.indices.any { queue[it].id != tracks[it].id }
         if (changed) {
+            val before = placeIn(queue)
+            val after = queue.size - tracks.size - before
+            val old = tracks.size
             tracks = queue
             choice.forget()
-            pager.adapter?.notifyDataSetChanged()
+            if (before < 0) {
+                pager.adapter?.notifyDataSetChanged()
+            } else {
+                // Only more songs around these: the cover on screen stays as it is.
+                pager.adapter?.notifyItemRangeInserted(old, after)
+                pager.adapter?.notifyItemRangeInserted(0, before)
+            }
         }
         choice.playing = current
         follow(jump = changed)
+    }
+
+    /** Where the songs shown now sit, unbroken, in the longer [queue]; -1 if they don't. */
+    private fun placeIn(queue: List<Track>): Int {
+        val first = tracks.firstOrNull() ?: return -1
+        val start = queue.indexOfFirst { it.id == first.id }
+        if (start < 0 || start + tracks.size > queue.size) return -1
+        return if (tracks.indices.all { queue[start + it].id == tracks[it].id }) start else -1
     }
 
     /** The cover is there, so its colours can be read without a second download. */

@@ -14,11 +14,10 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.drakeet.multitype.ItemViewBinder
-import com.google.android.material.imageview.ShapeableImageView
-import com.google.android.material.shape.ShapeAppearanceModel
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.util.FileUtil
+import org.moire.ultrasonic.view.CoverView
 import org.moire.ultrasonic.view.FilterButtonBar
 
 /** Shows a [PageHeader] with Play and Shuffle for everything on the page. */
@@ -31,7 +30,7 @@ class HeaderViewBinder(
 ) : ItemViewBinder<PageHeader, HeaderViewBinder.ViewHolder>() {
 
     class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val cover: ShapeableImageView = itemView.findViewById(R.id.header_cover)
+        val cover: CoverView = itemView.findViewById(R.id.header_cover)
         val title: TextView = itemView.findViewById(R.id.header_title)
         val subtitle: TextView = itemView.findViewById(R.id.header_subtitle)
         val details: TextView = itemView.findViewById(R.id.header_details)
@@ -64,9 +63,11 @@ class HeaderViewBinder(
         holder.buttons.isVisible = item.playable
         holder.sort.isVisible = item.sortable
 
-        val shape = if (item.round) R.style.ArtistPicture else R.style.PageCover
-        holder.cover.shapeAppearanceModel =
-            ShapeAppearanceModel.builder(holder.itemView.context, shape, 0).build()
+        holder.cover.corner = if (item.round) {
+            Float.MAX_VALUE
+        } else {
+            holder.itemView.resources.getDimension(R.dimen.page_cover_corner)
+        }
         val loader = imageLoaderProvider.getImageLoader()
         if (item.artistCover != null) {
             loader.loadImage(

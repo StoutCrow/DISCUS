@@ -8,13 +8,13 @@
     a:orientation="vertical"
     a:padding="4dp">
 
-    <com.google.android.material.imageview.ShapeableImageView
+    <org.moire.ultrasonic.view.CoverView
         a:id="@+id/shelf_cover"
         a:layout_width="128dp"
         a:layout_height="128dp"
         a:scaleType="centerCrop"
         a:importantForAccessibility="no"
-        app:shapeAppearance="@style/ShelfCover" />
+        app:corner="8dp" />
 
     <TextView
         a:id="@+id/shelf_album"

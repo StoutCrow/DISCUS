@@ -18,14 +18,14 @@
         a:layout_height="0dp"
         a:visibility="gone" />
 
-    <com.google.android.material.imageview.ShapeableImageView
+    <org.moire.ultrasonic.view.CoverView
         a:id="@+id/cover_art"
         a:layout_width="match_parent"
         a:layout_height="wrap_content"
         a:adjustViewBounds="false"
         a:importantForAccessibility="no"
         a:scaleType="centerCrop"
-        app:shapeAppearance="@style/ArtistPicture" />
+        app:corner="1000dp" />
 
     <TextView
         a:id="@+id/row_artist_name"

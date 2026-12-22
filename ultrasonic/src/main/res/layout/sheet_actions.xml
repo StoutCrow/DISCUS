@@ -16,13 +16,13 @@
         a:paddingEnd="20dp"
         a:paddingBottom="12dp">
 
-        <com.google.android.material.imageview.ShapeableImageView
+        <org.moire.ultrasonic.view.CoverView
             a:id="@+id/sheet_cover"
             a:layout_width="56dp"
             a:layout_height="56dp"
             a:importantForAccessibility="no"
             a:scaleType="centerCrop"
-            app:shapeAppearance="@style/RowCover" />
+            app:corner="6dp" />
 
         <LinearLayout
             a:layout_width="0dp"

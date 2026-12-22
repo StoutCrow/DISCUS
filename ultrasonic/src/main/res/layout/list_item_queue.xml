@@ -10,13 +10,13 @@
     a:paddingStart="28dp"
     a:paddingEnd="14dp">
 
-    <com.google.android.material.imageview.ShapeableImageView
+    <org.moire.ultrasonic.view.CoverView
         a:id="@+id/song_cover"
         a:layout_width="48dp"
         a:layout_height="48dp"
         a:importantForAccessibility="no"
         a:scaleType="centerCrop"
-        app:shapeAppearance="@style/RowCover" />
+        app:corner="6dp" />
 
     <FrameLayout
         a:layout_width="0dp"

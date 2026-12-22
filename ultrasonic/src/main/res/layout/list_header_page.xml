@@ -9,13 +9,13 @@
     a:orientation="vertical"
     a:paddingBottom="8dp">
 
-    <com.google.android.material.imageview.ShapeableImageView
+    <org.moire.ultrasonic.view.CoverView
         a:id="@+id/header_cover"
         a:layout_width="208dp"
         a:layout_height="208dp"
         a:importantForAccessibility="no"
         a:scaleType="centerCrop"
-        app:shapeAppearance="@style/PageCover" />
+        app:corner="@dimen/page_cover_corner" />
 
     <TextView
         a:id="@+id/header_title"

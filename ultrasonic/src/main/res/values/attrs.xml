@@ -6,6 +6,10 @@
         <attr name="appWidgetBackground" format="color" />
     </declare-styleable>
 
+    <declare-styleable name="CoverView">
+        <attr name="corner" format="dimension" />
+    </declare-styleable>
+
     <!-- Design tokens that have no Material role (docs: UX-DESIGN.md section 2.1). -->
     <declare-styleable name="DiscusTokens">
         <!-- Unplayed part of the groove. -->

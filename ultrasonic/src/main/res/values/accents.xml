@@ -5,7 +5,6 @@
   accent roles change: surfaces and text stay the theme's neutrals.
 -->
 <resources>
-    <!-- Library shelf covers: softly rounded, like the mini player's pill. -->
     <!-- Centred in its 48dp place; when on, the fill is this 40dp square. -->
     <style name="PlayerToggle">
         <item name="android:layout_width">40dp</item>
@@ -15,30 +14,9 @@
         <item name="android:padding">8dp</item>
         <item name="android:scaleType">fitCenter</item>
     </style>
-    <style name="ArtistPicture" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">50%</item>
-    </style>
     <!-- The tabs when the phone lies down: a little lower than usual. -->
     <style name="LowTabIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:height">26dp</item>
-    </style>
-
-    <style name="ShelfCover" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">8dp</item>
-    </style>
-
-    <!-- Song row thumbnails (Complex mode): same softness, scaled to 40dp. -->
-    <!-- The large picture at the top of an album, playlist or genre. -->
-    <style name="PageCover" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">12dp</item>
-    </style>
-
-    <style name="RowCover" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">6dp</item>
     </style>
 
     <style name="Accent" parent="">

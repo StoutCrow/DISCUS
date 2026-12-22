@@ -21,7 +21,6 @@ import androidx.core.view.isVisible
 import com.google.android.material.R as MaterialR
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
-import com.google.android.material.imageview.ShapeableImageView
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.util.CoverColor
@@ -37,7 +36,7 @@ import org.moire.ultrasonic.util.ThemeSettings
 class ComplexPlayer(
     private val root: View,
     covers: CoverPager,
-    private val loadCover: (ShapeableImageView, Track) -> Unit
+    private val loadCover: (CoverView, Track) -> Unit
 ) {
     val spin = DiscSpin(covers::front)
 
@@ -139,7 +138,7 @@ class ComplexPlayer(
         if (track?.id != next?.id && track != null) {
             root.findViewById<TextView>(R.id.up_next_song)?.text =
                 SongText.line(track.title, SongText.artists(track.artist))
-            root.findViewById<ShapeableImageView>(R.id.up_next_cover)
+            root.findViewById<CoverView>(R.id.up_next_cover)
                 ?.let { loadCover(it, track) }
         }
         next = track

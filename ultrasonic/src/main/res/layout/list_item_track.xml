@@ -31,14 +31,14 @@
         a:paddingEnd="4dp"
         a:visibility="gone" />
 
-    <com.google.android.material.imageview.ShapeableImageView
+    <org.moire.ultrasonic.view.CoverView
         a:id="@+id/song_cover"
         a:layout_width="48dp"
         a:layout_height="48dp"
         a:importantForAccessibility="no"
         a:scaleType="centerCrop"
         a:visibility="gone"
-        app:shapeAppearance="@style/RowCover" />
+        app:corner="6dp" />
 
     <!-- On an album page, in place of the cover every song shares. -->
     <TextView
