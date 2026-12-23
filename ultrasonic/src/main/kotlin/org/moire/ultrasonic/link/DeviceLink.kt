@@ -50,8 +50,8 @@ class DeviceLink(
 ) : CoroutineScope by CoroutinePatterns.loggingScope(dispatcher) {
     class Me(val id: () -> String, val name: () -> String)
 
-    /** [sockets] gives null when the phone is not at home. */
-    class Home(val sockets: () -> SocketFactory?, val find: () -> Flow<FoundDevice>)
+    /** [sockets] gives null when that address is not on the network the phone is in. */
+    class Home(val sockets: (host: String) -> SocketFactory?, val find: () -> Flow<FoundDevice>)
 
     class Linked(val id: String, val name: String, internal val session: LinkSession)
 
@@ -94,7 +94,7 @@ class DeviceLink(
 
     /** The PC asks its user first, so this can take a while. */
     suspend fun pair(link: PairLink): PairResult {
-        val sockets = home.sockets() ?: return PairResult.UNREACHABLE
+        val sockets = home.sockets(link.host) ?: return PairResult.UNREACHABLE
         val session = LinkSession.open(link.host, link.port, link.fingerprint, sockets)
         try {
             session.send(LinkMessage.Pair(me.id(), me.name(), link.secret))
@@ -142,7 +142,7 @@ class DeviceLink(
         var failures = 0
         while (true) {
             val device = devices.all.value.find { it.id == id } ?: return
-            val sockets = home.sockets()
+            val sockets = home.sockets(device.host)
             val worked = sockets != null && talk(device, sockets)
             failures = if (worked) 0 else (failures + 1).coerceAtMost(WAITS_MS.lastIndex)
             // Or until it shows up: Discus Desktop may just have been opened.

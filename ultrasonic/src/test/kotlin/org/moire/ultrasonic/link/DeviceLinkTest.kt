@@ -132,6 +132,8 @@ class DeviceLinkTest {
     fun `pairs, then a song goes both ways`() = runBlocking {
         assertEquals(DeviceLink.PairResult.PAIRED, link.pair(pairLink()))
         assertEquals(LinkMessage.Pair("phone-id", "Phone", "secret"), pc.next())
+        // The PC refuses whoever sends one: only web pages do.
+        assertNull(pc.server.takeRequest().headers["Origin"])
         assertFalse("the token is not stored as it is", "\"token\":\"token\"" in stored)
         assertEquals("token", devices().all.value.single().token)
 

@@ -9,6 +9,7 @@ package org.moire.ultrasonic.link
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
@@ -32,13 +33,17 @@ class HomeNetwork(context: Context) {
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
     private val discovery = context.getSystemService(NsdManager::class.java)
 
-    /** Makes sockets on the home network; null when the phone is not on one. */
+    /** Makes sockets on the home network; null when the phone is not on one or [host] isn't. */
     @Suppress("DEPRECATION") // the newer way is to be told of changes, which nothing here needs
-    fun sockets(): SocketFactory? = connectivity.allNetworks.firstOrNull { network ->
+    fun sockets(host: String): SocketFactory? = connectivity.allNetworks.firstOrNull { network ->
         val can = connectivity.getNetworkCapabilities(network)
         can != null && can.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN) &&
-            HOME.any(can::hasTransport)
+            HOME.any(can::hasTransport) && HomeAddress.isNear(host, addressesOn(network))
     }?.socketFactory
+
+    private fun addressesOn(network: Network) =
+        connectivity.getLinkProperties(network)?.linkAddresses.orEmpty()
+            .map { it.address to it.prefixLength }
 
     /** The PCs there are now and those that appear later, for as long as this is collected. */
     fun find(): Flow<FoundDevice> = services().buffer(Channel.UNLIMITED).mapNotNull { service ->
@@ -88,7 +93,7 @@ class HomeNetwork(context: Context) {
     @Suppress("DEPRECATION")
     private fun deviceOf(info: NsdServiceInfo): FoundDevice? {
         val id = info.attributes["id"]?.toString(Charsets.UTF_8)
-        val host = info.host?.takeIf(HomeAddress::isHome)?.hostAddress
+        val host = info.host?.hostAddress?.takeIf(HomeAddress::isUsable)
         return if (id == null || host == null) null else FoundDevice(id, host, info.port)
     }
 

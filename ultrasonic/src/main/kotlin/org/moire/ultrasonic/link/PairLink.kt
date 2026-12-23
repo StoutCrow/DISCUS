@@ -9,6 +9,8 @@ package org.moire.ultrasonic.link
 
 import android.net.Uri
 import android.util.Base64
+import java.math.BigInteger
+import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
 
@@ -55,7 +57,7 @@ data class PairLink(
 
         private fun PairLink.isUsable(): Boolean {
             val named = id.isNotBlank() && name.isNotBlank()
-            val reachable = port in 1..MAX_PORT && HomeAddress.isHome(host)
+            val reachable = port in 1..MAX_PORT && HomeAddress.isUsable(host)
             val safe = Fingerprint.isValid(fingerprint) &&
                 (bytesOf(secret)?.size ?: 0) >= SECRET_BYTES
             return named && reachable && safe
@@ -69,18 +71,43 @@ data class PairLink(
     }
 }
 
-/** Addresses inside a home network, given as numbers: names would have to be looked up. */
+/**
+ * Addresses inside a home network, given as numbers: names would have to be looked up. The Wi-Fi
+ * of a building often gives out 100.64.0.0/10 instead, which says nothing about who is there; such
+ * an address is used only in the very subnet the phone is in ([isNear]).
+ */
 object HomeAddress {
     private val IPV4 = Regex("""\d{1,3}(\.\d{1,3}){3}""")
     private val IPV6 = Regex("""[0-9a-fA-F:]+(%\w+)?""")
     private const val UNIQUE_LOCAL_MASK = 0xFE
     private const val UNIQUE_LOCAL = 0xFC
+    private const val SHARED_PREFIX = 10
+    private val SHARED = BigInteger.valueOf(0b01100100_01)
 
-    fun isHome(host: String): Boolean {
-        val number = IPV4.matches(host) || (':' in host && IPV6.matches(host))
-        if (!number) return false
-        return runCatching { isHome(InetAddress.getByName(host)) }.getOrDefault(false)
+    /** Whether a link may lead there at all; [isNear] decides when it is used. */
+    fun isUsable(host: String): Boolean = numeric(host)?.let { isHome(it) || isShared(it) } == true
+
+    /** Whether the phone, with its [own] addresses and their prefix lengths, may connect there. */
+    fun isNear(host: String, own: List<Pair<InetAddress, Int>>): Boolean {
+        val address = numeric(host) ?: return false
+        return isHome(address) || (
+            isShared(address) && own.any { (mine, prefix) ->
+                isShared(mine) && address.subnet(prefix) == mine.subnet(prefix)
+            }
+            )
     }
+
+    private fun numeric(host: String): InetAddress? {
+        val number = IPV4.matches(host) || (':' in host && IPV6.matches(host))
+        return if (number) runCatching { InetAddress.getByName(host) }.getOrNull() else null
+    }
+
+    private fun InetAddress.subnet(prefix: Int): BigInteger =
+        BigInteger(1, address).shiftRight(address.size * Byte.SIZE_BITS - prefix)
+
+    /** 100.64.0.0/10 */
+    fun isShared(address: InetAddress): Boolean =
+        address is Inet4Address && address.subnet(SHARED_PREFIX) == SHARED
 
     fun isHome(address: InetAddress): Boolean = when {
         address.isLinkLocalAddress -> true

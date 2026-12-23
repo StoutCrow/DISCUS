@@ -7,6 +7,7 @@
 
 package org.moire.ultrasonic.link
 
+import java.net.InetAddress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -80,7 +81,9 @@ class LinkMessageTest {
         listOf("10.0.0.2", "172.20.1.1", "fe80::1", "fd12:3456::1").forEach {
             assertNotNull(it, PairLink.parse(link(it)))
         }
-        listOf("8.8.8.8", "100.64.0.1", "example.com", "127.0.0.1", "2001:db8::1", "").forEach {
+        // Of a shared Wi-Fi: may be read, and is checked again when connecting (isNear).
+        assertNotNull(PairLink.parse(link("100.64.0.1")))
+        listOf("8.8.8.8", "100.128.0.1", "example.com", "127.0.0.1", "2001:db8::1", "").forEach {
             assertNull(it, PairLink.parse(link(it)))
         }
         assertNull(PairLink.parse(link("10.0.0.2", port = 0)))
@@ -106,5 +109,19 @@ class LinkMessageTest {
         assertEquals(5_000, HandoffRules.position(5_000, 10))
         assertEquals(12_000, HandoffRules.position(12_000, null))
         assertTrue(HandoffRules.position(12_000, 1) == 0L)
+    }
+
+    @Test
+    fun `an address of a shared Wi-Fi is used only in the phone's own subnet`() {
+        fun near(host: String, own: String, prefix: Int = 19) =
+            HomeAddress.isNear(host, listOf(InetAddress.getByName(own) to prefix))
+        assertTrue(near("100.70.1.2", "100.70.31.9"))
+        assertFalse("another subnet", near("100.70.32.2", "100.70.31.9"))
+        assertFalse("a phone at home", near("100.70.1.2", "192.168.1.5", 24))
+        assertFalse("Tailscale gives single addresses", near("100.70.1.2", "100.70.1.3", 32))
+        assertFalse("just outside", near("100.128.0.1", "100.128.0.2"))
+        assertFalse("public", near("8.8.8.8", "8.8.8.9"))
+        assertTrue("private ones as before", near("192.168.1.2", "10.0.0.1"))
+        assertFalse(near("example.org", "100.70.31.9"))
     }
 }
