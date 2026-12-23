@@ -10,6 +10,7 @@ import org.moire.ultrasonic.data.LocalStars
 import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.data.SdCardLibraryDatabase
 import org.moire.ultrasonic.data.UnifiedLibraryRepository
+import org.moire.ultrasonic.data.offlineCopy
 import org.moire.ultrasonic.data.overlay.OverlayDao
 import org.moire.ultrasonic.lyrics.LrcLib
 import org.moire.ultrasonic.lyrics.LyricsLoader
@@ -19,9 +20,11 @@ import org.moire.ultrasonic.service.AllSongs
 import org.moire.ultrasonic.service.HistorySharing
 import org.moire.ultrasonic.service.LibraryAlbums
 import org.moire.ultrasonic.service.Mixes
+import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlayHistory
 import org.moire.ultrasonic.service.RadioStarter
 import org.moire.ultrasonic.service.SharedHistory
+import org.moire.ultrasonic.service.SharedQueue
 import org.moire.ultrasonic.sync.syncModule
 import org.moire.ultrasonic.util.DocumentHistoryFolder
 import org.moire.ultrasonic.util.SdCardLibraryScanner
@@ -61,5 +64,17 @@ val localLibraryModule = module {
     }
     single { PlayHistory(get<OverlayDao>(), get<ActiveServerProvider>(), get()) }
     single { HistoryTracks(get(), get(), get()) }
+    single {
+        val servers = get<ActiveServerProvider>()
+        val copies = get<PhoneCopies>()
+        SharedQueue(
+            server = servers::getSelectedServerId,
+            service = { id -> get<MusicServiceFactory>().forServer(id).musicService },
+            onServer = { path, id -> get<OverlayDao>().serverSongOf(path, "$id") },
+            here = { track ->
+                if (servers.isOffline()) servers.offlineCopy(track, copies) else track
+            }
+        )
+    }
     single { RadioStarter(get(), get(), get(), get(), get()) }
 }

@@ -74,6 +74,7 @@ import org.moire.ultrasonic.provider.UltrasonicAppWidgetProvider
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlaybackRepository
+import org.moire.ultrasonic.service.SharedQueue
 import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.util.CacheCleaner
 import org.moire.ultrasonic.util.Constants
@@ -148,6 +149,7 @@ class NavigationActivity : ScopeActivity() {
 
     private val serverSettingsModel: ServerSettingsModel by viewModel()
     private val playback: PlaybackRepository by inject()
+    private val sharedQueue: SharedQueue by inject()
     private val cacheCleaner: CacheCleaner by inject()
     private val activeServerProvider: ActiveServerProvider by inject()
     private val musicServiceFactory: MusicServiceFactory by inject()
@@ -259,6 +261,8 @@ class NavigationActivity : ScopeActivity() {
                 if (!nowPlayingHidden) showNowPlaying()
             }
         }
+
+        QueueOffer(this, sharedQueue, playback).start(findViewById(R.id.navigation_content))
 
         // Determine if this is a first run
         val showWelcomeScreen = UApp.instance!!.isFirstRun

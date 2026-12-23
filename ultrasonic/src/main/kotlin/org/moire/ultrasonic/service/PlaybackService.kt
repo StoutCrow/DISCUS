@@ -125,6 +125,12 @@ class PlaybackService :
     )
     private val playHistory: PlayHistory by inject()
     private val radioStarter: RadioStarter by inject()
+    private val sharedQueue: SharedQueue by inject()
+    private val queueSharer = QueueSharer(
+        this,
+        player = { player.takeIf { isStarted && actualBackend == PlaybackBackend.LOCAL } },
+        save = { sharedQueue.save(it) }
+    )
     private var keepPlayingJob: Job? = null
     private var previousMediaItem: MediaItem? = null
     private var lastAccessState: LibraryAccessState? = null
@@ -210,6 +216,7 @@ class PlaybackService :
         Timber.i("Releasing player and session")
         stopPeriodicBookmarkSave()
         playHistory.onTrackChanged(null, playing = false)
+        queueSharer.close()
         fadeJob?.cancel()
         sleepWatch?.cancel()
         SleepTimer.shared.cancel()
@@ -792,12 +799,14 @@ class PlaybackService :
             cacheNextSongs()
             librarySessionCallback.updateCustomShuffleButton(mediaLibrarySession)
             playbackStateStore.persist(player)
+            queueSharer.onChanged()
         }
 
         override fun onTimelineChanged(timeline: Timeline, reason: Int) {
             // Handles playlist changes, e.g. when tracks are reordered or deleted
             cacheNextSongs()
             playbackStateStore.persist(player)
+            queueSharer.onChanged()
         }
 
         override fun onTracksChanged(tracks: Tracks) {
@@ -847,6 +856,15 @@ class PlaybackService :
             updateWidgetTrack(track)
             cacheNextSongs()
             playbackStateStore.persist(player)
+            queueSharer.onChanged()
+        }
+
+        override fun onPositionDiscontinuity(
+            oldPosition: Player.PositionInfo,
+            newPosition: Player.PositionInfo,
+            reason: Int
+        ) {
+            if (reason == Player.DISCONTINUITY_REASON_SEEK) queueSharer.onChanged()
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -857,6 +875,7 @@ class PlaybackService :
             cacheNextSongs()
             scrobbler.onPlayingChanged(isPlaying)
             playHistory.onPlayingChanged(isPlaying)
+            queueSharer.onChanged()
             if (isPlaying) {
                 ensureFadeLoop()
                 keepPlaying()

@@ -339,6 +339,36 @@ open class RESTMusicService(
     }
 
     @Throws(Exception::class)
+    override fun getPlayQueue(): ServerQueue? {
+        // Servers without the OpenSubsonic extension only know the song, not its place.
+        val byIndex = API.getPlayQueueByIndex().execute().takeIf { it.isOk() }?.body()
+        val queue = if (byIndex != null) {
+            byIndex.playQueueByIndex
+        } else {
+            API.getPlayQueue().execute().throwOnFailure().body()!!.playQueue
+        }
+        if (queue == null || queue.entriesList.isEmpty()) return null
+        val tracks = queue.entriesList.toTrackList(activeServerId)
+        val index = queue.currentIndex ?: tracks.indexOfFirst { it.id == queue.current }
+        return ServerQueue(
+            tracks,
+            index.coerceIn(tracks.indices),
+            queue.position,
+            queue.changed.orEmpty(),
+            queue.changedBy.orEmpty()
+        )
+    }
+
+    @Throws(Exception::class)
+    override fun savePlayQueue(ids: List<String>, index: Int, positionMs: Long) {
+        if (API.savePlayQueueByIndex(ids, index, positionMs).execute().isOk()) return
+        API.savePlayQueue(ids, ids[index], positionMs).execute().throwOnFailure()
+    }
+
+    private fun retrofit2.Response<out SubsonicResponse>.isOk() =
+        isSuccessful && body()?.status == SubsonicResponse.Status.OK
+
+    @Throws(Exception::class)
     override fun getStructuredLyrics(songId: String): LyricsDoc? {
         val response = API.getLyricsBySongId(songId).execute()
         // Servers without the OpenSubsonic extension answer with an error: no lyrics here.

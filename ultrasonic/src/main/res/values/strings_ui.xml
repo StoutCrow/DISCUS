@@ -231,6 +231,11 @@
     <string name="mix.rediscover_empty">Songs you like but haven\'t played for two months show up here.</string>
     <string name="mix.never_played_empty">You have played every song in your library.</string>
 
+    <string name="queue.share">Continue on other devices</string>
+    <string name="queue.share_summary">Keeps your queue and your place in it on the server, and offers what another device left there</string>
+    <string name="queue.offer">Continue from %1$s: %2$s</string>
+    <string name="queue.your_pc">your PC</string>
+    <string name="queue.continue">Continue</string>
     <string name="history.title">Listening history</string>
     <string name="history.week">Last 7 days</string>
     <string name="history.month">Last 30 days</string>

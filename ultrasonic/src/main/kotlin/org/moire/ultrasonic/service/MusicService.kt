@@ -125,6 +125,15 @@ interface MusicService {
     @Throws(Exception::class)
     fun scrobble(id: String, submission: Boolean, timeMs: Long? = null)
 
+    /** The queue the server keeps for this user, or null when there is none. */
+    @Throws(Exception::class)
+    fun getPlayQueue(): ServerQueue? = throw UnsupportedOperationException("getPlayQueue")
+
+    /** [ids] in the order they play; must not be empty, which would clear the queue. */
+    @Throws(Exception::class)
+    fun savePlayQueue(ids: List<String>, index: Int, positionMs: Long): Unit =
+        throw UnsupportedOperationException("savePlayQueue")
+
     /** getSimilarSongs2 for a song, album or artist id. */
     @Throws(Exception::class)
     fun getSimilarSongs(id: String, count: Int): List<Track>

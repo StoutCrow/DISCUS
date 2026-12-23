@@ -205,6 +205,12 @@
                 a:summary="@string/settings.scrobble_summary"
                 a:title="@string/settings.scrobble_title"
                 app:iconSpaceReserved="false"/>
+            <SwitchPreferenceCompat
+                a:defaultValue="true"
+                a:key="share_queue"
+                a:summary="@string/queue.share_summary"
+                a:title="@string/queue.share"
+                app:iconSpaceReserved="false"/>
         </PreferenceCategory>
         <PreferenceCategory
             a:title="@string/settings.group_headphones"

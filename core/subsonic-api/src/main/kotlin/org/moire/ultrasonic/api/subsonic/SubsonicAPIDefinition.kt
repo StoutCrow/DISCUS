@@ -23,6 +23,7 @@ import org.moire.ultrasonic.api.subsonic.response.GetIndexesResponse
 import org.moire.ultrasonic.api.subsonic.response.GetLyricsBySongIdResponse
 import org.moire.ultrasonic.api.subsonic.response.GetLyricsResponse
 import org.moire.ultrasonic.api.subsonic.response.GetMusicDirectoryResponse
+import org.moire.ultrasonic.api.subsonic.response.GetPlayQueueResponse
 import org.moire.ultrasonic.api.subsonic.response.GetPlaylistResponse
 import org.moire.ultrasonic.api.subsonic.response.GetPlaylistsResponse
 import org.moire.ultrasonic.api.subsonic.response.GetPodcastsResponse
@@ -196,6 +197,29 @@ interface SubsonicAPIDefinition {
         @Query("id") id: String,
         @Query("enhanced") enhanced: Boolean = true
     ): Call<GetLyricsBySongIdResponse>
+
+    @GET("getPlayQueue.view")
+    fun getPlayQueue(): Call<GetPlayQueueResponse>
+
+    /** OpenSubsonic "indexBasedQueue": tells apart a song that is in the queue twice. */
+    @GET("getPlayQueueByIndex.view")
+    fun getPlayQueueByIndex(): Call<GetPlayQueueResponse>
+
+    @POST("savePlayQueue.view")
+    @FormUrlEncoded
+    fun savePlayQueue(
+        @Field("id") ids: List<String>,
+        @Field("current") current: String,
+        @Field("position") positionMs: Long
+    ): Call<SubsonicResponse>
+
+    @POST("savePlayQueueByIndex.view")
+    @FormUrlEncoded
+    fun savePlayQueueByIndex(
+        @Field("id") ids: List<String>,
+        @Field("currentIndex") index: Int,
+        @Field("position") positionMs: Long
+    ): Call<SubsonicResponse>
 
     @GET("getSimilarSongs2.view")
     fun getSimilarSongs2(

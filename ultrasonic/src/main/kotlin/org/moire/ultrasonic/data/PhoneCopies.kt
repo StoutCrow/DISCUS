@@ -13,6 +13,7 @@ import kotlin.math.abs
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.util.BooleanSetting
 import org.moire.ultrasonic.util.Settings
+import org.moire.ultrasonic.util.Storage
 
 /** Settings > Play the phone's file first. */
 object PhoneFirst {
@@ -90,4 +91,16 @@ class PhoneCopies(
                 .map { sortKey(it).replace('\n', ' ') }
             ).joinToString("\n")
     }
+}
+
+/**
+ * The song in a form that plays without the server: its download, or as it is when the phone's
+ * own files hold it. Null when it is on neither. Reads the database.
+ */
+fun ActiveServerProvider.offlineCopy(track: Track, copies: PhoneCopies): Track? {
+    val entry = offlineMetaDatabase.localMediaCatalogDao().get(track.serverId, track.id)
+    if (entry != null && entry.complete && Storage.isPathExists(entry.localPath)) {
+        return track.copy(path = entry.localPath)
+    }
+    return track.takeIf { copies.find(it) != null }
 }
