@@ -73,6 +73,7 @@ class IconColourTest {
         seen.size shouldBeEqualTo doors.size
         seen.last() shouldBeEqualTo "NavigationActivity"
     }
+
     @Test
     fun `the icon waits while a file picker lies on top`() {
         IconColour.chosen = IconColour.PINK
