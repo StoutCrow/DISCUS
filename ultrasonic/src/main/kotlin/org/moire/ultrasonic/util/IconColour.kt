@@ -8,14 +8,18 @@
 package org.moire.ultrasonic.util
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.PowerManager
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.annotation.StyleRes
+import androidx.core.content.getSystemService
 import org.moire.ultrasonic.R
 
 /**
@@ -121,12 +125,27 @@ enum class IconColour(
             }
 
         /**
-         * Changes the icon on the home screen and what Android shows while the app opens. Only
-         * for when the app has just left the screen: Android closes its pages with the old icon.
-         * The music plays on.
+         * Changes the icon on the home screen and what Android shows while the app opens. For
+         * when the app's page has stopped: Android closes the app with the old icon, so this
+         * waits until the app was [left]. The music plays on, see [closed].
          */
         fun apply(activity: Activity) {
-            if (chosen != onHomeScreen(activity)) chosen.use(activity)
+            if (chosen != onHomeScreen(activity) && left(activity)) chosen.use(activity)
+        }
+
+        /** Not when just the screen went off, or a file picker or the like lies over the page. */
+        private fun left(activity: Activity): Boolean {
+            val awake = activity.getSystemService<PowerManager>()?.isInteractive != false
+            val pages = activity.getSystemService<ActivityManager>()?.appTasks.orEmpty()
+                .maxOfOrNull { it.taskInfo?.numActivities ?: 0 } ?: 0
+            return awake && (activity.isFinishing || pages <= 1)
+        }
+
+        /** Whether Android closed the app's [task] for a new icon, and nobody swiped it away. */
+        fun closed(context: Context, task: Intent?): Boolean {
+            val opener = task?.component ?: return false
+            val now = onHomeScreen(context)
+            return entries.any { it != now && it.component(context) == opener }
         }
 
         private fun onHomeScreen(context: Context): IconColour = entries.firstOrNull {

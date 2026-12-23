@@ -109,8 +109,9 @@ class DiscSpin(private val front: () -> View?) {
         // First the turns asked for, then the rest of the way to the song's own angle.
         val asked = if (abs(owed) < CLOSE) owed else owed * part
         owed -= asked
+        record.rotation += asked
         val rest = if (held || owed != 0f) 0f else off(record, now) * part
-        record.rotation = (record.rotation + asked + rest) % FULL_TURN
+        record.rotation = (record.rotation + rest) % FULL_TURN
         if (moves(record)) record.postOnAnimation(step) else stop()
     }
 

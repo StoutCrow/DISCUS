@@ -9,7 +9,7 @@ param([string]$Serial = 'R95NA04LF1Z', [ValidateSet('simple', 'complex')][string
   [string]$Out, [int]$Trials = 5, [int]$Settle = 30)
 $adbExe = Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
 function adb { & $adbExe -s $Serial @args }
-$pkg = 'org.moire.discus.debug'; $act = "$pkg/org.moire.ultrasonic.activity.NavigationActivity"
+$pkg = 'org.moire.discus.debug'; $act = "$pkg/org.moire.ultrasonic.activity.MainActivity"
 $tabX = @{ songs = 60; albums = 195 }[$List]
 function Mem { $t = (adb shell dumpsys meminfo $pkg) -join "`n"
   $o = [ordered]@{}

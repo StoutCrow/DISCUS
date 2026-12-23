@@ -10,9 +10,11 @@ package org.moire.ultrasonic.util
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.ActivityManager.RecentTaskInfo
-import android.content.Intent
+import android.content.ComponentName
+import android.content.pm.PackageManager
 import android.os.PowerManager
 import androidx.core.content.getSystemService
+import java.io.File
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.After
 import org.junit.Before
@@ -42,13 +44,17 @@ class IconColourTest {
         UApp.instance = null
     }
 
-    /** The app's entries in the phone's app list; two would show two icons, none no icon. */
-    private fun icons(): List<String> = activity.packageManager.queryIntentActivities(
-        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-            .setPackage(activity.packageName),
-        0
-    ).map { it.activityInfo.name.substringAfterLast('.') }
+    /** The entries for the phone's app list, as the manifest has them. */
+    private val doors = Regex("<activity-alias\\s+android:name=\"[^\"]*\\.(\\w+)\"")
+        .findAll(File("src/main/AndroidManifest.xml").readText())
+        .map { it.groupValues[1] }.toList()
 
+    /** Those that were switched on: none until the first change, as copper starts out on. */
+    private fun icons() = doors.filter {
+        activity.packageManager.getComponentEnabledSetting(
+            ComponentName(activity, "org.moire.ultrasonic.activity.$it")
+        ) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+    }
     private fun pagesInTask(count: Int) {
         val task = ShadowAppTask.newInstance()
         shadowOf(task).setTaskInfo(RecentTaskInfo().apply { numActivities = count })
@@ -56,25 +62,24 @@ class IconColourTest {
     }
 
     @Test
-    fun `there is always exactly one icon`() {
-        icons() shouldBeEqualTo listOf("NavigationActivity")
-
-        IconColour.entries.reversed().forEach {
+    fun `every colour has its own icon and only that one is on`() {
+        val seen = IconColour.entries.reversed().map {
             IconColour.chosen = it
             IconColour.apply(activity)
-            icons().size shouldBeEqualTo 1
+            icons().single()
         }
 
-        icons() shouldBeEqualTo listOf("NavigationActivity")
+        seen.toSet() shouldBeEqualTo doors.toSet()
+        seen.size shouldBeEqualTo doors.size
+        seen.last() shouldBeEqualTo "NavigationActivity"
     }
-
     @Test
     fun `the icon waits while a file picker lies on top`() {
         IconColour.chosen = IconColour.PINK
 
         pagesInTask(2)
         IconColour.apply(activity)
-        icons() shouldBeEqualTo listOf("NavigationActivity")
+        icons() shouldBeEqualTo emptyList()
 
         pagesInTask(1)
         IconColour.apply(activity)
@@ -88,6 +93,6 @@ class IconColourTest {
         shadowOf(activity.getSystemService<PowerManager>()).turnScreenOn(false)
         IconColour.apply(activity)
 
-        icons() shouldBeEqualTo listOf("NavigationActivity")
+        icons() shouldBeEqualTo emptyList()
     }
 }

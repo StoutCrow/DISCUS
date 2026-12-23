@@ -80,6 +80,7 @@ import org.moire.ultrasonic.util.Constants
 import org.moire.ultrasonic.util.CoroutinePatterns
 import org.moire.ultrasonic.util.CoverColor
 import org.moire.ultrasonic.util.HardwarePlayback
+import org.moire.ultrasonic.util.IconColour
 import org.moire.ultrasonic.util.NotificationUtil
 import org.moire.ultrasonic.util.NotificationUtil.stopForegroundRemoveNotification
 import org.moire.ultrasonic.util.Settings
@@ -207,6 +208,8 @@ class PlaybackService :
         mediaLibrarySession
 
     override fun onTaskRemoved(rootIntent: Intent?) {
+        // Android closes the app for a new icon; that is no reason for silence.
+        if (IconColour.closed(this, rootIntent)) return
         Timber.i("Stopping the playback because we were swiped away")
         if (isStarted) releasePlayerAndSession()
         super.onTaskRemoved(rootIntent)

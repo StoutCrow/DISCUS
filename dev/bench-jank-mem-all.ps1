@@ -3,7 +3,7 @@
 param([string]$Serial = 'R95NA04LF1Z', [string]$OutDir = $PSScriptRoot)
 $adbExe = Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
 function adb { & $adbExe -s $Serial @args }
-$act = 'org.moire.discus.debug/org.moire.ultrasonic.activity.NavigationActivity'
+$act = 'org.moire.discus.debug/org.moire.ultrasonic.activity.MainActivity'
 function SetMode($m) {
   adb shell am force-stop org.moire.discus.debug | Out-Null; adb shell am start -W -n $act | Out-Null; Start-Sleep 3
   adb shell input tap 48 133 | Out-Null; Start-Sleep 1.5; adb shell input tap 200 382 | Out-Null; Start-Sleep 2
