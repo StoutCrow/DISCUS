@@ -200,7 +200,7 @@
                 a:title="@string/settings.clear_bookmark"
                 app:iconSpaceReserved="false"/>
             <SwitchPreferenceCompat
-                a:defaultValue="false"
+                a:defaultValue="true"
                 a:key="@string/setting_key.scrobble"
                 a:summary="@string/settings.scrobble_summary"
                 a:title="@string/settings.scrobble_title"

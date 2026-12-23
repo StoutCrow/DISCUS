@@ -1,5 +1,6 @@
 package org.moire.ultrasonic.di
 
+import androidx.core.net.toUri
 import java.io.File
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
@@ -13,12 +14,16 @@ import org.moire.ultrasonic.data.overlay.OverlayDao
 import org.moire.ultrasonic.lyrics.LrcLib
 import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.lyrics.OnlineLyrics
+import org.moire.ultrasonic.model.HistoryTracks
 import org.moire.ultrasonic.service.AllSongs
+import org.moire.ultrasonic.service.HistorySharing
 import org.moire.ultrasonic.service.LibraryAlbums
 import org.moire.ultrasonic.service.Mixes
 import org.moire.ultrasonic.service.PlayHistory
 import org.moire.ultrasonic.service.RadioStarter
+import org.moire.ultrasonic.service.SharedHistory
 import org.moire.ultrasonic.sync.syncModule
+import org.moire.ultrasonic.util.DocumentHistoryFolder
 import org.moire.ultrasonic.util.SdCardLibraryScanner
 import org.moire.ultrasonic.util.Util
 import org.moire.ultrasonic.util.Waveforms
@@ -48,6 +53,13 @@ val localLibraryModule = module {
     single { LibraryAlbums(get(), get(), get()) }
     single { AllSongs(get(), get()) }
     single { Mixes(get(), get()) }
-    single { PlayHistory(get<OverlayDao>(), get<ActiveServerProvider>()) }
+    single {
+        SharedHistory(get(), folder = {
+            HistorySharing.folder.takeIf { it.isNotEmpty() }
+                ?.let { DocumentHistoryFolder(androidContext(), it.toUri()) }
+        })
+    }
+    single { PlayHistory(get<OverlayDao>(), get<ActiveServerProvider>(), get()) }
+    single { HistoryTracks(get(), get(), get()) }
     single { RadioStarter(get(), get(), get(), get(), get()) }
 }

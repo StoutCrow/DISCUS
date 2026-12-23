@@ -11,7 +11,7 @@ import org.moire.ultrasonic.data.isSdTrackId
 
 /**
  * When a play counts as a scrobble: after half the song or four minutes, whichever comes
- * first, and never for tracks that only exist on this device (the server does not know them).
+ * first. A track that only exists on this device has no id the server knows.
  */
 object ScrobbleRules {
     const val MAX_THRESHOLD_MS = 4 * 60 * 1000L

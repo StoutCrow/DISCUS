@@ -295,6 +295,15 @@ interface OverlayDao {
     )
     fun link(kind: String, sourceId: String, trackId: String): TrackLinkRow?
 
+    /** The server's id of the song that the file at [path] holds. */
+    @Query(
+        "SELECT server.sourceTrackId FROM track_link AS phone JOIN track_link AS server " +
+            "ON server.trackKey = phone.trackKey WHERE phone.sourceKind = 'SD' " +
+            "AND phone.sourceTrackId = :path AND server.sourceKind = 'SERVER' " +
+            "AND server.sourceId = :serverId LIMIT 1"
+    )
+    fun serverSongOf(path: String, serverId: String): String?
+
     @Query("SELECT * FROM track_link WHERE trackKey = :key")
     fun linksOf(key: String): List<TrackLinkRow>
 
@@ -480,6 +489,9 @@ interface OverlayDao {
 
     @Query("SELECT * FROM play WHERE startedAt >= :since ORDER BY startedAt DESC")
     fun playsSince(since: Long): Flow<List<PlayRow>>
+
+    @Query("SELECT * FROM play ORDER BY startedAt")
+    fun allPlays(): List<PlayRow>
 
     @Query(
         "SELECT trackKey, COUNT(*) AS plays, MAX(startedAt) AS lastAt FROM play " +

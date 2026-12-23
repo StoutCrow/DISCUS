@@ -24,8 +24,9 @@ private const val MS_PER_SECOND = 1000L
 /**
  * Scrobbles played songs to the server (and on to Last.fm or ListenBrainz): "now playing"
  * when a song starts, the submission once half of it, or four minutes, was really played
- * (see [ScrobbleRules]). Songs that only exist on this device are skipped. A submission
- * that fails (offline) is queued with its play time and sent again later.
+ * (see [ScrobbleRules]). A song from the phone's own files counts for the same song on the
+ * server, if there is one. A submission that fails, or is made while the user chose to be
+ * offline, is queued with its play time and sent later.
  */
 @Suppress("TooGenericExceptionCaught") // any failure of the server means "try again later"
 class Scrobbler(
@@ -34,7 +35,9 @@ class Scrobbler(
     private val queue: ScrobbleQueue = ScrobbleQueue(PreferencesStore),
     private val now: () -> Long = System::currentTimeMillis,
     /** When set, plays that could not be sent wait in the shared outbox instead of the old text queue. */
-    private val outbox: ScrobbleOutbox? = null
+    private val outbox: ScrobbleOutbox? = null,
+    /** The id on a server of the song in a file on the phone, or null. Blocking. */
+    private val onServer: (path: String, serverId: Int) -> String? = { _, _ -> null }
 ) : CoroutineScope by CoroutinePatterns.loggingScope(Dispatchers.IO) {
     private val tracker = ScrobbleTracker()
     private var current: Track? = null
@@ -45,7 +48,7 @@ class Scrobbler(
         // A song that was already long enough counts even if the user skipped right after.
         submitIfDue()
         timer?.cancel()
-        current = track?.takeIf { ScrobbleRules.isScrobblable(it.id) }
+        current = track?.takeIf { ScrobbleRules.isScrobblable(it.id) || it.path != null }
         val scrobblable = current
         tracker.start(
             scrobblable?.id,
@@ -78,7 +81,8 @@ class Scrobbler(
         if (current != null && enabled()) scheduleSubmission()
     }
 
-    private fun enabled() = activeServerProvider.isScrobblingEnabled()
+    // Also while offline: those plays wait for the server.
+    private fun enabled() = Settings.scrobbleEnabled
 
     private fun scheduleSubmission() {
         val wait = tracker.msUntilDue(now()) ?: return
@@ -92,8 +96,13 @@ class Scrobbler(
     private fun submitIfDue() {
         val track = current ?: return
         if (!enabled() || !tracker.takeDue(now())) return
-        val entry = PendingScrobble(serverIdOf(track), track.id, tracker.startedAtMs)
+        val time = tracker.startedAtMs
         launch {
+            val entry = entryOf(track, time) ?: return@launch
+            if (outbox != null && !isActive(entry.serverId)) {
+                outbox.queue(entry)
+                return@launch
+            }
             try {
                 musicServiceFactory.getMusicService().scrobble(entry.trackId, true, entry.timeMs)
                 Timber.i("Scrobbled submission for %s", track)
@@ -104,7 +113,22 @@ class Scrobbler(
         }
     }
 
+    /** What to report, or null for a song that no server has. */
+    private fun entryOf(track: Track, time: Long): PendingScrobble? {
+        val server = serverIdOf(track)
+        val id = if (ScrobbleRules.isScrobblable(track.id)) {
+            track.id
+        } else {
+            track.path?.let { onServer(it, server) }
+        }
+        return id?.takeIf { server > 0 }?.let { PendingScrobble(server, it, time) }
+    }
+
+    private fun isActive(serverId: Int) = !activeServerProvider.isOffline() &&
+        serverId == activeServerProvider.getSelectedServerId()
+
     private fun sendNowPlaying(track: Track) {
+        if (!ScrobbleRules.isScrobblable(track.id) || !isActive(serverIdOf(track))) return
         launch {
             try {
                 musicServiceFactory.getMusicService().scrobble(track.id, false)

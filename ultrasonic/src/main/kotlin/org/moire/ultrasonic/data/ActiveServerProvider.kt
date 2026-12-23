@@ -114,16 +114,6 @@ class ActiveServerProvider(private val repository: ServerSettingDao) :
     suspend fun getServerById(serverId: Int): ServerSetting? = repository.findById(serverId)
 
     /**
-     * Queries if Scrobbling is enabled
-     */
-    fun isScrobblingEnabled(): Boolean {
-        if (isOffline()) {
-            return false
-        }
-        return Settings.scrobbleEnabled
-    }
-
-    /**
      * Queries if ID3 tags should be used
      */
     fun shouldUseId3Tags(): Boolean = Settings.id3TagsEnabled

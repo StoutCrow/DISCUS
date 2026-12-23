@@ -210,7 +210,7 @@ object Settings {
     var showNowPlayingDetails
         by BooleanSetting(getKey(R.string.setting_key_show_now_playing_details), false)
 
-    var scrobbleEnabled by BooleanSetting(getKey(R.string.setting_key_scrobble), false)
+    var scrobbleEnabled by BooleanSetting(getKey(R.string.setting_key_scrobble), true)
 
     // Normally you don't need to use these Settings directly,
     // use ActiveServerProvider.shouldUseId3Tags() instead

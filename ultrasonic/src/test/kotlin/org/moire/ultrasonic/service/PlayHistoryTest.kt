@@ -17,7 +17,8 @@ import org.moire.ultrasonic.domain.Track
 class PlayHistoryTest {
     private val dao = mock<OverlayDao>()
     private var now = 1_000_000L
-    private val history = PlayHistory(dao, { 7 }, { now }, UnconfinedTestDispatcher())
+    private val shared = SharedHistory(dao, { null }, dispatcher = UnconfinedTestDispatcher())
+    private val history = PlayHistory(dao, { 7 }, shared, { now }, UnconfinedTestDispatcher())
     private val song = Track(id = "a", title = "Song", artist = "Band", duration = 200)
 
     @Test

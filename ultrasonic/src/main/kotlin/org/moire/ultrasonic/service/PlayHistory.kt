@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.isSdTrackId
@@ -24,18 +25,20 @@ import org.moire.ultrasonic.util.CoroutinePatterns
 
 /**
  * What was listened to on this phone, from the server or its own files, online or not. It stays on
- * the phone. A song counts by the same rule as a scrobble, and is written when it pauses or ends.
+ * the phone unless the user shares it ([SharedHistory]). A song counts by the same rule as a
+ * scrobble, and is written when it pauses or ends.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlayHistory(
     private val dao: OverlayDao,
     private val selectedServer: () -> Int,
+    val shared: SharedHistory,
     private val now: () -> Long = System::currentTimeMillis,
     // One at a time, so that the end of a song is never overwritten by an earlier pause.
     dispatcher: CoroutineDispatcher = Dispatchers.IO.limitedParallelism(1)
 ) : CoroutineScope by CoroutinePatterns.loggingScope(dispatcher) {
-    constructor(dao: OverlayDao, servers: ActiveServerProvider) :
-        this(dao, servers::getSelectedServerId)
+    constructor(dao: OverlayDao, servers: ActiveServerProvider, shared: SharedHistory) :
+        this(dao, servers::getSelectedServerId, shared)
 
     private val tracker = ScrobbleTracker()
     private var current: Track? = null
@@ -60,13 +63,23 @@ class PlayHistory(
         val length = track.duration?.toLong()?.let(TimeUnit.SECONDS::toMillis)
         if (!ScrobbleRules.shouldSubmit(played, length)) return
         val row = track.toPlay(tracker.startedAtMs, played)
-        launch { dao.putPlay(row) }
+        launch {
+            dao.putPlay(row)
+            shared.onPlayed()
+        }
     }
 
-    fun since(time: Long): Flow<List<PlayRow>> = dao.playsSince(time)
+    /** Those of the other devices too, if they are shared. */
+    fun since(time: Long): Flow<List<PlayRow>> =
+        combine(dao.playsSince(time), shared.state) { mine, others ->
+            mine + others.plays.filter { it.startedAt >= time }
+        }
 
     fun clear() {
-        launch { dao.clearPlays() }
+        launch {
+            dao.clearPlays()
+            shared.onPlayed()
+        }
     }
 
     private fun Track.toPlay(startedAt: Long, playedMs: Long) = PlayRow(

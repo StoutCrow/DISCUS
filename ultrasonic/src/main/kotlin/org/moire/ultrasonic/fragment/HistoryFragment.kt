@@ -10,6 +10,7 @@ package org.moire.ultrasonic.fragment
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -82,6 +83,8 @@ class HistoryFragment : MultiListFragment<Identifiable>() {
             R.string.history_change -> choosePeriod()
             R.string.history_play -> play(listModel.topSongs, 0)
             R.string.history_clear -> askToClear()
+            R.string.history_share -> askForFolder()
+            R.string.history_sharing -> changeSharing()
         }
     }
 
@@ -98,9 +101,43 @@ class HistoryFragment : MultiListFragment<Identifiable>() {
             .show()
     }
 
+    private val folderPicker =
+        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+            if (tree != null) {
+                requireContext().contentResolver
+                    .takePersistableUriPermission(tree, SettingsFragment.RW_FLAG)
+                listModel.share(tree.toString())
+            }
+        }
+
+    private fun askForFolder() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.history_devices)
+            .setMessage(R.string.history_share_explained)
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.history_folder) { _, _ -> folderPicker.launch(null) }
+            .show()
+    }
+
+    private fun changeSharing() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.history_devices)
+            .setMessage(R.string.history_stop_explained)
+            .setNeutralButton(R.string.common_cancel, null)
+            .setNegativeButton(R.string.history_stop) { _, _ -> listModel.share("") }
+            .setPositiveButton(R.string.history_folder) { _, _ -> folderPicker.launch(null) }
+            .show()
+    }
+
     private fun askToClear() {
         MaterialAlertDialogBuilder(requireContext())
-            .setMessage(R.string.history_clear_question)
+            .setMessage(
+                if (listModel.isShared) {
+                    R.string.history_clear_shared_question
+                } else {
+                    R.string.history_clear_question
+                }
+            )
             .setNegativeButton(R.string.common_cancel, null)
             .setPositiveButton(R.string.history_clear) { _, _ -> listModel.clear() }
             .show()

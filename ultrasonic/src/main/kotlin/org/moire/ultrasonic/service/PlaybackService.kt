@@ -65,6 +65,7 @@ import org.moire.ultrasonic.data.CachedDataSource
 import org.moire.ultrasonic.data.LibraryAccessState
 import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.data.isSdTrackId
+import org.moire.ultrasonic.data.overlay.OverlayDao
 import org.moire.ultrasonic.data.trackKey
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.imageloader.ArtworkBitmapLoader
@@ -115,10 +116,12 @@ class PlaybackService :
     private lateinit var librarySessionCallback: MediaLibrarySessionCallback
     private lateinit var playbackStateStore: PlaybackStateStore
     private var headsetReceiver: BroadcastReceiver? = null
+    private val overlay: OverlayDao by inject()
     private val scrobbler = Scrobbler(
         activeServerProvider,
         musicServiceFactory,
-        outbox = ScrobbleOutbox(inject<Outbox>(), inject<OutboxProcessor>())
+        outbox = ScrobbleOutbox(inject<Outbox>(), inject<OutboxProcessor>()),
+        onServer = { path, server -> overlay.serverSongOf(path, "$server") }
     )
     private val playHistory: PlayHistory by inject()
     private val radioStarter: RadioStarter by inject()

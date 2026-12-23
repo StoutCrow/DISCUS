@@ -15,6 +15,7 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
@@ -23,14 +24,14 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.adapters.SectionBinder.Section
 import org.moire.ultrasonic.adapters.TopRowBinder
 import org.moire.ultrasonic.data.ActiveServerProvider
-import org.moire.ultrasonic.data.UnifiedLibraryRepository
-import org.moire.ultrasonic.data.isSdTrackId
 import org.moire.ultrasonic.data.overlay.PlayRow
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.service.HistorySharing
 import org.moire.ultrasonic.service.ListeningStats
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlayHistory
+import org.moire.ultrasonic.service.SharedHistory
 import org.moire.ultrasonic.service.toTrack
 import org.moire.ultrasonic.util.CommunicationError
 import org.moire.ultrasonic.util.SongText
@@ -51,13 +52,14 @@ class HistoryListModel(
     musicServiceFactory: MusicServiceFactory,
     communicationError: CommunicationError,
     private val history: PlayHistory,
-    private val unifiedLibrary: UnifiedLibraryRepository
+    private val tracks: HistoryTracks
 ) : GenericListModel(
     applicationContext,
     activeServerProvider,
     musicServiceFactory,
     communicationError
 ) {
+    private val shared = history.shared
     val period = MutableStateFlow(HistoryPeriod.MONTH)
 
     var topSongs: List<Track> = emptyList()
@@ -68,18 +70,57 @@ class HistoryListModel(
     @OptIn(ExperimentalCoroutinesApi::class)
     val page: LiveData<List<Identifiable>> by lazy {
         period.flatMapLatest { chosen ->
-            history.since(chosen.start(System.currentTimeMillis())).conflate()
-                .map { rows(chosen, ListeningStats(it)) }
+            history.since(chosen.start(System.currentTimeMillis()))
+                .combine(shared.state) { plays, state -> plays to state }.conflate()
+                .map { (plays, state) -> rows(chosen, ListeningStats(plays), state) }
         }.flowOn(Dispatchers.IO).asLiveData()
+    }
+
+    init {
+        shared.refresh()
+    }
+
+    val isShared: Boolean get() = HistorySharing.folder.isNotEmpty()
+
+    /** Shares the history through the folder at [tree], or no longer when it is empty. */
+    fun share(tree: String) {
+        HistorySharing.folder = tree
+        shared.refresh()
     }
 
     fun clear() = history.clear()
 
-    private fun rows(chosen: HistoryPeriod, stats: ListeningStats): List<Identifiable> = buildList {
+    private fun rows(
+        chosen: HistoryPeriod,
+        stats: ListeningStats,
+        state: SharedHistory.State
+    ): List<Identifiable> = buildList {
         topSongs = tracksOf(stats.topSongs.take(MOST_PLAYED).map { it.play })
         recent = tracksOf(stats.recent.take(MOST_RECENT))
         add(Section(chosen.title, summary(stats), R.string.history_change))
-        if (stats.songs == 0) return@buildList
+        if (stats.songs > 0) addAll(played(stats))
+        add(sharing(state))
+    }
+
+    private fun sharing(state: SharedHistory.State): Section {
+        val details = when {
+            state.folder == null -> applicationContext.getString(R.string.history_not_shared)
+
+            state.failed -> applicationContext.getString(R.string.history_folder_gone)
+
+            state.devices.isEmpty() ->
+                applicationContext.getString(R.string.history_shared_alone, state.folder)
+
+            else -> applicationContext.getString(
+                R.string.history_shared_with,
+                state.devices.joinToString()
+            )
+        }
+        val action = if (state.folder == null) R.string.history_share else R.string.history_sharing
+        return Section(R.string.history_devices, details, action)
+    }
+
+    private fun played(stats: ListeningStats): List<Identifiable> = buildList {
         if (stats.topArtists.isNotEmpty()) {
             add(Section(R.string.history_top_artists, "", null))
             stats.topArtists.take(SHOWN).forEach { add(row(it, artist = true)) }
@@ -104,7 +145,7 @@ class HistoryListModel(
             } else {
                 SongText.line(SongText.artists(play.artist), plays(top.plays))
             },
-            track = play.toTrack(),
+            track = tracksOf(listOf(play)).firstOrNull() ?: play.toTrack(),
             artist = artist
         )
     }
@@ -115,21 +156,7 @@ class HistoryListModel(
     private fun plays(count: Int) =
         applicationContext.resources.getQuantityString(R.plurals.n_plays, count, count)
 
-    /** The songs as they are now, with their stars. Those of another server can't be played. */
-    private fun tracksOf(plays: List<PlayRow>): List<Track> {
-        val (here, server) = plays.partition { isSdTrackId(it.trackId) }
-        val onPhone = unifiedLibrary.sdTracksAt(here.mapNotNull { it.path }).associateBy { it.path }
-        val known = activeServerProvider.getActiveMetaDatabase().trackDao()
-            .byIds(server.map { it.trackId }).associateBy { it.id }
-        val selected = activeServerProvider.getSelectedServerId()
-        return plays.mapNotNull { play ->
-            when {
-                isSdTrackId(play.trackId) -> onPhone[play.path]
-                play.serverId == selected || isOffline() -> known[play.trackId] ?: play.toTrack()
-                else -> null
-            }
-        }.distinctBy { it.id }
-    }
+    private fun tracksOf(plays: List<PlayRow>) = tracks.of(plays)
 
     private companion object {
         const val SHOWN = 5

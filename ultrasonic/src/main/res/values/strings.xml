@@ -318,8 +318,8 @@
     <string name="settings.preload_500">500 songs</string>
     <string name="settings.preload_1000">1000 songs</string>
     <string name="settings.preload_unlimited">Unlimited</string>
-    <string name="settings.scrobble_summary">Needs a scrobble service set up in your account on the server</string>
-    <string name="settings.scrobble_title">Scrobble my plays</string>
+    <string name="settings.scrobble_summary">Counts them on your server, and on Last.fm or ListenBrainz if your account there has it. Plays made offline are sent later</string>
+    <string name="settings.scrobble_title">Send my plays to the server</string>
     <string name="settings.search_1">1</string>
     <string name="settings.search_10">10</string>
     <string name="settings.search_100">100</string>

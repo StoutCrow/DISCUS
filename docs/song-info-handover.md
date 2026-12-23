@@ -49,8 +49,9 @@ into a folder that Syncthing already syncs to the PC. The desktop watches that f
 **What Oliver would have to add for A (nothing has been changed):** today's `music` folder is
 one-way, PROXIMA to ERIDANI, so it cannot carry edits back. A second, separate Syncthing folder
 is needed that syncs phone to Proxima:
-- a new folder on the phone, for example the app's `DiscusEdits` folder, set to **Send Only**;
-- the same folder on Proxima, set to **Receive Only**, which the desktop watches;
+- a new folder on the phone, for example the app's `DiscusEdits` folder, set to **Send & Receive**;
+- the same folder on Proxima, also **Send & Receive**, which the desktop watches. The listening
+  history of the PC goes back to the phone through it (see `shared-history.md`);
 - the phone folder must be reachable by the Syncthing Android app. The app's own external files
   directory (`Android/data/<app id>/files/DiscusEdits`) is often blocked on newer Android, so
   either pick a folder Syncthing can read, or use the app's Share action and move the pack by hand.
