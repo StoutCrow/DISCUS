@@ -53,7 +53,6 @@
     <string name="common.ok">OK</string>
     <string name="common.pin">Fest</string>
     <string name="download.bookmark_removed" formatted="false">Bokmerke fjernet.</string>
-    <string name="download.empty">Ingenting lastes ned</string>
     <string name="playlist.empty">Spillelisten er tom</string>
     <string name="common.unpin">Løsne</string>
     <string name="settings.cache_size_9000">9 GB</string>

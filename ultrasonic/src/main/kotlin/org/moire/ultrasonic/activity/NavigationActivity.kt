@@ -106,7 +106,6 @@ class NavigationActivity : ScopeActivity() {
     private var bookmarksMenuItem: MenuItem? = null
     private var sharesMenuItem: MenuItem? = null
     private var podcastsMenuItem: MenuItem? = null
-    private var downloadsMenuItem: MenuItem? = null
 
     private var nowPlayingView: FragmentContainerView? = null
     private var nowPlayingHidden = false
@@ -539,7 +538,6 @@ class NavigationActivity : ScopeActivity() {
         bookmarksMenuItem = navigationView?.menu?.findItem(R.id.bookmarksFragment)
         sharesMenuItem = navigationView?.menu?.findItem(R.id.sharesFragment)
         podcastsMenuItem = navigationView?.menu?.findItem(R.id.podcastFragment)
-        downloadsMenuItem = navigationView?.menu?.findItem(R.id.downloadsFragment)
         videoMenuItem = navigationView?.menu?.findItem(R.id.trackCollectionFragment)
 
         selectServerButton =
@@ -836,7 +834,6 @@ class NavigationActivity : ScopeActivity() {
     }
 
     private fun setMenuForServerCapabilities() {
-        val isOnline = !activeServerProvider.isOffline()
         val activeServer = activeServerProvider.getActiveServer()
 
         // Note: Offline capabilities are defined in ActiveServerProvider, offlineServer.
@@ -846,7 +843,6 @@ class NavigationActivity : ScopeActivity() {
         bookmarksMenuItem?.isVisible = activeServer.bookmarkSupport != false
         sharesMenuItem?.isVisible = activeServer.shareSupport != false
         podcastsMenuItem?.isVisible = activeServer.podcastSupport != false
-        downloadsMenuItem?.isVisible = isOnline
         videoMenuItem?.isVisible = activeServer.videoSupport != false
     }
 }

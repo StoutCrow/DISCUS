@@ -53,7 +53,6 @@
     <string name="delete_playlist">Do you want to delete %1$s</string>
     <string name="download.bookmark_removed" formatted="false">Bookmark removed.</string>
     <string name="download.bookmark_set_at_position" formatted="false">Bookmark set at %s.</string>
-    <string name="download.empty">Nothing is downloading</string>
     <string name="download.cache_cleanup_title">Cache limit reached</string>
     <string name="download.cache_cleanup_confirmation">Downloading this media may remove %1$s from cached downloads to stay within the %2$s cache limit.</string>
     <string name="download.cache_cleanup_download_anyway">Download anyway</string>
@@ -154,9 +153,9 @@
     <string name="music_library.label">Media Library</string>
     <string name="music_library.label_offline">Offline Media</string>
     <string name="playlist.label">Playlists</string>
-    <string name="playlist.update_info">Update Information</string>
-    <string name="playlist.updated_info">Updated playlist information for %s</string>
-    <string name="playlist.updated_info_error">Failed to update playlist information for %s</string>
+    <string name="playlist.update_info">Edit playlist</string>
+    <string name="playlist.updated_info">Saved %s</string>
+    <string name="playlist.updated_info_error">Could not save %s</string>
     <string name="search.albums">Albums</string>
     <string name="search.artists">Artists</string>
     <string name="search.more">Show More</string>
@@ -174,7 +173,7 @@
     <string name="select_artist.all_folders">All Folders</string>
     <string name="select_artist.folder">Select Folder</string>
     <string name="select_genre.empty">No genres found. Connect to a server or add a local music folder.</string>
-    <string name="select_playlist.empty">No saved playlists on server</string>
+    <string name="select_playlist.empty">No playlists yet. Tap + to make one.</string>
     <string name="settings.increment_time_0">Disabled</string>
     <string name="settings.increment_time_1">1 second</string>
     <string name="settings.increment_time_10">10 seconds</string>
@@ -424,7 +423,7 @@
     <string name="notification.downloading_title">Downloading media in the background…</string>
     <string name="notification.permission_required">Notifications are required for media playback. You can grant the permission anytime in the Android settings.</string>
     <string name="server_selector.label">Servers</string>
-    <string name="server_selector.delete_confirmation">Are you sure you want to delete the server?</string>
+    <string name="server_selector.delete_confirmation">Discus forgets this server and its sign-in. Your music on the server stays.</string>
     <string name="server_editor.label">Editing server</string>
     <string name="server_editor.new_label">Add server</string>
     <string name="server_editor.leave_confirmation">Are you sure you want to leave and lose your changes?</string>

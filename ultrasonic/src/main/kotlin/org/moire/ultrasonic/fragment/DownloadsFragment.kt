@@ -7,103 +7,122 @@
 
 package org.moire.ultrasonic.fragment
 
-import android.content.Context
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
 import androidx.core.view.isVisible
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.adapters.PopupMenuFactory
+import org.moire.ultrasonic.adapters.SectionBinder
 import org.moire.ultrasonic.adapters.TrackViewBinder
-import org.moire.ultrasonic.app.UApp
-import org.moire.ultrasonic.data.ActiveServerProvider
+import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.Track
-import org.moire.ultrasonic.model.GenericListModel
+import org.moire.ultrasonic.model.DownloadListModel
 import org.moire.ultrasonic.service.DownloadManager
-import org.moire.ultrasonic.service.MusicServiceFactory
+import org.moire.ultrasonic.service.PlaybackQueueActions
 import org.moire.ultrasonic.service.PlaybackRepository
-import org.moire.ultrasonic.util.CommunicationError
-import org.moire.ultrasonic.util.Util
+import org.moire.ultrasonic.service.QueueInsertionMode
+import org.moire.ultrasonic.util.ContextMenuUtil
 
 /**
- * Displays currently running downloads.
- * For now its a read-only view, there are no manipulations of the download list possible.
- *
- * TODO: A consideration would be to base this class on TrackCollectionFragment and thereby inheriting the
- *  buttons useful to manipulate the list.
- *
- * TODO: Add code to enable manipulation of the download list
+ * Shows what is downloading, what failed and what is saved on this phone. Downloads can be
+ * stopped or tried again, one by one from the song's menu or all at once; saved songs play.
  */
-class DownloadsFragment : MultiListFragment<Track>() {
+class DownloadsFragment : MultiListFragment<Identifiable>() {
 
     private val playback: PlaybackRepository by inject()
+    private val playbackQueue: PlaybackQueueActions by inject()
     private val downloadManager: DownloadManager by inject()
     private val popupMenuFactory: PopupMenuFactory by inject()
+    private val contextMenuUtil: ContextMenuUtil by inject()
 
-    /**
-     * The ViewModel to use to get the data
-     */
     override val listModel: DownloadListModel by viewModel()
 
-    /**
-     * The central function to pass a query to the model and return a LiveData object
-     */
-    override fun getLiveData(refresh: Boolean, append: Boolean): LiveData<List<Track>> =
-        listModel.getList()
+    override fun getLiveData(refresh: Boolean, append: Boolean): LiveData<List<Identifiable>> =
+        listModel.page
 
-    override fun setTitle(title: String?) {
-        FragmentTitle.setTitle(this, UApp.applicationContext().getString(R.string.menu_downloads))
-    }
+    override fun setTitle(title: String?) = FragmentTitle.setTitle(this, R.string.menu_downloads)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        setTitle(null)
+        // The page follows the downloads by itself.
+        swipeRefresh?.isEnabled = false
+        emptyTextView.setText(R.string.downloads_empty)
 
+        viewAdapter.register(SectionBinder(::onSectionAction))
         viewAdapter.register(
             TrackViewBinder(
-                { _, _ -> },
-                { _, _ -> true },
+                onItemClick = { track, _ -> onItemClick(track) },
+                onContextMenuClick = { menuItem, track ->
+                    onContextMenuItemSelected(menuItem, track)
+                },
                 checkable = false,
                 draggable = false,
                 lifecycleOwner = viewLifecycleOwner,
                 popupMenuFactory = popupMenuFactory,
                 playback = playback,
                 activeServerProvider = activeServerProvider,
-                downloadManager = downloadManager
+                downloadManager = downloadManager,
+                menuLayout = R.menu.context_menu_download,
+                prepareMenu = { menu, track ->
+                    val lists = downloadManager.observableDownloads.value
+                    val failed = lists?.failed.orEmpty().any { it.id == track.id }
+                    val pending = lists?.run { active + waiting }.orEmpty()
+                        .any { it.id == track.id }
+                    menu.findItem(R.id.downloads_menu_retry).isVisible = failed
+                    menu.findItem(R.id.downloads_menu_stop).isVisible = pending || failed
+                    menu.findItem(R.id.downloads_menu_delete).isVisible = !pending && !failed
+                }
             )
         )
-
-        val liveDataList = listModel.getList()
-
-        emptyTextView.setText(R.string.download_empty)
-        emptyView.isVisible = liveDataList.value?.isEmpty() ?: true
-
-        viewAdapter.submitList(liveDataList.value)
     }
 
-    override fun onContextMenuItemSelected(menuItem: MenuItem, item: Track): Boolean {
-        // TODO: Add code to enable manipulation of the download list
+    override val defaultObserver: (List<Identifiable>) -> Unit = {
+        emptyView.isVisible = it.isEmpty()
+        viewAdapter.submitList(it)
+    }
+
+    private fun onSectionAction(section: SectionBinder.Section) {
+        when (section.title) {
+            R.string.downloads_pending -> downloadManager.cancelAll()
+            R.string.downloads_failed -> downloadManager.retryFailed()
+            else -> play(listModel.saved.tracks, from = null)
+        }
+    }
+
+    override fun onContextMenuItemSelected(menuItem: MenuItem, item: Identifiable): Boolean {
+        val track = item as? Track ?: return false
+        when (menuItem.itemId) {
+            R.id.downloads_menu_retry -> downloadManager.retryFailed(track)
+            R.id.downloads_menu_stop -> downloadManager.cancel(track)
+            R.id.downloads_menu_delete -> downloadManager.delete(listOf(track))
+            else -> return contextMenuUtil.handleContextMenuTracks(menuItem, listOf(track), this)
+        }
         return true
     }
 
-    override fun onItemClick(item: Track) {
-        // TODO: Add code to enable manipulation of the download list
+    override fun onItemClick(item: Identifiable) {
+        val track = item as? Track ?: return
+        val saved = listModel.saved.tracks
+        play(if (saved.any { it.id == track.id }) saved else listOf(track), from = track)
     }
-}
 
-class DownloadListModel(
-    applicationContext: Context,
-    activeServerProvider: ActiveServerProvider,
-    musicServiceFactory: MusicServiceFactory,
-    communicationError: CommunicationError,
-    private val downloadManager: DownloadManager
-) : GenericListModel(
-    applicationContext,
-    activeServerProvider,
-    musicServiceFactory,
-    communicationError
-) {
-    fun getList(): LiveData<List<Track>> = downloadManager.observableDownloads
+    /** Plays [tracks] from the song [from], or shuffled without one. */
+    private fun play(tracks: List<Track>, from: Track?) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            playbackQueue.add(
+                tracks = tracks,
+                autoPlay = true,
+                shuffle = from == null,
+                insertionMode = QueueInsertionMode.CLEAR,
+                startIndex = tracks.indexOfFirst { it.id == from?.id }
+            )
+        }
+    }
 }

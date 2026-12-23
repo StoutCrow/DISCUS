@@ -115,7 +115,6 @@
     <string name="language.it">Italiano</string>
     <string name="download.menu_shuffle_off">Modo barallado desactivado</string>
     <string name="main.offline">Sen conexión</string>
-    <string name="download.empty">Non está a descargar nada</string>
     <string name="main.songs_starred">Con estrela</string>
     <string name="language.default">Seguir ao sistema</string>
     <string name="equalizer.label">Ecualizador</string>

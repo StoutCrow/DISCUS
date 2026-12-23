@@ -6,6 +6,7 @@ import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 import org.moire.ultrasonic.domain.Track
 
 /** A stable identity for downloaded media. Remote ids are only unique within a server. */
@@ -71,6 +72,23 @@ fun Track.toLocalMediaCatalogEntry(
     coverArt = coverArt
 )
 
+/** The song as far as the catalog knows it, for one whose other details are gone. */
+fun LocalMediaCatalogEntry.toTrack(path: String?): Track = Track(
+    id = remoteTrackId,
+    serverId = sourceServerId,
+    title = title,
+    artist = artist,
+    artistId = artistId,
+    album = album,
+    albumId = albumId,
+    genre = genre,
+    track = trackNumber,
+    discNumber = discNumber,
+    duration = duration,
+    coverArt = coverArt,
+    path = path
+)
+
 @Dao
 interface LocalMediaCatalogDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -93,6 +111,10 @@ interface LocalMediaCatalogDao {
         "SELECT * FROM local_media_catalog WHERE complete = 1 ORDER BY titleSort, remoteTrackId LIMIT :size OFFSET :offset"
     )
     fun page(size: Int, offset: Int): List<LocalMediaCatalogEntry>
+
+    /** What is saved on this phone, the newest first, and again whenever that changes. */
+    @Query("SELECT * FROM local_media_catalog WHERE complete = 1 ORDER BY lastReconciledAt DESC")
+    fun newestFirst(): Flow<List<LocalMediaCatalogEntry>>
 
     @Query("SELECT COUNT(*) FROM local_media_catalog WHERE localPath = :path")
     fun referencesToPath(path: String): Int

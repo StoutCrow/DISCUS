@@ -22,10 +22,10 @@ import org.moire.ultrasonic.data.MIGRATION_6_5
 import org.moire.ultrasonic.data.MIGRATION_6_7
 import org.moire.ultrasonic.data.PasswordCipher
 import org.moire.ultrasonic.data.ServerSettingDao
-import org.moire.ultrasonic.fragment.DownloadListModel
 import org.moire.ultrasonic.model.AlbumListModel
 import org.moire.ultrasonic.model.ArtistListModel
 import org.moire.ultrasonic.model.ChatViewModel
+import org.moire.ultrasonic.model.DownloadListModel
 import org.moire.ultrasonic.model.EditServerModel
 import org.moire.ultrasonic.model.GenreListModel
 import org.moire.ultrasonic.model.PlaylistListModel

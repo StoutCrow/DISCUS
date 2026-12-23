@@ -151,7 +151,6 @@ class MainFragment : ScopeFragment() {
         if (server.bookmarkSupport == false) add(LibraryTab.BOOKMARKS)
         if (server.shareSupport == false) add(LibraryTab.SHARES)
         if (server.videoSupport == false) add(LibraryTab.VIDEOS)
-        if (activeServerProvider.isOffline()) add(LibraryTab.DOWNLOADS)
     }
 
     private fun showRows(view: View, server: ServerSetting) {

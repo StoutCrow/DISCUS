@@ -9,6 +9,7 @@ import android.widget.ListView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -22,7 +23,6 @@ import org.moire.ultrasonic.data.ServerSetting
 import org.moire.ultrasonic.model.ServerSettingsModel
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.sync.CapabilityChecker
-import org.moire.ultrasonic.util.ErrorDialog
 import org.moire.ultrasonic.util.UiUtil
 import timber.log.Timber
 
@@ -95,9 +95,9 @@ class ServerSelectorFragment : Fragment() {
      * This Callback handles the deletion of a Server Setting
      */
     private fun deleteServerById(id: Int) {
-        // FIXME
-        ErrorDialog.Builder(requireContext())
-            .setTitle(R.string.server_menu_delete)
+        val name = serverRowAdapter?.nameOf(id).orEmpty()
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(R.string.server_selector_delete_title, name))
             .setMessage(R.string.server_selector_delete_confirmation)
             .setPositiveButton(R.string.common_delete) { dialog, _ ->
                 dialog.dismiss()

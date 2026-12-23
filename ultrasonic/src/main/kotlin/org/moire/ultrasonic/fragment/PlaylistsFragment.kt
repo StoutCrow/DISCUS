@@ -7,21 +7,13 @@
 
 package org.moire.ultrasonic.fragment
 
-import android.annotation.SuppressLint
 import android.os.Bundle
-import android.text.Spannable
-import android.text.SpannableString
-import android.text.method.LinkMovementMethod
-import android.text.util.Linkify
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.widget.CheckBox
-import android.widget.EditText
-import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
@@ -29,6 +21,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -43,10 +36,10 @@ import org.moire.ultrasonic.data.isOverlayPlaylistId
 import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
 import org.moire.ultrasonic.model.PlaylistListModel
+import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.util.ConfirmationDialog
 import org.moire.ultrasonic.util.DownloadAction
 import org.moire.ultrasonic.util.DownloadUtil
-import org.moire.ultrasonic.util.InfoDialog
 import org.moire.ultrasonic.util.UiUtil.toast
 import org.moire.ultrasonic.util.toastingExceptionHandler
 
@@ -87,11 +80,15 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
     private val overflowMenu = object : MenuProvider {
         override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
             menuInflater.inflate(R.menu.playlists_menu, menu)
+            menu.findItem(R.id.playlist_new).isVisible = !activeServerProvider.isOffline()
         }
 
         override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-            if (menuItem.itemId != R.id.playlist_import) return false
-            importLauncher.launch(arrayOf("*/*"))
+            when (menuItem.itemId) {
+                R.id.playlist_new -> createPlaylist()
+                R.id.playlist_import -> importLauncher.launch(arrayOf("*/*"))
+                else -> return false
+            }
             return true
         }
     }
@@ -129,9 +126,18 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
         } else {
             R.menu.select_playlist_context
         }
-        popupMenuFactory.createPopupMenu(row, menu)
-            .setOnMenuItemClickListener { onContextMenuItemSelected(it, playlist) }
+        popupMenuFactory.showPlaylistSheet(
+            view = row,
+            title = playlist.name,
+            layout = menu,
+            loadCover = {
+                imageLoaderProvider.getImageLoader()
+                    .loadImage(it, listModel.coverOf(playlist), false, 0)
+            },
+            onClick = { onContextMenuItemSelected(it, playlist) }
+        )
     }
+
     override fun onItemClick(item: Playlist) {
         val action = NavigationGraphDirections.toTrackCollection(
             id = item.id,
@@ -238,77 +244,48 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
     }
 
     private fun displayPlaylistInfo(playlist: Playlist) {
-        val textView = TextView(requireContext())
-        textView.setPadding(5, 5, 5, 5)
-        val message: Spannable = SpannableString(
-            """
-              Owner: ${playlist.owner}
-              Comments: ${playlist.comment}
-              Song Count: ${playlist.songCount}
-            """.trimIndent() +
-                if (playlist.public == null) {
-                    ""
-                } else {
-                    """
-  
- Public: ${playlist.public}
-                    """.trimIndent() + """
-      
-  Creation Date: ${playlist.created.replace('T', ' ')}
-                    """.trimIndent()
-                }
+        val seen = when (playlist.public) {
+            true -> getString(R.string.playlist_info_public)
+            false -> getString(R.string.playlist_info_private)
+            null -> null
+        }
+        val songs = playlist.songCount.toIntOrNull()
+            ?.let { resources.getQuantityString(R.plurals.n_songs, it, it) }
+        val lines = listOfNotNull(
+            playlist.comment.ifBlank { null },
+            songs,
+            playlist.owner.ifBlank { null }?.let { getString(R.string.playlist_info_owner, it) },
+            playlist.created.substringBefore('T').ifBlank { null }
+                ?.let { getString(R.string.playlist_info_created, it) },
+            seen
         )
-        Linkify.addLinks(message, Linkify.WEB_URLS)
-        textView.text = message
-        textView.movementMethod = LinkMovementMethod.getInstance()
-        InfoDialog.Builder(requireContext()).setTitle(playlist.name).setCancelable(true)
-            .setView(textView).show()
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(playlist.name)
+            .setMessage(lines.joinToString("\n"))
+            .setPositiveButton(R.string.common_ok, null)
+            .show()
     }
 
-    @SuppressLint("InflateParams")
-    private fun updatePlaylistInfo(playlist: Playlist) {
-        val dialogView = layoutInflater.inflate(R.layout.update_playlist, null) ?: return
-        val nameBox = dialogView.findViewById<EditText>(R.id.get_playlist_name)
-        val commentBox = dialogView.findViewById<EditText>(R.id.get_playlist_comment)
-        val publicBox = dialogView.findViewById<CheckBox>(R.id.get_playlist_public)
-        nameBox.setText(playlist.name)
-        commentBox.setText(playlist.comment)
-        val pub = playlist.public
-        if (pub == null) {
-            publicBox.isEnabled = false
-        } else {
-            publicBox.isChecked = pub
-        }
-        val alertDialog = ConfirmationDialog.Builder(requireContext())
-        alertDialog.setIcon(R.drawable.ic_baseline_warning)
-        alertDialog.setTitle(R.string.playlist_update_info)
-        alertDialog.setView(dialogView)
-        alertDialog.setPositiveButton(R.string.common_ok) { _, _ ->
-            viewLifecycleOwner.lifecycleScope.launch(
-                toastingExceptionHandler(
-                    resources.getString(
-                        R.string.playlist_updated_info_error,
-                        playlist.name
-                    )
-                )
-            ) {
-                val name = nameBox.text?.toString()
-                val comment = commentBox.text?.toString()
-
-                withContext(Dispatchers.IO) {
-                    musicServiceFactory.getMusicService().updatePlaylist(
-                        playlist.id,
-                        name,
-                        comment,
-                        publicBox.isChecked
-                    )
-                }
-
-                listModel.getItems(true)
-                toast(resources.getString(R.string.playlist_updated_info, playlist.name))
+    private fun updatePlaylistInfo(playlist: Playlist) =
+        PlaylistForm.edit(requireContext(), playlist) { entry ->
+            edit(R.string.playlist_updated_info, R.string.playlist_updated_info_error, entry.name) {
+                it.updatePlaylist(playlist.id, entry.name, entry.comment, entry.public)
             }
         }
-        alertDialog.setNegativeButton(R.string.common_cancel, null)
-        alertDialog.show()
+
+    private fun createPlaylist() = PlaylistForm.create(requireContext()) { name ->
+        edit(R.string.playlist_created, R.string.playlist_create_error, name) {
+            it.createPlaylist(null, name, emptyList())
+        }
+    }
+
+    /** Runs [change] on the server, says how it went and shows the lists anew. */
+    private fun edit(done: Int, failed: Int, name: String, change: (MusicService) -> Unit) {
+        val failure = toastingExceptionHandler(getString(failed, name))
+        viewLifecycleOwner.lifecycleScope.launch(failure) {
+            withContext(Dispatchers.IO) { change(musicServiceFactory.getMusicService()) }
+            listModel.getItems(true)
+            toast(getString(done, name))
+        }
     }
 }

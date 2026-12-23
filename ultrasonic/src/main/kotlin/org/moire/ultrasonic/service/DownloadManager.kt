@@ -39,6 +39,13 @@ import timber.log.Timber
 private const val CHECK_INTERVAL = 5000L
 private const val MAX_RETRY_INTERVAL = 60000L
 
+/** The downloads that are not done: running, in line, and given up after several tries. */
+data class DownloadLists(
+    val active: List<Track> = emptyList(),
+    val waiting: List<Track> = emptyList(),
+    val failed: List<Track> = emptyList()
+)
+
 /**
  * Owns the download queue, the active downloads and all download state.
  *
@@ -88,7 +95,7 @@ class DownloadManager(
     // immediately instead of flashing zero until the next progress event arrives.
     private val downloadProgress = ConcurrentHashMap<String, Int>()
 
-    val observableDownloads = MutableLiveData<List<Track>>()
+    val observableDownloads = MutableLiveData(DownloadLists())
 
     private var backgroundPriorityCounter = 100
 
@@ -119,7 +126,6 @@ class DownloadManager(
         isShuttingDown = true
         clearDownloads()
         downloadProgress.clear()
-        observableDownloads.value = listOf()
 
         scope?.cancel()
         scope = null
@@ -225,6 +231,7 @@ class DownloadManager(
                 else -> {}
             }
             processNextTracks()
+            updateLiveData()
         }
     }
 
@@ -282,7 +289,9 @@ class DownloadManager(
                 }
 
             if (tracksToDownload.isNotEmpty()) {
+                tracksToDownload.forEach { failedList.remove(it.id) }
                 downloadQueue.addAll(tracksToDownload)
+                updateLiveData()
                 tracksToDownload.forEach { postState(it.track, DownloadState.QUEUED) }
                 processNextTracksOnService()
             }
@@ -311,10 +320,50 @@ class DownloadManager(
     }
 
     private fun updateLiveData() {
-        val temp: MutableList<Track> = ArrayList()
-        temp.addAll(activeDownloads.values.map { it.downloadTrack.track })
-        temp.addAll(downloadQueue.map { x -> x.track })
-        observableDownloads.postValue(temp.distinct().sorted())
+        observableDownloads.postValue(
+            DownloadLists(
+                active = activeDownloads.values.map { it.downloadTrack }.inOrder(),
+                waiting = downloadQueue.toList().inOrder(),
+                failed = failedList.values.toList().inOrder()
+            )
+        )
+    }
+
+    private fun List<DownloadableTrack>.inOrder() = sortedBy { it.priority }.map { it.track }
+
+    /** Takes [track] out of the downloads; what is already on the phone stays. */
+    @Synchronized
+    fun cancel(track: Track) {
+        downloadQueue.get(track.id)?.let { downloadQueue.remove(it) }
+        failedList.remove(track.id)
+        cancelDownload(track)
+        postState(track, DownloadState.IDLE)
+        processNextTracks()
+        updateLiveData()
+    }
+
+    /** Stops everything that runs or waits. */
+    @Synchronized
+    fun cancelAll() {
+        clearDownloads()
+        processNextTracks()
+    }
+
+    /** Tries the failed downloads once more, or only [track]. */
+    @Synchronized
+    fun retryFailed(track: Track? = null) {
+        val again = failedList.values.filter { track == null || it.id == track.id }
+        if (again.isEmpty()) return
+        cooldownUntil = 0L
+        nextRetryDelay = CHECK_INTERVAL
+        again.forEach {
+            failedList.remove(it.id)
+            it.tryCount = 0
+            downloadQueue.add(it)
+            postState(it.track, DownloadState.QUEUED)
+        }
+        updateLiveData()
+        processNextTracksOnService()
     }
 
     @Synchronized
@@ -389,6 +438,7 @@ class DownloadManager(
     fun requestStop() {
         serviceController.stopService()
         failedList.clear()
+        updateLiveData()
     }
 
     /** Finishes work for a server before its metadata database is closed and deleted. */

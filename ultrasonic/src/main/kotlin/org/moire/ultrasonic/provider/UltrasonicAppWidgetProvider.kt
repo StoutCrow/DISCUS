@@ -63,8 +63,17 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
 
     companion object {
         private const val CARD_MIN_HEIGHT_DP = 110
-        private const val COMPACT_MAX_WIDTH_DP = 240
-        private const val TINT_AMOUNT = 0.12f
+
+        // What takes room before the skip buttons do: margins, cover and play, and in the row
+        // also enough of the title to read it.
+        private const val CARD_FIXED_DP = 184
+        private const val ROW_FIXED_DP = 224
+        private const val BUTTON_DP = 48
+
+        // How much of the cover's colour the background takes: as much as keeps text readable.
+        private val TINT_AMOUNTS = listOf(0.4f, 0.3f, 0.2f, 0.12f)
+        private const val READABLE = 7.0
+        private const val SOFTER = 0.8f
         private const val LUMINANCE_SPLIT = 0.5
         private const val COVER_SAMPLE = 4
         private const val REQUEST_OPEN = 10
@@ -165,20 +174,17 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
                 val options = manager.getAppWidgetOptions(it)
                 val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
                 val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
-                val layoutId =
-                    if (minHeight >= CARD_MIN_HEIGHT_DP) {
-                        R.layout.appwidget_card
-                    } else {
-                        R.layout.appwidget_row
-                    }
+                val card = minHeight >= CARD_MIN_HEIGHT_DP
+                val layoutId = if (card) R.layout.appwidget_card else R.layout.appwidget_row
                 val views = RemoteViews(context.packageName, layoutId)
                 updateTrack(context, views, track)
                 updatePlayerState(views, isPlaying)
                 updateColours(context, views)
-                val showSkip = minWidth >= COMPACT_MAX_WIDTH_DP
-                val skipVisibility = if (showSkip) VISIBLE else GONE
-                views.setViewVisibility(R.id.control_previous, skipVisibility)
-                views.setViewVisibility(R.id.control_next, skipVisibility)
+                val room = minWidth - if (card) CARD_FIXED_DP else ROW_FIXED_DP
+                val next = if (room >= BUTTON_DP) VISIBLE else GONE
+                val previous = if (room >= 2 * BUTTON_DP) VISIBLE else GONE
+                views.setViewVisibility(R.id.control_next, next)
+                views.setViewVisibility(R.id.control_previous, previous)
                 manager.updateAppWidget(it, views)
             }
         }
@@ -220,7 +226,7 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
             var onAccent = colour(MaterialR.attr.colorOnPrimary)
             val cover = coverColor
             if (cover != null && coverTintEnabled()) {
-                background = ColorUtils.blendARGB(background, cover, TINT_AMOUNT)
+                background = tinted(background, cover, text)
                 accent = CoverColor.accent(background, text, cover)
                 onAccent = if (ColorUtils.calculateLuminance(accent) > LUMINANCE_SPLIT) {
                     Color.BLACK
@@ -232,10 +238,15 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
             views.setInt(R.id.control_play_bg, "setColorFilter", accent)
             views.setInt(R.id.control_play, "setColorFilter", onAccent)
             views.setTextColor(R.id.title, text)
-            views.setTextColor(R.id.artist, colour(MaterialR.attr.colorOnSurfaceVariant))
+            views.setTextColor(R.id.artist, ColorUtils.blendARGB(background, text, SOFTER))
             views.setInt(R.id.control_previous, "setColorFilter", text)
             views.setInt(R.id.control_next, "setColorFilter", text)
         }
+
+        /** [background] with as much of [cover] in it as leaves [text] easy to read. */
+        internal fun tinted(background: Int, cover: Int, text: Int): Int = TINT_AMOUNTS
+            .map { ColorUtils.blendARGB(background, cover, it) }
+            .firstOrNull { ColorUtils.calculateContrast(text, it) >= READABLE } ?: background
 
         /**
          * Update Player state in widgets

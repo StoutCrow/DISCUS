@@ -364,7 +364,6 @@
     <string name="common.title">Título</string>
     <string name="common.delete_selection_confirmation">Quer realmente apagar a seleção atual\?</string>
     <string name="common.unpin_selection_confirmation">Quer realmente desafixar a seleção atual\?</string>
-    <string name="download.empty">Nada está a descarregar</string>
     <string name="download.menu_shuffle_on">Modo aleatório ativado</string>
     <string name="download.menu_shuffle_off">Modo aleatório desativado</string>
     <string name="download.playerstate_loading">Carregando…</string>

@@ -4,6 +4,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
+        a:id="@+id/playlist_new"
+        a:icon="@drawable/ic_menu_add"
+        app:showAsAction="always"
+        a:title="@string/playlist.new"/>
+
+    <item
         a:id="@+id/playlist_import"
         app:showAsAction="never"
         a:title="@string/playlist.import"/>

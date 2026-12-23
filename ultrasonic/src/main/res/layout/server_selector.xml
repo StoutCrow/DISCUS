@@ -8,7 +8,10 @@
     <ListView
         a:id="@+id/server_list"
         a:layout_width="fill_parent"
-        a:layout_height="fill_parent"/>
+        a:layout_height="fill_parent"
+        a:clipToPadding="false"
+        a:divider="@null"
+        a:paddingBottom="88dp" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         a:id="@+id/server_add_fab"

@@ -24,6 +24,7 @@ import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.LocalMediaCatalogEntry
 import org.moire.ultrasonic.data.MetaDatabase
+import org.moire.ultrasonic.data.toTrack
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.domain.Artist
 import org.moire.ultrasonic.domain.ArtistOrIndex
@@ -536,21 +537,7 @@ class OfflineMusicService(private val activeServerProvider: ActiveServerProvider
         // which is not suitable for locating a downloaded file after a restart.
         cachedTracks.byRef(entry.sourceServerId, entry.remoteTrackId)?.copy(
             path = entry.localPath
-        ) ?: Track(
-            id = entry.remoteTrackId,
-            serverId = entry.sourceServerId,
-            title = entry.title,
-            artist = entry.artist,
-            artistId = entry.artistId,
-            album = entry.album,
-            albumId = entry.albumId,
-            genre = entry.genre,
-            track = entry.trackNumber,
-            discNumber = entry.discNumber,
-            duration = entry.duration,
-            coverArt = entry.coverArt,
-            path = entry.localPath
-        )
+        ) ?: entry.toTrack(entry.localPath)
 
     private fun getName(fileName: String, isDirectory: Boolean): String? {
         if (isDirectory) {

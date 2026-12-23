@@ -333,7 +333,6 @@
     <string name="common.unpin">固定解除</string>
     <string name="common.various_artists">様々なアーティスト</string>
     <string name="download.bookmark_removed" formatted="false">ブックマークが削除されました。</string>
-    <string name="download.empty">何もダウンロードしていません</string>
     <string name="delete_playlist">%1$s を削除してよろしいですか</string>
     <string name="download.bookmark_set_at_position" formatted="false">%s にブックマークされました。</string>
     <string name="playlist.empty">プレイリストは空です</string>

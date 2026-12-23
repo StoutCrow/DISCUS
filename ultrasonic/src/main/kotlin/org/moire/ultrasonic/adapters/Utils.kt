@@ -21,6 +21,8 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.fragment.PlaylistForm
+import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.service.MusicServiceFactory
 import timber.log.Timber
 
@@ -152,6 +154,27 @@ class PopupMenuFactory(private val activeServerProvider: ActiveServerProvider) {
         )
     }
 
+    /** Long-press sheet for a playlist: the first rows of [layout], the others under "More". */
+    fun showPlaylistSheet(
+        view: View,
+        title: CharSequence,
+        layout: Int,
+        loadCover: (ImageView) -> Unit,
+        onClick: (MenuItem) -> Boolean
+    ) {
+        val rows = remaining(inflatePopup(view, layout).menu, emptySet(), onClick)
+        ActionSheet.show(
+            view.context,
+            SheetContent(
+                title,
+                null,
+                loadCover,
+                rows.take(PLAYLIST_ROWS),
+                rows.drop(PLAYLIST_ROWS)
+            )
+        )
+    }
+
     private fun remaining(
         menu: Menu,
         used: Set<Int>,
@@ -162,7 +185,11 @@ class PopupMenuFactory(private val activeServerProvider: ActiveServerProvider) {
             val icon = when (entry.itemId) {
                 R.id.song_menu_pin, R.id.menu_pin -> R.drawable.ic_menu_pin
                 R.id.song_menu_unpin, R.id.menu_unpin -> R.drawable.ic_menu_unpin
-                R.id.song_menu_play_now -> R.drawable.ic_sheet_play
+                R.id.song_menu_play_now, R.id.playlist_menu_play_now -> R.drawable.ic_sheet_play
+                R.id.playlist_menu_play_shuffled -> R.drawable.ic_sheet_shuffle
+                R.id.playlist_menu_download -> R.drawable.ic_menu_download
+                R.id.playlist_menu_pin -> R.drawable.ic_menu_pin
+                R.id.playlist_menu_unpin -> R.drawable.ic_menu_unpin
                 else -> null
             }
             SheetAction((entry.title ?: ""), icon) { onClick(entry) }
@@ -197,29 +224,36 @@ class PopupMenuFactory(private val activeServerProvider: ActiveServerProvider) {
                     .show()
                 return@launch
             }
-            if (playlists.isEmpty()) {
-                Toast.makeText(context, R.string.select_playlist_empty, Toast.LENGTH_SHORT).show()
-                return@launch
+            fun save(change: (MusicService) -> Unit) {
+                fragment.viewLifecycleOwner.lifecycleScope.launch {
+                    val message = try {
+                        withContext(Dispatchers.IO) { change(service.getMusicService()) }
+                        R.string.download_add_to_playlist_success
+                    } catch (all: Exception) {
+                        Timber.e(all)
+                        R.string.download_add_to_playlist_error
+                    }
+                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                }
             }
+            val names = listOf(context.getString(R.string.playlist_new)) + playlists.map { it.name }
             MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.download_add_to_playlist)
-                .setItems(playlists.map { it.name }.toTypedArray()) { _, index ->
-                    fragment.viewLifecycleOwner.lifecycleScope.launch {
-                        val message = try {
-                            withContext(Dispatchers.IO) {
-                                service.getMusicService()
-                                    .addSongToPlaylist(playlists[index].id, track.id)
-                            }
-                            R.string.download_add_to_playlist_success
-                        } catch (all: Exception) {
-                            Timber.e(all)
-                            R.string.download_add_to_playlist_error
+                .setItems(names.toTypedArray()) { _, index ->
+                    if (index == 0) {
+                        PlaylistForm.create(context) { name ->
+                            save { it.createPlaylist(null, name, listOf(track)) }
                         }
-                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                    } else {
+                        save { it.addSongToPlaylist(playlists[index - 1].id, track.id) }
                     }
                 }
                 .show()
         }
+    }
+
+    private companion object {
+        const val PLAYLIST_ROWS = 5
     }
 }
 

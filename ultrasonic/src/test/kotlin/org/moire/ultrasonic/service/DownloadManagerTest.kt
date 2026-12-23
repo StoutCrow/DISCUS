@@ -213,7 +213,35 @@ class DownloadManagerTest {
 
         manager.getDownloadState(track("1")) shouldBeEqualTo DownloadState.IDLE
         manager.getDownloadState(track("2")) shouldBeEqualTo DownloadState.IDLE
-        manager.observableDownloads.value shouldBeEqualTo emptyList()
+        manager.observableDownloads.value shouldBeEqualTo DownloadLists()
+    }
+
+    private fun lists(): DownloadLists {
+        shadowOf(Looper.getMainLooper()).idle()
+        return manager.observableDownloads.value!!
+    }
+
+    @Test
+    fun `failed downloads stay listed until they are tried again`() {
+        val item = DownloadableTrack(track("6"), 1, false, 4, 0)
+        manager.downloadStateChangedCallback(item, DownloadState.FAILED, null)
+        lists().failed.map { it.id } shouldBeEqualTo listOf("6")
+
+        manager.retryFailed()
+
+        lists().failed shouldBeEqualTo emptyList()
+        lists().waiting.map { it.id } shouldBeEqualTo listOf("6")
+        item.tryCount shouldBeEqualTo 0
+    }
+
+    @Test
+    fun `cancel takes one song out and leaves the others`() {
+        runBlocking { manager.downloadAsync(listOf(track("1"), track("2"))) }
+
+        manager.cancel(track("1"))
+
+        lists().waiting.map { it.id } shouldBeEqualTo listOf("2")
+        manager.getDownloadState(track("1")) shouldBeEqualTo DownloadState.IDLE
     }
 
     @Test

@@ -31,7 +31,6 @@
     <string name="common.various_artists">各式歌手</string>
     <string name="delete_playlist">您想刪除 %1$s 嗎</string>
     <string name="download.bookmark_removed" formatted="false">書籤已移除。</string>
-    <string name="download.empty">無下載</string>
     <string name="playlist.empty">播放清單是空的</string>
     <string name="download.menu_equalizer">等化器</string>
     <string name="download.menu_lyrics">歌詞</string>

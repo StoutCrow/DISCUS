@@ -65,11 +65,11 @@
 
         <ImageButton
             a:id="@+id/control_previous"
-            a:layout_width="40dp"
-            a:layout_height="40dp"
+            a:layout_width="48dp"
+            a:layout_height="48dp"
             a:background="@null"
             a:contentDescription="@string/widget_previous"
-            a:padding="8dp"
+            a:padding="12dp"
             a:scaleType="fitCenter"
             a:src="@drawable/widget_ic_prev"
             a:tint="@color/widget_text" />
@@ -101,11 +101,11 @@
 
         <ImageButton
             a:id="@+id/control_next"
-            a:layout_width="40dp"
-            a:layout_height="40dp"
+            a:layout_width="48dp"
+            a:layout_height="48dp"
             a:background="@null"
             a:contentDescription="@string/widget_next"
-            a:padding="8dp"
+            a:padding="12dp"
             a:scaleType="fitCenter"
             a:src="@drawable/widget_ic_next"
             a:tint="@color/widget_text" />

@@ -77,6 +77,9 @@ class PlaylistListModel(
             .also { previews[id] = it }
     }
 
+    /** The first cover in [playlist], when its row has been shown. */
+    fun coverOf(playlist: Playlist) = previews[playlist.id]?.cover
+
     /**
      * Retrieves the Playlists in a LiveData
      */

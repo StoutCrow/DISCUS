@@ -2,14 +2,20 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android" >
 
     <item
-        android:id="@+id/playlist_info"
-        android:title="@string/common.info"/>
-    <item
         android:id="@+id/playlist_menu_play_now"
         android:title="@string/common.play_now"/>
     <item
         android:id="@+id/playlist_menu_play_shuffled"
         android:title="@string/common.play_shuffled"/>
+    <item
+        android:id="@+id/playlist_update_info"
+        android:title="@string/playlist.update_info"/>
+    <item
+        android:id="@+id/playlist_menu_download"
+        android:title="@string/common.download"/>
+    <item
+        android:id="@+id/playlist_menu_delete"
+        android:title="@string/common.delete"/>
     <item
         android:id="@+id/playlist_menu_pin"
         android:title="@string/common.pin"/>
@@ -17,16 +23,10 @@
         android:id="@+id/playlist_menu_unpin"
         android:title="@string/common.unpin"/>
     <item
-        android:id="@+id/playlist_menu_download"
-        android:title="@string/common.download"/>
-    <item
-        android:id="@+id/playlist_update_info"
-        android:title="@string/playlist.update_info"/>
-    <item
         android:id="@+id/playlist_menu_export"
         android:title="@string/playlist.export"/>
     <item
-        android:id="@+id/playlist_menu_delete"
-        android:title="@string/common.delete"/>
+        android:id="@+id/playlist_info"
+        android:title="@string/common.info"/>
 
 </menu>

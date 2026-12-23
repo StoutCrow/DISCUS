@@ -25,6 +25,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.snackbar.Snackbar
 import java.util.Collections
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -40,6 +41,7 @@ import org.moire.ultrasonic.adapters.PopupMenuFactory
 import org.moire.ultrasonic.adapters.SwipeQueueDecor
 import org.moire.ultrasonic.adapters.TrackViewBinder
 import org.moire.ultrasonic.adapters.TrackViewHolder
+import org.moire.ultrasonic.adapters.aboveBottomBar
 import org.moire.ultrasonic.adapters.starFromSwipe
 import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.data.ActiveServerProvider
@@ -54,6 +56,7 @@ import org.moire.ultrasonic.model.TrackCollectionModel
 import org.moire.ultrasonic.service.AllSongs
 import org.moire.ultrasonic.service.CachedMusicService
 import org.moire.ultrasonic.service.DownloadManager
+import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlaybackQueueActions
 import org.moire.ultrasonic.service.PlaybackRepository
@@ -130,6 +133,7 @@ open class TrackCollectionFragment :
     private var sortOrder: SortOrder? = null
     private var pageTop: PageTop? = null
     private var pageTitle: String? = null
+    private var undoBar: Snackbar? = null
 
     /**
      * The id of the main layout
@@ -562,6 +566,8 @@ open class TrackCollectionFragment :
     }
 
     override fun onDestroyView() {
+        undoBar?.dismiss()
+        undoBar = null
         pageTop = null
         super.onDestroyView()
     }
@@ -895,16 +901,29 @@ open class TrackCollectionFragment :
 
     private fun removeFromPlaylist(track: Track): Boolean {
         val playlistId = navArgs.playlistId ?: return false
-        val index = viewAdapter.getCurrentList().filterIsInstance<Track>()
-            .indexOfFirst { it.id == track.id }
+        val songs = viewAdapter.getCurrentList().filterIsInstance<Track>()
+        // A song can be in the list twice: take out the one that was held.
+        val index = songs.indexOfFirst { it === track }
+            .takeIf { it >= 0 } ?: songs.indexOfFirst { it.id == track.id }
         if (index < 0) return false
-        viewLifecycleOwner.lifecycleScope.launch(toastingExceptionHandler()) {
-            withContext(Dispatchers.IO) {
-                serviceFactory.getMusicService().removeSongFromPlaylist(playlistId, index)
-            }
-            listModel.getPlaylist(playlistId, navArgs.playlistName.orEmpty())
+        editPlaylist(playlistId, { it.removeSongFromPlaylist(playlistId, index) }) {
+            undoBar = Snackbar
+                .make(requireView(), R.string.playlist_removed_song, Snackbar.LENGTH_LONG)
+                .aboveBottomBar(requireActivity())
+                .setAction(R.string.swipe_undo) {
+                    editPlaylist(playlistId, { it.createPlaylist(playlistId, null, songs) })
+                }
+                .also { it.show() }
         }
         return true
+    }
+
+    private fun editPlaylist(id: String, change: (MusicService) -> Unit, done: () -> Unit = {}) {
+        viewLifecycleOwner.lifecycleScope.launch(toastingExceptionHandler()) {
+            withContext(Dispatchers.IO) { change(serviceFactory.getMusicService()) }
+            listModel.getPlaylist(id, navArgs.playlistName.orEmpty())
+            done()
+        }
     }
 
     private fun playFromHere(track: Track): Boolean {

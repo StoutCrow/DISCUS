@@ -334,7 +334,6 @@
         <item quantity="other">Usunięto %d utworów</item>
     </plurals>
     <string name="buttons.repeat">Powtarzaj</string>
-    <string name="download.empty">Nic nie jest pobierane</string>
     <string name="language.ru">Rosyjski</string>
     <string name="download.playerstate_loading">Buforowanie…</string>
     <string name="main.setup_server">%s - Ustaw serwer</string>

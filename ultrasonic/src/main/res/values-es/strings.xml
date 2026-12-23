@@ -52,7 +52,6 @@
     <string name="delete_playlist">Quieres eliminar %1$s</string>
     <string name="download.bookmark_removed" formatted="false">Marcador eliminado.</string>
     <string name="download.bookmark_set_at_position" formatted="false">Marcador añadido a %s.</string>
-    <string name="download.empty">No se está descargando nada</string>
     <string name="playlist.empty">La lista de reproducción está vacía</string>
     <string name="download.jukebox_not_authorized">El control remoto no está activado. Activa el modo gramola (jukebox) en <b>Usuarios &gt; Configuración</b> en tu servidor Subsonic.</string>
     <string name="download.jukebox_off">Control remoto apagado. La música se reproduce en el dispositivo.</string>
