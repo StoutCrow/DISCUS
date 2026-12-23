@@ -47,6 +47,7 @@ import org.moire.ultrasonic.log.FileLoggerTree.Companion.uprootFromTimberForest
 import org.moire.ultrasonic.provider.SearchSuggestionProvider
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.UltrasonicBus
+import org.moire.ultrasonic.sync.SmartDownloads
 import org.moire.ultrasonic.util.ConfirmationDialog
 import org.moire.ultrasonic.util.Constants
 import org.moire.ultrasonic.util.ErrorDialog
@@ -84,6 +85,7 @@ class SettingsFragment :
     OnSharedPreferenceChangeListener {
     private val downloadManager: DownloadManager by inject()
     private val pairedDevices: PairedDevices by inject()
+    private val smartDownloads: SmartDownloads by inject()
     private val activeServerProvider: ActiveServerProvider by inject()
     private var theme: ListPreference? = null
     private var cacheLocation: Preference? = null
@@ -127,6 +129,7 @@ class SettingsFragment :
             }
 
         setupDrawerRows()
+        SmartDownloadRows(this, smartDownloads, activeServerProvider).setUp(downloadManager)
 
         findPreference<Preference>("syncOpen")?.setOnPreferenceClickListener {
             findNavController()

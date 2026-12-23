@@ -37,8 +37,8 @@ class KeepList(private val prefs: () -> SharedPreferences) {
     private fun set(key: String): Set<String> = prefs().getStringSet(key, null)?.toSet().orEmpty()
 }
 
-/** What to pin and what to let go. */
-data class DownloadPlan(val pin: List<Track>, val unpin: List<Track>, val wanted: Set<String>)
+/** What to pin, what to let go, and which songs count as pinned by the app from now on. */
+data class DownloadPlan(val pin: List<Track>, val unpin: List<Track>, val claimed: Set<String>)
 
 /**
  * Keeps the chosen albums, playlists and (optionally) the starred songs downloaded. The songs
@@ -46,7 +46,12 @@ data class DownloadPlan(val pin: List<Track>, val unpin: List<Track>, val wanted
  * Pure planning; the worker hands the plan to the DownloadManager.
  */
 class AutoDownload(private val keep: KeepList, private val metaDb: (Int) -> MetaDatabase) {
-    fun plan(serverId: Int, starred: List<Track>): DownloadPlan {
+    /** Songs that [isTheirs], pinned by the user before, are not claimed, so never let go here. */
+    fun plan(
+        serverId: Int,
+        starred: List<Track>,
+        isTheirs: (Track) -> Boolean = { false }
+    ): DownloadPlan {
         val db = metaDb(serverId)
         val tracks = db.trackDao()
         val mirror = db.mirrorPlaylistDao()
@@ -58,9 +63,11 @@ class AutoDownload(private val keep: KeepList, private val metaDb: (Int) -> Meta
             ids.forEach { t -> rows[t]?.let { wanted[t] = it } }
         }
         starred.forEach { wanted.putIfAbsent(it.id, it) }
-        val gone = keep.pinned(serverId) - wanted.keys
+        val pinned = keep.pinned(serverId)
+        val gone = pinned - wanted.keys
+        val claimed = wanted.filter { (id, track) -> id in pinned || !isTheirs(track) }.keys
         val unpin = gone.toList().chunked(CHUNK).flatMap { tracks.byIds(it) }
-        return DownloadPlan(wanted.values.toList(), unpin, wanted.keys)
+        return DownloadPlan(wanted.values.toList(), unpin, claimed)
     }
 
     private companion object {

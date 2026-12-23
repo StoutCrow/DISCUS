@@ -17,6 +17,7 @@ import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.MusicServiceFactory
+import org.moire.ultrasonic.sync.SmartDownloads
 
 /**
  * Retrieves a list of songs and adds them to the now playing list
@@ -26,7 +27,8 @@ class DownloadUtil(
     private val activeServerProvider: ActiveServerProvider,
     private val cacheCleaner: CacheCleaner,
     private val musicServiceFactory: MusicServiceFactory,
-    private val downloadManager: DownloadManager
+    private val downloadManager: DownloadManager,
+    private val smart: SmartDownloads
 ) {
 
     fun justDownload(
@@ -162,6 +164,13 @@ class DownloadUtil(
         action: DownloadAction,
         tracksToDownload: List<Track>
     ) {
+        withContext(Dispatchers.IO) {
+            if (action == DownloadAction.DELETE) {
+                smart.onDeletedByHand(tracksToDownload)
+            } else {
+                smart.onKeptByHand(tracksToDownload)
+            }
+        }
         when (action) {
             DownloadAction.DOWNLOAD -> downloadManager.downloadAsync(
                 tracksToDownload,

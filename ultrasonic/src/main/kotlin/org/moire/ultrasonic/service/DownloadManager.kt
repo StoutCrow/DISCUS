@@ -15,11 +15,14 @@ import android.os.SystemClock
 import androidx.lifecycle.MutableLiveData
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.PriorityBlockingQueue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.isSdTrackId
@@ -296,6 +299,49 @@ class DownloadManager(
                 processNextTracksOnService()
             }
         }
+    }
+
+    /**
+     * Downloads and pins one song right here, without the service, which Android does not let an
+     * app start in the background. One try; ends with the caller.
+     */
+    suspend fun fetchNow(track: Track, serverId: Int): DownloadState = supervisorScope {
+        val result = CompletableDeferred<DownloadState>()
+        val item = DownloadableTrack(
+            track.copy(serverId = serverId),
+            serverId,
+            true,
+            0,
+            backgroundPriorityCounter++
+        )
+        val task = DownloadTask(
+            item,
+            this + Dispatchers.IO,
+            { _, state, progress ->
+                if (state.isFinalState()) {
+                    val done = state == DownloadState.DONE || state == DownloadState.PINNED
+                    activeDownloads.remove(item.id)
+                    postState(item.track, if (done) state else DownloadState.IDLE)
+                    updateLiveData()
+                    processNextTracks()
+                    result.complete(state)
+                } else {
+                    postState(item.track, state, progress)
+                }
+            },
+            musicServiceFactory,
+            imageLoaderProvider,
+            activeServerProvider
+        )
+        val free = !downloadQueue.contains(track.id) &&
+            activeDownloads.putIfAbsent(track.id, task) == null
+        if (free) {
+            updateLiveData()
+            task.start()
+        } else {
+            result.complete(getDownloadState(track))
+        }
+        result.await()
     }
 
     private fun removeDownloadedTracksFromList(tracks: List<Track>): List<Track> {

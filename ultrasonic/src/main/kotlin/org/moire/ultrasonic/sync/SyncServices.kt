@@ -144,6 +144,8 @@ val syncModule = module {
         val servers = get<ActiveServerProvider>()
         AutoDownload(get(), { id -> servers.getMetaDatabaseForServer(id) })
     }
+    single { SmartLedger { Settings.preferences } }
+    single { SmartDownloads(get(), get(), get(), get(), get()) }
     single { PlayCountPull(get(), get()) }
     single<RemoteSnapshotSource> {
         val servers = get<ActiveServerProvider>()

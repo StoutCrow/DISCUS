@@ -54,6 +54,14 @@ class MixRulesTest {
     }
 
     @Test
+    fun `worth keeping are the played lately, then the liked, then the often played`() {
+        val key = trackKey(songs.last())
+        val rules = MixRules(now, emptyMap(), mapOf(key to PlayCount(key, 2, now)))
+        val ids = rules.worthKeeping(songs) { it.id == "four" }.map { it.id }
+        assertEquals(listOf("new", "four", "yesterday", "starred", "often"), ids)
+    }
+
+    @Test
     fun `on repeat has the songs of this month, the most played first`() {
         fun plays(id: String, count: Int) = trackKey(songs.first { it.id == id })
             .let { it to PlayCount(it, count, now) }
