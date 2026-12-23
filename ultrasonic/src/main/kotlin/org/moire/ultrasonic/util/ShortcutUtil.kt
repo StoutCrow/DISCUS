@@ -13,11 +13,11 @@ import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import org.moire.ultrasonic.R
-import org.moire.ultrasonic.activity.NavigationActivity
+import org.moire.ultrasonic.activity.MainActivity
 
 object ShortcutUtil {
     fun registerShortcuts(activity: Activity) {
-        val shortcutIntent = Intent(activity, NavigationActivity::class.java).apply {
+        val shortcutIntent = Intent(activity, MainActivity::class.java).apply {
             action = Constants.INTENT_PLAY_RANDOM_SONGS
         }
 

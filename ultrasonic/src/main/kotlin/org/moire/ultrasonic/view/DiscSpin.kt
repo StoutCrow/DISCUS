@@ -9,18 +9,23 @@ package org.moire.ultrasonic.view
 
 import android.os.SystemClock
 import android.view.View
+import kotlin.math.IEEErem
 import kotlin.math.abs
 import kotlin.math.exp
 
 /**
- * Turns the record in [front] while music plays, and with the finger that seeks through the song.
- * It stops where it is and goes on from there. It moves on every frame: fewer steps look choppy.
+ * Turns the record in [front] in step with the song: the same moment always has the same angle,
+ * so it stops, seeks and speeds up with it. It moves on every frame: fewer steps look choppy.
  * Instead, it only turns while it is seen.
  */
 class DiscSpin(private val front: () -> View?) {
     /** All of these have to hold: playing, on screen, allowed by the battery and settings. */
     var playing = false
-        set(value) = change(field != value) { field = value }
+        set(value) = change(field != value) {
+            place = placeAt(SystemClock.uptimeMillis())
+            placedAt = SystemClock.uptimeMillis()
+            field = value
+        }
     var visible = false
         set(value) = change(field != value) { field = value }
     var allowed = false
@@ -41,21 +46,46 @@ class DiscSpin(private val front: () -> View?) {
     private var owed = 0f
     private val step = Runnable(::turn)
 
+    /** Where the song was at [placedAt]; it goes on from there at [speed]. */
+    private var place = 0f
+    private var placedAt = 0L
+    private var speed = 1f
+
     private inline fun change(different: Boolean, set: () -> Unit) {
         set()
         if (different) update()
     }
 
-    private val moves get() = (playing && !held) || owed != 0f
+    private fun placeAt(now: Long) = if (playing) place + (now - placedAt) * speed else place
+
+    /** How far [record] still is from the angle of the song's place. */
+    private fun off(record: View, now: Long = SystemClock.uptimeMillis()) =
+        shortest(turnOf(placeAt(now)) - record.rotation)
+
+    private fun moves(record: View) = owed != 0f || (!held && (playing || abs(off(record)) > CLOSE))
 
     /** Also to be called when another record comes to the front. */
     fun update() {
-        val next = front().takeIf { moves && visible && allowed && !covered }
+        val next = front()?.takeIf { visible && allowed && !covered && moves(it) }
         if (next === disc) return
         stop()
         disc = next
         last = SystemClock.uptimeMillis()
         next?.postOnAnimation(step)
+    }
+
+    /** The song is [positionMs] in and plays at [speed]. Between two calls it goes on by itself. */
+    fun at(positionMs: Long, speed: Float = 1f) {
+        place = positionMs.toFloat()
+        placedAt = SystemClock.uptimeMillis()
+        this.speed = speed
+        if (disc == null) update()
+    }
+
+    /** The song jumps by [ms]: the record goes there the same way round. */
+    fun skip(ms: Long) {
+        at((placeAt(SystemClock.uptimeMillis()).toLong() + ms).coerceAtLeast(0), speed)
+        turnBy(turnOf(ms.toFloat()))
     }
 
     /** Turns forwards or, below zero, backwards; it glides there, paused or not. */
@@ -75,11 +105,13 @@ class DiscSpin(private val front: () -> View?) {
         val now = SystemClock.uptimeMillis()
         val passed = now - last
         last = now
-        val glide = if (abs(owed) < CLOSE) owed else owed * (1 - exp(-passed / GLIDE_MS))
-        owed -= glide
-        val played = if (playing && !held) FULL_TURN * passed / TURN_MS else 0f
-        record.rotation = (record.rotation + glide + played) % FULL_TURN
-        if (moves) record.postOnAnimation(step) else stop()
+        val part = 1 - exp(-passed / GLIDE_MS)
+        // First the turns asked for, then the rest of the way to the song's own angle.
+        val asked = if (abs(owed) < CLOSE) owed else owed * part
+        owed -= asked
+        val rest = if (held || owed != 0f) 0f else off(record, now) * part
+        record.rotation = (record.rotation + asked + rest) % FULL_TURN
+        if (moves(record)) record.postOnAnimation(step) else stop()
     }
 
     fun stop() {
@@ -95,8 +127,11 @@ class DiscSpin(private val front: () -> View?) {
         private const val CLOSE = 0.3f
         private const val TURNS_PER_SONG = 4
 
-        /** One step of a held skip button. */
-        const val SKIP_TURN = 90f
+        /** The angle of a place in a song. */
+        fun turnOf(positionMs: Float): Float = FULL_TURN * positionMs / TURN_MS
+
+        /** The same turn the short way round: at most half of one, either way. */
+        fun shortest(degrees: Float): Float = degrees.IEEErem(FULL_TURN)
 
         /** The turn for moving [moved] ms through a song: as it plays, but never a blur. */
         fun degrees(moved: Long, duration: Long): Float {

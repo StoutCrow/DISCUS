@@ -23,6 +23,18 @@ class DiscSpinTest {
     }
 
     @Test
+    fun `the same moment has the same angle`() {
+        assertEquals(90f, DiscSpin.turnOf(5_000f), 0.01f)
+        assertEquals(0f, DiscSpin.shortest(DiscSpin.turnOf(40_000f)), 0.01f)
+    }
+
+    @Test
+    fun `it catches up the short way round`() {
+        assertEquals(-90f, DiscSpin.shortest(270f), 0.01f)
+        assertEquals(20f, DiscSpin.shortest(-340f), 0.01f)
+    }
+
+    @Test
     fun `an unknown length is safe`() {
         assertEquals(0f, DiscSpin.degrees(0, 0), 0f)
     }

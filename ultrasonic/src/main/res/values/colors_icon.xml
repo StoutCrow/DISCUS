@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The logo in each colour: the D, the page behind it, the record. -->
+    <color name="icon_copper_letter">#C4692B</color>
+    <color name="icon_copper_page">#FFF6E9</color>
+    <color name="icon_copper_record">#1C1B1F</color>
+    <color name="icon_blue_letter">#3F7FC9</color>
+    <color name="icon_blue_page">#EAF2FB</color>
+    <color name="icon_blue_record">#101A2B</color>
+    <color name="icon_red_letter">#C43D2B</color>
+    <color name="icon_red_page">#F6E7D4</color>
+    <color name="icon_red_record">#1F140F</color>
+    <color name="icon_gold_letter">#B58900</color>
+    <color name="icon_gold_page">#FAF7EE</color>
+    <color name="icon_gold_record">#17150F</color>
+    <color name="icon_pink_letter">#DB2F8C</color>
+    <color name="icon_pink_page">#F6EEFF</color>
+    <color name="icon_pink_record">#23102F</color>
+    <color name="icon_green_letter">#4E9A2E</color>
+    <color name="icon_green_page">#EAF4E4</color>
+    <color name="icon_green_record">#10231A</color>
+    <color name="icon_gray_letter">#808088</color>
+    <color name="icon_gray_page">#FFFFFF</color>
+    <color name="icon_gray_record">#111113</color>
+    <color name="icon_orange_letter">#DD8412</color>
+    <color name="icon_orange_page">#F6E7C6</color>
+    <color name="icon_orange_record">#3A2314</color>
+</resources>

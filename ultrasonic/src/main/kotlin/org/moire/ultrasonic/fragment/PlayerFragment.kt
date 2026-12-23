@@ -466,6 +466,7 @@ class PlayerFragment :
             override fun onStopTrackingTouch(seekBar: SeekBar) {
                 playerViewModel.seekTo(progressBar.progress.toLong())
                 scrubbing = false
+                complex?.spin?.at(progressBar.progress.toLong(), playbackSpeed)
                 complex?.spin?.held = false
             }
 
@@ -1215,7 +1216,10 @@ class PlayerFragment :
         progressBar.progress = 0
         progressBar.secondaryProgress = 0
         if (length > 0) progressBar.max = length
+        complex?.spin?.at(0, playbackSpeed)
     }
+
+    private val playbackSpeed get() = playerViewModel.uiState.value.speed
 
     /** Only above the queue; a cover nobody sees would cost time while the covers glide. */
     private fun showSmallCover() {
@@ -1419,6 +1423,8 @@ class PlayerFragment :
             (state.currentMediaItem?.mediaMetadata?.extras?.getInt("duration") ?: 0) * 1000
         }
 
+        complex?.spin?.at(millisPlayed.toLong(), state.speed)
+
         if (currentSong != null) {
             positionTextView.text = FormatUtil.formatTotalDuration(millisPlayed.toLong(), true)
             val left = (duration - millisPlayed).coerceAtLeast(0)
@@ -1479,7 +1485,8 @@ class PlayerFragment :
 
     private fun seek(forward: Boolean) {
         if (forward) playerViewModel.seekForward() else playerViewModel.seekBack()
-        complex?.spin?.turnBy(if (forward) DiscSpin.SKIP_TURN else -DiscSpin.SKIP_TURN)
+        val step = Settings.seekInterval.toLong()
+        complex?.spin?.skip(if (forward) step else -step)
     }
 
     /** A finger beside the controls: down pulls the player away, up opens the queue. */

@@ -23,7 +23,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import org.moire.ultrasonic.R
-import org.moire.ultrasonic.activity.NavigationActivity
+import org.moire.ultrasonic.activity.MainActivity
 import org.moire.ultrasonic.app.UApp.Companion.applicationContext
 
 /**
@@ -94,7 +94,7 @@ object NotificationUtil {
     }
 
     fun getPendingIntentToShowPlayer(context: Context): PendingIntent {
-        val intent = Intent(context, NavigationActivity::class.java)
+        val intent = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         var flags = PendingIntent.FLAG_UPDATE_CURRENT
         // needed starting Android 12 (S = 31)

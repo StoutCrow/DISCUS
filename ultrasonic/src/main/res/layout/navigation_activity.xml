@@ -6,7 +6,7 @@
     a:id="@+id/drawer_layout"
     a:layout_width="match_parent"
     a:layout_height="match_parent"
-    tools:context="org.moire.ultrasonic.activity.NavigationActivity">
+    tools:context="org.moire.ultrasonic.activity.MainActivity">
 
     <RelativeLayout
         a:id="@+id/navigation_content"
@@ -28,6 +28,32 @@
             a:layout_width="match_parent"
             a:layout_height="?attr/actionBarSize"
             a:background="@android:color/transparent" />
+
+        <!-- The toolbar would put it behind the title. -->
+        <FrameLayout
+            a:id="@+id/logo"
+            a:layout_width="32dp"
+            a:layout_height="wrap_content"
+            a:layout_alignTop="@id/toolbar"
+            a:layout_alignBottom="@id/toolbar"
+            a:layout_marginStart="16dp"
+            a:importantForAccessibility="noHideDescendants"
+            a:visibility="gone">
+
+            <ImageView
+                a:layout_width="match_parent"
+                a:layout_height="32dp"
+                a:layout_gravity="center"
+                a:src="@drawable/logo_letter"
+                app:tint="?attr/colorOnSurface" />
+
+            <ImageView
+                a:id="@+id/logo_record"
+                a:layout_width="match_parent"
+                a:layout_height="32dp"
+                a:layout_gravity="center"
+                a:src="@drawable/logo_record" />
+        </FrameLayout>
 
         <LinearLayout
             a:id="@+id/automatic_offline_banner"

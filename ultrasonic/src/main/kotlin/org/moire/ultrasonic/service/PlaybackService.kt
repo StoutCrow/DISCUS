@@ -56,7 +56,7 @@ import okhttp3.OkHttpClient
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.moire.ultrasonic.R
-import org.moire.ultrasonic.activity.NavigationActivity
+import org.moire.ultrasonic.activity.MainActivity
 import org.moire.ultrasonic.api.subsonic.allowSelfSignedCertificates
 import org.moire.ultrasonic.app.UApp
 import org.moire.ultrasonic.audiofx.EqualizerController
@@ -710,7 +710,7 @@ class PlaybackService :
 
     private fun createContentPendingIntent(): PendingIntent =
         TaskStackBuilder.create(this@PlaybackService).run {
-            addNextIntent(Intent(this@PlaybackService, NavigationActivity::class.java))
+            addNextIntent(Intent(this@PlaybackService, MainActivity::class.java))
 
             val immutableFlag = FLAG_IMMUTABLE or FLAG_UPDATE_CURRENT
             getPendingIntent(0, immutableFlag)!!
@@ -1157,7 +1157,7 @@ class PlaybackService :
     }
 
     private fun getPendingIntentForContent(): PendingIntent {
-        val intent = Intent(this, NavigationActivity::class.java)
+        val intent = Intent(this, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val flags = FLAG_UPDATE_CURRENT or FLAG_IMMUTABLE
         intent.action = Intent.ACTION_MAIN

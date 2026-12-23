@@ -45,6 +45,10 @@
             a:key="accent_colour"
             a:title="@string/settings.accent_title"
             app:iconSpaceReserved="false"/>
+        <Preference
+            a:key="icon_colour"
+            a:title="@string/settings.icon_colour"
+            app:iconSpaceReserved="false"/>
         <SwitchPreferenceCompat
             a:defaultValue="true"
             a:key="cover_colours"

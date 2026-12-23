@@ -29,7 +29,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import org.moire.ultrasonic.R
-import org.moire.ultrasonic.activity.NavigationActivity
+import org.moire.ultrasonic.activity.MainActivity
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.receiver.UltrasonicIntentReceiver
 import org.moire.ultrasonic.service.PlaybackStateSerializer
@@ -335,7 +335,7 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
          * Link up various button actions using [PendingIntent].
          */
         private fun linkButtons(context: Context, views: RemoteViews, playerActive: Boolean) {
-            val intent = Intent(context, NavigationActivity::class.java)
+            val intent = Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
             if (playerActive) intent.putExtra(Constants.INTENT_SHOW_PLAYER, true)
             intent.action = Intent.ACTION_MAIN

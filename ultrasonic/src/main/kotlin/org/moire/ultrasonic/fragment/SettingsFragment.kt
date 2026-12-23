@@ -32,7 +32,7 @@ import kotlin.math.ceil
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.moire.ultrasonic.R
-import org.moire.ultrasonic.activity.NavigationActivity
+import org.moire.ultrasonic.activity.MainActivity
 import org.moire.ultrasonic.app.UApp
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
@@ -129,6 +129,7 @@ class SettingsFragment :
             }
 
         setupDrawerRows()
+        IconColourRow(this).setUp()
         SmartDownloadRows(this, smartDownloads, activeServerProvider).setUp(downloadManager)
 
         findPreference<Preference>("syncOpen")?.setOnPreferenceClickListener {
@@ -297,7 +298,7 @@ class SettingsFragment :
         findPreference<Preference>("linkedDevices")?.apply {
             isVisible = HomeNetwork.allowed
             setOnPreferenceClickListener {
-                (activity as? NavigationActivity)?.devicePairing?.open()
+                (activity as? MainActivity)?.devicePairing?.open()
                 true
             }
             viewLifecycleOwner.lifecycleScope.launch {
@@ -319,7 +320,7 @@ class SettingsFragment :
             true
         }
         findPreference<Preference>("openExit")?.setOnPreferenceClickListener {
-            (activity as? NavigationActivity)?.exitApp()
+            (activity as? MainActivity)?.exitApp()
             true
         }
     }

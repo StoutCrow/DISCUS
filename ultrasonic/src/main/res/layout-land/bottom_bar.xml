@@ -22,7 +22,7 @@
         a:layout_marginEnd="8dp"
         a:layout_marginBottom="4dp" />
 
-    <!-- The bar's bottom padding takes the system inset (NavigationActivity). -->
+    <!-- The bar's bottom padding takes the system inset (MainActivity). -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         a:id="@+id/bottom_nav"
         a:layout_width="0dp"

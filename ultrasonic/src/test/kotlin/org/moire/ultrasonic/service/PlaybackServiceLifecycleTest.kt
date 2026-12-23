@@ -160,6 +160,21 @@ class PlaybackServiceLifecycleTest {
     }
 
     @Test
+    fun `a new icon colour closes the app but not the player`() {
+        val service = createService()
+        val oldIcon = ComponentName(service, "org.moire.ultrasonic.activity.IconPink")
+
+        // Android closes the pages that were opened with an icon that is now off.
+        service.onTaskRemoved(Intent().setComponent(oldIcon))
+        verify(playbackStateSerializer, never()).serializeNow(any())
+
+        // Swiping the app away later still stops the music.
+        val icon = ComponentName(service, "org.moire.ultrasonic.activity.NavigationActivity")
+        service.onTaskRemoved(Intent().setComponent(icon))
+        verify(playbackStateSerializer, times(1)).serializeNow(any())
+    }
+
+    @Test
     fun `repeated create and destroy cycles do not fail`() {
         createService()
         controller!!.destroy()

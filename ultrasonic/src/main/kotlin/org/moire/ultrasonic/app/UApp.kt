@@ -79,7 +79,7 @@ class UApp :
 
         Timber.d("onCreate called")
 
-        // This flag flips once per install and NavigationActivity reads it while creating
+        // This flag flips once per install and MainActivity reads it while creating
         // its UI, which can happen before the background initialization below completes.
         // Reading it only on the main thread avoids serving a stale "false" on first run.
         isFirstRun = Util.isFirstRun()
@@ -164,7 +164,7 @@ class UApp :
     }
 
     internal fun startKoin() {
-        // "Koin is ready" is owned by startKoin alone; NavigationActivity relies on this
+        // "Koin is ready" is owned by startKoin alone; MainActivity relies on this
         // flag to re-start Koin if the Application was recreated without a completed onCreate.
         initiated = true
         startKoin {

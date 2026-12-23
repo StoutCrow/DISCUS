@@ -1,5 +1,5 @@
 /*
- * NavigationActivity.kt
+ * MainActivity.kt
  * Copyright (C) 2009-2023 Ultrasonic developers
  *
  * Distributed under terms of the GNU GPLv3 license.
@@ -83,6 +83,7 @@ import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.util.CacheCleaner
 import org.moire.ultrasonic.util.Constants
 import org.moire.ultrasonic.util.GestureSettings
+import org.moire.ultrasonic.util.IconColour
 import org.moire.ultrasonic.util.InfoDialog
 import org.moire.ultrasonic.util.LocaleHelper
 import org.moire.ultrasonic.util.NotificationUtil
@@ -97,6 +98,7 @@ import org.moire.ultrasonic.util.Util
 import org.moire.ultrasonic.util.toMediaItem
 import org.moire.ultrasonic.view.BehindPlayer
 import org.moire.ultrasonic.view.PageBackdrop
+import org.moire.ultrasonic.view.TurningLogo
 import timber.log.Timber
 
 /**
@@ -105,7 +107,7 @@ import timber.log.Timber
  * onCreate/onResume/onDestroy methods...
  */
 @Suppress("TooManyFunctions")
-class NavigationActivity : ScopeActivity() {
+class MainActivity : ScopeActivity() {
     private var videoMenuItem: MenuItem? = null
     private var chatMenuItem: MenuItem? = null
     private var bookmarksMenuItem: MenuItem? = null
@@ -128,6 +130,8 @@ class NavigationActivity : ScopeActivity() {
     // Seems a bit like a hack, is there a better way?
     var searchQuery: String? = null
     private var searchField: SearchView? = null
+
+    private var logo: TurningLogo? = null
 
     private lateinit var appBarConfiguration: AppBarConfiguration
 
@@ -211,6 +215,7 @@ class NavigationActivity : ScopeActivity() {
 
         val toolbar = findViewById<Toolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
+        logo = TurningLogo(this, playback)
 
         host = supportFragmentManager
             .findFragmentById(R.id.nav_host_fragment) as NavHostFragment? ?: return
@@ -255,6 +260,7 @@ class NavigationActivity : ScopeActivity() {
             updateSystemBarAppearance()
             // The player is a card with a handle instead of the toolbar.
             toolbar.isVisible = currentFragmentId != R.id.playerFragment
+            logo?.show(currentFragmentId == R.id.mainFragment)
             renderAccessState(activeServerProvider.getLibraryAccessState())
 
             // The player has its own controls and the server form its own buttons: no bottom
@@ -319,7 +325,7 @@ class NavigationActivity : ScopeActivity() {
         }
 
         // The StateFlow delivers the current state on collection, no separate
-        // initial render is necessary. NavigationActivity runs on the main thread.
+        // initial render is necessary. MainActivity runs on the main thread.
         lifecycleScope.launch {
             activeServerProvider.accessState.collect(::renderAccessState)
         }
@@ -618,6 +624,7 @@ class NavigationActivity : ScopeActivity() {
     override fun onStop() {
         super.onStop()
         deviceLink.stop()
+        if (!isChangingConfigurations) IconColour.apply(this)
     }
 
     override fun onNewIntent(intent: Intent) {

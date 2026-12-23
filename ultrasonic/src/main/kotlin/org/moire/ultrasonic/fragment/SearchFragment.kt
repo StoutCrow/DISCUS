@@ -20,7 +20,7 @@ import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.NavigationGraphDirections
 import org.moire.ultrasonic.R
-import org.moire.ultrasonic.activity.NavigationActivity
+import org.moire.ultrasonic.activity.MainActivity
 import org.moire.ultrasonic.adapters.AlbumRowDelegate
 import org.moire.ultrasonic.adapters.ArtistRowBinder
 import org.moire.ultrasonic.adapters.DividerBinder
@@ -160,7 +160,7 @@ class SearchFragment :
     private fun setupStart() {
         viewAdapter.register(
             RecentSearchBinder(
-                onClick = { (activity as? NavigationActivity)?.search(it) },
+                onClick = { (activity as? MainActivity)?.search(it) },
                 onRemove = {
                     RecentSearches.remove(it)
                     showStart()
