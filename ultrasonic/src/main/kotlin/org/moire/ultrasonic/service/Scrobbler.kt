@@ -73,6 +73,11 @@ class Scrobbler(
         retryQueued()
     }
 
+    fun onSpeedChanged(speed: Float) {
+        tracker.setSpeed(speed, now())
+        if (current != null && enabled()) scheduleSubmission()
+    }
+
     private fun enabled() = activeServerProvider.isScrobblingEnabled()
 
     private fun scheduleSubmission() {

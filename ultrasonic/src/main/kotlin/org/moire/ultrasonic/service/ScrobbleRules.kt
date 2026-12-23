@@ -6,6 +6,7 @@
  */
 package org.moire.ultrasonic.service
 
+import kotlin.math.ceil
 import org.moire.ultrasonic.data.isSdTrackId
 
 /**
@@ -44,6 +45,15 @@ class ScrobbleTracker {
     private var playedBeforeMs = 0L
     private var playingSinceMs: Long? = null
     private var submitted = false
+    private var speed = 1f
+
+    /** At twice the speed a song has played half after a quarter of its length. */
+    @Synchronized
+    fun setSpeed(value: Float, nowMs: Long) {
+        playedBeforeMs = playedMs(nowMs)
+        if (playingSinceMs != null) playingSinceMs = nowMs
+        speed = value
+    }
 
     @Synchronized
     fun start(id: String?, durationMs: Long?, nowMs: Long, playing: Boolean) {
@@ -61,13 +71,14 @@ class ScrobbleTracker {
         if (playing && since == null) {
             playingSinceMs = nowMs
         } else if (!playing && since != null) {
-            playedBeforeMs += nowMs - since
+            playedBeforeMs = playedMs(nowMs)
             playingSinceMs = null
         }
     }
 
     @Synchronized
-    fun playedMs(nowMs: Long): Long = playedBeforeMs + (playingSinceMs?.let { nowMs - it } ?: 0L)
+    fun playedMs(nowMs: Long): Long =
+        playedBeforeMs + (playingSinceMs?.let { ((nowMs - it) * speed).toLong() } ?: 0L)
 
     /** True once, when the song has played long enough and was not submitted yet. */
     @Synchronized
@@ -82,7 +93,8 @@ class ScrobbleTracker {
     @Synchronized
     fun msUntilDue(nowMs: Long): Long? {
         if (submitted || trackId == null || playingSinceMs == null) return null
-        return (ScrobbleRules.thresholdMs(durationMs) - playedMs(nowMs)).coerceAtLeast(0)
+        val left = (ScrobbleRules.thresholdMs(durationMs) - playedMs(nowMs)).coerceAtLeast(0)
+        return ceil(left / speed).toLong()
     }
 }
 

@@ -137,3 +137,12 @@ class ConfirmationDialog(
         }
     }
 }
+
+/** Runs [action], after asking when the user wants to be asked. */
+fun Context.confirmed(question: Int, button: Int, action: () -> Unit) {
+    if (!Settings.showConfirmationDialog) return action()
+    ConfirmationDialog.Builder(this)
+        .setMessage(question)
+        .setPositiveButton(button) { _, _ -> action() }
+        .show()
+}

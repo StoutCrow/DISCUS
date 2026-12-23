@@ -212,4 +212,40 @@
     <string name="settings.group_search">Search results</string>
     <string name="settings.group_quality">Highest quality</string>
     <string name="settings.group_storage">On this phone</string>
+
+    <string name="settings.keep_playing_title">Keep playing</string>
+    <string name="settings.keep_playing_summary">When the queue runs out, similar songs follow</string>
+
+    <string name="speed.title">Playback speed</string>
+    <string name="speed.menu">Playback speed: %1$s</string>
+    <string name="speed.normal">Normal</string>
+    <string name="speed.times">%1$s\u00D7</string>
+
+    <string name="mix.title">Mixes</string>
+    <string name="mix.favourites">Favourites</string>
+    <string name="mix.on_repeat">On repeat</string>
+    <string name="mix.rediscover">Rediscover</string>
+    <string name="mix.never_played">Unplayed</string>
+    <string name="mix.favourites_empty">Give songs a star, or a rating of 4 or more, and they play here.</string>
+    <string name="mix.on_repeat_empty">Songs you play more than once in a month show up here.</string>
+    <string name="mix.rediscover_empty">Songs you like but haven\'t played for two months show up here.</string>
+    <string name="mix.never_played_empty">You have played every song in your library.</string>
+
+    <string name="history.title">Listening history</string>
+    <string name="history.week">Last 7 days</string>
+    <string name="history.month">Last 30 days</string>
+    <string name="history.year">Last 12 months</string>
+    <string name="history.all">All time</string>
+    <string name="history.change">Change</string>
+    <string name="history.none">Nothing played in this time</string>
+    <string name="history.top_artists">Top artists</string>
+    <string name="history.top_songs">Top songs</string>
+    <string name="history.play">Play</string>
+    <string name="history.recent">Recently played</string>
+    <string name="history.clear">Clear</string>
+    <string name="history.clear_question">Delete the listening history on this phone? This can\'t be undone. Play counts on your server stay.</string>
+    <plurals name="n_plays">
+        <item quantity="one">%d play</item>
+        <item quantity="other">%d plays</item>
+    </plurals>
 </resources>

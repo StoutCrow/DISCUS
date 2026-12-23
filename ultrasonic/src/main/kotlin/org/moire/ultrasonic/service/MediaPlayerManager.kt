@@ -92,6 +92,7 @@ class MediaPlayerManager(
             isPlaying = player.isPlaying,
             repeatMode = player.repeatMode,
             shuffleModeEnabled = player.shuffleModeEnabled,
+            speed = player.playbackParameters.speed,
             availableCommands = player.availableCommands,
             deviceInfo = player.deviceInfo,
             backend = if (player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE) {
@@ -232,6 +233,7 @@ class MediaPlayerManager(
     override suspend fun setRepeatMode(repeatMode: Int) = withController {
         this.repeatMode = repeatMode
     }
+    override suspend fun setSpeed(speed: Float) = withController { setPlaybackSpeed(speed) }
     override suspend fun setBackend(backend: PlaybackBackend) = withController {
         val args = Bundle().apply {
             putString(PlaybackService.COMMAND_ARGUMENT_BACKEND, backend.name)

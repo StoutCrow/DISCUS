@@ -23,8 +23,11 @@ import org.moire.ultrasonic.domain.Identifiable
 class SectionBinder(private val onAction: (Section) -> Unit) :
     ItemViewBinder<SectionBinder.Section, SectionBinder.Holder>() {
 
-    data class Section(@StringRes val title: Int, val details: String, @StringRes val action: Int) :
-        Identifiable {
+    data class Section(
+        @StringRes val title: Int,
+        val details: String,
+        @StringRes val action: Int?
+    ) : Identifiable {
         override val id get() = "section $title"
         override val longId get() = -title.toLong()
     }
@@ -42,7 +45,8 @@ class SectionBinder(private val onAction: (Section) -> Unit) :
         holder.title.setText(item.title)
         holder.details.text = item.details
         holder.details.isGone = item.details.isEmpty()
-        holder.action.setText(item.action)
+        holder.action.isGone = item.action == null
+        item.action?.let(holder.action::setText)
         holder.action.setOnClickListener { onAction(item) }
     }
 }

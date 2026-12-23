@@ -7,6 +7,7 @@
 package org.moire.ultrasonic.data.overlay
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -38,9 +39,12 @@ import kotlinx.coroutines.flow.Flow
         LocalPlaylistItemRow::class,
         PlaylistLinkRow::class,
         PlaylistBackupRow::class,
-        FileTagRow::class
+        FileTagRow::class,
+        PlayRow::class
     ],
-    version = 1,
+    // 2: the listening history.
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    version = 2,
     exportSchema = true
 )
 abstract class OverlayDatabase : RoomDatabase() {
@@ -231,6 +235,33 @@ data class FileTagRow(
         const val ERROR = 1
     }
 }
+
+/**
+ * One song that was listened to on this phone, with what is needed to show and play it again even
+ * when the server is away. A song counts once it has played as long as a scrobble needs.
+ */
+@Entity(tableName = "play", indices = [Index("trackKey")])
+data class PlayRow(
+    /** When it started; the same listen is written again as it goes on. */
+    @PrimaryKey val startedAt: Long,
+    val trackKey: String,
+    val trackId: String,
+    val serverId: Int,
+    val title: String?,
+    val artist: String?,
+    val artistId: String?,
+    val album: String?,
+    val albumId: String?,
+    val parent: String?,
+    val coverArt: String?,
+    val path: String?,
+    val suffix: String?,
+    val durationSec: Int?,
+    val playedMs: Long
+)
+
+/** How often and when a song was last listened to on this phone. */
+data class PlayCount(val trackKey: String, val plays: Int, val lastAt: Long)
 
 /** One sync run as the undo list shows it. */
 data class SyncRunSummary(val runId: Long, val time: Long, val changes: Int, val serverId: Int)
@@ -442,4 +473,20 @@ interface OverlayDao {
 
     @Query("SELECT * FROM file_tag WHERE path IN (:paths)")
     fun fileTags(paths: List<String>): List<FileTagRow>
+
+    // Listening history
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun putPlay(row: PlayRow)
+
+    @Query("SELECT * FROM play WHERE startedAt >= :since ORDER BY startedAt DESC")
+    fun playsSince(since: Long): Flow<List<PlayRow>>
+
+    @Query(
+        "SELECT trackKey, COUNT(*) AS plays, MAX(startedAt) AS lastAt FROM play " +
+            "WHERE startedAt >= :since GROUP BY trackKey"
+    )
+    fun playCounts(since: Long): List<PlayCount>
+
+    @Query("DELETE FROM play")
+    fun clearPlays()
 }

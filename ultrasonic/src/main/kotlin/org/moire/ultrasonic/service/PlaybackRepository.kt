@@ -22,6 +22,7 @@ data class PlaybackSnapshot(
     val isPlaying: Boolean = false,
     @Player.RepeatMode val repeatMode: Int = Player.REPEAT_MODE_OFF,
     val shuffleModeEnabled: Boolean = false,
+    val speed: Float = 1f,
     val availableCommands: Player.Commands = Player.Commands.EMPTY,
     val deviceInfo: DeviceInfo = DeviceInfo.UNKNOWN,
     val backend: PlaybackBackend = PlaybackBackend.LOCAL,
@@ -66,6 +67,7 @@ interface PlaybackRepository {
     suspend fun clearMediaItems()
     suspend fun setShuffleModeEnabled(enabled: Boolean, fromStart: Boolean = false)
     suspend fun setRepeatMode(@Player.RepeatMode repeatMode: Int)
+    suspend fun setSpeed(speed: Float)
     suspend fun setBackend(backend: PlaybackBackend)
     suspend fun readProgress(): PlaybackProgress
 }

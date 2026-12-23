@@ -37,6 +37,10 @@ object SoundLevels : TeeAudioProcessor.AudioBufferSink {
 
     @Volatile
     var wanted = false
+
+    /** Faster music is heard in less time than it was made for. */
+    @Volatile
+    var speed = 1f
     private val measured = ArrayDeque<Measured>()
     private val clock = PlayedClock(SystemClock::elapsedRealtime)
     private val spectrum = Spectrum(BANDS)
@@ -74,7 +78,7 @@ object SoundLevels : TeeAudioProcessor.AudioBufferSink {
         val frames = buffer.remaining() / (SAMPLE_BYTES * channels)
         if (!wanted) {
             filled = 0
-            heardAt += frames * SECOND_MS / rate
+            heardAt += frames * SECOND_MS / (rate * speed)
             return
         }
         repeat(frames) {
@@ -91,7 +95,7 @@ object SoundLevels : TeeAudioProcessor.AudioBufferSink {
             if (measured.size == KEPT) measured.removeFirst()
             measured.addLast(Measured(heardAt, levels))
         }
-        heardAt += filled * SECOND_MS / rate
+        heardAt += filled * SECOND_MS / (rate * speed)
         filled = 0
     }
 }

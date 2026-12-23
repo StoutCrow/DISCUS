@@ -9,11 +9,14 @@ import org.moire.ultrasonic.data.LocalStars
 import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.data.SdCardLibraryDatabase
 import org.moire.ultrasonic.data.UnifiedLibraryRepository
+import org.moire.ultrasonic.data.overlay.OverlayDao
 import org.moire.ultrasonic.lyrics.LrcLib
 import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.lyrics.OnlineLyrics
 import org.moire.ultrasonic.service.AllSongs
 import org.moire.ultrasonic.service.LibraryAlbums
+import org.moire.ultrasonic.service.Mixes
+import org.moire.ultrasonic.service.PlayHistory
 import org.moire.ultrasonic.service.RadioStarter
 import org.moire.ultrasonic.sync.syncModule
 import org.moire.ultrasonic.util.SdCardLibraryScanner
@@ -44,5 +47,7 @@ val localLibraryModule = module {
     single { Waveforms(androidContext(), get()) }
     single { LibraryAlbums(get(), get(), get()) }
     single { AllSongs(get(), get()) }
+    single { Mixes(get(), get()) }
+    single { PlayHistory(get<OverlayDao>(), get<ActiveServerProvider>()) }
     single { RadioStarter(get(), get(), get(), get(), get()) }
 }

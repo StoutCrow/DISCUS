@@ -74,6 +74,7 @@ class PlaybackServiceLifecycleTest {
                     single { ratingManager }
                     single { imageLoaderProvider }
                     single { PhoneCopies(mock()) }
+                    single { PlayHistory(mock(), { 1 }) }
                 }
             )
         }

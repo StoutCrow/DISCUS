@@ -27,6 +27,7 @@ import androidx.media3.common.C
 import androidx.media3.common.C.USAGE_MEDIA
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.TrackSelectionParameters
@@ -64,6 +65,7 @@ import org.moire.ultrasonic.data.CachedDataSource
 import org.moire.ultrasonic.data.LibraryAccessState
 import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.data.isSdTrackId
+import org.moire.ultrasonic.data.trackKey
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.imageloader.ArtworkBitmapLoader
 import org.moire.ultrasonic.provider.UltrasonicAppWidgetProvider
@@ -117,6 +119,9 @@ class PlaybackService :
         musicServiceFactory,
         outbox = ScrobbleOutbox(inject<Outbox>(), inject<OutboxProcessor>())
     )
+    private val playHistory: PlayHistory by inject()
+    private val radioStarter: RadioStarter by inject()
+    private var keepPlayingJob: Job? = null
     private var previousMediaItem: MediaItem? = null
     private var lastAccessState: LibraryAccessState? = null
     private var backendSwitchGeneration = 0L
@@ -175,7 +180,7 @@ class PlaybackService :
             }
         }
         launch(Dispatchers.Main) {
-            HardwarePlayback.states.collect { (player as? ExoPlayer)?.setOffload(it) }
+            HardwarePlayback.states.collect { updateOffload() }
         }
     }
 
@@ -200,6 +205,7 @@ class PlaybackService :
     private fun releasePlayerAndSession() {
         Timber.i("Releasing player and session")
         stopPeriodicBookmarkSave()
+        playHistory.onTrackChanged(null, playing = false)
         fadeJob?.cancel()
         sleepWatch?.cancel()
         SleepTimer.shared.cancel()
@@ -486,6 +492,7 @@ class PlaybackService :
         val repeatMode = player.repeatMode
         val shuffleMode = player.shuffleModeEnabled
         val shuffleOrder = (player as? QueueAwarePlayer)?.currentShuffleOrder()
+        val speed = player.playbackParameters
 
         // Remove old listeners
         player.removeListener(listener)
@@ -497,6 +504,8 @@ class PlaybackService :
 
         // Add fresh listeners
         player.addListener(listener)
+        if (newBackend == PlaybackBackend.LOCAL) player.playbackParameters = speed
+        onSpeed(player.playbackParameters.speed)
 
         mediaLibrarySession.player = player
 
@@ -588,6 +597,19 @@ class PlaybackService :
         equalizer = EqualizerController.create(player.audioSessionId)
 
         return player
+    }
+
+    private fun onSpeed(speed: Float) {
+        scrobbler.onSpeedChanged(speed)
+        playHistory.onSpeedChanged(speed)
+        SoundLevels.speed = speed
+        updateOffload()
+    }
+
+    /** The audio chip of many phones plays at one speed only. */
+    private fun updateOffload() {
+        val normal = player.playbackParameters.speed == 1f
+        (player as? ExoPlayer)?.setOffload(HardwarePlayback.allowed() && normal)
     }
 
     private fun ExoPlayer.setOffload(on: Boolean) {
@@ -789,6 +811,8 @@ class PlaybackService :
             startupLogger.onMediaItemChanged(mediaItem, reason, player.playWhenReady)
             val previousTrack = previousMediaItem?.toTrack()
             scrobbler.onTrackChanged(mediaItem?.toTrack(), player.isPlaying)
+            playHistory.onTrackChanged(mediaItem?.toTrack(), player.isPlaying)
+            keepPlaying()
             val auto = reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO
             fadeInPending = auto && Settings.crossfadeSeconds > 0 &&
                 CrossfadePlanner.shouldFade(previousTrack, mediaItem?.toTrack(false))
@@ -828,7 +852,11 @@ class PlaybackService :
             updateWidgetPlayerState(isPlaying)
             cacheNextSongs()
             scrobbler.onPlayingChanged(isPlaying)
-            if (isPlaying) ensureFadeLoop()
+            playHistory.onPlayingChanged(isPlaying)
+            if (isPlaying) {
+                ensureFadeLoop()
+                keepPlaying()
+            }
             if (Settings.shouldSaveBookmarkOnPause) {
                 if (isPlaying) {
                     startPeriodicBookmarkSave()
@@ -841,6 +869,11 @@ class PlaybackService :
 
         override fun onRepeatModeChanged(repeatMode: Int) {
             playbackStateStore.persist(player)
+            keepPlaying()
+        }
+
+        override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
+            onSpeed(playbackParameters.speed)
         }
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
@@ -872,6 +905,34 @@ class PlaybackService :
             // The queue ran out: nothing is left for "end of track" to stop.
             if (playbackState == Player.STATE_ENDED) SleepTimer.shared.onTrackEnded()
         }
+    }
+
+    /** The last song of the queue started: puts songs like it behind it. */
+    private fun keepPlaying() {
+        if (keepPlayingJob?.isActive == true || !runsOut()) return
+        val item = player.currentMediaItem ?: return
+        val seed = item.toTrack(false)
+        if (!KeepPlaying.continues(seed)) return
+        val queue = List(player.mediaItemCount) { player.getMediaItemAt(it) }
+        keepPlayingJob = launch {
+            val queued = queue.mapTo(HashSet()) { trackKey(it.toTrack(false)) }
+            val items = KeepPlaying.next(radioStarter.forSong(seed), queued).map {
+                it.toMediaItem()
+            }
+            withContext(Dispatchers.Main) {
+                // Meanwhile the user may have picked something else.
+                if (isStarted && runsOut() && player.currentMediaItem?.mediaId == item.mediaId) {
+                    Timber.i("Keep playing: %d songs added", items.size)
+                    player.addMediaItems(player.currentMediaItemIndex + 1, items)
+                }
+            }
+        }
+    }
+
+    private fun runsOut(): Boolean {
+        val wanted = KeepPlaying.on && player.playWhenReady && !SleepTimer.shared.stopsAtTrackEnd
+        return wanted && actualBackend == PlaybackBackend.LOCAL &&
+            player.repeatMode == Player.REPEAT_MODE_OFF && !player.hasNextMediaItem()
     }
 
     private fun startPeriodicBookmarkSave() {

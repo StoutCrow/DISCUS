@@ -73,6 +73,7 @@ object LibraryNavigation {
         LibraryTab.VIDEOS -> NavigationGraphDirections.toTrackCollection(getVideos = true)
         LibraryTab.PODCASTS -> ActionOnlyNavDirections(R.id.podcastFragment)
         LibraryTab.DOWNLOADS -> ActionOnlyNavDirections(R.id.downloadsFragment)
+        LibraryTab.HISTORY -> ActionOnlyNavDirections(R.id.historyFragment)
         LibraryTab.SHARES -> ActionOnlyNavDirections(R.id.sharesFragment)
         LibraryTab.CHAT -> ActionOnlyNavDirections(R.id.chatFragment)
         LibraryTab.ALBUMS -> error("Albums open through openAlbums")

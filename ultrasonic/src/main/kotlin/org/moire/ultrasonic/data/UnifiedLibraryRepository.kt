@@ -8,6 +8,7 @@ package org.moire.ultrasonic.data
 
 import java.net.URLDecoder
 import java.net.URLEncoder
+import java.util.Date
 import kotlin.math.abs
 import kotlin.random.Random
 import org.moire.ultrasonic.api.subsonic.models.AlbumListType
@@ -219,11 +220,22 @@ class UnifiedLibraryRepository(
             if (state != null) {
                 track.starred = state.starred
                 track.userRating = state.rating
+                track.playCount = state.playCount.takeIf { it > 0 }
+                track.lastPlayed = state.lastPlayedAt?.let(::Date)
             } else {
                 track.starred = stars.isStarred(track.id)
             }
         }
         return tracks
+    }
+
+    /** The phone's own songs at [paths], those that are still there. */
+    fun sdTracksAt(paths: List<String>): List<Track> = if (enabled) {
+        sdOrServer(emptyList()) {
+            dao.tracksByPaths(paths).toTracks()
+        }
+    } else {
+        emptyList()
     }
 
     /** Starred card files: the overlay's, plus the old store's unless the overlay unstarred them. */

@@ -27,6 +27,8 @@ import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.service.CachedMusicService
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.DownloadState
+import org.moire.ultrasonic.service.Mix
+import org.moire.ultrasonic.service.Mixes
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.util.CommunicationError
 import org.moire.ultrasonic.util.Util
@@ -46,7 +48,8 @@ class TrackCollectionModel(
     private val downloadManager: DownloadManager,
     private val unifiedLibrary: UnifiedLibraryRepository,
     private val localPlaylists: LocalPlaylists,
-    private val overlayPlaylists: OverlayPlaylists
+    private val overlayPlaylists: OverlayPlaylists,
+    private val mixes: Mixes
 ) : GenericListModel(
     applicationContext,
     activeServerProvider,
@@ -173,6 +176,12 @@ class TrackCollectionModel(
             // A page that failed is asked for again on the next scroll.
             if (page != null) loadedUntil = offset
         }
+    }
+
+    suspend fun getMix(mix: Mix, fresh: Boolean) {
+        val songs = withContext(Dispatchers.IO) { mixes.load(mix, fresh) }
+        currentListIsSortable = false
+        updateList(songs)
     }
 
     suspend fun getStarred() {

@@ -379,7 +379,8 @@ class LyricsFragment :
                     frames = PowerProfiles.resolution().profile.budget.animations
                 }
                 val position = if (smooth) {
-                    anchorPos + SystemClock.elapsedRealtime() - anchorAt
+                    val speed = playerViewModel.uiState.value.speed
+                    anchorPos + ((SystemClock.elapsedRealtime() - anchorAt) * speed).toLong()
                 } else {
                     anchorPos
                 }

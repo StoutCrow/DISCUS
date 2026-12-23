@@ -170,6 +170,12 @@
             app:iconSpaceReserved="false">
             <SwitchPreferenceCompat
                 a:defaultValue="true"
+                a:key="keep_playing"
+                a:summary="@string/settings.keep_playing_summary"
+                a:title="@string/settings.keep_playing_title"
+                app:iconSpaceReserved="false"/>
+            <SwitchPreferenceCompat
+                a:defaultValue="true"
                 a:key="phone_first"
                 a:summary="@string/settings.phone_first_summary"
                 a:title="@string/settings.phone_first_title"

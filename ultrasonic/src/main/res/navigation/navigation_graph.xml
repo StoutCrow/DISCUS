@@ -60,6 +60,11 @@
         android:id="@+id/trackCollectionFragment"
         android:name="org.moire.ultrasonic.fragment.TrackCollectionFragment">
         <argument
+            android:name="mix"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+        <argument
             android:name="id"
             android:defaultValue="@null"
             app:argType="string"
@@ -224,6 +229,9 @@
         android:id="@+id/playlistsFragment"
         android:name="org.moire.ultrasonic.fragment.PlaylistsFragment">
     </fragment>
+    <fragment
+        android:id="@+id/historyFragment"
+        android:name="org.moire.ultrasonic.fragment.HistoryFragment" />
     <fragment
         android:id="@+id/downloadsFragment"
         android:name="org.moire.ultrasonic.fragment.DownloadsFragment" />

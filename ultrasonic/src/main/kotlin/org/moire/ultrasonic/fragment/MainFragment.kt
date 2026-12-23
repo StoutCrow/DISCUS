@@ -33,6 +33,7 @@ import org.moire.ultrasonic.data.SdCardLibraryDao
 import org.moire.ultrasonic.data.ServerSetting
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.service.LibraryAlbums
+import org.moire.ultrasonic.service.Mix
 import org.moire.ultrasonic.service.RadioStarter
 import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
@@ -132,6 +133,7 @@ class MainFragment : ScopeFragment() {
             )
         }
         shelves.onFront = colour::follow
+        showMixes(view.findViewById(R.id.library_mixes))
         // Some rows depend on the server, so the rows follow server switches and offline mode.
         showRows(view, activeServerProvider.getActiveServer())
         viewLifecycleOwner.lifecycleScope.launch {
@@ -169,6 +171,19 @@ class MainFragment : ScopeFragment() {
     private fun tabTile(parent: ViewGroup, tab: LibraryTab) = LibraryTile.create(parent).apply {
         show(getString(tab.title), tab.icon)
         view.setOnClickListener { LibraryNavigation.open(findNavController(), it.context, tab) }
+    }
+
+    private fun showMixes(row: LinearLayout) {
+        val tiles = Mix.entries.map { mix ->
+            LibraryTile.create(row).apply {
+                show(getString(mix.title), mix.icon)
+                view.setOnClickListener {
+                    val args = NavigationGraphDirections.toTrackCollection(mix = mix.name)
+                    findNavController().navigate(args)
+                }
+            }
+        }
+        LibraryTile.arrange(row, tiles, LibraryTile.columns(resources))
     }
 
     /** The one tile that plays something, so the only one in the accent colour. */

@@ -56,6 +56,7 @@ import org.moire.ultrasonic.model.TrackCollectionModel
 import org.moire.ultrasonic.service.AllSongs
 import org.moire.ultrasonic.service.CachedMusicService
 import org.moire.ultrasonic.service.DownloadManager
+import org.moire.ultrasonic.service.Mix
 import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlaybackQueueActions
@@ -69,7 +70,6 @@ import org.moire.ultrasonic.sync.KeepList
 import org.moire.ultrasonic.sync.PrefsMirrorProgress
 import org.moire.ultrasonic.sync.SyncScheduler
 import org.moire.ultrasonic.sync.SyncSettings
-import org.moire.ultrasonic.util.ConfirmationDialog
 import org.moire.ultrasonic.util.ContextMenuUtil
 import org.moire.ultrasonic.util.DownloadAction
 import org.moire.ultrasonic.util.DownloadUtil
@@ -79,6 +79,7 @@ import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.SwipeAction
 import org.moire.ultrasonic.util.UiUtil.navigateToCurrent
 import org.moire.ultrasonic.util.UiUtil.toast
+import org.moire.ultrasonic.util.confirmed
 import org.moire.ultrasonic.util.toastingExceptionHandler
 import org.moire.ultrasonic.view.SortOrder
 import org.moire.ultrasonic.view.ViewCapabilities
@@ -143,7 +144,7 @@ open class TrackCollectionFragment :
     private val navArgs: TrackCollectionFragmentArgs by navArgs()
 
     override val refreshOnCreation: Boolean
-        get() = !navArgs.isAlbum || navArgs.autoPlay
+        get() = (!navArgs.isAlbum || navArgs.autoPlay) && navArgs.mix == null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -315,7 +316,7 @@ open class TrackCollectionFragment :
         }
 
         unpinButton?.setOnClickListener {
-            confirmed(
+            requireContext().confirmed(
                 R.string.common_unpin_selection_confirmation,
                 R.string.common_unpin,
                 ::unpinSelectedTracks
@@ -323,21 +324,12 @@ open class TrackCollectionFragment :
         }
 
         deleteButton?.setOnClickListener {
-            confirmed(
+            requireContext().confirmed(
                 R.string.common_delete_selection_confirmation,
                 R.string.common_delete,
                 ::deleteSelectedTracks
             )
         }
-    }
-
-    /** Runs [action], after asking when the user wants to be asked. */
-    private fun confirmed(question: Int, button: Int, action: () -> Unit) {
-        if (!Settings.showConfirmationDialog) return action()
-        ConfirmationDialog.Builder(requireContext())
-            .setMessage(question)
-            .setPositiveButton(button) { _, _ -> action() }
-            .show()
     }
 
     private val menuProvider: MenuProvider = object : MenuProvider {
@@ -718,7 +710,10 @@ open class TrackCollectionFragment :
 
         // Show a text if we have no entries
         emptyView.isVisible = entryList.isEmpty()
-        emptyTextView.setText(LibraryTab.emptyText(displayStarred(), displayRandom()))
+        emptyTextView.setText(
+            Mix.named(navArgs.mix)?.empty
+                ?: LibraryTab.emptyText(displayStarred(), displayRandom())
+        )
 
         triggerButtonUpdate()
 
@@ -821,7 +816,12 @@ open class TrackCollectionFragment :
             // The whole branching and the coroutine itself live in the model; the fragment
             // only forwards its state and updates the title along the way.
             listModel.launchWithLoadingIndicator {
-                if (playlistId != null) {
+                val mix = Mix.named(navArgs.mix)
+                if (mix != null) {
+                    setTitle(mix.title)
+                    // Pulled down: another one than today's.
+                    listModel.getMix(mix, fresh = refresh)
+                } else if (playlistId != null) {
                     setTitle(playlistName!!)
                     listModel.getPlaylist(playlistId, playlistName)
                 } else if (podcastChannelId != null) {

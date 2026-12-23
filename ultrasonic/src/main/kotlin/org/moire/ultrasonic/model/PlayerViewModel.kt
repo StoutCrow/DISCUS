@@ -72,6 +72,8 @@ class PlayerViewModel(private val playback: PlaybackRepository) : ViewModel() {
         playback.moveMediaItemInPlayOrder(from, to)
     }
 
+    fun setSpeed(speed: Float) = command { playback.setSpeed(speed) }
+
     fun setBackend(backend: PlaybackBackend) = command { playback.setBackend(backend) }
 
     fun toggleShuffle(): Boolean {

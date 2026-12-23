@@ -28,6 +28,7 @@ import org.moire.ultrasonic.model.ChatViewModel
 import org.moire.ultrasonic.model.DownloadListModel
 import org.moire.ultrasonic.model.EditServerModel
 import org.moire.ultrasonic.model.GenreListModel
+import org.moire.ultrasonic.model.HistoryListModel
 import org.moire.ultrasonic.model.PlaylistListModel
 import org.moire.ultrasonic.model.PodcastListModel
 import org.moire.ultrasonic.model.SearchListModel
@@ -88,6 +89,9 @@ val appPermanentStorage = module {
     viewModel { PodcastListModel(get(), get(), get(), get()) }
     viewModel { SearchListModel(get(), get(), get(), get(), get(), get()) }
     viewModel { ShareListModel(get(), get(), get(), get()) }
-    viewModel { TrackCollectionModel(get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel {
+        TrackCollectionModel(get(), get(), get(), get(), get(), get(), get(), get(), get())
+    }
+    viewModel { HistoryListModel(get(), get(), get(), get(), get(), get()) }
     viewModel { DownloadListModel(get(), get(), get(), get(), get()) }
 }

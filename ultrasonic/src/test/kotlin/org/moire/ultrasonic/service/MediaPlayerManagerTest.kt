@@ -15,6 +15,7 @@ import androidx.media3.common.DeviceInfo
 import androidx.media3.common.FlagSet
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.exoplayer.ExoPlayer
@@ -251,6 +252,7 @@ class MediaPlayerManagerControllerTests {
         whenever(controller.currentTimeline).thenReturn(Timeline.EMPTY)
         whenever(controller.deviceInfo).thenReturn(DeviceInfo.UNKNOWN)
         whenever(controller.availableCommands).thenReturn(Player.Commands.EMPTY)
+        whenever(controller.playbackParameters).thenReturn(PlaybackParameters.DEFAULT)
     }
 
     private fun listener(): Player.Listener = capturedListeners.value

@@ -670,6 +670,15 @@ class PlayerFragment :
         menu.findItem(R.id.menu_queue_share)?.isVisible =
             queued && !activeServerProvider.isOffline()
 
+        val state = playerViewModel.uiState.value
+        menu.findItem(R.id.menu_speed)?.apply {
+            isVisible = Player.COMMAND_SET_SPEED_AND_PITCH in state.availableCommands
+            title = getString(
+                R.string.speed_menu,
+                PlaybackSpeedDialog.label(requireContext(), state.speed)
+            )
+        }
+
         if (jukeboxOption != null) {
             jukeboxOption.isEnabled = jukeboxAvailable
             jukeboxOption.isVisible = jukeboxAvailable
@@ -781,6 +790,15 @@ class PlayerFragment :
                         R.string.download_jukebox_off
                     },
                     false
+                )
+                return true
+            }
+
+            R.id.menu_speed -> {
+                PlaybackSpeedDialog.show(
+                    requireContext(),
+                    playerViewModel.uiState.value.speed,
+                    playerViewModel::setSpeed
                 )
                 return true
             }
