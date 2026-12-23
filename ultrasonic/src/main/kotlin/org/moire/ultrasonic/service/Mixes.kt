@@ -57,6 +57,25 @@ class MixRules(
         return picked.take(size).map { it.track }
     }
 
+    /** The songs to have at hand: played a lot lately, then liked, then played often. */
+    fun worthKeeping(songs: List<Track>, isHere: (Track) -> Boolean): List<Track> {
+        val rank = compareBy<Song> {
+            when {
+                it.lately >= OFTEN_LATELY -> 0
+                it.liked -> 1
+                else -> 2
+            }
+        }
+        // Among equals those that are here stay, so that nothing is fetched back and forth.
+        return songs.distinctBy(::trackKey).map(::read)
+            .filter { it.lately >= OFTEN_LATELY || it.liked || it.plays >= OFTEN }
+            .sortedWith(
+                rank.thenByDescending { isHere(it.track) }
+                    .thenByDescending { it.lately }.thenByDescending { it.plays }
+            )
+            .map { it.track }
+    }
+
     /** The server knows the plays of every device, this phone also those it was not told of. */
     private fun read(track: Track): Song {
         val here = ever[trackKey(track)]
@@ -82,11 +101,18 @@ class Mixes(private val allSongs: AllSongs, private val dao: OverlayDao) {
     /** The same all day, unless a [fresh] one is wanted. Blocks; call it off the main thread. */
     fun load(mix: Mix, fresh: Boolean): List<Track> {
         val now = System.currentTimeMillis()
-        val lately = now - TimeUnit.DAYS.toMillis(MixRules.LATELY_DAYS)
-        val rules = MixRules(now, counts(0), counts(lately))
         val rng = if (fresh) Random.Default else Random(TimeUnit.MILLISECONDS.toDays(now))
-        return rules.pick(mix, allSongs.load(), rng)
+        return rules(now).pick(mix, allSongs.load(), rng)
     }
+
+    /** All songs, and the best of them to have on the phone. Blocks like [load]. */
+    fun worthKeeping(isHere: (Track) -> Boolean): Pair<List<Track>, List<Track>> {
+        val songs = allSongs.load()
+        return songs to rules(System.currentTimeMillis()).worthKeeping(songs, isHere)
+    }
+
+    private fun rules(now: Long) =
+        MixRules(now, counts(0), counts(now - TimeUnit.DAYS.toMillis(MixRules.LATELY_DAYS)))
 
     private fun counts(since: Long) = dao.playCounts(since).associateBy { it.trackKey }
 }

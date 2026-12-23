@@ -11,7 +11,9 @@ import android.content.Context
 import android.os.Environment
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
+import java.io.ByteArrayInputStream
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import org.amshove.kluent.shouldBeEqualTo
@@ -144,6 +146,30 @@ class DownloadManagerTest {
         manager.getDownloadState(track("1")) shouldBeEqualTo DownloadState.QUEUED
         manager.getDownloadState(track("2")) shouldBeEqualTo DownloadState.QUEUED
         manager.inFlightDownloads().size shouldBeEqualTo 2
+    }
+
+    @Test
+    fun `fetchNow pins the song without the service and leaves nothing running`() {
+        val service: MusicService = mock()
+        whenever(service.getDownloadInputStream(any(), any(), any(), any()))
+            .thenReturn(ByteArrayInputStream(ByteArray(10)) to false)
+        runBlocking {
+            whenever(musicServiceFactory.forServer(1))
+                .thenReturn(MusicServiceFactory.ServerService(service, mock()))
+            manager.fetchNow(track("now"), 1) shouldBeEqualTo DownloadState.PINNED
+        }
+        manager.getDownloadState(track("now")) shouldBeEqualTo DownloadState.PINNED
+        manager.inFlightDownloads().size shouldBeEqualTo 0
+    }
+
+    @Test
+    fun `fetchNow tries once and gives up`() {
+        runBlocking {
+            whenever(musicServiceFactory.forServer(1)).thenAnswer { throw IOException("gone") }
+            manager.fetchNow(track("lost"), 1)
+        }
+        manager.getDownloadState(track("lost")) shouldBeEqualTo DownloadState.IDLE
+        manager.inFlightDownloads().size shouldBeEqualTo 0
     }
 
     @Test

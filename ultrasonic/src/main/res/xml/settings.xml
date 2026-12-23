@@ -417,6 +417,31 @@
             app:iconSpaceReserved="false"
             tools:ignore="UnusedAttribute" />
         <PreferenceCategory
+            a:title="@string/smart.title"
+            app:iconSpaceReserved="false">
+            <SwitchPreferenceCompat
+                a:defaultValue="false"
+                a:key="smartDownloads"
+                a:summary="@string/smart.on_summary"
+                a:title="@string/smart.on"
+                app:iconSpaceReserved="false"/>
+            <ListPreference
+                a:defaultValue="1000"
+                a:dependency="smartDownloads"
+                a:entries="@array/smart_limit_names"
+                a:entryValues="@array/smart_limit_values"
+                a:key="smartDownloadsLimit"
+                a:title="@string/smart.limit"
+                app:iconSpaceReserved="false"
+                app:useSimpleSummaryProvider="true"/>
+            <Preference
+                a:key="smartDownloadsHeldRow"
+                a:selectable="false"
+                a:title="@string/smart.held_title"
+                app:iconSpaceReserved="false"
+                app:isPreferenceVisible="false"/>
+        </PreferenceCategory>
+        <PreferenceCategory
             a:title="@string/settings.group_quality"
             app:iconSpaceReserved="false">
             <ListPreference

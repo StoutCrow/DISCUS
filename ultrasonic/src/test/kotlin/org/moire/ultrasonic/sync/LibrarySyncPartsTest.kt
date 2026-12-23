@@ -64,6 +64,9 @@ class LibrarySyncPartsTest {
         meta.trackDao().upsert(listOf(t("1", "A"), t("2", "B")))
         keep.setPinned(1, setOf("1", "2"))
         keep.setKept(1, "A", playlist = false, keep = true)
+        // One the user pinned before is not claimed, so it is never let go here.
+        val theirs = AutoDownload(keep) { meta }.plan(1, listOf(t("9", "Z"))) { it.id == "9" }
+        ("9" in theirs.claimed).shouldBeFalse()
         val plan = AutoDownload(keep) { meta }.plan(1, emptyList())
         plan.unpin.map { it.id } shouldBeEqualTo listOf("2")
         keep.isKept(1, "A", playlist = false).shouldBeTrue()

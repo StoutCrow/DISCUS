@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Smart downloads: the songs the user likes and plays most, fetched by themselves. -->
+<resources>
+    <string name="smart.title">Smart downloads</string>
+    <string name="smart.on">Keep my favourites and most played songs here</string>
+    <string name="smart.on_summary">Fetches them once a day, on Wi-Fi while charging. It only ever deletes songs it fetched itself, never your own downloads</string>
+    <string name="smart.limit">Use at most</string>
+    <string name="smart.held_title">Fetched so far</string>
+    <string name="smart.none">Nothing yet</string>
+    <string name="smart.offline">%s. Waiting: Discus is set to Offline, so pick a server first</string>
+    <string name="smart.off_title">Turn off smart downloads</string>
+    <string name="smart.off_question">It fetched %s. Keep them as your own downloads, or remove them from this phone?</string>
+    <string name="smart.off_keep">Keep</string>
+    <string name="smart.off_remove">Remove</string>
+    <plurals name="smart.held">
+        <item quantity="one">%1$d song, %2$s</item>
+        <item quantity="other">%1$d songs, %2$s</item>
+    </plurals>
+    <string-array name="smart_limit_names" translatable="false">
+        <item>500 MB</item>
+        <item>1 GB</item>
+        <item>2 GB</item>
+        <item>5 GB</item>
+        <item>10 GB</item>
+        <item>20 GB</item>
+    </string-array>
+    <string-array name="smart_limit_values" translatable="false">
+        <item>500</item>
+        <item>1000</item>
+        <item>2000</item>
+        <item>5000</item>
+        <item>10000</item>
+        <item>20000</item>
+    </string-array>
+</resources>
