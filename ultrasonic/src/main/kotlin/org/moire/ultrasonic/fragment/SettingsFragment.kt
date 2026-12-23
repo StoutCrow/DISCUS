@@ -36,6 +36,8 @@ import org.moire.ultrasonic.activity.NavigationActivity
 import org.moire.ultrasonic.app.UApp
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
+import org.moire.ultrasonic.link.HomeNetwork
+import org.moire.ultrasonic.link.PairedDevices
 import org.moire.ultrasonic.log.FileLoggerTree
 import org.moire.ultrasonic.log.FileLoggerTree.Companion.deleteLogFiles
 import org.moire.ultrasonic.log.FileLoggerTree.Companion.getLogFileNumber
@@ -81,6 +83,7 @@ class SettingsFragment :
     PreferenceFragmentCompat(),
     OnSharedPreferenceChangeListener {
     private val downloadManager: DownloadManager by inject()
+    private val pairedDevices: PairedDevices by inject()
     private val activeServerProvider: ActiveServerProvider by inject()
     private var theme: ListPreference? = null
     private var cacheLocation: Preference? = null
@@ -286,6 +289,22 @@ class SettingsFragment :
             setOnPreferenceClickListener {
                 nav.navigate(R.id.serverSelectorFragment)
                 true
+            }
+        }
+        findPreference<Preference>("linkedDevices")?.apply {
+            isVisible = HomeNetwork.allowed
+            setOnPreferenceClickListener {
+                (activity as? NavigationActivity)?.devicePairing?.open()
+                true
+            }
+            viewLifecycleOwner.lifecycleScope.launch {
+                pairedDevices.all.collect { list ->
+                    summary = if (list.isEmpty()) {
+                        getString(R.string.link_summary_none)
+                    } else {
+                        getString(R.string.link_summary_some, list.joinToString { it.name })
+                    }
+                }
             }
         }
         findPreference<Preference>("openAbout")?.setOnPreferenceClickListener {

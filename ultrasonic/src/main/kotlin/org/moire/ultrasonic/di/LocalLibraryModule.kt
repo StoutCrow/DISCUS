@@ -1,5 +1,6 @@
 package org.moire.ultrasonic.di
 
+import android.os.Build
 import androidx.core.net.toUri
 import java.io.File
 import org.koin.android.ext.koin.androidContext
@@ -12,6 +13,12 @@ import org.moire.ultrasonic.data.SdCardLibraryDatabase
 import org.moire.ultrasonic.data.UnifiedLibraryRepository
 import org.moire.ultrasonic.data.offlineCopy
 import org.moire.ultrasonic.data.overlay.OverlayDao
+import org.moire.ultrasonic.link.DeviceLink
+import org.moire.ultrasonic.link.HandoffTracks
+import org.moire.ultrasonic.link.HomeNetwork
+import org.moire.ultrasonic.link.PairedDevices
+import org.moire.ultrasonic.link.QueueReceiver
+import org.moire.ultrasonic.link.QueueSender
 import org.moire.ultrasonic.lyrics.LrcLib
 import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.lyrics.OnlineLyrics
@@ -22,6 +29,7 @@ import org.moire.ultrasonic.service.LibraryAlbums
 import org.moire.ultrasonic.service.Mixes
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlayHistory
+import org.moire.ultrasonic.service.QueueReplacer
 import org.moire.ultrasonic.service.RadioStarter
 import org.moire.ultrasonic.service.SharedHistory
 import org.moire.ultrasonic.service.SharedQueue
@@ -76,5 +84,30 @@ val localLibraryModule = module {
             }
         )
     }
+    single { QueueReplacer(get()) }
+    single { PairedDevices() }
+    single {
+        val servers = get<ActiveServerProvider>()
+        val copies = get<PhoneCopies>()
+        HandoffTracks(
+            server = servers::getSelectedServerId,
+            service = { id -> get<MusicServiceFactory>().forServer(id).musicService },
+            onServer = { path, id -> get<OverlayDao>().serverSongOf(path, "$id") },
+            copies = copies,
+            here = { track ->
+                if (servers.isOffline()) servers.offlineCopy(track, copies) else track
+            }
+        )
+    }
+    single {
+        val network = HomeNetwork(androidContext())
+        DeviceLink(
+            get(),
+            DeviceLink.Me(HistorySharing::device) { Build.MODEL.orEmpty() },
+            DeviceLink.Home(network::sockets, network::find),
+            QueueReceiver(get(), get(), get())
+        )
+    }
+    single { QueueSender(get(), get(), get()) }
     single { RadioStarter(get(), get(), get(), get(), get()) }
 }

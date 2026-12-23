@@ -68,12 +68,16 @@ import org.moire.ultrasonic.data.ServerSettingDao
 import org.moire.ultrasonic.fragment.LibraryNavigation
 import org.moire.ultrasonic.fragment.LibrarySectionBar
 import org.moire.ultrasonic.fragment.SearchFragment
+import org.moire.ultrasonic.link.DeviceLink
+import org.moire.ultrasonic.link.HomeNetwork
+import org.moire.ultrasonic.link.PairedDevices
 import org.moire.ultrasonic.model.ServerSettingsModel
 import org.moire.ultrasonic.provider.SearchSuggestionProvider
 import org.moire.ultrasonic.provider.UltrasonicAppWidgetProvider
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlaybackRepository
+import org.moire.ultrasonic.service.QueueReplacer
 import org.moire.ultrasonic.service.SharedQueue
 import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.util.CacheCleaner
@@ -150,6 +154,10 @@ class NavigationActivity : ScopeActivity() {
     private val serverSettingsModel: ServerSettingsModel by viewModel()
     private val playback: PlaybackRepository by inject()
     private val sharedQueue: SharedQueue by inject()
+    private val queueReplacer: QueueReplacer by inject()
+    private val deviceLink: DeviceLink by inject()
+    private val pairedDevices: PairedDevices by inject()
+    val devicePairing by lazy { DevicePairing(this, deviceLink, pairedDevices) }
     private val cacheCleaner: CacheCleaner by inject()
     private val activeServerProvider: ActiveServerProvider by inject()
     private val musicServiceFactory: MusicServiceFactory by inject()
@@ -262,7 +270,10 @@ class NavigationActivity : ScopeActivity() {
             }
         }
 
-        QueueOffer(this, sharedQueue, playback).start(findViewById(R.id.navigation_content))
+        val content = findViewById<View>(R.id.navigation_content)
+        QueueOffer(this, sharedQueue, playback, queueReplacer).start(content)
+        QueueUndo(this, queueReplacer).start(content)
+        devicePairing.onIntent(intent)
 
         // Determine if this is a first run
         val showWelcomeScreen = UApp.instance!!.isFirstRun
@@ -599,8 +610,19 @@ class NavigationActivity : ScopeActivity() {
             super.onSupportNavigateUp()
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (HomeNetwork.allowed) deviceLink.start()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        deviceLink.stop()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (devicePairing.onIntent(intent)) return
 
         when (intent.action) {
             Constants.INTENT_PLAY_RANDOM_SONGS -> {

@@ -18,17 +18,18 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.adapters.aboveBottomBar
 import org.moire.ultrasonic.service.PhoneQueue
 import org.moire.ultrasonic.service.PlaybackRepository
+import org.moire.ultrasonic.service.QueueReplacer
 import org.moire.ultrasonic.service.ServerQueue
 import org.moire.ultrasonic.service.SharedQueue
 import org.moire.ultrasonic.service.toSong
 import org.moire.ultrasonic.util.SongText
-import org.moire.ultrasonic.util.toMediaItem
 
 /** Offers to go on with what another device played, when the app opens and nothing plays. */
 class QueueOffer(
     private val activity: ComponentActivity,
     private val shared: SharedQueue,
-    private val playback: PlaybackRepository
+    private val playback: PlaybackRepository,
+    private val replacer: QueueReplacer
 ) {
     private var bar: Snackbar? = null
 
@@ -54,12 +55,7 @@ class QueueOffer(
     private fun show(root: View, queue: ServerQueue): Snackbar {
         val track = queue.tracks[queue.index]
         val song = SongText.line(track.title, SongText.artists(track.artist))
-        val device = if (queue.changedBy == DESKTOP) {
-            activity.getString(R.string.queue_your_pc)
-        } else {
-            queue.changedBy
-        }
-        val text = activity.getString(R.string.queue_offer, device, song)
+        val text = activity.getString(R.string.queue_offer, deviceOf(queue), song)
         return Snackbar.make(root, text, Snackbar.LENGTH_INDEFINITE)
             .setTextMaxLines(MAX_LINES)
             .setAction(R.string.queue_continue) { takeOver(queue) }
@@ -75,19 +71,16 @@ class QueueOffer(
             .apply { show() }
     }
 
+    private fun deviceOf(queue: ServerQueue) = if (queue.changedBy == DESKTOP) {
+        activity.getString(R.string.queue_your_pc)
+    } else {
+        queue.changedBy
+    }
+
     private fun takeOver(queue: ServerQueue) {
         shared.answer(queue)
-        activity.lifecycleScope.launch {
-            // It comes in the order it played there.
-            playback.setShuffleModeEnabled(false)
-            playback.setMediaItems(
-                queue.tracks.map { it.toMediaItem() },
-                queue.index,
-                queue.positionMs
-            )
-            playback.prepare()
-            playback.play()
-        }
+        val start = QueueReplacer.Start(queue.tracks, queue.index, queue.positionMs, play = true)
+        activity.lifecycleScope.launch { replacer.replace(start, deviceOf(queue)) }
     }
 
     private companion object {

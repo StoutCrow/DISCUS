@@ -99,6 +99,8 @@ import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.link.DeviceLink
+import org.moire.ultrasonic.link.QueueSender
 import org.moire.ultrasonic.metadata.SongInfoDialog
 import org.moire.ultrasonic.model.PlayerViewModel
 import org.moire.ultrasonic.service.DownloadManager
@@ -136,6 +138,7 @@ import org.moire.ultrasonic.view.CoverPager
 import org.moire.ultrasonic.view.DiscSpin
 import org.moire.ultrasonic.view.PlayerMotion
 import org.moire.ultrasonic.view.PlayerPull
+import org.moire.ultrasonic.view.RoundedCoverView
 import timber.log.Timber
 
 /**
@@ -232,6 +235,9 @@ class PlayerFragment :
     private var scrubbedTo = 0
     private var pull: PlayerPull? = null
     private val waveforms: Waveforms by inject()
+    private val deviceLink: DeviceLink by inject()
+    private val queueSender: QueueSender by inject()
+    private var coverSend: CoverSend? = null
     private var _binding: CurrentPlayingBinding? = null
 
     // This property is only valid between onCreateView and
@@ -376,6 +382,12 @@ class PlayerFragment :
         heartRatingImageView.setOnClickListener { setSongHeartRating() }
 
         val pager = CoverPager(coversView, coverListener).also { coverPager = it }
+        coverSend = CoverSend(
+            view,
+            viewLifecycleOwner.lifecycleScope,
+            deviceLink,
+            queueSender
+        ) { pager.front() as? RoundedCoverView }
         // The mode is changed in the settings, and the player is built again after those.
         if (UiModes.current == UiMode.COMPLEX) {
             complex = ComplexPlayer(view, pager) { cover, track ->
@@ -627,6 +639,8 @@ class PlayerFragment :
         // The cover glow is painted on the activity's view: take it off with the player.
         pull?.release()
         pull = null
+        coverSend?.release()
+        coverSend = null
         motion?.release()
         motion = null
         complex?.spin?.stop()
@@ -646,6 +660,7 @@ class PlayerFragment :
         val popup = PopupMenu(anchor.context, anchor)
         popup.inflate(menuRes)
         setupOptionsMenu(popup.menu)
+        if (menuRes == R.menu.player_options) coverSend?.addTo(popup.menu)
         popup.setOnMenuItemClickListener { menuItemSelected(it.itemId, currentSong) }
         popup.show()
     }
@@ -1346,7 +1361,9 @@ class PlayerFragment :
 
         override fun onTap() = toggleFullScreenAlbumArt()
 
-        override fun onTouch(event: MotionEvent) = onSwipe(event)
+        // With a PC to send to, up lifts the cover; else it opens the queue as beside the cover.
+        override fun onTouch(event: MotionEvent) =
+            coverSend?.onTouch(event) == true || onSwipe(event)
     }
 
     /** A song without readable colours, or colours turned off, gets the theme's own look. */

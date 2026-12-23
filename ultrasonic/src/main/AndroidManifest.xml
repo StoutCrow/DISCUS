@@ -66,6 +66,13 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- The code that Discus Desktop shows, read by the phone's camera app. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="discus" android:host="pair" />
+            </intent-filter>
             <nav-graph android:value="@navigation/navigation_graph" />
             <meta-data android:name="android.app.default_searchable"
                 android:value=".SearchableActivity" />
