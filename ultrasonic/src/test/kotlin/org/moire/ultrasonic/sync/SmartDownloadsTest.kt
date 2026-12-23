@@ -12,6 +12,9 @@ import android.net.ConnectivityManager
 import androidx.preference.PreferenceManager
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,6 +25,7 @@ import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
@@ -106,6 +110,24 @@ class SmartDownloadsTest {
     }
 
     @Test
+    fun `looking at it and a second run forget nothing that is being fetched`() = runBlocking {
+        val here = CompletableDeferred<Unit>()
+        wheneverBlocking { downloads.fetchNow(any(), any()) } doSuspendableAnswer {
+            here.await()
+            DownloadState.PINNED
+        }
+        library(listOf("a"), listOf("a"))
+        val first = launch { smart.run(Long.MAX_VALUE) }
+        while (ledger.held().isEmpty()) delay(10)
+        val second = launch { smart.run(Long.MAX_VALUE) }
+        smart.held()
+        delay(100)
+        assertEquals(setOf(ref("a")), ledger.held())
+        first.cancel()
+        second.cancel()
+    }
+
+    @Test
     fun `a song that is on the phone already stays the user's`() {
         library(listOf("mine"), listOf("mine"))
         whenever(downloads.getDownloadState(any()))
@@ -158,6 +180,8 @@ class SmartDownloadsTest {
     fun `unpinned elsewhere, it leaves the list`() {
         fetched("a", pinned = false)
         assertEquals(0, smart.held().songs)
+        library(emptyList(), emptyList())
+        run()
         assertTrue(ledger.held().isEmpty())
     }
 

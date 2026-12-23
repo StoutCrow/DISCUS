@@ -13,6 +13,8 @@ import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreferenceCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.moire.ultrasonic.R
@@ -29,6 +31,8 @@ class SmartDownloadRows(
     private val smart: SmartDownloads,
     private val servers: ActiveServerProvider
 ) {
+    private var showing: Job? = null
+
     fun setUp(downloads: DownloadManager) {
         val switch = page.findPreference<SwitchPreferenceCompat>(SmartSettings.KEY_ON) ?: return
         switch.setOnPreferenceChangeListener { _, on ->
@@ -80,7 +84,10 @@ class SmartDownloadRows(
     private fun showHeld() {
         val row = page.findPreference<Preference>(ROW_HELD) ?: return
         if (page.view == null) return
-        page.viewLifecycleOwner.lifecycleScope.launch {
+        showing?.cancel()
+        showing = page.viewLifecycleOwner.lifecycleScope.launch {
+            // A finished song is written down just after it is reported.
+            delay(SETTLE_MS)
             val held = withContext(Dispatchers.IO) { smart.held() }
             row.isVisible = SmartSettings.on
             row.summary = when {
@@ -96,5 +103,6 @@ class SmartDownloadRows(
 
     private companion object {
         const val ROW_HELD = "smartDownloadsHeldRow"
+        const val SETTLE_MS = 300L
     }
 }

@@ -25,6 +25,8 @@ import androidx.work.workDataOf
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -156,6 +158,9 @@ class SmartDownloads(
 ) {
     data class Held(val songs: Int, val bytes: Long)
 
+    /** One at a time: a second run would take the song that is just being fetched for a lost one. */
+    private val running = Mutex()
+
     /** Reads the disk: call it off the main thread. */
     fun held(): Held = sizes().let { Held(it.size, it.values.sum()) }
 
@@ -166,7 +171,7 @@ class SmartDownloads(
 
     /** Deletes everything it fetched, and nothing else. */
     suspend fun removeAll() = withContext(Dispatchers.IO) {
-        sizes().keys.forEach { drop(it) }
+        running.withLock { sizes().keys.forEach { drop(it) } }
     }
 
     /** They stay on the phone as if downloaded by hand. */
@@ -174,9 +179,16 @@ class SmartDownloads(
 
     /** True when it stopped before everything was here. */
     suspend fun run(deadline: Long): Boolean = withContext(Dispatchers.IO) {
-        if (!SmartSettings.on || servers.isOffline()) return@withContext false
-        val serverId = servers.getSelectedServerId()
+        running.withLock {
+            SmartSettings.on && !servers.isOffline() &&
+                fill(servers.getSelectedServerId(), deadline)
+        }
+    }
+
+    private suspend fun fill(serverId: Int, deadline: Long): Boolean {
         val held = sizes()
+        // What is gone or was unpinned meanwhile is no longer held.
+        ledger.release(ledger.held() - held.keys)
         val here = held.filterKeys { it.sourceServerId == serverId }
             .mapKeys { it.key.remoteTrackId }
         val (songs, worth) = mixes.worthKeeping { it.id in here }
@@ -195,7 +207,7 @@ class SmartDownloads(
         )
         Timber.i("Smart downloads: %d to fetch, %d to drop", plan.fetch.size, plan.drop.size)
         plan.drop.forEach { drop(TrackRef(serverId, it)) }
-        plan.fetch.any { !fetch(it, serverId, deadline) }
+        return plan.fetch.any { !fetch(it, serverId, deadline) }
     }
 
     /** False when it is time to stop. */
@@ -217,16 +229,14 @@ class SmartDownloads(
         downloads.deleteAsync(listOf(entry.toTrack(entry.localPath)))
     }
 
-    /** The size of each song it holds. What is gone or no longer pinned leaves the list. */
+    /** The size of each song it holds that is really here. */
     private fun sizes(): Map<TrackRef, Long> {
         val sizes = LinkedHashMap<TrackRef, Long>()
-        val gone = ledger.held().filter { song ->
-            val entry = catalog().get(song.sourceServerId, song.remoteTrackId)
-            val path = entry?.takeIf { it.pinned && Storage.isPathExists(it.localPath) }?.localPath
-            path?.let { sizes[song] = Storage.getFromPath(it)?.length ?: 0 }
-            path == null
+        ledger.held().forEach { song ->
+            catalog().get(song.sourceServerId, song.remoteTrackId)
+                ?.takeIf { it.pinned && Storage.isPathExists(it.localPath) }
+                ?.let { sizes[song] = Storage.getFromPath(it.localPath)?.length ?: 0 }
         }
-        ledger.release(gone)
         return sizes
     }
 
@@ -275,6 +285,7 @@ object SmartSchedule {
         }
         val daily = PeriodicWorkRequestBuilder<SmartDownloadWorker>(1, TimeUnit.DAYS)
             .setConstraints(constraints(charging = true))
+            .setInitialDelay(1, TimeUnit.DAYS)
             .setBackoffCriteria(BackoffPolicy.LINEAR, BACKOFF_SECONDS, TimeUnit.SECONDS)
             .build()
         manager.enqueueUniquePeriodicWork(DAILY, ExistingPeriodicWorkPolicy.UPDATE, daily)
