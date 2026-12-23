@@ -127,8 +127,9 @@ class SharedHistoryTest {
 
     @Test
     fun `a line from the PC is read, with escaped letters and without what it doesn't know`() {
-        val line = "{\"startedAt\":5,\"playedMs\":9,\"title\":\"D\\u00e9j\\u00e0 vu \\ud83c\\udfb5\"," +
-            "\"artist\":\"Bj\\u00f6rk\"}\n"
+        val line =
+            "{\"startedAt\":5,\"playedMs\":9,\"title\":\"D\\u00e9j\\u00e0 vu \\ud83c\\udfb5\"," +
+                "\"artist\":\"Bj\\u00f6rk\"}\n"
         val play = HistoryFile.parse(HistoryFile.header("pc", "PC") + line)!!.plays.single()
         assertEquals("D\u00e9j\u00e0 vu \uD83C\uDFB5", play.title)
         assertEquals("Bj\u00f6rk", play.artist)

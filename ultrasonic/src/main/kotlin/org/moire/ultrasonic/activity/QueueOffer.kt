@@ -36,7 +36,9 @@ class QueueOffer(
         activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
             launch { look() }
             shared.offer.collect { queue ->
-                bar?.dismiss()
+                val old = bar
+                bar = null
+                old?.dismiss()
                 bar = queue?.let { show(root, it) }
             }
         }
@@ -61,9 +63,12 @@ class QueueOffer(
         return Snackbar.make(root, text, Snackbar.LENGTH_INDEFINITE)
             .setTextMaxLines(MAX_LINES)
             .setAction(R.string.queue_continue) { takeOver(queue) }
+            .setCloseIconVisible(true)
             .addCallback(object : Snackbar.Callback() {
-                override fun onDismissed(bar: Snackbar?, event: Int) {
-                    if (event == DISMISS_EVENT_SWIPE) shared.answer(queue)
+                override fun onDismissed(closed: Snackbar?, event: Int) {
+                    // Another message only pushed it away; then it comes back next time.
+                    val refused = closed === bar && event != DISMISS_EVENT_CONSECUTIVE
+                    if (refused) shared.answer(queue)
                 }
             })
             .aboveBottomBar(activity)
