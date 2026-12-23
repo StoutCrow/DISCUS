@@ -26,6 +26,8 @@ import androidx.core.graphics.ColorUtils
 import com.google.android.material.R as MaterialR
 import com.google.android.material.color.MaterialColors
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.activity.NavigationActivity
 import org.moire.ultrasonic.domain.Track
@@ -94,7 +96,27 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
         @Volatile
         private var trackKnown = false
 
-        private val worker by lazy { Executors.newSingleThreadExecutor() }
+        private val worker by lazy { Executors.newSingleThreadScheduledExecutor() }
+        private val repaintWaits = AtomicBoolean()
+
+        // A song that starts stops and plays again meanwhile: the widget shows how it ends.
+        private const val REPAINT_MS = 250L
+
+        // Decoding a cover is heavy: only once the player has glided to the song.
+        private const val COLOUR_MS = 900L
+
+        /** Repaints the widgets soon, off the main thread and once for all changes until then. */
+        private fun repaintSoon(context: Context) {
+            if (repaintWaits.getAndSet(true)) return
+            worker.schedule({
+                repaintWaits.set(false)
+                try {
+                    if (hasInstances(context)) updateTrackAndState(context, null)
+                } catch (all: Exception) {
+                    Timber.w(all, "Widget: could not repaint")
+                }
+            }, REPAINT_MS, TimeUnit.MILLISECONDS)
+        }
 
         /**
          * Pushes the current track details to the widgets
@@ -102,11 +124,12 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
         fun notifyTrackChange(context: Context, currentSong: Track?) {
             track = currentSong
             trackKnown = true
-            coverColor = null
-            if (!hasInstances(context)) return
+            // The last cover's colour stays until this one's is read.
+            val tint = currentSong?.coverArt != null && coverTintEnabled()
+            if (!tint) coverColor = null
             // The widget won't update correctly if only the track or the state is updated
-            updateTrackAndState(context, null)
-            if (currentSong != null && coverTintEnabled()) loadCoverColor(context, currentSong)
+            repaintSoon(context)
+            if (currentSong != null && tint) loadCoverColor(context, currentSong)
         }
 
         /**
@@ -114,10 +137,8 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
          */
         fun notifyPlayerStateChange(context: Context, isPlaying: Boolean) {
             this.isPlaying = isPlaying
-            if (hasInstances(context)) {
-                // The widget won't update correctly if only the track or the state is updated
-                updateTrackAndState(context, null)
-            }
+            // The widget won't update correctly if only the track or the state is updated
+            repaintSoon(context)
         }
 
         private fun coverTintEnabled() = ThemeSettings.coverColours
@@ -142,24 +163,30 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
 
         /** Reads the cover off the main thread, then repaints the widgets with its colour. */
         private fun loadCoverColor(context: Context, song: Track) {
-            worker.execute {
-                try {
-                    val uri = AlbumArtContentProvider.mapArtworkToContentProviderUri(song)
-                        ?: return@execute
-                    val options = BitmapFactory.Options().apply { inSampleSize = COVER_SAMPLE }
-                    val bitmap = context.contentResolver.openInputStream(uri)?.use {
-                        BitmapFactory.decodeStream(it, null, options)
-                    } ?: return@execute
-                    val colour = CoverColor.dominant(bitmap)
-                    bitmap.recycle()
+            worker.schedule({
+                // Someone skips on, or there is no widget to colour.
+                if (track === song && hasInstances(context)) {
+                    val colour = try {
+                        readCoverColor(context, song)
+                    } catch (all: Exception) {
+                        Timber.w(all, "Widget: could not read cover colour")
+                        null
+                    }
                     if (track === song) {
                         coverColor = colour
                         updateTrackAndState(context, null)
                     }
-                } catch (all: Exception) {
-                    Timber.w(all, "Widget: could not read cover colour")
                 }
-            }
+            }, COLOUR_MS, TimeUnit.MILLISECONDS)
+        }
+
+        private fun readCoverColor(context: Context, song: Track): Int? {
+            val uri = AlbumArtContentProvider.mapArtworkToContentProviderUri(song) ?: return null
+            val options = BitmapFactory.Options().apply { inSampleSize = COVER_SAMPLE }
+            val bitmap = context.contentResolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it, null, options)
+            } ?: return null
+            return CoverColor.dominant(bitmap).also { bitmap.recycle() }
         }
 
         /**

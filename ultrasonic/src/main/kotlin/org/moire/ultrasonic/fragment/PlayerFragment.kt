@@ -379,7 +379,9 @@ class PlayerFragment :
         // The mode is changed in the settings, and the player is built again after those.
         if (UiModes.current == UiMode.COMPLEX) {
             complex = ComplexPlayer(view, pager) { cover, track ->
-                imageLoaderProvider.executeOn { it.loadImage(cover, track, false, 0) }
+                imageLoaderProvider.executeOn {
+                    it.loadImage(cover, track, false, 0, keepOld = true)
+                }
             }.also { it.onNextTap(::onSwipe, ::toggleFullScreenAlbumArt) }
 
             complex?.setQueueShown(playlistFlipper.displayedChild == 1)
@@ -929,6 +931,7 @@ class PlayerFragment :
             root.addView(song, root.indexOfChild(playlistFlipper) + if (queue) 0 else 1)
         }
         smallCover.isVisible = queue
+        showSmallCover()
         albumTextView.isVisible = !queue
         root.findViewById<View>(R.id.song_rating).isVisible = !queue
     }
@@ -1167,6 +1170,7 @@ class PlayerFragment :
 
     /** Everything on the screen about one song, so that nothing changes before the rest. */
     private fun showSong(track: Track?, playOrderIndex: Int) {
+        if (currentSong != null && track != null && currentSong?.id != track.id) showStart(track)
         currentSong = track
         val details = Settings.showNowPlayingDetails
         songTitleTextView.text = track?.title
@@ -1182,9 +1186,28 @@ class PlayerFragment :
         showPlace(playOrderIndex)
         complex?.setNext(queueTracks.getOrNull(playOrderIndex + 1))
         showWaveform(track)
-        imageLoaderProvider.executeOn { it.loadImage(smallCover, track, false, 0) }
+        showSmallCover()
         showCoverColours()
         updateSongRatingDisplay()
+    }
+
+    /** A song that comes up starts at zero, not where the last one was. */
+    private fun showStart(track: Track) {
+        if (scrubbing) return
+        val length = (track.duration ?: 0) * MS_PER_SECOND
+        positionTextView.text = FormatUtil.formatTotalDuration(0, true)
+        durationTextView.text = "-" + FormatUtil.formatTotalDuration(length.toLong(), true)
+        progressBar.progress = 0
+        progressBar.secondaryProgress = 0
+        if (length > 0) progressBar.max = length
+    }
+
+    /** Only above the queue; a cover nobody sees would cost time while the covers glide. */
+    private fun showSmallCover() {
+        val track = currentSong ?: return
+        if (smallCover.isVisible) {
+            imageLoaderProvider.executeOn { it.loadImage(smallCover, track, false, 0) }
+        }
     }
 
     private fun showWaveform(track: Track?) {
@@ -1368,6 +1391,9 @@ class PlayerFragment :
         // The bar follows the finger, not the song.
         if (scrubbing) return
         val state = playerViewModel.uiState.value
+        // A swipe shows its song before the player is there.
+        val playing = state.currentMediaItem?.mediaId
+        if (playing != null && currentSong != null && playing != currentSong?.id) return
         val millisPlayed = progress.currentPositionMs.coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
         val reportedDuration = progress.durationMs
         val duration = if (reportedDuration != C.TIME_UNSET) {
@@ -1625,6 +1651,7 @@ class PlayerFragment :
         private const val COVER_TRIES = 4
         private const val COVER_RETRY_MS = 3_000L
         private const val WAVE_WAIT_MS = 1_500L
+        private const val MS_PER_SECOND = 1_000
         private const val DISABLED = 0.38f
 
         private const val PERCENTAGE_OF_SCREEN_FOR_SWIPE = 5

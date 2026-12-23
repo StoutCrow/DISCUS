@@ -16,6 +16,8 @@ import android.widget.ImageView
 import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
+import coil3.dispose
+import kotlinx.coroutines.Job
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.Track
 
@@ -56,6 +58,7 @@ class CoverPager(private val pager: ViewPager2, private val listener: Listener) 
 
         override fun onPageSelected(position: Int) {
             if (choice.swiping) listener.onFront(position)
+            loadWaiting { it == position }
         }
 
         override fun onPageScrollStateChanged(state: Int) {
@@ -71,8 +74,20 @@ class CoverPager(private val pager: ViewPager2, private val listener: Listener) 
                         follow()
                     }
                     showColours(pager.currentItem, 0f)
+                    if (pager.scrollState == ViewPager2.SCROLL_STATE_IDLE) loadWaiting { true }
                 }
             }
+        }
+    }
+
+    /** Covers beside the moving ones: decoding them meanwhile would make the glide stutter. */
+    private val waiting = HashMap<Page, Int>()
+
+    private fun loadWaiting(which: (Int) -> Boolean) {
+        val now = waiting.filterValues(which)
+        waiting -= now.keys
+        now.forEach { (page, position) ->
+            tracks.getOrNull(position)?.let { listener.loadCover(page.cover, it) }
         }
     }
 
@@ -110,8 +125,7 @@ class CoverPager(private val pager: ViewPager2, private val listener: Listener) 
     /** The queue in play order and the player's place in it. */
     @SuppressLint("NotifyDataSetChanged") // the queue changes as a whole
     fun show(queue: List<Track>, current: Int) {
-        val changed =
-            queue.size != tracks.size || queue.indices.any { queue[it].id != tracks[it].id }
+        val changed = queue !== tracks && queue.map { it.id } != tracks.map { it.id }
         if (changed) {
             val before = placeIn(queue)
             val after = queue.size - tracks.size - before
@@ -202,7 +216,21 @@ class CoverPager(private val pager: ViewPager2, private val listener: Listener) 
             val track = tracks[position]
             holder.cover.disc = discs
             holder.cover.rotation = 0f
-            listener.loadCover(holder.cover, track)
+            val moving = pager.scrollState != ViewPager2.SCROLL_STATE_IDLE
+            if (moving && position != pager.currentItem) {
+                // A load for the song this page had before must not end up here.
+                (holder.cover.getTag(R.id.cover_load_job) as? Job)?.cancel()
+                holder.cover.dispose()
+                holder.cover.setImageDrawable(null)
+                waiting[holder] = position
+            } else {
+                waiting.remove(holder)
+                listener.loadCover(holder.cover, track)
+            }
+        }
+
+        override fun onViewRecycled(holder: Page) {
+            waiting.remove(holder)
         }
     }
 

@@ -6,6 +6,7 @@ import androidx.media3.common.C
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.ShuffleOrder
@@ -67,6 +68,26 @@ internal class QueueAwarePlayer(player: Player) : ForwardingPlayer(player) {
 
     private val exoPlayer: ExoPlayer?
         get() = wrappedPlayer as? ExoPlayer
+
+    private var steady: SteadyTimeline? = null
+
+    override fun getCurrentTimeline(): Timeline {
+        val timeline = super.getCurrentTimeline()
+        // The jukebox's own timeline is new each time it is asked for.
+        if (exoPlayer == null || timeline.isEmpty) return timeline
+        return (steady?.follow(timeline) ?: SteadyTimeline.of(timeline)).also { steady = it }
+    }
+
+    private val quiet = HashMap<Player.Listener, Player.Listener>()
+
+    override fun addListener(listener: Player.Listener) = super.addListener(
+        quiet.getOrPut(listener) {
+            QuietQueueListener.of(listener, player = this)
+        }
+    )
+
+    override fun removeListener(listener: Player.Listener) =
+        super.removeListener(quiet.remove(listener) ?: listener)
 
     override fun setShuffleModeEnabled(shuffleModeEnabled: Boolean) {
         exoPlayer?.let { exo ->
@@ -144,7 +165,7 @@ internal class QueueAwarePlayer(player: Player) : ForwardingPlayer(player) {
         exoPlayer?.setWakeMode(wakeMode)
     }
 
-    private fun androidx.media3.common.Timeline.playOrder(): IntArray {
+    private fun Timeline.playOrder(): IntArray {
         val order = IntArray(windowCount)
         var position = 0
         var index = getFirstWindowIndex(true)

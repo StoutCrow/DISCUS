@@ -17,6 +17,7 @@ import coil3.request.crossfade
 import coil3.request.error
 import coil3.request.placeholder
 import coil3.toBitmap
+import coil3.transition.CrossfadeDrawable
 import com.google.common.util.concurrent.ListenableFuture
 import java.io.File
 import java.io.IOException
@@ -82,7 +83,11 @@ class ImageLoader(
                     onError = { _, _ -> report(false) }
                 )
             }
-            if (request.placeHolderDrawableRes != null) {
+            val old = request.imageView.drawable?.takeIf { request.keepOld }
+            if (old != null) {
+                // Not the fade itself: they would pile up inside each other.
+                placeholder((old as? CrossfadeDrawable)?.end ?: old)
+            } else if (request.placeHolderDrawableRes != null) {
                 placeholder(request.placeHolderDrawableRes)
             }
             if (request.errorDrawableRes != null) {
@@ -153,6 +158,7 @@ class ImageLoader(
         size: Int,
         defaultResourceId: Int = R.drawable.unknown_album,
         decodeCap: Int = Int.MAX_VALUE,
+        keepOld: Boolean = false,
         onResult: ((Boolean) -> Unit)? = null
     ): Job {
         // A rebound row must not get the cover of its previous item when that load finishes late.
@@ -174,6 +180,7 @@ class ImageLoader(
                 defaultResourceId,
                 decodeCap,
                 phoneKeyOf(entry),
+                keepOld,
                 onResult
             )
         }
@@ -195,6 +202,7 @@ class ImageLoader(
         defaultResourceId: Int = R.drawable.unknown_album,
         decodeCap: Int = Int.MAX_VALUE,
         phoneKey: String? = null,
+        keepOld: Boolean = false,
         onResult: ((Boolean) -> Unit)? = null
     ) {
         val requestedSize = resolveSize(size, large)
@@ -209,6 +217,7 @@ class ImageLoader(
                 errorDrawableRes = defaultResourceId,
                 decodeCap = decodeCap,
                 phoneKey = phoneKey,
+                keepOld = keepOld,
                 onResult = onResult
             )
             load(request)
@@ -342,6 +351,8 @@ sealed class ImageRequest(
         errorDrawableRes: Int? = null,
         val decodeCap: Int = Int.MAX_VALUE,
         val phoneKey: String? = null,
+        /** The last cover stays until the new one is there, instead of a placeholder. */
+        val keepOld: Boolean = false,
         val onResult: ((Boolean) -> Unit)? = null
     ) : ImageRequest(
         placeHolderDrawableRes,

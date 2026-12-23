@@ -79,6 +79,7 @@ class NowPlayingFragment : ScopeFragment() {
     private var coverLoading = false
     private val coverRetry = RetryBackoff()
     private var tintJob: Job? = null
+    private var hiddenCover: Job? = null
     private var defaultPlayTint: ColorStateList? = null
 
     private val viewModel: NowPlayingViewModel by viewModel()
@@ -159,18 +160,14 @@ class NowPlayingFragment : ScopeFragment() {
                         coverFailures,
                         SystemClock.elapsedRealtime() - lastCoverFailureAt
                     )
-                if (trackChanged) tintFromCover(file)
                 if (trackChanged || retry) {
                     shownCoverTrackId = file.id
                     coverLoading = true
-                    imageLoaderProvider.executeOn {
-                        it.loadImage(
-                            nowPlayingAlbumArtImage,
-                            file,
-                            false,
-                            size,
-                            onResult = ::onCoverResult
-                        )
+                    hiddenCover?.cancel()
+                    hiddenCover = viewLifecycleOwner.lifecycleScope.launch {
+                        // Behind the player: not while its own covers glide.
+                        if (view?.isShown != true) delay(HIDDEN_WAIT_MS)
+                        loadCover(file, size, trackChanged)
                     }
                 }
 
@@ -179,6 +176,19 @@ class NowPlayingFragment : ScopeFragment() {
             }
         } catch (all: Exception) {
             Timber.w(all, "Failed to get notification cover art")
+        }
+    }
+
+    private fun loadCover(track: Track, size: Int, tint: Boolean) {
+        if (tint) tintFromCover(track)
+        imageLoaderProvider.executeOn {
+            it.loadImage(
+                nowPlayingAlbumArtImage,
+                track,
+                false,
+                size,
+                onResult = ::onCoverResult
+            )
         }
     }
 
@@ -292,6 +302,7 @@ class NowPlayingFragment : ScopeFragment() {
         private const val DRAG_FOLLOW = 0.5f
         private const val SPRING_MS = 150L
         private const val PROGRESS_TICK_MS = 1_000L
+        private const val HIDDEN_WAIT_MS = 1_000L
         private const val PROGRESS_MAX = 1_000L
 
         // How much of the cover colour washes over the pill's background.

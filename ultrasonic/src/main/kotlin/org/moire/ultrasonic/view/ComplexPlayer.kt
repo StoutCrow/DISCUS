@@ -61,6 +61,7 @@ class ComplexPlayer(
     private val upNext: View? = root.findViewById(R.id.player_up_next)
     private var next: Track? = null
     private var queueShown = false
+    private var nextCover: Runnable? = null
 
     init {
         covers.discs = true
@@ -138,8 +139,12 @@ class ComplexPlayer(
         if (track?.id != next?.id && track != null) {
             root.findViewById<TextView>(R.id.up_next_song)?.text =
                 SongText.line(track.title, SongText.artists(track.artist))
-            root.findViewById<CoverView>(R.id.up_next_cover)
-                ?.let { loadCover(it, track) }
+            root.findViewById<CoverView>(R.id.up_next_cover)?.let {
+                // After the covers have glided to the new song.
+                it.removeCallbacks(nextCover)
+                nextCover = Runnable { loadCover(it, track) }
+                it.postDelayed(nextCover, if (next == null) 0 else NEXT_COVER_MS)
+            }
         }
         next = track
         upNext?.isVisible = next != null && !queueShown
@@ -179,6 +184,7 @@ class ComplexPlayer(
         const val BUTTON_GAP_DP = 8
         const val ICON_DP = 40
         const val WAVE_DP = 30
+        const val NEXT_COVER_MS = 500L
         const val BADGE_PAD_DP = 8
     }
 }

@@ -93,6 +93,7 @@ private const val GAPLESS_PRELOAD_US = 10_000_000L
 private const val FADE_STEP_MS = 100L
 private const val IDLE_STEP_MS = 1000L
 private const val VOLUME_LOG_STEP = 0.1f
+private const val CACHE_WAIT_MS = 1_000L
 
 @SuppressLint("UnsafeOptInUsageError")
 @Suppress("TooManyFunctions", "LargeClass") // Service lifecycle and Player.Listener callbacks
@@ -969,6 +970,8 @@ class PlaybackService :
         librarySessionCallback.updateCustomHeartButton(mediaLibrarySession, isHeart)
     }
 
+    private var cacheJob: Job? = null
+
     private fun cacheNextSongs() {
         if (actualBackend == PlaybackBackend.JUKEBOX) return
         Timber.d("PlaybackService caching the next songs")
@@ -983,7 +986,10 @@ class PlaybackService :
             it.toTrack(false)
         }
 
-        launch {
+        cacheJob?.cancel()
+        cacheJob = launch {
+            // Not while the player glides to the new song, nor for songs that are skipped.
+            delay(CACHE_WAIT_MS)
             // What plays from the phone's own files needs no download.
             val (needed, onPhone) = withContext(Dispatchers.IO) {
                 nextSongs.partition { phoneCopies.find(it) == null }
