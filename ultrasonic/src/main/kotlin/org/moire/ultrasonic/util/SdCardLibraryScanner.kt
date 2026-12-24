@@ -10,6 +10,7 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.database.Cursor
 import android.database.sqlite.SQLiteException
 import android.net.Uri
 import android.os.Build
@@ -163,23 +164,23 @@ class SdCardLibraryScanner(private val dao: SdCardLibraryDao) {
         }
     }
 
-    private fun scanVolume(context: Context, volumeName: String, hasGenreAndDisc: Boolean): Int {
-        var total = 0
-        val collection = MediaStore.Audio.Media.getContentUri(volumeName)
-        val projection = projectionFor(hasGenreAndDisc)
+    private fun musicOn(context: Context, volumeName: String, hasGenreAndDisc: Boolean): Cursor? {
         val remixesOnly = volumeName == INTERNAL_VOLUME
         val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0" +
             if (remixesOnly) " AND ${MediaStore.Audio.Media.DATA} LIKE ?" else ""
-        val arguments = if (remixesOnly) arrayOf(REMIXES) else null
-
-        val batch = mutableListOf<SdCardTrackEntry>()
-        val answer = context.contentResolver.query(
-            collection,
-            projection,
+        return context.contentResolver.query(
+            MediaStore.Audio.Media.getContentUri(volumeName),
+            projectionFor(hasGenreAndDisc),
             selection,
-            arguments,
+            if (remixesOnly) arrayOf(REMIXES) else null,
             null
         )
+    }
+
+    private fun scanVolume(context: Context, volumeName: String, hasGenreAndDisc: Boolean): Int {
+        var total = 0
+        val batch = mutableListOf<SdCardTrackEntry>()
+        val answer = musicOn(context, volumeName, hasGenreAndDisc)
         // A volume that does not answer (card pulled) keeps its rows: nothing is purged.
         answer?.use { cursor ->
             val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
