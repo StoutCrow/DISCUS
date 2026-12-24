@@ -52,6 +52,11 @@ class SongMixer(
     private var placed = emptySet<String>()
     private val working = Mutex()
 
+    private var reasons = emptyMap<String, List<MixReason>>()
+
+    /** Why the mix that plays has the song [id]; nothing for one that no mix picked. */
+    fun why(id: String): List<MixReason> = reasons[id]?.takeIf { id in placed && isMix }.orEmpty()
+
     /** Whether the queue is still a mix that can be changed. */
     val isMix: Boolean
         get() = mix != null && placed.isNotEmpty() &&
@@ -74,9 +79,11 @@ class SongMixer(
             withContext(Dispatchers.IO) { radio.forSong(first) }
                 .filter { SongMix.keyOf(it) != SongMix.keyOf(first) }
         }
-        play(first, songs)
+        // Known before the queue shows them.
+        if (picks.isEmpty()) reasons = emptyMap()
         mix = made
         placed = songs.mapTo(HashSet()) { it.id }
+        play(first, songs)
         if (picks.isEmpty()) Outcome.FILLED else Outcome.STARTED
     }
 
@@ -98,6 +105,7 @@ class SongMixer(
         val picks = if (enough) found else emptyList()
         if (!enough) drop.clear()
         if (!more) drop += song.id
+        placed = placed + picks.map { it.id }
         replaceUpcoming(picks) { it in drop }
         placed = placed - drop + picks.map { it.id }
         val skips = !more && playback.snapshot.value.currentMediaItem?.mediaId == song.id
@@ -120,7 +128,8 @@ class SongMixer(
                 count,
                 taste.liked()
             )
-            SongMix(wish, taste.wanted(from.songs), Random.Default).pick()
+            val made = SongMix(wish, taste.wanted(from.songs), Random.Default)
+            made.pick().also { reasons = reasons + made.reasons }
         }
 
     private suspend fun play(first: Track, songs: List<Track>) {

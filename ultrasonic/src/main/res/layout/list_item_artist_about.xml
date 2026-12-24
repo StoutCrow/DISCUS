@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- About an artist: who they are, similar artists and the albums that are not in the library. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:orientation="vertical"
+    a:paddingStart="16dp"
+    a:paddingTop="16dp"
+    a:paddingEnd="16dp">
+
+    <com.google.android.material.button.MaterialButton
+        a:id="@+id/about_offer"
+        style="@style/Widget.Material3.Button.TonalButton"
+        a:layout_width="wrap_content"
+        a:layout_height="wrap_content"
+        a:text="@string/artist.offer" />
+
+    <TextView
+        a:id="@+id/about_title"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:accessibilityHeading="true"
+        a:text="@string/artist.about"
+        a:textAppearance="?attr/textAppearanceTitleMedium" />
+
+    <TextView
+        a:id="@+id/about_who"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginTop="4dp"
+        a:textAppearance="?attr/textAppearanceBodyMedium"
+        a:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="English rock band · Abingdon · 1991" />
+
+    <TextView
+        a:id="@+id/about_bio"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginTop="8dp"
+        a:background="?attr/selectableItemBackground"
+        a:ellipsize="end"
+        a:lineSpacingMultiplier="1.15"
+        a:textAppearance="?attr/textAppearanceBodyLarge" />
+
+    <TextView
+        a:id="@+id/about_source"
+        a:layout_width="wrap_content"
+        a:layout_height="wrap_content"
+        a:background="?attr/selectableItemBackground"
+        a:gravity="center_vertical"
+        a:minHeight="48dp"
+        a:text="@string/artist.source"
+        a:textAppearance="?attr/textAppearanceBodySmall"
+        a:textColor="?attr/colorPrimary" />
+
+    <TextView
+        a:id="@+id/about_similar_title"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginTop="8dp"
+        a:accessibilityHeading="true"
+        a:text="@string/artist.similar"
+        a:textAppearance="?attr/textAppearanceTitleSmall" />
+
+    <HorizontalScrollView
+        a:id="@+id/about_similar_row"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            a:id="@+id/about_similar"
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content"
+            app:singleLine="true" />
+    </HorizontalScrollView>
+
+    <TextView
+        a:id="@+id/about_others"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginTop="4dp"
+        a:textAppearance="?attr/textAppearanceBodyMedium"
+        a:textColor="?attr/colorOnSurfaceVariant" />
+
+    <com.google.android.material.button.MaterialButton
+        a:id="@+id/about_missing"
+        style="@style/Widget.Material3.Button.TonalButton"
+        a:layout_width="wrap_content"
+        a:layout_height="wrap_content"
+        a:layout_marginTop="8dp" />
+
+    <TextView
+        a:id="@+id/about_note"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginTop="8dp"
+        a:accessibilityLiveRegion="polite"
+        a:textAppearance="?attr/textAppearanceBodyMedium"
+        a:textColor="?attr/colorOnSurfaceVariant" />
+
+    <com.google.android.material.button.MaterialButton
+        a:id="@+id/about_retry"
+        style="@style/Widget.Material3.Button.TextButton"
+        a:layout_width="wrap_content"
+        a:layout_height="wrap_content"
+        a:text="@string/artist.retry" />
+</LinearLayout>

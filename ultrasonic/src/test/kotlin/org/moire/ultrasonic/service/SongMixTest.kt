@@ -32,6 +32,34 @@ class SongMixTest {
     )
 
     @Test
+    fun `it says why a song is in`() {
+        val far = song("far", "C", "Jazz", 1960)
+        val songs = listOf(
+            song("same", "A", "Indie Rock", 2011),
+            song("close", "B", "Alt. Rock", 1980),
+            far
+        )
+        val mix = SongMix(
+            MixWish(listOf(seed), similar = setOf(SongMix.keyOf(far))),
+            songs,
+            Random(1)
+        )
+        mix.pick()
+        assertEquals(
+            mapOf(
+                "same" to listOf(
+                    MixReason(MixReason.Kind.ARTIST),
+                    MixReason(MixReason.Kind.GENRE, "Indie Rock"),
+                    MixReason(MixReason.Kind.YEAR, "2011")
+                ),
+                "close" to listOf(MixReason(MixReason.Kind.CLOSE_GENRE, "Alt. Rock")),
+                "far" to listOf(MixReason(MixReason.Kind.SERVER))
+            ),
+            mix.reasons
+        )
+    }
+
+    @Test
     fun `only songs that have something to do with it are in`() {
         val picks = pick(
             listOf(

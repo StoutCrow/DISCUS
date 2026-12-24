@@ -7,6 +7,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
+import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.AppDatabase
 import org.moire.ultrasonic.data.EncryptingServerSettingDao
 import org.moire.ultrasonic.data.MIGRATION_1_2
@@ -22,7 +23,9 @@ import org.moire.ultrasonic.data.MIGRATION_6_5
 import org.moire.ultrasonic.data.MIGRATION_6_7
 import org.moire.ultrasonic.data.PasswordCipher
 import org.moire.ultrasonic.data.ServerSettingDao
+import org.moire.ultrasonic.data.UnifiedLibraryRepository
 import org.moire.ultrasonic.model.AlbumListModel
+import org.moire.ultrasonic.model.ArtistAboutModel
 import org.moire.ultrasonic.model.ArtistListModel
 import org.moire.ultrasonic.model.ChatViewModel
 import org.moire.ultrasonic.model.DownloadListModel
@@ -35,6 +38,7 @@ import org.moire.ultrasonic.model.SearchListModel
 import org.moire.ultrasonic.model.ServerSettingsModel
 import org.moire.ultrasonic.model.ShareListModel
 import org.moire.ultrasonic.model.TrackCollectionModel
+import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.util.CommunicationError
 import org.moire.ultrasonic.util.Settings
 
@@ -83,6 +87,21 @@ val appPermanentStorage = module {
     viewModel { EditServerModel(get()) }
     viewModel { ChatViewModel() }
     viewModel { AlbumListModel(get(), get(), get(), get(), get()) }
+    viewModel {
+        val servers = get<ActiveServerProvider>()
+        val services = get<MusicServiceFactory>()
+        val phone = get<UnifiedLibraryRepository>()
+        ArtistAboutModel(get()) {
+            val service = services.getMusicService()
+            phone.withSdArtists(
+                if (servers.shouldUseId3Tags()) {
+                    service.getArtists(false)
+                } else {
+                    service.getIndexes(servers.getActiveServer().musicFolderId, false)
+                }
+            )
+        }
+    }
     viewModel { ArtistListModel(get(), get(), get(), get(), get()) }
     viewModel { GenreListModel(get(), get(), get(), get(), get()) }
     viewModel { PlaylistListModel(get(), get(), get(), get(), get(), get(), get()) }

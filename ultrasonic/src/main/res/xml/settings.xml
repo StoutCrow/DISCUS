@@ -309,6 +309,12 @@
             a:key="album_grid_columns"
             a:title="@string/settings.album_grid_columns"
             app:iconSpaceReserved="false"/>
+        <SwitchPreferenceCompat
+            a:defaultValue="false"
+            a:key="artist_lookup"
+            a:summary="@string/artist.setting_summary"
+            a:title="@string/artist.offer"
+            app:iconSpaceReserved="false"/>
         <PreferenceCategory
             a:title="@string/settings.group_browsing"
             app:iconSpaceReserved="false">

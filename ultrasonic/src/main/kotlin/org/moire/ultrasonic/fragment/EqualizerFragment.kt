@@ -118,9 +118,15 @@ class EqualizerFragment : Fragment() {
     }
 
     private fun setup() {
+        val output = equalizerController?.output?.title(requireContext())
+        view?.findViewById<TextView>(R.id.equalizer_output)?.text =
+            getString(R.string.output_now, output.orEmpty())
+        equalizerLayout!!.removeAllViews()
+        bars.clear()
         initEqualizer()
         registerForContextMenu(presetButton!!)
         presetButton!!.setOnClickListener { presetButton!!.showContextMenu() }
+        enabledCheckBox!!.setOnCheckedChangeListener(null)
         enabledCheckBox!!.isChecked = equalizer!!.enabled
         enabledCheckBox!!.setOnCheckedChangeListener { _, b -> setEqualizerEnabled(b) }
     }

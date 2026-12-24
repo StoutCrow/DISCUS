@@ -7,9 +7,13 @@
 
 package org.moire.ultrasonic.service
 
+import android.content.res.Resources
+import androidx.annotation.StringRes
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.random.Random
+import org.moire.ultrasonic.R
+import org.moire.ultrasonic.adapters.PageHeader
 import org.moire.ultrasonic.data.overlay.PlayRow
 import org.moire.ultrasonic.data.sortKey
 import org.moire.ultrasonic.data.trackKey
@@ -75,13 +79,39 @@ class MixHistory(private val plays: List<PlayRow>, private val now: Long) {
     }
 }
 
+/** Something that ties a song to a mix; [of] is the genre or the year. */
+data class MixReason(val kind: Kind, val of: String = "") {
+    enum class Kind(@StringRes val text: Int) {
+        ARTIST(R.string.why_artist),
+        SERVER(R.string.why_server),
+        TOGETHER(R.string.why_together),
+        GENRE(R.string.why_genre),
+        CLOSE_GENRE(R.string.why_close_genre),
+        YEAR(R.string.why_year)
+    }
+
+    companion object {
+        private const val MOST = 2
+
+        /** The first two, as in "Same artist, from 2010". */
+        fun say(resources: Resources, reasons: List<MixReason>): String =
+            reasons.take(MOST).map { resources.getString(it.kind.text, it.of) }
+                .joinToString(PageHeader.SEPARATOR).replaceFirstChar(Char::uppercase)
+    }
+}
+
 /**
  * Picks songs like the seeds, by the rules of Discus Desktop. A song is in by its genre, its
  * artist, or because the server or the listening history ties it to them; never by luck.
  */
 class SongMix(private val wish: MixWish, songs: List<Track>, private val rng: Random) {
     private class Profile(val artist: String, val genre: Set<String>, val year: Int)
-    private class Scored(val track: Track, val artist: String, val score: Double)
+    private class Scored(
+        val track: Track,
+        val artist: String,
+        val score: Double,
+        val why: List<MixReason>
+    )
 
     private val songs = songs.filter { !it.isVideo }.distinctBy(::keyOf)
     private val seeds = wish.seeds.map { withGenre(it) }
@@ -92,6 +122,9 @@ class SongMix(private val wish: MixWish, songs: List<Track>, private val rng: Ra
 
     private val picks = ArrayList<Scored>()
     private val taken = HashMap<String, Int>()
+
+    /** Why the picked songs are in, by their id. */
+    val reasons: Map<String, List<MixReason>> get() = picks.associate { it.track.id to it.why }
 
     fun pick(): List<Track> {
         if (seeds.isEmpty()) return emptyList()
@@ -137,7 +170,28 @@ class SongMix(private val wish: MixWish, songs: List<Track>, private val rng: Ra
             score += LIKED
         }
         score -= wish.heard.tired(track) + (disliked.maxOfOrNull { against(song, it) } ?: 0.0)
-        return Scored(track, song.artist, score + rng.nextDouble() * LUCK)
+        val why = listOfNotNull(
+            MixReason(MixReason.Kind.ARTIST).takeIf { sameArtist },
+            MixReason(MixReason.Kind.SERVER).takeIf { similar },
+            MixReason(MixReason.Kind.TOGETHER).takeIf { shared > 0 },
+            genreReason(track, near.first()),
+            yearReason(song.year)
+        )
+        return Scored(track, song.artist, score + rng.nextDouble() * LUCK, why)
+    }
+
+    private fun genreReason(track: Track, nearest: Double): MixReason? {
+        val genre = track.genre?.takeIf { it.isNotBlank() } ?: return null
+        return when {
+            nearest >= SAME_GENRE -> MixReason(MixReason.Kind.GENRE, genre)
+            nearest >= CLOSE -> MixReason(MixReason.Kind.CLOSE_GENRE, genre)
+            else -> null
+        }
+    }
+
+    private fun yearReason(year: Int): MixReason? {
+        val gap = years.takeIf { year > 0 }?.minOfOrNull { abs(it - year) } ?: return null
+        return MixReason(MixReason.Kind.YEAR, "$year").takeIf { gap <= SAME_TIME }
     }
 
     private fun yearsScore(year: Int): Double {
@@ -196,6 +250,8 @@ class SongMix(private val wish: MixWish, songs: List<Track>, private val rng: Ra
         private const val SEED_ARTIST_CAP = 6
         private const val NEAREST = 3
         private const val CLOSE = 0.3
+        private const val SAME_GENRE = 0.99
+        private const val SAME_TIME = 2
         private const val GENRE = 2.0
         private const val YEAR = 0.4
         private const val FAR_YEARS = 20

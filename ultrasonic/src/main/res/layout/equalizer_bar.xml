@@ -11,7 +11,7 @@
         a:layout_height="wrap_content"
         a:layout_alignParentLeft="true"
         a:layout_marginTop="8dp"
-        a:textColor="#c0c0c0"
+        a:textColor="?attr/colorOnSurfaceVariant"
         a:textSize="12sp" />
 
     <TextView
@@ -22,7 +22,7 @@
         a:layout_marginTop="8dp"
         a:layout_toEndOf="@+id/equalizer_frequency"
         a:gravity="right"
-        a:textColor="#c0c0c0"
+        a:textColor="?attr/colorOnSurfaceVariant"
         a:textSize="12sp"
         tools:text="0 dB" />
 

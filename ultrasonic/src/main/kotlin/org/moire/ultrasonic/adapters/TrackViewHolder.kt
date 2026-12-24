@@ -42,8 +42,10 @@ import org.moire.ultrasonic.data.isSdTrackId
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.DownloadState
+import org.moire.ultrasonic.service.MixReason
 import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.service.PlaybackSnapshot
+import org.moire.ultrasonic.service.SongMixer
 import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.util.CoroutinePatterns
@@ -137,6 +139,7 @@ class TrackViewHolder(
     private val phoneCopies by lazy {
         KoinJavaComponent.get<PhoneCopies>(PhoneCopies::class.java)
     }
+    private val mixer by lazy { KoinJavaComponent.get<SongMixer>(SongMixer::class.java) }
     private val imageLoaderProvider by lazy {
         KoinJavaComponent.get<ImageLoaderProvider>(ImageLoaderProvider::class.java)
     }
@@ -248,7 +251,12 @@ class TrackViewHolder(
 
         // An album page says the year at its top; the queue is about what comes next.
         val year = song.year.takeUnless { numbered || showPlayingInPlayOrder }
-        artist.text = SongText.line(entryDescription.artist, SongText.year(year))
+        val why = mixer.takeIf { showPlayingInPlayOrder }?.why(song.id).orEmpty()
+        artist.text = SongText.line(
+            entryDescription.artist,
+            SongText.year(year),
+            MixReason.say(view.resources, why)
+        )
         title.text = entryDescription.title
         duration.text = entryDescription.duration
         bindSourceBadge(song)

@@ -570,7 +570,7 @@ class PlaybackService :
     private fun releaseEqualizer() {
         if (equalizer == null) return
         equalizer?.saveSettings()
-        EqualizerController.release()
+        equalizer?.release()
         equalizer = null
     }
 

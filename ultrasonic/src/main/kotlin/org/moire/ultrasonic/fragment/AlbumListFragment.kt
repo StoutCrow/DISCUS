@@ -26,6 +26,7 @@ import org.moire.ultrasonic.NavigationGraphDirections
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.adapters.AlbumGridDelegate
 import org.moire.ultrasonic.adapters.AlbumRowDelegate
+import org.moire.ultrasonic.adapters.ArtistAboutBinder
 import org.moire.ultrasonic.adapters.DividerBinder
 import org.moire.ultrasonic.adapters.HeaderViewBinder
 import org.moire.ultrasonic.adapters.PageHeader
@@ -36,6 +37,7 @@ import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.model.AlbumListModel
+import org.moire.ultrasonic.model.ArtistAboutModel
 import org.moire.ultrasonic.model.GenrePicker
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.PlaybackQueueActions
@@ -78,6 +80,7 @@ class AlbumListFragment :
      * The ViewModel to use to get the data
      */
     override val listModel: AlbumListModel by viewModel()
+    private val aboutModel: ArtistAboutModel by viewModel()
 
     /**
      * The id of the main layout
@@ -310,6 +313,12 @@ class AlbumListFragment :
             HeaderViewBinder(imageLoaderProvider, ::playArtist, setupSort = ::setupFilterBar)
         )
         viewAdapter.register(DividerBinder())
+        viewAdapter.register(
+            ArtistAboutBinder(aboutModel::turnOn, aboutModel::load) {
+                findNavController().navigate(ArtistListFragment.pageOf(it))
+            }
+        )
+        aboutModel.about.observe(viewLifecycleOwner) { showArtist() }
         // Last: it is registered for everything that has no binder of its own.
         viewAdapter.register(
             TrackViewBinder(
@@ -353,12 +362,15 @@ class AlbumListFragment :
             sortable = albums.size > 1
         )
         pageTop?.show(header)
+        aboutModel.show(navArgs.title, albums.mapNotNull { it.title })
         val songRows = if (songs.isEmpty()) {
             emptyList()
         } else {
             listOf(DividerBinder.Divider(R.string.search_songs)) + songs
         }
-        viewAdapter.submitList(listOf<Identifiable>(header) + albums + songRows)
+        viewAdapter.submitList(
+            listOf<Identifiable>(header) + albums + listOfNotNull(aboutModel.about.value) + songRows
+        )
     }
 
     private fun playArtist(shuffle: Boolean) = contextMenuUtil.playTracksAndToast(

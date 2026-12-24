@@ -10,6 +10,7 @@ package org.moire.ultrasonic.fragment
 import android.os.Bundle
 import android.view.View
 import androidx.lifecycle.LiveData
+import androidx.navigation.NavDirections
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.GridLayoutManager
@@ -83,8 +84,13 @@ class ArtistListFragment : EntryListFragment<ArtistOrIndex>() {
      * If we are showing artists, we need to go to AlbumList
      */
     override fun onItemClick(item: ArtistOrIndex) {
-        // Check type
-        val action = if (item is Index) {
+        findNavController().navigate(pageOf(item))
+    }
+
+    companion object {
+        private const val GRID_EDGE_DP = 8
+
+        fun pageOf(item: ArtistOrIndex): NavDirections = if (item is Index) {
             NavigationGraphDirections.toTrackCollection(
                 id = item.id,
                 name = item.name,
@@ -101,11 +107,5 @@ class ArtistListFragment : EntryListFragment<ArtistOrIndex>() {
                 offset = 0
             )
         }
-
-        findNavController().navigate(action)
-    }
-
-    private companion object {
-        const val GRID_EDGE_DP = 8
     }
 }

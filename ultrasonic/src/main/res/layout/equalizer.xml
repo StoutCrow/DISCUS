@@ -6,12 +6,26 @@
         android:layout_height="fill_parent"
         android:padding="16dip">
 
+    <TextView
+            android:id="@+id/equalizer_output"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:textAppearance="?attr/textAppearanceTitleMedium"/>
+
+    <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="@string/output.about"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"/>
+
     <CheckBox
             android:id="@+id/equalizer_enabled"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/equalizer.enabled"
-            android:textColor="#c0c0c0"
             android:textAppearance="?android:attr/textAppearanceMedium"/>
 
     <ScrollView

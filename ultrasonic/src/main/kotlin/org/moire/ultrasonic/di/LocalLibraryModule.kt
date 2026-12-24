@@ -28,6 +28,7 @@ import org.moire.ultrasonic.link.QueueSender
 import org.moire.ultrasonic.lyrics.LrcLib
 import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.lyrics.OnlineLyrics
+import org.moire.ultrasonic.metadata.ArtistLookup
 import org.moire.ultrasonic.model.HistoryTracks
 import org.moire.ultrasonic.service.AllSongs
 import org.moire.ultrasonic.service.AppUpdates
@@ -68,6 +69,9 @@ val localLibraryModule = module {
         // LRCLIB asks every app to name itself.
         val agent = "AndroidSubsonicPlayer/${Util.getVersionName(androidContext())}"
         OnlineLyrics(File(androidContext().filesDir, "lyrics"), LrcLib(get(), agent))
+    }
+    single {
+        ArtistLookup(get(), "AndroidSubsonicPlayer/${Util.getVersionName(androidContext())}")
     }
     single { LyricsLoader(androidContext(), get(), get(), get()) }
     single { LocalPlaylists(androidContext(), get(), get()) }
