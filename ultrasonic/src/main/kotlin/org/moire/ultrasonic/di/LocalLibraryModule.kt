@@ -24,6 +24,7 @@ import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.lyrics.OnlineLyrics
 import org.moire.ultrasonic.model.HistoryTracks
 import org.moire.ultrasonic.service.AllSongs
+import org.moire.ultrasonic.service.FromDisctop
 import org.moire.ultrasonic.service.HistorySharing
 import org.moire.ultrasonic.service.LibraryAlbums
 import org.moire.ultrasonic.service.Mixes
@@ -33,6 +34,7 @@ import org.moire.ultrasonic.service.QueueReplacer
 import org.moire.ultrasonic.service.RadioStarter
 import org.moire.ultrasonic.service.SharedHistory
 import org.moire.ultrasonic.service.SharedQueue
+import org.moire.ultrasonic.service.SmartLists
 import org.moire.ultrasonic.sync.syncModule
 import org.moire.ultrasonic.util.DocumentHistoryFolder
 import org.moire.ultrasonic.util.SdCardLibraryScanner
@@ -55,7 +57,7 @@ val localLibraryModule = module {
         OnlineLyrics(File(androidContext().filesDir, "lyrics"), LrcLib(get(), agent))
     }
     single { LyricsLoader(androidContext(), get(), get(), get()) }
-    single { LocalPlaylists(androidContext(), get()) }
+    single { LocalPlaylists(androidContext(), get(), get()) }
     single {
         val servers = get<ActiveServerProvider>()
         PhoneCopies(get(), offline = servers::isOffline)
@@ -70,6 +72,14 @@ val localLibraryModule = module {
                 ?.let { DocumentHistoryFolder(androidContext(), it.toUri()) }
         })
     }
+    single {
+        FromDisctop {
+            HistorySharing.folder.takeIf { it.isNotEmpty() }?.let {
+                DocumentHistoryFolder(androidContext(), it.toUri(), DocumentHistoryFolder.MADE)
+            }
+        }
+    }
+    single { SmartLists(get(), get(), get(), get()) }
     single { PlayHistory(get<OverlayDao>(), get<ActiveServerProvider>(), get()) }
     single { HistoryTracks(get(), get(), get()) }
     single {

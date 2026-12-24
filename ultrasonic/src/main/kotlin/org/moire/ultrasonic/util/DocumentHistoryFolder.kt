@@ -18,8 +18,13 @@ import org.moire.ultrasonic.service.HistoryFolder
  * The folder DiscusEdits/history inside a folder the user picked with Android's own picker, which
  * needs no permission for all files. If DiscusEdits itself was picked, that is the one. Discus
  * Desktop goes by the same rule. Such a folder can't replace a file in one step, only write into it.
+ * [wanted] can name another folder in DiscusEdits, which this app only reads and so never makes.
  */
-class DocumentHistoryFolder(private val context: Context, tree: Uri) : HistoryFolder {
+class DocumentHistoryFolder(
+    private val context: Context,
+    tree: Uri,
+    private val wanted: String = FOLDER
+) : HistoryFolder {
     private val root = DocumentFile.fromTreeUri(context, tree)
 
     override val name: String by lazy { root?.name.orEmpty() }
@@ -27,14 +32,17 @@ class DocumentHistoryFolder(private val context: Context, tree: Uri) : HistoryFo
     private fun folder(): DocumentFile {
         val picked = root?.takeIf { it.canWrite() } ?: throw FileNotFoundException("No folder")
         return when (picked.name) {
-            FOLDER -> picked
-            PARENT -> picked.inside(FOLDER)
-            else -> picked.inside(PARENT).inside(FOLDER)
+            wanted -> picked
+            PARENT -> picked.inside(wanted)
+            else -> picked.inside(PARENT).inside(wanted)
         }
     }
 
-    private fun DocumentFile.inside(name: String) = findFile(name)?.takeIf { it.isDirectory }
-        ?: createDirectory(name) ?: throw IOException("No folder $name")
+    private fun DocumentFile.inside(name: String): DocumentFile {
+        findFile(name)?.takeIf { it.isDirectory }?.let { return it }
+        if (wanted != FOLDER) throw FileNotFoundException("No folder $name yet")
+        return createDirectory(name) ?: throw IOException("No folder $name")
+    }
 
     override fun files(): List<HistoryFolder.Entry> = folder().listFiles().mapNotNull { file ->
         file.name?.let { HistoryFolder.Entry(it, file.length(), file.lastModified()) }
@@ -57,8 +65,9 @@ class DocumentHistoryFolder(private val context: Context, tree: Uri) : HistoryFo
         stream.use { it.write(text.encodeToByteArray()) }
     }
 
-    private companion object {
-        const val PARENT = "DiscusEdits"
-        const val FOLDER = "history"
+    companion object {
+        private const val PARENT = "DiscusEdits"
+        private const val FOLDER = "history"
+        const val MADE = "made"
     }
 }

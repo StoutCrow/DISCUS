@@ -22,6 +22,7 @@ import org.moire.ultrasonic.data.isOverlayPlaylistId
 import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.service.MusicServiceFactory
+import org.moire.ultrasonic.service.isSmartListId
 import org.moire.ultrasonic.util.CacheCleaner
 import org.moire.ultrasonic.util.CommunicationError
 import org.moire.ultrasonic.util.UiModes
@@ -60,6 +61,9 @@ class PlaylistListModel(
         val tracks = try {
             when {
                 isOverlayPlaylistId(id) -> overlayPlaylists.tracks(id)
+
+                // Its songs are only known after looking at the whole library.
+                isSmartListId(id) -> return@withContext null
 
                 isLocalPlaylistId(id) -> localPlaylists.tracks(id)
 

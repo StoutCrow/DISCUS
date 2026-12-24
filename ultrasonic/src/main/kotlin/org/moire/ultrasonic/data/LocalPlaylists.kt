@@ -16,14 +16,17 @@ import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.playlist.PlaylistDecoder
 import org.moire.ultrasonic.playlist.PlaylistPaths
+import org.moire.ultrasonic.service.SmartLists
+import org.moire.ultrasonic.service.isSmartListId
 import org.moire.ultrasonic.util.Settings
 import timber.log.Timber
 
 private const val LOCAL_PLAYLIST_PREFIX = "local-m3u:"
 private const val SQL_CHUNK = 500
 
-/** True for the id of a playlist made from an M3U file on this device (read-only). */
-fun isLocalPlaylistId(id: String?): Boolean = id != null && id.startsWith(LOCAL_PLAYLIST_PREFIX)
+/** True for a playlist from an M3U file on this device or from Disctop's rules (read-only). */
+fun isLocalPlaylistId(id: String?): Boolean =
+    id != null && (id.startsWith(LOCAL_PLAYLIST_PREFIX) || isSmartListId(id))
 
 /** One entry of an M3U file: the audio file's path, [title] from an #EXTINF line if any. */
 data class M3uEntry(val path: String, val title: String?)
@@ -68,10 +71,16 @@ object M3uParser {
  * knows can be played. MediaStore finds the files, so no storage permission beyond the
  * audio one is needed.
  */
-class LocalPlaylists(private val context: Context, private val dao: SdCardLibraryDao) {
+class LocalPlaylists(
+    private val context: Context,
+    private val dao: SdCardLibraryDao,
+    private val smartLists: SmartLists
+) {
     private data class Found(val mediaId: Long, val path: String)
 
-    fun list(): List<Playlist> {
+    fun list(): List<Playlist> = smartLists.list() + files()
+
+    private fun files(): List<Playlist> {
         if (!Settings.scanSdCardEnabled) return emptyList()
         return find().map { found ->
             val name = File(found.path).nameWithoutExtension
@@ -85,6 +94,7 @@ class LocalPlaylists(private val context: Context, private val dao: SdCardLibrar
 
     /** The playable tracks of a local playlist, in file order. */
     fun tracks(id: String): List<Track> {
+        if (isSmartListId(id)) return smartLists.tracks(id)
         val path = URLDecoder.decode(id.removePrefix(LOCAL_PLAYLIST_PREFIX), "UTF-8")
         val text = read(path) ?: return emptyList()
         val entries = M3uParser.parse(text, File(path).parent.orEmpty())

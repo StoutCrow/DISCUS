@@ -41,6 +41,9 @@ class SdCardLibraryScanner(private val dao: SdCardLibraryDao) {
         private const val MILLIS_PER_SECOND = 1000
         private const val INTERNAL_VOLUME = MediaStore.VOLUME_EXTERNAL_PRIMARY
 
+        /** Remixes sent from Disctop: the only music taken from the internal storage. */
+        private const val REMIXES = "%/DiscusEdits/remixes/%"
+
         fun hasPermission(context: Context): Boolean {
             val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 Manifest.permission.READ_MEDIA_AUDIO
@@ -108,7 +111,7 @@ class SdCardLibraryScanner(private val dao: SdCardLibraryDao) {
             // for them on API 29 makes MediaProvider reject the whole projection.
             val hasGenreAndDisc = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
-            for (volumeName in sdCardVolumeNames(context)) {
+            for (volumeName in sdCardVolumeNames(context) + INTERNAL_VOLUME) {
                 val scanStartedAt = System.currentTimeMillis()
                 try {
                     val found = scanVolume(context, volumeName, hasGenreAndDisc)
@@ -164,10 +167,19 @@ class SdCardLibraryScanner(private val dao: SdCardLibraryDao) {
         var total = 0
         val collection = MediaStore.Audio.Media.getContentUri(volumeName)
         val projection = projectionFor(hasGenreAndDisc)
-        val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
+        val remixesOnly = volumeName == INTERNAL_VOLUME
+        val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0" +
+            if (remixesOnly) " AND ${MediaStore.Audio.Media.DATA} LIKE ?" else ""
+        val arguments = if (remixesOnly) arrayOf(REMIXES) else null
 
         val batch = mutableListOf<SdCardTrackEntry>()
-        val answer = context.contentResolver.query(collection, projection, selection, null, null)
+        val answer = context.contentResolver.query(
+            collection,
+            projection,
+            selection,
+            arguments,
+            null
+        )
         // A volume that does not answer (card pulled) keeps its rows: nothing is purged.
         answer?.use { cursor ->
             val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)

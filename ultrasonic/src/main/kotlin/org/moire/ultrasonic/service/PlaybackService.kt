@@ -127,6 +127,7 @@ class PlaybackService :
     private val playHistory: PlayHistory by inject()
     private val radioStarter: RadioStarter by inject()
     private val sharedQueue: SharedQueue by inject()
+    private val disctop: FromDisctop by inject()
     private val queueSharer = QueueSharer(
         this,
         player = { player.takeIf { isStarted && actualBackend == PlaybackBackend.LOCAL } },
@@ -156,6 +157,9 @@ class PlaybackService :
     private var sleepFade = 1f
     private var crossFade = 1f
     private var fadeInPending = false
+
+    /** The transition by which the current song was entered, until it has faded in. */
+    private var entering: MadeTransition? = null
     private var sleepHeld = false
     private var fadeJob: Job? = null
     private var sleepWatch: Job? = null
@@ -182,6 +186,7 @@ class PlaybackService :
         setListener(MediaSessionServiceListener())
         // Send scrobbles that an earlier offline session left in the queue.
         scrobbler.retryQueued()
+        disctop.refresh()
         // A started or cancelled sleep timer wakes the fade loop. "End of track" makes the
         // player pause at the end of the current song instead of starting the next one.
         sleepWatch = launch(Dispatchers.Main) {
@@ -829,6 +834,10 @@ class PlaybackService :
             scrobbler.onTrackChanged(mediaItem?.toTrack(), player.isPlaying)
             playHistory.onTrackChanged(mediaItem?.toTrack(), player.isPlaying)
             keepPlaying()
+            disctop.refresh() // new transitions count from the next song on
+            entering = entering?.takeIf { made ->
+                mediaItem?.toTrack(false)?.let(made.to::isSame) == true
+            }
             val auto = reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO
             fadeInPending = auto && Settings.crossfadeSeconds > 0 &&
                 CrossfadePlanner.shouldFade(previousTrack, mediaItem?.toTrack(false))
@@ -1056,14 +1065,17 @@ class PlaybackService :
             }
             // Nothing to fade any more: give the volume back (except after a sleep stop).
             sleepFade = if (sleepHeld) 0f else 1f
-            crossFade = 1f
+            crossFade = if (entering == null) 1f else 0f
             if (isStarted) applyVolume()
         }
     }
 
     private fun fadesNeeded() = isStarted && (
         SleepTimer.shared.isActive ||
-            (Settings.crossfadeSeconds > 0 && player.isPlaying)
+            (
+                player.isPlaying &&
+                    (Settings.crossfadeSeconds > 0 || disctop.transitions.isNotEmpty())
+                )
         )
 
     /** One step of the sleep timer and the album fade; returns when the next step is due. */
@@ -1076,6 +1088,8 @@ class PlaybackService :
         )
         sleepFade = if (sleepHeld) 0f else tick.fade
         if (tick.stopNow) stopForSleep()
+
+        updateMadeTransition(position, duration)?.let { return it }
 
         val seconds = Settings.crossfadeSeconds
         val half = CrossfadePlanner.fadeHalfMs(seconds)
@@ -1097,6 +1111,36 @@ class PlaybackService :
                         (duration != null && duration - position <= half + IDLE_STEP_MS)
                     )
         return if (sleepFade < 1f || crossFade < 1f || nearEdge) FADE_STEP_MS else IDLE_STEP_MS
+    }
+
+    /** The user's own transition, if one is due: it beats the crossfade. Null when there is none. */
+    private fun updateMadeTransition(position: Long, duration: Long?): Long? {
+        entering?.fadeIn(position)?.let {
+            crossFade = it
+            applyVolume()
+            return FADE_STEP_MS
+        }
+        entering = null
+        val made = nextTransition()?.takeUnless { it.isMissed(position, duration) } ?: return null
+        val left = made.leaveAt(duration) - position
+        if (left <= 0) {
+            entering = made
+            crossFade = made.fadeIn(made.enterAt) ?: 1f
+            applyVolume()
+            player.seekTo(player.nextMediaItemIndex, made.enterAt)
+            return FADE_STEP_MS
+        }
+        crossFade = made.fadeOut(position, duration)
+        applyVolume()
+        val step = if (left - made.length <= IDLE_STEP_MS) FADE_STEP_MS else IDLE_STEP_MS
+        return minOf(step, (left / player.playbackParameters.speed).toLong().coerceAtLeast(1))
+    }
+
+    private fun nextTransition(): MadeTransition? {
+        val stays = !player.isPlaying || actualBackend != PlaybackBackend.LOCAL ||
+            player.repeatMode == Player.REPEAT_MODE_ONE || SleepTimer.shared.stopsAtTrackEnd
+        if (stays || disctop.transitions.isEmpty()) return null
+        return disctop.transition(player.currentMediaItem?.toTrack(false), nextTrack())
     }
 
     private fun nextTrack(): Track? {
