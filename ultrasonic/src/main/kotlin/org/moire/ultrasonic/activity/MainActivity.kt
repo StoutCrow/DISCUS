@@ -80,6 +80,7 @@ import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.service.QueueReplacer
 import org.moire.ultrasonic.service.SharedQueue
+import org.moire.ultrasonic.service.Taste
 import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.util.CacheCleaner
 import org.moire.ultrasonic.util.Constants
@@ -159,6 +160,7 @@ class MainActivity : ScopeActivity() {
     private val serverSettingsModel: ServerSettingsModel by viewModel()
     private val playback: PlaybackRepository by inject()
     private val sharedQueue: SharedQueue by inject()
+    private val taste: Taste by inject()
     private val queueReplacer: QueueReplacer by inject()
     private val deviceLink: DeviceLink by inject()
     private val pairedDevices: PairedDevices by inject()
@@ -283,6 +285,7 @@ class MainActivity : ScopeActivity() {
         QueueOffer(this, sharedQueue, playback, queueReplacer).start(content)
         QueueUndo(this, queueReplacer).start(content)
         updateOffer.start(content)
+        CarOffer(this) { CarActivity.open(this) }.start(content)
         devicePairing.onIntent(intent)
 
         // Determine if this is a first run
@@ -326,6 +329,11 @@ class MainActivity : ScopeActivity() {
                 updateNavigationHeaderForServer()
                 setMenuForServerCapabilities()
             }
+        }
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            taste.refresh()
+            UltrasonicBus.activeServerChanged.collect { taste.refresh() }
         }
 
         // The StateFlow delivers the current state on collection, no separate

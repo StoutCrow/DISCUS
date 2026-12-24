@@ -46,7 +46,8 @@ class RatingManager(
     private val sync: Lazy<RatingSync>? = null,
     private val configs: Lazy<ServerConfigSource>? = null,
     private val activeServerId: () -> Int = { -1 },
-    private val isOffline: () -> Boolean = { false }
+    private val isOffline: () -> Boolean = { false },
+    private val taste: Lazy<Taste>? = null
 ) : CoroutineScope by CoroutinePatterns.loggingScope(Dispatchers.Default) {
     private var ratingSubscription: Job? = null
 
@@ -68,13 +69,26 @@ class RatingManager(
         lastUpdate = update
 
         launch {
-            val success = withContext(Dispatchers.IO) { process(update) }
+            val success = withContext(Dispatchers.IO) {
+                process(update).also { if (it) clearMark(update) }
+            }
 
             // A failed submission must stay retryable: drop the dedupe marker, otherwise
             // submitting the exact same rating again would silently do nothing.
             if (!success) clearLastUpdate(update)
 
             UltrasonicBus.publishRatingPublished(update.copy(success = success))
+        }
+    }
+
+    /** A heart stands above like and dislike, and none of them comes back when it goes. */
+    @Suppress("TooGenericExceptionCaught") // the heart stands even so
+    internal fun clearMark(update: RatingUpdate) {
+        val track = update.track?.takeIf { update.rating is HeartRating } ?: return
+        try {
+            taste?.value?.set(track, null)
+        } catch (e: Exception) {
+            Timber.w(e, "The mark stays beside the heart")
         }
     }
 

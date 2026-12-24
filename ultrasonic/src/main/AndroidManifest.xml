@@ -80,6 +80,22 @@
                 android:resource="@xml/searchable"/>
         </activity>
 
+        <activity android:name=".activity.CarActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/UltrasonicTheme.Black.Bare" />
+
+        <!-- The standby screen as Android's screen saver. -->
+        <service android:name=".service.StandbyDream"
+            android:exported="true"
+            android:label="@string/common.appname"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
         <!-- The icon, once per colour; exactly one is on (IconColour). The first keeps the main
              screen's old name, so that icons on home screens survive the update. -->
         <activity-alias

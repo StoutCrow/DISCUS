@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<org.moire.ultrasonic.view.CarLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:id="@+id/car_page"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
+    a:background="@android:color/black">
+
+    <LinearLayout
+        a:id="@+id/car_controls"
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:baselineAligned="false"
+        a:orientation="horizontal"
+        a:paddingStart="16dp"
+        a:paddingEnd="16dp"
+        a:paddingBottom="12dp">
+
+        <org.moire.ultrasonic.view.RoundedCoverView
+            a:id="@+id/car_cover"
+            a:layout_width="0dp"
+            a:layout_height="match_parent"
+            a:layout_marginTop="12dp"
+            a:layout_marginEnd="16dp"
+            a:layout_weight="2"
+            a:importantForAccessibility="no" />
+
+        <LinearLayout
+            a:layout_width="0dp"
+            a:layout_height="match_parent"
+            a:layout_weight="3"
+            a:orientation="vertical">
+
+            <include layout="@layout/car_top" />
+
+            <FrameLayout
+                a:layout_width="match_parent"
+                a:layout_height="0dp"
+                a:layout_weight="1">
+
+                <include
+                    layout="@layout/car_song"
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:layout_gravity="center_vertical" />
+            </FrameLayout>
+
+            <include layout="@layout/car_buttons" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <include layout="@layout/car_standby" />
+</org.moire.ultrasonic.view.CarLayout>

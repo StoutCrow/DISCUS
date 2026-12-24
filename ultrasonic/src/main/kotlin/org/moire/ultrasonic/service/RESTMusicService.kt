@@ -231,11 +231,21 @@ open class RESTMusicService(
     }
 
     @Throws(Exception::class)
-    override fun getPlaylists(refresh: Boolean): List<Playlist> {
-        val response = API.getPlaylists(null).execute().throwOnFailure()
+    override fun getPlaylists(refresh: Boolean): List<Playlist> =
+        allPlaylists().filterNot { Mark.isList(it, server.userName) }
 
-        return response.body()!!.playlists.toDomainEntitiesList()
-    }
+    private fun allPlaylists() = API.getPlaylists(null).execute().throwOnFailure()
+        .body()!!.playlists.toDomainEntitiesList()
+
+    @Throws(Exception::class)
+    override fun getTasteLists(): List<Playlist> =
+        allPlaylists().filter { Mark.isList(it, server.userName) }
+
+    /** Unlike [getPlaylist], this leaves no copy for offline use. */
+    @Throws(Exception::class)
+    override fun getTasteSongs(listId: String): List<Track> =
+        API.getPlaylist(listId).execute().throwOnFailure()
+            .body()!!.playlist.toMusicDirectoryDomainEntity(activeServerId).getTracks()
 
     /**
      * Either ID or String is required.

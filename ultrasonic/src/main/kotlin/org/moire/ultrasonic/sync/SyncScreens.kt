@@ -128,6 +128,11 @@ class PendingModel(private val dao: OverlayDao) {
 
             OpKind.SCROBBLE -> op.remoteId.orEmpty() to null
 
+            OpKind.TASTE -> {
+                val song = dao.tasteOfServer(op.serverId).find { it.songId == op.remoteId }
+                song?.songKey?.substringAfter('|').orEmpty() to op.payload?.lowercase()
+            }
+
             OpKind.PL_CREATE, OpKind.PL_REPLACE, OpKind.PL_DELETE -> {
                 val payload = PlaylistPayload.decode(op.payload)
                 payload.name.orEmpty() to payload.songIds.size.toString()

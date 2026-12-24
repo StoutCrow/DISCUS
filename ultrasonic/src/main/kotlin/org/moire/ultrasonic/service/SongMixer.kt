@@ -34,7 +34,8 @@ class SongMixer(
     class Sources(
         val songs: () -> List<Track>,
         val similar: (Track) -> List<Track>,
-        val dao: OverlayDao
+        val dao: OverlayDao,
+        val taste: () -> TasteBook = { TasteBook() }
     )
 
     /** [FILLED]: hardly anything is like it, so other songs play too. */
@@ -106,6 +107,7 @@ class SongMixer(
 
     private suspend fun choose(from: Mix, out: Set<String>, count: Int) =
         withContext(Dispatchers.Default) {
+            val taste = withContext(Dispatchers.IO) { sources.taste() }
             // The songs it is to be like count alone: they pull harder than one among many.
             val wish = MixWish(
                 from.liked.ifEmpty { from.seeds },
@@ -115,9 +117,10 @@ class SongMixer(
                 withContext(Dispatchers.IO) {
                     MixHistory(sources.dao.allPlays(), System.currentTimeMillis())
                 },
-                count
+                count,
+                taste.liked()
             )
-            SongMix(wish, from.songs, Random.Default).pick()
+            SongMix(wish, taste.wanted(from.songs), Random.Default).pick()
         }
 
     private suspend fun play(first: Track, songs: List<Track>) {

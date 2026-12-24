@@ -97,18 +97,23 @@ class MixRules(
     }
 }
 
-class Mixes(private val allSongs: AllSongs, private val dao: OverlayDao) {
+class Mixes(
+    private val allSongs: AllSongs,
+    private val dao: OverlayDao,
+    private val taste: () -> TasteBook = { TasteBook() }
+) {
     /** The same all day, unless a [fresh] one is wanted. Blocks; call it off the main thread. */
     fun load(mix: Mix, fresh: Boolean): List<Track> {
         val now = System.currentTimeMillis()
         val rng = if (fresh) Random.Default else Random(TimeUnit.MILLISECONDS.toDays(now))
-        return rules(now).pick(mix, allSongs.load(), rng)
+        return rules(now).pick(mix, taste().wanted(allSongs.load()), rng)
     }
 
     /** All songs, and the best of them to have on the phone. Blocks like [load]. */
     fun worthKeeping(isHere: (Track) -> Boolean): Pair<List<Track>, List<Track>> {
         val songs = allSongs.load()
-        return songs to rules(System.currentTimeMillis()).worthKeeping(songs, isHere)
+        return songs to
+            rules(System.currentTimeMillis()).worthKeeping(taste().wanted(songs), isHere)
     }
 
     private fun rules(now: Long) =

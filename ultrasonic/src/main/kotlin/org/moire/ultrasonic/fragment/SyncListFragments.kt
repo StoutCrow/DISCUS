@@ -255,6 +255,7 @@ class SyncPendingFragment : SyncListFragment() {
                 OpKind.RATE -> R.string.sync_kind_rate
                 OpKind.STAR -> R.string.sync_kind_star
                 OpKind.SCROBBLE -> R.string.sync_kind_play
+                OpKind.TASTE -> R.string.sync_kind_taste
                 else -> R.string.sync_kind_playlist
             }
         )

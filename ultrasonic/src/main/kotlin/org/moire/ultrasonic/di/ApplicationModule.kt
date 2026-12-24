@@ -30,7 +30,7 @@ val applicationModule = module {
     // rebuilds the loader when the client instance changes.
     single { ImageLoaderProvider { get<MusicServiceFactory>().apiClient() } }
 
-    single { PopupMenuFactory(get()) }
+    single { PopupMenuFactory(get(), lazy { get() }) }
     single { DownloadServiceController(androidContext()) }
     single {
         DownloadManager(

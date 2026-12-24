@@ -15,6 +15,7 @@ import org.moire.ultrasonic.service.PlaybackQueueActions
 import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.service.PlaybackStateSerializer
 import org.moire.ultrasonic.service.RatingManager
+import org.moire.ultrasonic.service.Taste
 import org.moire.ultrasonic.subsonic.NetworkAndStorageChecker
 import org.moire.ultrasonic.subsonic.ShareHandler
 import org.moire.ultrasonic.sync.RatingSync
@@ -33,7 +34,10 @@ val mediaPlayerModule = module {
 
     single<MediaControllerProvider> { DefaultMediaControllerProvider(get()) }
     single<PlaybackRepository> { MediaPlayerManager(get()) }
-    single { PlaybackQueueActions(get()) }
+    single {
+        val taste = lazy { get<Taste>() }
+        PlaybackQueueActions(get(), taste = { taste.value.book.value })
+    }
     // createdAtStart: the RatingManager has to listen for rating events from the beginning.
     single(createdAtStart = true) {
         // The overlay is resolved lazily: opening its database must not slow down app start.
@@ -42,7 +46,8 @@ val mediaPlayerModule = module {
             sync = lazy { get<RatingSync>() },
             configs = lazy { get<ServerConfigSource>() },
             activeServerId = { get<ActiveServerProvider>().getSelectedServerId() },
-            isOffline = { get<ActiveServerProvider>().isOffline() }
+            isOffline = { get<ActiveServerProvider>().isOffline() },
+            taste = lazy { get<Taste>() }
         )
     }
     viewModel { NowPlayingViewModel(get()) }

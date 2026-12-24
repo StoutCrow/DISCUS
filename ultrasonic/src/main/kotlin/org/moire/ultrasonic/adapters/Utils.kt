@@ -9,6 +9,7 @@ import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.findFragment
+import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -22,15 +23,21 @@ import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.fragment.PlaylistForm
+import org.moire.ultrasonic.service.Mark
 import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.service.MusicServiceFactory
+import org.moire.ultrasonic.service.Taste
+import org.moire.ultrasonic.view.TasteButtons
 import timber.log.Timber
 
 /**
  * Creates the context menus shown on long-press in the list views. Hides the
  * download and share actions while the app is in offline mode.
  */
-class PopupMenuFactory(private val activeServerProvider: ActiveServerProvider) {
+class PopupMenuFactory(
+    private val activeServerProvider: ActiveServerProvider,
+    private val taste: Lazy<Taste>
+) {
 
     fun createPopupMenu(view: View, layout: Int = R.menu.context_menu_artist): PopupMenu {
         val popup = inflatePopup(view, layout)
@@ -110,7 +117,7 @@ class PopupMenuFactory(private val activeServerProvider: ActiveServerProvider) {
                 subtitle = track.artist,
                 loadCover = loadCover,
                 primary = primary,
-                more = remaining(menu, used, onClick),
+                more = marksOf(view, track) + remaining(menu, used, onClick),
                 select = onSelect?.let {
                     SheetAction(
                         view.context.getString(R.string.sheet_select),
@@ -120,6 +127,20 @@ class PopupMenuFactory(private val activeServerProvider: ActiveServerProvider) {
                 }
             )
         )
+    }
+
+    /** Like and dislike; a song with a heart has neither. */
+    private fun marksOf(view: View, track: Track): List<SheetAction> {
+        if (track.starred || track.isDirectory || track.isVideo) return emptyList()
+        val now = taste.value.book.value.of(track)
+        return Mark.entries.map { mark ->
+            val icon = if (mark == Mark.LIKE) R.drawable.taste_like else R.drawable.taste_dislike
+            SheetAction(view.context.getString(TasteButtons.label(mark, now)), icon) {
+                view.findViewTreeLifecycleOwner()?.lifecycleScope?.launch(Dispatchers.IO) {
+                    taste.value.toggle(track, mark)
+                }
+            }
+        }
     }
 
     /** Long-press sheet for an album or artist. */

@@ -16,13 +16,15 @@ import org.moire.ultrasonic.domain.Track
 class CarLibrary(
     val unified: UnifiedLibraryRepository,
     val phone: PhoneContent,
+    private val taste: () -> TasteBook = { TasteBook() },
     private val songs: () -> List<Track>
 ) {
     /** Any songs at all, for "Shuffle all". */
-    fun shuffled(): List<Track> = songs().shuffled().take(MANY)
+    fun shuffled(): List<Track> = taste().let { it.shuffled(it.wanted(songs())).take(MANY) }
 
     /** The songs meant by what was said, or nothing. */
-    fun find(query: String): List<Track> = find(query, songs())
+    fun find(query: String): List<Track> =
+        if (plain(query).isEmpty()) shuffled() else find(query, songs())
 
     companion object {
         const val MANY = 500

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<org.moire.ultrasonic.view.CarLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:id="@+id/car_page"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
+    a:background="@android:color/black">
+
+    <LinearLayout
+        a:id="@+id/car_controls"
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:orientation="vertical"
+        a:paddingStart="16dp"
+        a:paddingEnd="16dp"
+        a:paddingBottom="16dp">
+
+        <include layout="@layout/car_top" />
+
+        <org.moire.ultrasonic.view.RoundedCoverView
+            a:id="@+id/car_cover"
+            a:layout_width="match_parent"
+            a:layout_height="0dp"
+            a:layout_marginTop="4dp"
+            a:layout_marginBottom="12dp"
+            a:layout_weight="1"
+            a:importantForAccessibility="no" />
+
+        <include layout="@layout/car_song" />
+
+        <include layout="@layout/car_buttons" />
+    </LinearLayout>
+
+    <include layout="@layout/car_standby" />
+</org.moire.ultrasonic.view.CarLayout>

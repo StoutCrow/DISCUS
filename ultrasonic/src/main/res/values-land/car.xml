@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="car_standby_orientation">0</integer>
+    <dimen name="car_standby_gap">32dp</dimen>
+    <dimen name="car_button">112dp</dimen>
+    <dimen name="car_tile">76dp</dimen>
+</resources>

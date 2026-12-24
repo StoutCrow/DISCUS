@@ -71,7 +71,8 @@ class RadioStarter(
     private val dao: SdCardLibraryDao,
     private val unifiedLibrary: UnifiedLibraryRepository,
     private val queue: PlaybackQueueActions,
-    private val allSongs: AllSongs
+    private val allSongs: AllSongs,
+    private val taste: () -> TasteBook
 ) {
     fun shuffleAll(fragment: Fragment) = run(fragment) { everything() }
 
@@ -95,10 +96,17 @@ class RadioStarter(
         }
         val top = seed.artist?.takeIf { onServer }
             ?.let { artist -> attempt { service().getTopSongs(artist, TOP_COUNT) } }.orEmpty()
-        return RadioBuilder.build(seed, similar, top, localOf(seed.artist), randomFill())
+        val book = taste()
+        return RadioBuilder.build(
+            seed,
+            book.wanted(similar),
+            book.wanted(top),
+            book.wanted(localOf(seed.artist)),
+            book.wanted(randomFill())
+        )
     }
 
-    internal fun everything(): List<Track> = allSongs.load().shuffled()
+    internal fun everything(): List<Track> = taste().let { it.shuffled(it.wanted(allSongs.load())) }
 
     private fun service() = musicServiceFactory.getMusicService()
 

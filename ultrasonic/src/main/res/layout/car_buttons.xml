@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:orientation="vertical">
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="@dimen/car_button"
+        a:layout_marginTop="12dp"
+        a:layout_marginBottom="12dp"
+        a:baselineAligned="false"
+        a:orientation="horizontal">
+
+        <Button
+            a:id="@+id/car_previous"
+            style="@style/CarButton"
+            a:layout_width="0dp"
+            a:layout_height="match_parent"
+            a:layout_weight="1"
+            a:contentDescription="@string/buttons.previous"
+            app:icon="@drawable/player_previous" />
+
+        <Button
+            a:id="@+id/car_play"
+            style="@style/CarButton.Play"
+            a:layout_width="@dimen/car_button"
+            a:layout_height="match_parent"
+            a:contentDescription="@string/buttons.play"
+            app:icon="@drawable/media_start" />
+
+        <Button
+            a:id="@+id/car_next"
+            style="@style/CarButton"
+            a:layout_width="0dp"
+            a:layout_height="match_parent"
+            a:layout_weight="1"
+            a:contentDescription="@string/buttons.next"
+            app:icon="@drawable/player_next" />
+    </LinearLayout>
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="@dimen/car_tile"
+        a:orientation="horizontal">
+
+        <Button
+            a:id="@+id/car_favourites"
+            style="@style/CarTile"
+            a:text="@string/mix.favourites"
+            app:icon="@drawable/rating_star_full" />
+
+        <Button
+            a:id="@+id/car_on_repeat"
+            style="@style/CarTile"
+            a:layout_marginStart="8dp"
+            a:layout_marginEnd="8dp"
+            a:text="@string/mix.on_repeat"
+            app:icon="@drawable/media_repeat_all" />
+
+        <Button
+            a:id="@+id/car_shuffle"
+            style="@style/CarTile"
+            a:text="@string/shuffle.all"
+            app:icon="@drawable/media_shuffle" />
+    </LinearLayout>
+</LinearLayout>

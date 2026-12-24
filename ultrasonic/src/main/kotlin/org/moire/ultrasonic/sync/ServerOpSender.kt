@@ -10,8 +10,10 @@ import kotlinx.coroutines.runBlocking
 import org.moire.ultrasonic.api.subsonic.SubsonicRESTException
 import org.moire.ultrasonic.data.overlay.PendingOpRow
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.service.Mark
 import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.service.MusicServiceFactory
+import org.moire.ultrasonic.service.Taste
 
 /** Turns what a server call threw into a [SendResult]. Pure. The error codes are Subsonic's. */
 object SendClassifier {
@@ -77,6 +79,19 @@ class ServerOpSender(
         }
     }
 
+    private fun createPlaylist(service: MusicService, op: PendingOpRow): SendResult {
+        val payload = PlaylistPayload.decode(op.payload)
+        val name = payload.name ?: "Playlist"
+        // Newer servers name the new playlist in the answer: use that id. Older ones do
+        // not: look the list up by name, newest first (the name may exist twice).
+        val createdId = service.createPlaylistReturningId(
+            null,
+            name,
+            payload.songIds.map { Track(id = it) }
+        ) ?: PlaylistFinder.newestNamed(service.getPlaylists(true), name)?.id
+        return if (createdId != null) SendResult.Created(createdId) else SendResult.Ok
+    }
+
     private fun dispatch(service: MusicService, op: PendingOpRow): SendResult {
         val remoteId = op.remoteId
         return when (OpKind.valueOf(op.kind)) {
@@ -98,22 +113,16 @@ class ServerOpSender(
                 SendResult.Ok
             }
 
-            OpKind.PL_CREATE -> {
-                val payload = PlaylistPayload.decode(op.payload)
-                val name = payload.name ?: "Playlist"
-                // Newer servers name the new playlist in the answer: use that id. Older ones do
-                // not: look the list up by name, newest first (the name may exist twice).
-                val createdId = service.createPlaylistReturningId(
-                    null,
-                    name,
-                    payload.songIds.map { Track(id = it) }
-                ) ?: PlaylistFinder.newestNamed(service.getPlaylists(true), name)?.id
-                if (createdId != null) SendResult.Created(createdId) else SendResult.Ok
-            }
+            OpKind.PL_CREATE -> createPlaylist(service, op)
 
             OpKind.SCROBBLE -> {
                 // Payload is the play time in ms; the song id is the remote id.
                 service.scrobble(remoteId.orEmpty(), true, op.payload?.toLongOrNull())
+                SendResult.Ok
+            }
+
+            OpKind.TASTE -> {
+                Taste.send(service, remoteId.orEmpty(), Mark.named(op.payload))
                 SendResult.Ok
             }
 

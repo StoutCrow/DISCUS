@@ -129,6 +129,36 @@
             a:title="@string/settings.keep_screen_on"
             app:iconSpaceReserved="false"/>
         <PreferenceCategory
+            a:title="@string/car.group"
+            app:iconSpaceReserved="false">
+            <ListPreference
+                a:defaultValue="offer"
+                a:entries="@array/carCableNames"
+                a:entryValues="@array/carCableValues"
+                a:key="car_cable"
+                a:title="@string/car.cable_title"
+                app:iconSpaceReserved="false"
+                app:useSimpleSummaryProvider="true"/>
+            <ListPreference
+                a:defaultValue="vinyl"
+                a:entries="@array/carLookNames"
+                a:entryValues="@array/carLookValues"
+                a:key="car_look"
+                a:title="@string/car.look_title"
+                app:iconSpaceReserved="false"
+                app:useSimpleSummaryProvider="true"/>
+            <SwitchPreferenceCompat
+                a:defaultValue="true"
+                a:key="car_clock"
+                a:title="@string/car.clock_title"
+                app:iconSpaceReserved="false"/>
+            <Preference
+                a:key="car_dream"
+                a:summary="@string/car.dream_summary"
+                a:title="@string/car.dream"
+                app:iconSpaceReserved="false"/>
+        </PreferenceCategory>
+        <PreferenceCategory
             a:title="@string/settings.group_lyrics"
             app:iconSpaceReserved="false">
             <ListPreference

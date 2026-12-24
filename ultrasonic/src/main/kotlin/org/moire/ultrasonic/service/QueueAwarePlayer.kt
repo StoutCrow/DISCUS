@@ -11,6 +11,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.ShuffleOrder
 import java.util.Random
+import kotlin.random.asKotlinRandom
 
 internal object ShuffleOrderCoordinator {
     fun shuffled(length: Int, random: Random): IntArray {
@@ -35,6 +36,19 @@ internal object ShuffleOrderCoordinator {
             order[swapIndex] = item
         }
         return order
+    }
+
+    /**
+     * [order] with the places after [from] drawn again, so that heavier songs come rather early
+     * and those of weight 0 last. Nothing changes when all weigh the same.
+     */
+    fun weighted(order: IntArray, from: Int, random: Random, weight: (Int) -> Int): IntArray {
+        val luck = random.asKotlinRandom()
+        val rest = order.drop(from)
+        val weights = rest.associateWith(weight)
+        if (weights.values.all { it == TasteBook.PLAIN }) return order
+        val keys = weights.mapValues { (_, value) -> TasteBook.shuffleKey(value, luck) }
+        return order.copyOf(from) + rest.sortedByDescending(keys::getValue)
     }
 
     fun insertNext(
@@ -63,7 +77,10 @@ internal object ShuffleOrderCoordinator {
 
 /** Applies Ultrasonic's queue-order semantics while exposing the regular Media3 Player API. */
 @androidx.annotation.OptIn(UnstableApi::class)
-internal class QueueAwarePlayer(player: Player) : ForwardingPlayer(player) {
+internal class QueueAwarePlayer(
+    player: Player,
+    private val taste: () -> TasteBook = { TasteBook() }
+) : ForwardingPlayer(player) {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private val exoPlayer: ExoPlayer?
@@ -94,14 +111,10 @@ internal class QueueAwarePlayer(player: Player) : ForwardingPlayer(player) {
             val length = exo.mediaItemCount
             exo.shuffleOrder = if (shuffleModeEnabled) {
                 val seed = System.currentTimeMillis()
-                ShuffleOrder.DefaultShuffleOrder(
-                    ShuffleOrderCoordinator.anchored(
-                        exo.currentMediaItemIndex,
-                        length,
-                        Random(seed)
-                    ),
-                    seed
-                )
+                val current = exo.currentMediaItemIndex
+                val order = ShuffleOrderCoordinator.anchored(current, length, Random(seed))
+                val next = (current + 1).coerceIn(0, length)
+                ShuffleOrder.DefaultShuffleOrder(exo.byTaste(order, next, seed), seed)
             } else {
                 ShuffleOrder.UnshuffledShuffleOrder(length)
             }
@@ -128,10 +141,18 @@ internal class QueueAwarePlayer(player: Player) : ForwardingPlayer(player) {
         }
     }
 
+    private fun ExoPlayer.byTaste(order: IntArray, from: Int, seed: Long): IntArray {
+        val book = taste()
+        return ShuffleOrderCoordinator.weighted(order, from, Random(seed)) {
+            book.weight(getMediaItemAt(it))
+        }
+    }
+
     fun shuffleFromStart() {
         val exo = exoPlayer ?: return
         val seed = System.currentTimeMillis()
-        val order = ShuffleOrderCoordinator.shuffled(exo.mediaItemCount, Random(seed))
+        val mixed = ShuffleOrderCoordinator.shuffled(exo.mediaItemCount, Random(seed))
+        val order = exo.byTaste(mixed, 0, seed)
         exo.shuffleOrder = ShuffleOrder.DefaultShuffleOrder(order, seed)
         super.setShuffleModeEnabled(true)
         order.firstOrNull()?.let { seekTo(it, 0) }

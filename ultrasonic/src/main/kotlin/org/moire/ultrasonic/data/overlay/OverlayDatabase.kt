@@ -8,6 +8,7 @@ package org.moire.ultrasonic.data.overlay
 
 import android.content.Context
 import androidx.room.AutoMigration
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -18,7 +19,9 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
+import org.moire.ultrasonic.service.Mark
 
 /**
  * The user's own data about songs: ratings, stars, play counts, the queue of changes waiting
@@ -40,11 +43,12 @@ import kotlinx.coroutines.flow.Flow
         PlaylistLinkRow::class,
         PlaylistBackupRow::class,
         FileTagRow::class,
-        PlayRow::class
+        PlayRow::class,
+        TasteRow::class
     ],
-    // 2: the listening history.
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
-    version = 2,
+    // 2: the listening history. 3: likes and dislikes.
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    version = 3,
     exportSchema = true
 )
 abstract class OverlayDatabase : RoomDatabase() {
@@ -259,6 +263,25 @@ data class PlayRow(
     val durationSec: Int?,
     val playedMs: Long
 )
+
+/** A like or dislike: of a song of a server, or with server 0 of one that is only on the phone. */
+@Entity(
+    tableName = "taste",
+    primaryKeys = ["serverId", "songId"],
+    indices = [Index("songKey")]
+)
+data class TasteRow(
+    val serverId: Int,
+    /** The server's song id, or the path of a file. */
+    val songId: String,
+    /** The same for all copies of a song. */
+    val songKey: String,
+    /** The name of a [Mark]. */
+    @ColumnInfo(name = "mark") val markName: String,
+    val at: Long
+) {
+    val mark: Mark? get() = Mark.named(markName)
+}
 
 /** How often and when a song was last listened to on this phone. */
 data class PlayCount(val trackKey: String, val plays: Int, val lastAt: Long)
@@ -501,4 +524,35 @@ interface OverlayDao {
 
     @Query("DELETE FROM play")
     fun clearPlays()
+
+    // Likes and dislikes
+    @Query("SELECT * FROM taste")
+    fun tasteRows(): Flow<List<TasteRow>>
+
+    @Query("SELECT * FROM taste")
+    fun allTaste(): List<TasteRow>
+
+    @Query("SELECT * FROM taste WHERE songKey = :key")
+    fun tasteOf(key: String): List<TasteRow>
+
+    @Query("SELECT * FROM taste WHERE serverId = :serverId")
+    fun tasteOfServer(serverId: Int): List<TasteRow>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun putTaste(row: TasteRow)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun putTastes(rows: List<TasteRow>)
+
+    @Query("DELETE FROM taste WHERE serverId = :serverId AND songId = :songId")
+    fun deleteTaste(serverId: Int, songId: String)
+
+    @Query("DELETE FROM taste WHERE serverId = :serverId")
+    fun deleteTasteOfServer(serverId: Int)
+
+    @Transaction
+    fun replaceTaste(serverId: Int, rows: List<TasteRow>) {
+        deleteTasteOfServer(serverId)
+        putTastes(rows)
+    }
 }

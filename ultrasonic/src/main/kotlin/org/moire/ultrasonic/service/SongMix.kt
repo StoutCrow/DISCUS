@@ -24,7 +24,9 @@ class MixWish(
     /** What the server calls similar, by [SongMix.keyOf]. */
     val similar: Set<String> = emptySet(),
     val heard: MixHistory = MixHistory(emptyList(), 0),
-    val count: Int = SongMix.SIZE
+    val count: Int = SongMix.SIZE,
+    /** The songs with a like, by [SongMix.keyOf]. */
+    val liked: Set<String> = emptySet()
 )
 
 /** What the listening history says about songs. */
@@ -129,7 +131,11 @@ class SongMix(private val wish: MixWish, songs: List<Track>, private val rng: Ra
         var score = GENRE * near.average() + yearsScore(song.year) + TOGETHER * shared
         if (sameArtist) score += SAME_ARTIST
         if (similar) score += SIMILAR
-        if (track.starred) score += STARRED
+        if (track.starred) {
+            score += STARRED
+        } else if (keyOf(track) in wish.liked) {
+            score += LIKED
+        }
         score -= wish.heard.tired(track) + (disliked.maxOfOrNull { against(song, it) } ?: 0.0)
         return Scored(track, song.artist, score + rng.nextDouble() * LUCK)
     }
@@ -196,16 +202,19 @@ class SongMix(private val wish: MixWish, songs: List<Track>, private val rng: Ra
         private const val SAME_ARTIST = 0.5
         private const val SIMILAR = 0.8
         private const val TOGETHER = 0.6
-        private const val STARRED = 0.15
+        private const val STARRED = 0.5
+        private const val LIKED = 0.25
         private const val LUCK = 0.25
         private const val BAD_ARTIST = 0.8
         private const val BAD_GENRE = 0.5
         private val BETWEEN_GENRES = Regex("[ /;,|]+")
 
         /** The same song, whatever copy or album it is on. */
-        fun keyOf(track: Track): String {
-            val title = sortKey(track.title)
-            return if (title.isEmpty()) "id:${track.id}" else "${sortKey(track.artist)}|$title"
+        fun keyOf(track: Track) = keyOf(track.artist, track.title, track.id)
+
+        fun keyOf(artist: String?, title: String?, id: String): String {
+            val name = sortKey(title)
+            return if (name.isEmpty()) "id:$id" else "${sortKey(artist)}|$name"
         }
 
         /** "Indie Rock" and "Alt. Rock" are half alike, "Hip-Hop" is one word. */

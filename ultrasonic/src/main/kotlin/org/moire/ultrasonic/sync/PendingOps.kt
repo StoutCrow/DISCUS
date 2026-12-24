@@ -27,7 +27,10 @@ enum class OpKind(val family: String) {
     PL_DELETE("pl"),
 
     /** A finished play to report. Target is `songId@playTimeMs`, so plays never coalesce. Payload is the play time in ms. */
-    SCROBBLE("scrobble")
+    SCROBBLE("scrobble"),
+
+    /** Target and remote id are the song, the payload is the name of a mark or empty for none. */
+    TASTE("taste")
 }
 
 /** A change to queue. */

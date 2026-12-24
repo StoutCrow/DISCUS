@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taste.like">Like</string>
+    <string name="taste.unlike">Remove like</string>
+    <string name="taste.dislike">Dislike</string>
+    <string name="taste.undislike">Remove dislike</string>
+    <string name="taste.disliked">Mixes will leave this song out.</string>
+</resources>

@@ -3,6 +3,10 @@ package org.moire.ultrasonic.di
 import android.os.Build
 import androidx.core.net.toUri
 import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 import org.moire.ultrasonic.BuildConfig
@@ -28,6 +32,7 @@ import org.moire.ultrasonic.model.HistoryTracks
 import org.moire.ultrasonic.service.AllSongs
 import org.moire.ultrasonic.service.AppUpdates
 import org.moire.ultrasonic.service.CarLibrary
+import org.moire.ultrasonic.service.FromDisctop
 import org.moire.ultrasonic.service.HistorySharing
 import org.moire.ultrasonic.service.LibraryAlbums
 import org.moire.ultrasonic.service.Mixes
@@ -37,7 +42,11 @@ import org.moire.ultrasonic.service.QueueReplacer
 import org.moire.ultrasonic.service.RadioStarter
 import org.moire.ultrasonic.service.SharedHistory
 import org.moire.ultrasonic.service.SharedQueue
+import org.moire.ultrasonic.service.SmartLists
 import org.moire.ultrasonic.service.SongMixer
+import org.moire.ultrasonic.service.Taste
+import org.moire.ultrasonic.sync.ServerConfigSource
+import org.moire.ultrasonic.sync.SyncMode
 import org.moire.ultrasonic.sync.syncModule
 import org.moire.ultrasonic.util.DocumentHistoryFolder
 import org.moire.ultrasonic.util.DocumentUpdateFolder
@@ -61,17 +70,32 @@ val localLibraryModule = module {
         OnlineLyrics(File(androidContext().filesDir, "lyrics"), LrcLib(get(), agent))
     }
     single { LyricsLoader(androidContext(), get(), get(), get()) }
-    single { LocalPlaylists(androidContext(), get()) }
+    single { LocalPlaylists(androidContext(), get(), get()) }
     single {
         val servers = get<ActiveServerProvider>()
         PhoneCopies(get(), offline = servers::isOffline)
     }
     single { Waveforms(androidContext(), get()) }
     single { PhoneContent(get(), get(), get()) }
-    single { CarLibrary(get(), get(), get<AllSongs>()::load) }
+    single {
+        val servers = get<ActiveServerProvider>()
+        val services = get<MusicServiceFactory>()
+        val configs = get<ServerConfigSource>()
+        Taste(
+            get(),
+            get(),
+            Taste.Server(
+                active = { servers.getSelectedServerId().takeUnless { servers.isOffline() } },
+                takesChanges = { configs.config(it).mode != SyncMode.PULL_ONLY },
+                service = { id -> runBlocking { services.forServer(id).musicService } }
+            ),
+            CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        )
+    }
+    single { CarLibrary(get(), get(), get<Taste>()::fresh, get<AllSongs>()::load) }
     single { LibraryAlbums(get(), get(), get()) }
     single { AllSongs(get(), get()) }
-    single { Mixes(get(), get()) }
+    single { Mixes(get(), get(), get<Taste>()::fresh) }
     single {
         SharedHistory(get(), folder = {
             HistorySharing.folder.takeIf { it.isNotEmpty() }
@@ -81,6 +105,14 @@ val localLibraryModule = module {
     single {
         AppUpdates(BuildConfig.COMMIT_TIME, { DocumentUpdateFolder.picked(androidContext()) })
     }
+    single {
+        FromDisctop {
+            HistorySharing.folder.takeIf { it.isNotEmpty() }?.let {
+                DocumentHistoryFolder(androidContext(), it.toUri(), DocumentHistoryFolder.MADE)
+            }
+        }
+    }
+    single { SmartLists(get(), get(), get(), get()) }
     single { PlayHistory(get<OverlayDao>(), get<ActiveServerProvider>(), get()) }
     single { HistoryTracks(get(), get(), get()) }
     single {
@@ -120,7 +152,7 @@ val localLibraryModule = module {
         )
     }
     single { QueueSender(get(), get(), get()) }
-    single { RadioStarter(get(), get(), get(), get(), get()) }
+    single { RadioStarter(get(), get(), get(), get(), get(), get<Taste>()::fresh) }
     single {
         val songs = get<AllSongs>()
         val services = get<MusicServiceFactory>()
@@ -128,7 +160,12 @@ val localLibraryModule = module {
             get(),
             get(),
             get(),
-            SongMixer.Sources(songs::load, { SongMixer.similarOnServer(services, it) }, get())
+            SongMixer.Sources(
+                songs::load,
+                { SongMixer.similarOnServer(services, it) },
+                get(),
+                get<Taste>()::fresh
+            )
         )
     }
 }

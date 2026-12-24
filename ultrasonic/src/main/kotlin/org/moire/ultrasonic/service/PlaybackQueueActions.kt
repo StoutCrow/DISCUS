@@ -22,7 +22,8 @@ class PlaybackQueueActions(
     private val playback: PlaybackRepository,
     // Outlives the screen that started it: the rest of a queue still arrives after leaving it.
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
-    private val toItem: (Track) -> MediaItem = { it.toMediaItem() }
+    private val toItem: (Track) -> MediaItem = { it.toMediaItem() },
+    private val taste: () -> TasteBook = { TasteBook() }
 ) {
     private var rest: Job? = null
 
@@ -80,7 +81,7 @@ class PlaybackQueueActions(
     ) {
         val chosen = when {
             startIndex in tracks.indices -> startIndex
-            shuffles -> tracks.indices.random()
+            shuffles -> taste().first(tracks)
             else -> 0
         }
         // Shuffled, all other songs come after the chosen one: only what follows is mixed.

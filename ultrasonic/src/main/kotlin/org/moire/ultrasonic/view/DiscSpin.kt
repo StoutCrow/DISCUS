@@ -16,9 +16,10 @@ import kotlin.math.exp
 /**
  * Turns the record in [front] in step with the song: the same moment always has the same angle,
  * so it stops, seeks and speeds up with it. It moves on every frame: fewer steps look choppy.
- * Instead, it only turns while it is seen.
+ * Instead, it only turns while it is seen. One turn takes [turnMs] of the song; below zero, it
+ * goes the other way.
  */
-class DiscSpin(private val front: () -> View?) {
+class DiscSpin(private val turnMs: Long = TURN_MS, private val front: () -> View?) {
     /** All of these have to hold: playing, on screen, allowed by the battery and settings. */
     var playing = false
         set(value) = change(field != value) {
@@ -60,7 +61,7 @@ class DiscSpin(private val front: () -> View?) {
 
     /** How far [record] still is from the angle of the song's place. */
     private fun off(record: View, now: Long = SystemClock.uptimeMillis()) =
-        shortest(turnOf(placeAt(now)) - record.rotation)
+        shortest(turnOf(placeAt(now), turnMs) - record.rotation)
 
     private fun moves(record: View) = owed != 0f || (!held && (playing || abs(off(record)) > CLOSE))
 
@@ -85,7 +86,7 @@ class DiscSpin(private val front: () -> View?) {
     /** The song jumps by [ms]: the record goes there the same way round. */
     fun skip(ms: Long) {
         at((placeAt(SystemClock.uptimeMillis()).toLong() + ms).coerceAtLeast(0), speed)
-        turnBy(turnOf(ms.toFloat()))
+        turnBy(turnOf(ms.toFloat(), turnMs))
     }
 
     /** Turns forwards or, below zero, backwards; it glides there, paused or not. */
@@ -129,7 +130,8 @@ class DiscSpin(private val front: () -> View?) {
         private const val TURNS_PER_SONG = 4
 
         /** The angle of a place in a song. */
-        fun turnOf(positionMs: Float): Float = FULL_TURN * positionMs / TURN_MS
+        fun turnOf(positionMs: Float, turnMs: Long = TURN_MS): Float =
+            FULL_TURN * positionMs / turnMs
 
         /** The same turn the short way round: at most half of one, either way. */
         fun shortest(degrees: Float): Float = degrees.IEEErem(FULL_TURN)

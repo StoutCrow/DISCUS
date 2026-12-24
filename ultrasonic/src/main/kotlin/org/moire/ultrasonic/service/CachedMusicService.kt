@@ -311,6 +311,12 @@ class CachedMusicService(
         musicService.getPodcastEpisodes(podcastChannelId)
 
     @Throws(Exception::class)
+    override fun getTasteLists(): List<Playlist> = musicService.getTasteLists()
+
+    @Throws(Exception::class)
+    override fun getTasteSongs(listId: String): List<Track> = musicService.getTasteSongs(listId)
+
+    @Throws(Exception::class)
     @Suppress("TooGenericExceptionCaught") // any network failure falls back to the mirror
     override fun getPlaylists(refresh: Boolean): List<Playlist> {
         checkSettingsChanged()

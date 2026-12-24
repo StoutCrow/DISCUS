@@ -139,6 +139,11 @@
         <item name="colorSurfaceContainerLow">@color/background_color_black</item>
     </style>
 
+    <style name="UltrasonicTheme.Black.Bare">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
     <style name="UltrasonicTheme.Dark" parent="UltrasonicTheme.Palette.Dark">
         <item name="colorPrimaryDark">?attr/colorSurface</item>
     </style>

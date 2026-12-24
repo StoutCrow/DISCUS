@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:gravity="center_vertical"
+    a:orientation="horizontal">
+
+    <TextClock
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_weight="1"
+        a:format12Hour="h:mm"
+        a:format24Hour="HH:mm"
+        a:textColor="?attr/colorOnSurface"
+        a:textSize="28sp" />
+
+    <Button
+        a:id="@+id/car_close"
+        style="@style/Widget.Material3.Button.IconButton"
+        a:layout_width="64dp"
+        a:layout_height="64dp"
+        a:contentDescription="@string/car.close"
+        app:icon="@drawable/car_close"
+        app:iconSize="36dp"
+        app:iconTint="?attr/colorOnSurface" />
+</LinearLayout>

@@ -79,6 +79,7 @@ class PlaybackServiceLifecycleTest {
                     single { PhoneCopies(mock()) }
                     single { CarLibrary(mock(), mock()) { emptyList() } }
                     single { SharedQueue({ 1 }, { mock() }, { _, _ -> null }, { it }) }
+                    single { FromDisctop { null } }
                     single { PlayHistory(mock(), { 1 }, SharedHistory(mock(), { null })) }
                 }
             )

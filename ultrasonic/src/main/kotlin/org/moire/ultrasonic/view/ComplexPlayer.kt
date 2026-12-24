@@ -38,7 +38,7 @@ class ComplexPlayer(
     covers: CoverPager,
     private val loadCover: (CoverView, Track) -> Unit
 ) {
-    val spin = DiscSpin(covers::front)
+    val spin = DiscSpin(front = covers::front)
 
     private val ring: SoundRing? =
         root.findViewById<SoundRing>(R.id.player_sound_ring)?.takeIf { ThemeSettings.visualizer }

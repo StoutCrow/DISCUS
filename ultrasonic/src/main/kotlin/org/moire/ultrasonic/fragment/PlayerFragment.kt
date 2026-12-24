@@ -86,6 +86,7 @@ import org.koin.android.ext.android.inject
 import org.koin.androidx.scope.ScopeFragment
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.R
+import org.moire.ultrasonic.activity.CarActivity
 import org.moire.ultrasonic.adapters.BaseAdapter
 import org.moire.ultrasonic.adapters.PopupMenuFactory
 import org.moire.ultrasonic.adapters.TrackViewBinder
@@ -110,6 +111,7 @@ import org.moire.ultrasonic.service.PlaybackProgress
 import org.moire.ultrasonic.service.PlaybackQueueEntry
 import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.service.SleepTimer
+import org.moire.ultrasonic.service.Taste
 import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.subsonic.NetworkAndStorageChecker
@@ -139,6 +141,7 @@ import org.moire.ultrasonic.view.DiscSpin
 import org.moire.ultrasonic.view.PlayerMotion
 import org.moire.ultrasonic.view.PlayerPull
 import org.moire.ultrasonic.view.RoundedCoverView
+import org.moire.ultrasonic.view.TasteButtons
 import timber.log.Timber
 
 /**
@@ -237,6 +240,8 @@ class PlayerFragment :
     private val waveforms: Waveforms by inject()
     private val deviceLink: DeviceLink by inject()
     private val queueSender: QueueSender by inject()
+    private val taste: Taste by inject()
+    private var tasteButtons: TasteButtons? = null
     private var coverSend: CoverSend? = null
     private var _binding: CurrentPlayingBinding? = null
 
@@ -380,6 +385,7 @@ class PlayerFragment :
         fiveStar4ImageView.setOnClickListener { setSongRating(4) }
         fiveStar5ImageView.setOnClickListener { setSongRating(5) }
         heartRatingImageView.setOnClickListener { setSongHeartRating() }
+        tasteButtons = TasteButtons(view, taste, viewLifecycleOwner) { currentSong }
 
         val pager = CoverPager(coversView, coverListener).also { coverPager = it }
         coverSend = CoverSend(
@@ -662,7 +668,14 @@ class PlayerFragment :
         popup.inflate(menuRes)
         setupOptionsMenu(popup.menu)
         if (menuRes == R.menu.player_options) coverSend?.addTo(popup.menu)
-        popup.setOnMenuItemClickListener { menuItemSelected(it.itemId, currentSong) }
+        popup.setOnMenuItemClickListener {
+            when (it.itemId) {
+                R.id.menu_car -> CarActivity.open(anchor.context)
+                R.id.menu_standby -> CarActivity.open(anchor.context, standby = true)
+                else -> return@setOnMenuItemClickListener menuItemSelected(it.itemId, currentSong)
+            }
+            true
+        }
         popup.show()
     }
 
@@ -965,6 +978,7 @@ class PlayerFragment :
         showSmallCover()
         albumTextView.isVisible = !queue
         root.findViewById<View>(R.id.song_rating).isVisible = !queue
+        tasteButtons?.hidden = queue
     }
 
     private fun initPlaylistDisplay() {
@@ -1560,6 +1574,7 @@ class PlayerFragment :
         } else {
             heartRatingImageView.setImageDrawable(hollowHeartDrawable)
         }
+        tasteButtons?.show()
     }
 
     private fun getStarForRating(rating: Int, position: Int): Drawable =

@@ -31,6 +31,7 @@ class OverlayMigrationTest {
             assertEquals(5, state?.rating)
             assertEquals(12, state?.playCount)
             assertEquals(0, runBlocking { db.overlayDao().playsSince(0).first() }.size)
+            assertEquals(0, db.overlayDao().allTaste().size)
         } finally {
             db.close()
             context.deleteDatabase(name)

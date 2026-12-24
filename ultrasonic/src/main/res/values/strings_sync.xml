@@ -81,6 +81,7 @@
     <string name="sync.pending_cleared">Cleared %1$d.</string>
     <string name="sync.kind_rate">Rating</string>
     <string name="sync.kind_star">Star</string>
+    <string name="sync.kind_taste">Like or dislike</string>
     <string name="sync.kind_play">Play</string>
     <string name="sync.kind_playlist">Playlist</string>
     <string name="sync.undo_title">Undo a sync</string>

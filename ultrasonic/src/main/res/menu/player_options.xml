@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:a="http://schemas.android.com/apk/res/android">
     <item
+        a:id="@+id/menu_car"
+        a:title="@string/car.title" />
+    <item
+        a:id="@+id/menu_standby"
+        a:title="@string/car.standby" />
+    <item
         a:id="@+id/menu_speed"
         a:title="@string/speed.title" />
     <item

@@ -110,6 +110,13 @@ interface MusicService {
     @Throws(Exception::class)
     fun addSongToPlaylist(playlistId: String, songId: String)
 
+    /** The lists that hold the user's likes and dislikes; [getPlaylists] leaves them out. */
+    @Throws(Exception::class)
+    fun getTasteLists(): List<Playlist> = emptyList()
+
+    @Throws(Exception::class)
+    fun getTasteSongs(listId: String): List<Track> = emptyList()
+
     /** Removes the song at [index] (0 based, in the playlist's order). */
     @Throws(Exception::class)
     fun removeSongFromPlaylist(playlistId: String, index: Int)

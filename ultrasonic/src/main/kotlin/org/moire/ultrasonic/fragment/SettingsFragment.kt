@@ -7,6 +7,7 @@
 
 package org.moire.ultrasonic.fragment
 
+import android.content.ActivityNotFoundException
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.SharedPreferences
@@ -328,6 +329,10 @@ class SettingsFragment :
                 }
             }
         }
+        findPreference<Preference>("car_dream")?.setOnPreferenceClickListener {
+            openScreenSavers()
+            true
+        }
         findPreference<Preference>("openAbout")?.setOnPreferenceClickListener {
             nav.navigate(R.id.aboutFragment)
             true
@@ -339,6 +344,15 @@ class SettingsFragment :
         findPreference<Preference>("openExit")?.setOnPreferenceClickListener {
             (activity as? MainActivity)?.exitApp()
             true
+        }
+    }
+
+    private fun openScreenSavers() {
+        try {
+            startActivity(Intent(android.provider.Settings.ACTION_DREAM_SETTINGS))
+        } catch (none: ActivityNotFoundException) {
+            Timber.i(none, "No screen savers on this phone")
+            toast(R.string.car_dream_none, context = requireContext())
         }
     }
 
