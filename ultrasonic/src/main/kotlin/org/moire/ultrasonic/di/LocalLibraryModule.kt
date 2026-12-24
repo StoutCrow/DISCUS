@@ -35,6 +35,7 @@ import org.moire.ultrasonic.service.QueueReplacer
 import org.moire.ultrasonic.service.RadioStarter
 import org.moire.ultrasonic.service.SharedHistory
 import org.moire.ultrasonic.service.SharedQueue
+import org.moire.ultrasonic.service.SongMixer
 import org.moire.ultrasonic.sync.syncModule
 import org.moire.ultrasonic.util.DocumentHistoryFolder
 import org.moire.ultrasonic.util.DocumentUpdateFolder
@@ -116,4 +117,14 @@ val localLibraryModule = module {
     }
     single { QueueSender(get(), get(), get()) }
     single { RadioStarter(get(), get(), get(), get(), get()) }
+    single {
+        val songs = get<AllSongs>()
+        val services = get<MusicServiceFactory>()
+        SongMixer(
+            get(),
+            get(),
+            get(),
+            SongMixer.Sources(songs::load, { SongMixer.similarOnServer(services, it) }, get())
+        )
+    }
 }

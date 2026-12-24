@@ -11,8 +11,8 @@
         a:id="@+id/menu_play_last"
         a:title="@string/common.play_last"/>
     <item
-        a:id="@+id/menu_start_radio"
-        a:title="@string/radio.start"/>
+        a:id="@+id/menu_start_mix"
+        a:title="@string/mix.start"/>
     <item
         a:id="@+id/menu_pin"
         a:title="@string/common.pin"/>

@@ -13,5 +13,14 @@
     <item
         a:id="@+id/menu_shuffle"
         a:title="@string/download.menu_shuffle"/>
+    <item
+        a:id="@+id/menu_item_start_mix"
+        a:title="@string/mix.start"/>
+    <item
+        a:id="@+id/menu_mix_more"
+        a:title="@string/mix.more"/>
+    <item
+        a:id="@+id/menu_mix_less"
+        a:title="@string/mix.less"/>
 
 </menu>

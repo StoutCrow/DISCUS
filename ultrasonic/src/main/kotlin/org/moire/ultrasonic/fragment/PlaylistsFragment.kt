@@ -38,6 +38,7 @@ import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
 import org.moire.ultrasonic.model.PlaylistListModel
 import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.util.ConfirmationDialog
+import org.moire.ultrasonic.util.ContextMenuUtil
 import org.moire.ultrasonic.util.DownloadAction
 import org.moire.ultrasonic.util.DownloadUtil
 import org.moire.ultrasonic.util.UiUtil.toast
@@ -50,6 +51,7 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
 
     private val popupMenuFactory: PopupMenuFactory by inject()
     private val downloadUtil: DownloadUtil by inject()
+    private val contextMenuUtil: ContextMenuUtil by inject()
 
     /**
      * The ViewModel to use to get the data
@@ -166,6 +168,11 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
                 )
                 findNavController().navigate(action)
             }
+
+            R.id.playlist_menu_start_mix ->
+                contextMenuUtil.startMix(this, item.name, replayed = false) {
+                    downloadUtil.getTracksFromServerAsync(false, item.id, false, item.name, false)
+                }
 
             R.id.playlist_menu_delete -> {
                 deletePlaylist(item)

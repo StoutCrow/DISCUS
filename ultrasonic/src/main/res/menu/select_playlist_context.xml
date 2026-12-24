@@ -8,6 +8,9 @@
         android:id="@+id/playlist_menu_play_shuffled"
         android:title="@string/common.play_shuffled"/>
     <item
+        android:id="@+id/playlist_menu_start_mix"
+        android:title="@string/mix.start"/>
+    <item
         android:id="@+id/playlist_update_info"
         android:title="@string/playlist.update_info"/>
     <item

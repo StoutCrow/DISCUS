@@ -62,9 +62,8 @@ object RadioBuilder {
 
 /**
  * "Shuffle all" plays the whole library in a random order.
- * "Start radio" (from a song or an artist) builds a queue from the
- * server's similar songs and top songs, local songs mixed in, random songs as the fill,
- * and plays it. The server is optional: offline, local songs alone make the queue.
+ * When the queue runs out, or nothing is close enough for a mix, a radio goes on: the server's
+ * similar songs and top songs, local songs mixed in, random songs as the fill. The server is optional: offline, local songs alone make the queue.
  */
 @Suppress("TooGenericExceptionCaught") // each source is optional
 class RadioStarter(
@@ -74,11 +73,6 @@ class RadioStarter(
     private val queue: PlaybackQueueActions,
     private val allSongs: AllSongs
 ) {
-    fun startFor(fragment: Fragment, seed: Track) = run(fragment) { forSong(seed) }
-
-    fun startForArtist(fragment: Fragment, artistId: String?, name: String?) =
-        run(fragment) { forArtist(artistId, name) }
-
     fun shuffleAll(fragment: Fragment) = run(fragment) { everything() }
 
     private fun run(fragment: Fragment, build: () -> List<Track>) {
@@ -102,13 +96,6 @@ class RadioStarter(
         val top = seed.artist?.takeIf { onServer }
             ?.let { artist -> attempt { service().getTopSongs(artist, TOP_COUNT) } }.orEmpty()
         return RadioBuilder.build(seed, similar, top, localOf(seed.artist), randomFill())
-    }
-
-    internal fun forArtist(artistId: String?, name: String?): List<Track> {
-        val similar = artistId?.takeIf { !it.startsWith("local-") }
-            ?.let { id -> attempt { service().getSimilarSongs(id, RadioBuilder.SIZE) } }.orEmpty()
-        val top = name?.let { n -> attempt { service().getTopSongs(n, TOP_COUNT) } }.orEmpty()
-        return RadioBuilder.build(null, similar, top, localOf(name), randomFill())
     }
 
     internal fun everything(): List<Track> = allSongs.load().shuffled()

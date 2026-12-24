@@ -109,7 +109,6 @@ import org.moire.ultrasonic.service.PlaybackBackend
 import org.moire.ultrasonic.service.PlaybackProgress
 import org.moire.ultrasonic.service.PlaybackQueueEntry
 import org.moire.ultrasonic.service.PlaybackRepository
-import org.moire.ultrasonic.service.RadioStarter
 import org.moire.ultrasonic.service.SleepTimer
 import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
@@ -117,6 +116,7 @@ import org.moire.ultrasonic.subsonic.NetworkAndStorageChecker
 import org.moire.ultrasonic.subsonic.ShareHandler
 import org.moire.ultrasonic.util.CommunicationError
 import org.moire.ultrasonic.util.ConfirmationDialog
+import org.moire.ultrasonic.util.ContextMenuUtil
 import org.moire.ultrasonic.util.CoroutinePatterns
 import org.moire.ultrasonic.util.CoverColor
 import org.moire.ultrasonic.util.FormatUtil
@@ -169,7 +169,7 @@ class PlayerFragment :
     private val imageLoaderProvider: ImageLoaderProvider by inject()
     private val playback: PlaybackRepository by inject()
     private val downloadManager: DownloadManager by inject()
-    private val radioStarter: RadioStarter by inject()
+    private val contextMenuUtil: ContextMenuUtil by inject()
     private val popupMenuFactory: PopupMenuFactory by inject()
     private val communicationError: CommunicationError by inject()
 
@@ -679,6 +679,7 @@ class PlayerFragment :
         }
 
         val hasSong = currentSong != null
+        showMixItems(menu)
         addToPlaylistMenuItem?.isVisible = hasSong && !activeServerProvider.isOffline()
         goToAlbum?.isVisible = hasSong
         goToArtist?.isVisible = hasSong
@@ -708,6 +709,12 @@ class PlayerFragment :
         }
     }
 
+    private fun showMixItems(menu: Menu) {
+        val mix = contextMenuUtil.hasMix
+        menu.findItem(R.id.menu_mix_more)?.isVisible = mix
+        menu.findItem(R.id.menu_mix_less)?.isVisible = mix
+    }
+
     private fun onCreateContextMenu(view: View, track: Track): PopupMenu {
         val popup = PopupMenu(view.context, view)
         val inflater: MenuInflater = popup.menuInflater
@@ -723,6 +730,8 @@ class PlayerFragment :
         // Only show the menu if the ID3 tags are available
         popup.menu.findItem(R.id.menu_show_artist)?.isVisible =
             activeServerProvider.shouldUseId3Tags()
+
+        showMixItems(popup.menu)
 
         // Lyrics also come from .lrc files and tags, so they are available offline.
         popup.show()
@@ -784,9 +793,15 @@ class PlayerFragment :
                 return true
             }
 
-            R.id.menu_item_start_radio -> {
+            R.id.menu_item_start_mix -> {
                 val seed = track ?: return false
-                radioStarter.startFor(this, seed)
+                contextMenuUtil.startMix(this, seed.title, replayed = true) { listOf(seed) }
+                return true
+            }
+
+            R.id.menu_mix_more, R.id.menu_mix_less -> {
+                val song = track ?: return false
+                contextMenuUtil.adjustMix(this, song, more = menuItemId == R.id.menu_mix_more)
                 return true
             }
 

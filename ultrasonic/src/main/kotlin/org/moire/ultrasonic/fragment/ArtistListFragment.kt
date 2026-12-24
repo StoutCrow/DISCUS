@@ -24,7 +24,6 @@ import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.domain.ArtistOrIndex
 import org.moire.ultrasonic.domain.Index
 import org.moire.ultrasonic.model.ArtistListModel
-import org.moire.ultrasonic.service.RadioStarter
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.UiModes
 
@@ -34,7 +33,6 @@ import org.moire.ultrasonic.util.UiModes
 class ArtistListFragment : EntryListFragment<ArtistOrIndex>() {
 
     private val popupMenuFactory: PopupMenuFactory by inject()
-    private val radioStarter: RadioStarter by inject()
 
     /**
      * The ViewModel to use to get the data
@@ -77,17 +75,6 @@ class ArtistListFragment : EntryListFragment<ArtistOrIndex>() {
                 grid = grid
             )
         )
-    }
-
-    override fun onContextMenuItemSelected(
-        menuItem: android.view.MenuItem,
-        item: ArtistOrIndex
-    ): Boolean {
-        if (menuItem.itemId == R.id.menu_start_radio) {
-            radioStarter.startForArtist(this, item.id, item.name)
-            return true
-        }
-        return super.onContextMenuItemSelected(menuItem, item)
     }
 
     /**

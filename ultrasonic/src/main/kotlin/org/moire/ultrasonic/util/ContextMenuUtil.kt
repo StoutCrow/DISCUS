@@ -10,18 +10,22 @@ package org.moire.ultrasonic.util
 import android.view.MenuItem
 import androidx.fragment.app.Fragment
 import org.moire.ultrasonic.R
+import org.moire.ultrasonic.domain.ArtistOrIndex
+import org.moire.ultrasonic.domain.GenericEntry
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.metadata.SongInfoDialog
 import org.moire.ultrasonic.service.PlaybackQueueActions
 import org.moire.ultrasonic.service.QueueInsertionMode
+import org.moire.ultrasonic.service.SongMixer
 import org.moire.ultrasonic.subsonic.ShareHandler
 import org.moire.ultrasonic.util.UiUtil.navigateToCurrent
 
 class ContextMenuUtil(
     private val playbackQueue: PlaybackQueueActions,
     private val shareHandler: ShareHandler,
-    private val downloadUtil: DownloadUtil
+    private val downloadUtil: DownloadUtil,
+    private val mixer: SongMixer
 ) {
 
     /*
@@ -66,6 +70,8 @@ class ContextMenuUtil(
                     id = item.id,
                     isArtist = isArtist
                 )
+
+            R.id.menu_start_mix -> startMixOf(item, isArtist, fragment)
 
             R.id.menu_pin ->
                 downloadUtil.justDownload(
@@ -126,6 +132,9 @@ class ContextMenuUtil(
                 )
             }
 
+            R.id.song_menu_start_mix ->
+                startMix(fragment, tracks.firstOrNull()?.title, replayed = true) { tracks.take(1) }
+
             R.id.song_menu_pin -> {
                 downloadUtil.justDownload(
                     action = DownloadAction.PIN,
@@ -164,6 +173,37 @@ class ContextMenuUtil(
             else -> return false
         }
         return true
+    }
+
+    private fun startMixOf(item: Identifiable, isArtist: Boolean, fragment: Fragment) {
+        val name = (item as? ArtistOrIndex)?.name ?: (item as? GenericEntry)?.name
+        // An artist's own songs belong in the mix; an album is not to be played again.
+        startMix(fragment, name, replayed = isArtist) {
+            downloadUtil.getTracksFromServerAsync(isArtist, item.id, true, name, false)
+        }
+    }
+
+    /** Plays songs like the [seeds]; says so when there are hardly any. */
+    fun startMix(
+        fragment: Fragment,
+        name: String?,
+        replayed: Boolean,
+        seeds: suspend () -> List<Track>
+    ) = fragment.launchWithToast {
+        when (mixer.start(seeds(), replayed)) {
+            SongMixer.Outcome.STARTED -> fragment.getString(R.string.mix_from, name.orEmpty())
+            SongMixer.Outcome.FILLED -> fragment.getString(R.string.mix_filled, name.orEmpty())
+            SongMixer.Outcome.EMPTY -> fragment.getString(R.string.radio_failed)
+        }
+    }
+
+    /** True while the queue is a mix that can follow what the user likes. */
+    val hasMix: Boolean get() = mixer.isMix
+
+    fun adjustMix(fragment: Fragment, song: Track, more: Boolean) = fragment.launchWithToast {
+        mixer.adjust(song, more)
+        val text = if (more) R.string.mix_closer else R.string.mix_away
+        fragment.getString(text, song.title.orEmpty())
     }
 
     fun playTracksAndToast(

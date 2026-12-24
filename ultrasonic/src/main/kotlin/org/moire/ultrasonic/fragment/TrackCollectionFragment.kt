@@ -62,7 +62,6 @@ import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlaybackQueueActions
 import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.service.QueueInsertionMode
-import org.moire.ultrasonic.service.RadioStarter
 import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.subsonic.ShareHandler
 import org.moire.ultrasonic.subsonic.VideoPlayer
@@ -125,7 +124,6 @@ open class TrackCollectionFragment :
     private val downloadUtil: DownloadUtil by inject()
     private val videoPlayer: VideoPlayer by inject()
     private val serviceFactory: MusicServiceFactory by inject()
-    private val radioStarter: RadioStarter by inject()
     private val allSongs: AllSongs by inject()
     private val keepList: KeepList by inject()
 
@@ -880,10 +878,6 @@ open class TrackCollectionFragment :
         }
         if (menuItem.itemId == R.id.song_menu_remove_from_playlist && item is Track) {
             return removeFromPlaylist(item)
-        }
-        if (menuItem.itemId == R.id.song_menu_start_radio && item is Track) {
-            radioStarter.startFor(this, item)
-            return true
         }
         // Album and folder rows use the collection menu, whose ids the song handler ignores.
         if (item !is Track) {

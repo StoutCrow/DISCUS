@@ -111,6 +111,9 @@ class PlaybackQueueActions(
     private fun isQueued(track: Track) =
         playback.snapshot.value.queueInPlayOrder.any { it.mediaItem.mediaId == track.id }
 
+    /** Waits until a queue that is still being filled is complete. */
+    suspend fun settle() = settleRest(replaced = false)
+
     /** A queue that is still being filled is completed first, or left if it gets [replaced]. */
     private suspend fun settleRest(replaced: Boolean) {
         if (replaced) rest?.cancelAndJoin() else rest?.join()

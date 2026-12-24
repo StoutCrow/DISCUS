@@ -259,9 +259,14 @@
     <string name="sleep.cancel">Turn off timer</string>
     <string name="sleep.label">Sleep in %1$s</string>
     <string name="sleep.label_end">Sleep after this song</string>
-    <string name="radio.start">Start radio</string>
-    <string name="radio.started">Radio started</string>
-    <string name="radio.failed">Could not build a radio</string>
+    <string name="radio.failed">No songs to play</string>
+    <string name="mix.start">Start a mix</string>
+    <string name="mix.more">More like this</string>
+    <string name="mix.less">Less like this</string>
+    <string name="mix.from">Mix from %1$s</string>
+    <string name="mix.filled">Nothing in your library is close to %1$s, so other songs play too</string>
+    <string name="mix.closer">The rest of the mix is now closer to %1$s</string>
+    <string name="mix.away">The rest of the mix now moves away from %1$s</string>
     <string name="shuffle.all">Shuffle all</string>
     <string name="playlist.local_row">%1$s · Local</string>
     <string name="playlist.local_read_only">This playlist comes from a file on this device and cannot be changed.</string>
