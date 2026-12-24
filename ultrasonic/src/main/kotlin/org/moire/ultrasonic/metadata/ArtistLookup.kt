@@ -7,6 +7,7 @@
 package org.moire.ultrasonic.metadata
 
 import java.io.IOException
+import java.net.HttpURLConnection.HTTP_FORBIDDEN
 import java.net.HttpURLConnection.HTTP_NOT_FOUND
 import java.net.HttpURLConnection.HTTP_UNAVAILABLE
 import java.util.concurrent.ConcurrentHashMap
@@ -189,16 +190,17 @@ class ArtistLookup(
         val request = Request.Builder().url(url).header("User-Agent", userAgent).build()
         return client.newCall(request).execute().use { answer ->
             when {
+                answer.isSuccessful -> answer.body.string()
                 answer.code == HTTP_NOT_FOUND -> null
-
-                answer.code == HTTP_UNAVAILABLE || answer.code == HTTP_TOO_MANY ->
-                    throw BusyException("${url.host} is busy")
-
-                !answer.isSuccessful -> throw IOException("${url.host} answered ${answer.code}")
-
-                else -> answer.body.string()
+                else -> throw failure(url.host, answer.code)
             }
         }
+    }
+
+    private fun failure(host: String, code: Int): IOException = when (code) {
+        HTTP_UNAVAILABLE, HTTP_TOO_MANY -> BusyException("$host is busy")
+        HTTP_FORBIDDEN -> RefusedException("$host refused")
+        else -> IOException("$host answered $code")
     }
 
     private fun JSONObject.text(key: String): String? =
@@ -206,6 +208,9 @@ class ArtistLookup(
 
     private fun JSONArray?.items(): List<JSONObject> =
         if (this == null) emptyList() else (0 until length()).mapNotNull(::optJSONObject)
+
+    /** The site does not serve this app: asking again changes nothing. */
+    class RefusedException(message: String) : IOException(message)
 
     private class BusyException(message: String) : IOException(message)
 

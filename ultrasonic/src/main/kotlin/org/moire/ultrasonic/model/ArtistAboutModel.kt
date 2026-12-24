@@ -111,14 +111,19 @@ class ArtistAboutModel(
             .getOrNull().orEmpty()
         val (mine, others) = similar.getOrNull().orEmpty()
             .partition { ArtistAlbums.key(it) in here }
-        val failed = bio.isFailure || similar.isFailure
+        val refused = bio.exceptionOrNull() is ArtistLookup.RefusedException
+        val failed = (bio.isFailure && !refused) || similar.isFailure
         _about.value = ArtistAbout(
             isOn = true,
             who = found.artist.about,
             bio = bio.getOrNull(),
             mine = mine.mapNotNull { here[ArtistAlbums.key(it)] },
             others = others,
-            note = R.string.artist_part_failed.takeIf { failed },
+            note = when {
+                failed -> R.string.artist_part_failed
+                refused -> R.string.artist_bio_refused
+                else -> null
+            },
             failed = failed
         )
         withMissing()

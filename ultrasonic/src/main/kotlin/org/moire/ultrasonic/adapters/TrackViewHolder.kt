@@ -253,7 +253,8 @@ class TrackViewHolder(
         val year = song.year.takeUnless { numbered || showPlayingInPlayOrder }
         val why = mixer.takeIf { showPlayingInPlayOrder }?.why(song.id).orEmpty()
         artist.text = SongText.line(
-            entryDescription.artist,
+            // The reason needs the room of the file's details.
+            if (why.isEmpty()) entryDescription.artist else SongText.artists(song.artist),
             SongText.year(year),
             MixReason.say(view.resources, why)
         )

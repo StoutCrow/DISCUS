@@ -3,13 +3,14 @@
     <!-- About an artist -->
     <string name="artist.about">About</string>
     <string name="artist.offer">Look artists up online</string>
-    <string name="artist.offer_text">Discus can show a bio, similar artists and the albums you don\'t have. It asks MusicBrainz, Wikipedia (with Wikidata) and ListenBrainz, and sends them only the artist\'s name and the public ids they give back. You can turn it off again in Settings, under Library and search.</string>
+    <string name="artist.offer_text">Discus can show similar artists, the albums you don\'t have, and a bio when Wikipedia allows it. It asks MusicBrainz, Wikipedia (with Wikidata) and ListenBrainz, and sends them only the artist\'s name and the public ids they give back. You can turn it off again in Settings, under Library and search.</string>
     <string name="artist.turn_on">Turn on</string>
     <string name="artist.setting_summary">Shows a bio, similar artists and missing albums on artist pages. Only the artist\'s name is sent, to MusicBrainz, Wikipedia and ListenBrainz.</string>
     <string name="artist.looking">Looking the artist up\u2026</string>
     <string name="artist.unknown">MusicBrainz has no artist with this name.</string>
     <string name="artist.failed">MusicBrainz could not be reached, or it is too busy right now.</string>
     <string name="artist.part_failed">Some of it could not be loaded.</string>
+    <string name="artist.bio_refused">There is no bio yet: Wikipedia doesn\'t serve this app.</string>
     <string name="artist.retry">Try again</string>
     <string name="artist.source">Read more on Wikipedia (CC BY-SA 4.0)</string>
     <string name="artist.no_browser">There is no browser to open it with</string>

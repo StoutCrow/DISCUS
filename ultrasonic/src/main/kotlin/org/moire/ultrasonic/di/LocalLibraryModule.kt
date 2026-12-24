@@ -71,7 +71,9 @@ val localLibraryModule = module {
         OnlineLyrics(File(androidContext().filesDir, "lyrics"), LrcLib(get(), agent))
     }
     single {
-        ArtistLookup(get(), "AndroidSubsonicPlayer/${Util.getVersionName(androidContext())}")
+        // Wikimedia also wants a contact address here, and refuses the app (403) without one.
+        val agent = "Discus/${Util.getVersionName(androidContext())} (music player for Android)"
+        ArtistLookup(get(), agent)
     }
     single { LyricsLoader(androidContext(), get(), get(), get()) }
     single { LocalPlaylists(androidContext(), get(), get()) }
