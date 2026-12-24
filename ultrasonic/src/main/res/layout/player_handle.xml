@@ -3,7 +3,7 @@
 <FrameLayout xmlns:a="http://schemas.android.com/apk/res/android"
     a:id="@+id/player_close"
     a:layout_width="match_parent"
-    a:layout_height="28dp"
+    a:layout_height="36dp"
     a:contentDescription="@string/player.close">
 
     <View
@@ -11,4 +11,20 @@
         a:layout_height="4dp"
         a:layout_gravity="center"
         a:background="@drawable/player_handle" />
+
+    <TextView
+        a:id="@+id/button_analog"
+        a:layout_width="wrap_content"
+        a:layout_height="match_parent"
+        a:layout_gravity="end"
+        a:background="?attr/selectableItemBackgroundBorderless"
+        a:drawableEnd="@drawable/stage_rocker"
+        a:drawablePadding="8dp"
+        a:gravity="center_vertical"
+        a:paddingStart="16dp"
+        a:paddingEnd="20dp"
+        a:text="@string/stage.analog"
+        a:textAllCaps="true"
+        a:textColor="@color/player_muted"
+        a:textSize="10sp" />
 </FrameLayout>

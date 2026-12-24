@@ -11,8 +11,6 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
 import android.os.Bundle
-import android.view.GestureDetector
-import android.view.MotionEvent
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
@@ -26,7 +24,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
-import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -46,14 +43,17 @@ import org.moire.ultrasonic.service.RadioStarter
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.util.PowerMonitor
 import org.moire.ultrasonic.util.SongText
+import org.moire.ultrasonic.util.StageSettings
 import org.moire.ultrasonic.util.UiUtil.toast
 import org.moire.ultrasonic.util.toTrack
 import org.moire.ultrasonic.view.CarLayout
-import org.moire.ultrasonic.view.StandbyScreen
+import org.moire.ultrasonic.view.analog.StageFeed
+import org.moire.ultrasonic.view.analog.StageHost
+import org.moire.ultrasonic.view.analog.StageWish
 
 /**
  * Car mode: a few buttons, large enough to hit without looking twice. Left alone, it rests and
- * shows the [StandbyScreen]; opened as standby, it rests from the start.
+ * shows the player in full screen with only the time and the song.
  */
 class CarActivity : AppCompatActivity() {
     private val playback: PlaybackRepository by inject()
@@ -64,23 +64,24 @@ class CarActivity : AppCompatActivity() {
     private val radio: RadioStarter by inject()
 
     private lateinit var page: CarLayout
-    private lateinit var standby: StandbyScreen
+    private lateinit var standby: StageHost
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         volumeControlStream = AudioManager.STREAM_MUSIC
         setContentView(R.layout.car)
         page = findViewById(R.id.car_page)
-        standby = StandbyScreen(findViewById(R.id.car_standby), playback, images, lyrics)
+        standby = findViewById(R.id.car_standby)
         hideBars()
         setButtons()
         page.onRest = ::onRest
-        listenOnStandby()
-        val rests = savedInstanceState?.getBoolean(RESTS) ?: intent.getBooleanExtra(RESTS, false)
+        standby.setOnClickListener { page.wake() }
+        standby.onStage = { findViewById<View>(R.id.car_controls).isInvisible = it != null }
+        val rests = savedInstanceState?.getBoolean(RESTS) == true
         if (rests) page.rest() else page.restLater()
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { standby.follow() }
+                launch { standby.follow(StageFeed(playback, images, lyrics), null) }
                 launch { followSong() }
                 followScreen()
             }
@@ -107,33 +108,7 @@ class CarActivity : AppCompatActivity() {
     }
 
     private fun onRest(rests: Boolean) {
-        findViewById<View>(R.id.car_controls).isInvisible = rests
-        standby.show(rests)
-    }
-
-    /** A tap brings the buttons back, a swipe up the switches for the look. */
-    private fun listenOnStandby() {
-        val view = findViewById<View>(R.id.car_standby)
-        val touches = GestureDetector(
-            this,
-            object : GestureDetector.SimpleOnGestureListener() {
-                override fun onDown(event: MotionEvent) = true
-
-                override fun onSingleTapUp(event: MotionEvent) = view.performClick()
-
-                override fun onFling(
-                    start: MotionEvent?,
-                    end: MotionEvent,
-                    speedX: Float,
-                    speedY: Float
-                ): Boolean {
-                    if (abs(speedY) > abs(speedX)) standby.showSwitches(speedY < 0)
-                    return true
-                }
-            }
-        )
-        view.setOnClickListener { page.wake() }
-        view.setOnTouchListener { _, event -> touches.onTouchEvent(event) }
+        standby.wish = StageWish(StageSettings.lookNow, full = true, brief = true).takeIf { rests }
     }
 
     private fun setButtons() {
@@ -201,8 +176,7 @@ class CarActivity : AppCompatActivity() {
         private const val RESTS = "rests"
         private const val COVER_PX = 720
 
-        fun open(context: Context, standby: Boolean = false) = context.startActivity(
-            Intent(context, CarActivity::class.java).putExtra(RESTS, standby)
-        )
+        fun open(context: Context) =
+            context.startActivity(Intent(context, CarActivity::class.java))
     }
 }

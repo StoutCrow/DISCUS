@@ -88,16 +88,15 @@ object StagePictures {
         fun deck(name: String, x: Double, y: Double, w: Double, h: Double, paint: () -> Bitmap) =
             Recipe(name, at.deck(Place(x, y, w, h)), paint)
 
-        fun body(still: ArtPicture) = Recipe(BODY, whole) {
+        fun body(still: ArtPicture): Bitmap =
             bitmap(AnalogMachine(at, s).draw(playing = false)).also {
                 Canvas(it).draw(still, at.deck(still.place), s)
             }
-        }
 
         val play = Recipe(PLAY, key) { bitmap(AnalogMachine(at, s, key).draw(playing = true)) }
         return when (at.look) {
             AnalogLook.VINYL -> listOf(
-                Recipe(BODY, whole) { body(art.platter(k)).paint() },
+                Recipe(BODY, whole) { body(art.platter(k)) },
                 play,
                 deck(TURN, 19.0, 19.0, 212.0, 212.0) { bitmap(art.recordTurning(k)) },
                 deck(SHADOW, 231.0, -3.0, 52.0, 220.0) { bitmap(art.armShadow(k)) },
@@ -107,7 +106,7 @@ object StagePictures {
             AnalogLook.CD -> {
                 val lid = at.deck(Place(20.0, 0.0, 250.0, 250.0))
                 listOf(
-                    Recipe(BODY, whole) { body(art.cdWell(k)).paint() },
+                    Recipe(BODY, whole) { body(art.cdWell(k)) },
                     play,
                     deck(TURN, 39.0, 19.0, 212.0, 212.0) { bitmap(art.cdTurning(k)) },
                     deck(HUB, 123.0, 103.0, 44.0, 44.0) { bitmap(art.cdHub(k)) },
@@ -116,7 +115,7 @@ object StagePictures {
             }
 
             AnalogLook.CASSETTE -> listOf(
-                Recipe(BODY, whole) { body(art.cassetteInside(k)).paint() },
+                Recipe(BODY, whole) { body(art.cassetteInside(k)) },
                 play,
                 deck(PACK, -47.0, -47.0, 94.0, 94.0) { bitmap(art.tapePack(k)) },
                 deck(SHELL, 0.0, 0.0, 290.0, 250.0) { shell(k) },

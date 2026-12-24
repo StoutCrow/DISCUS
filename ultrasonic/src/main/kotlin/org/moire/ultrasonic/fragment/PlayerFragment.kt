@@ -100,6 +100,7 @@ import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.link.DeviceLink
 import org.moire.ultrasonic.link.QueueSender
 import org.moire.ultrasonic.metadata.SongInfoDialog
@@ -127,6 +128,7 @@ import org.moire.ultrasonic.util.PowerProfiles
 import org.moire.ultrasonic.util.RichMotion
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.SongText
+import org.moire.ultrasonic.util.StageSettings
 import org.moire.ultrasonic.util.ThemeSettings
 import org.moire.ultrasonic.util.UiMode
 import org.moire.ultrasonic.util.UiModes
@@ -142,6 +144,11 @@ import org.moire.ultrasonic.view.PlayerMotion
 import org.moire.ultrasonic.view.PlayerPull
 import org.moire.ultrasonic.view.RoundedCoverView
 import org.moire.ultrasonic.view.TasteButtons
+import org.moire.ultrasonic.view.analog.AnalogLook
+import org.moire.ultrasonic.view.analog.PlayerStage
+import org.moire.ultrasonic.view.analog.StageFeed
+import org.moire.ultrasonic.view.analog.StageKey
+import org.moire.ultrasonic.view.analog.StageView
 import timber.log.Timber
 
 /**
@@ -243,6 +250,9 @@ class PlayerFragment :
     private val taste: Taste by inject()
     private var tasteButtons: TasteButtons? = null
     private var coverSend: CoverSend? = null
+    private val lyricsLoader: LyricsLoader by inject()
+    private var stage: PlayerStage? = null
+    private var stageView: StageView? = null
     private var _binding: CurrentPlayingBinding? = null
 
     // This property is only valid between onCreateView and
@@ -494,6 +504,7 @@ class PlayerFragment :
         initPlaylistDisplay()
 
         initExtraButtons(view)
+        initStage()
 
         // Before the player state is collected: its first value sets the cover in motion.
         observeRichMotion()
@@ -553,9 +564,11 @@ class PlayerFragment :
 
     private fun updateShuffleButtonState(isEnabled: Boolean) {
         shuffleButton.isSelected = isEnabled
+        markStage()
     }
 
     private fun updateRepeatButtonState(repeatMode: Int) {
+        markStage()
         when (repeatMode) {
             0 -> {
                 repeatButton.setImageResource(R.drawable.media_repeat_off)
@@ -593,6 +606,7 @@ class PlayerFragment :
     override fun onResume() {
         super.onResume()
         coverPager?.setSwipes(GestureSettings.coverSkips)
+        stage?.refresh()
         if (playerViewModel.uiState.value.currentMediaItem == null) {
             playlistFlipper.displayedChild = 1
             placeSongInfo()
@@ -648,6 +662,9 @@ class PlayerFragment :
         pull = null
         coverSend?.release()
         coverSend = null
+        stage?.release()
+        stage = null
+        stageView = null
         motion?.release()
         motion = null
         complex?.spin?.stop()
@@ -671,7 +688,7 @@ class PlayerFragment :
         popup.setOnMenuItemClickListener {
             when (it.itemId) {
                 R.id.menu_car -> CarActivity.open(anchor.context)
-                R.id.menu_standby -> CarActivity.open(anchor.context, standby = true)
+                R.id.menu_full -> showFullScreen()
                 else -> return@setOnMenuItemClickListener menuItemSelected(it.itemId, currentSong)
             }
             true
@@ -899,6 +916,84 @@ class PlayerFragment :
         }
     }
 
+    /** Analog mode and full screen lie over this page; their keys press the page's buttons. */
+    private fun initStage() {
+        StageSettings.takeOver()
+        val over = PlayerStage(requireActivity(), viewLifecycleOwner, binding.root, playback)
+        stage = over
+        over.onStage = {
+            stageView = it
+            complex?.setVisible(it == null)
+            motion?.setVisible(it == null)
+            markStage()
+        }
+        over.onSwipe = { up -> if (up) toggleFullScreenAlbumArt() else pull?.close() }
+        over.start(StageFeed(playback, imageLoaderProvider, lyricsLoader), ::onStageKey)
+        binding.root.findViewById<View>(R.id.button_analog)?.setOnClickListener {
+            clearPage()
+            over.look(StageSettings.look)
+        }
+        coverStage()
+    }
+
+    private fun lyricsShown() =
+        _binding?.root?.findViewById<View>(R.id.player_lyrics)?.isVisible == true
+
+    /** The queue and the lyrics are read on the page itself. */
+    private fun coverStage() {
+        stage?.covered = playlistFlipper.displayedChild == 1 || lyricsShown()
+    }
+
+    private fun clearPage() {
+        if (lyricsShown()) toggleLyrics()
+        if (playlistFlipper.displayedChild == 1) toggleFullScreenAlbumArt()
+    }
+
+    private fun markStage() {
+        val now = playerViewModel.uiState.value
+        stageView?.setMarks(currentSong?.starred == true, now.shuffleModeEnabled, now.repeatMode)
+    }
+
+    private fun showFullScreen() {
+        clearPage()
+        stage?.toggleFull()
+    }
+
+    @Suppress("CyclomaticComplexMethod") // one line for each key
+    private fun onStageKey(key: StageKey, view: View) {
+        when (key) {
+            StageKey.ANALOG -> stage?.look(null)
+
+            StageKey.VINYL -> stage?.look(AnalogLook.VINYL)
+
+            StageKey.CD -> stage?.look(AnalogLook.CD)
+
+            StageKey.CASSETTE -> stage?.look(AnalogLook.CASSETTE)
+
+            StageKey.PREVIOUS -> previousButton.performClick()
+
+            StageKey.PLAY ->
+                if (pauseButton.isVisible) pauseButton.performClick() else playButton.performClick()
+
+            StageKey.NEXT -> nextButton.performClick()
+
+            StageKey.HEART -> heartRatingImageView.performClick()
+
+            StageKey.SHUFFLE -> shuffleButton.performClick()
+
+            StageKey.REPEAT -> repeatButton.performClick()
+
+            StageKey.QUEUE -> {
+                stage?.leave()
+                toggleFullScreenAlbumArt()
+            }
+
+            StageKey.MORE -> showMenu(view, R.menu.player_options)
+
+            StageKey.FULL -> stage?.toggleFull()
+        }
+    }
+
     private fun savePlaylistInBackground(playlistName: String) {
         toast(resources.getString(R.string.download_playlist_saving, playlistName))
         playerViewModel.suggestedPlaylistName = playlistName
@@ -979,6 +1074,7 @@ class PlayerFragment :
         albumTextView.isVisible = !queue
         root.findViewById<View>(R.id.song_rating).isVisible = !queue
         tasteButtons?.hidden = queue
+        coverStage()
     }
 
     private fun initPlaylistDisplay() {
@@ -1292,8 +1388,8 @@ class PlayerFragment :
         showLyrics(childFragmentManager.findFragmentById(R.id.player_lyrics) != null)
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                playerMotion.setVisible(true)
-                complex?.setVisible(true)
+                playerMotion.setVisible(stageView == null)
+                complex?.setVisible(stageView == null)
                 try {
                     launch { RichMotion.light.collect { complex?.setAllowed(it) } }
                     RichMotion.enabled.collect(playerMotion::setRich)
@@ -1325,6 +1421,7 @@ class PlayerFragment :
     private fun showLyrics(on: Boolean) {
         view?.findViewById<View>(R.id.player_lyrics)?.isVisible = on
         lyricsButton.isSelected = on
+        coverStage()
         motion?.setLyrics(on)
         complex?.setLyrics(on)
     }
@@ -1575,6 +1672,7 @@ class PlayerFragment :
             heartRatingImageView.setImageDrawable(hollowHeartDrawable)
         }
         tasteButtons?.show()
+        markStage()
     }
 
     private fun getStarForRating(rating: Int, position: Int): Drawable =

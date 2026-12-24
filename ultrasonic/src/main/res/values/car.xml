@@ -5,15 +5,11 @@
     <string name="car.close">Close car mode</string>
     <string name="car.no_song">Nothing in the queue</string>
     <string name="car.wake">Show the buttons</string>
-    <string name="car.standby">Standby</string>
-    <string name="car.group">Car mode and standby</string>
-    <string name="car.look_title">Standby look</string>
+    <string name="car.group">Car mode</string>
     <string name="car.look_vinyl">Vinyl</string>
     <string name="car.look_cd">CD</string>
     <string name="car.look_cassette">Cassette</string>
-    <string name="car.clock">Clock</string>
-    <string name="car.clock_title">Clock on standby</string>
-    <string name="car.dream">Standby while charging</string>
+    <string name="car.dream">Full screen player while charging</string>
     <string name="car.dream_summary">Pick Discus as the screen saver in Android\'s settings</string>
     <string name="car.dream_none">This phone has no screen saver settings</string>
     <string name="car.offer">In the car?</string>
@@ -43,14 +39,6 @@
         <item>cassette</item>
     </string-array>
 
-    <!-- The deck above the clock; beside it when the phone lies on its side. -->
-    <integer name="car_standby_orientation">1</integer>
-    <color name="car_standby_text">#F2F2F2</color>
-    <color name="car_standby_artist">#8C8C8C</color>
-    <color name="car_switches">#E61C1C1C</color>
-
-    <dimen name="car_standby_gap">0dp</dimen>
-    <dimen name="car_switches">104dp</dimen>
     <dimen name="car_button">132dp</dimen>
     <dimen name="car_tile">88dp</dimen>
 
@@ -68,19 +56,6 @@
         <item name="cornerRadius">66dp</item>
     </style>
 
-    <style name="CarSwitch" parent="Widget.Material3.Button.TextButton">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:checkable">true</item>
-        <item name="android:textColor">@color/car_switch</item>
-        <item name="iconTint">@color/car_switch</item>
-        <item name="iconGravity">textTop</item>
-        <item name="iconSize">32dp</item>
-        <item name="android:maxLines">1</item>
-        <item name="android:paddingLeft">2dp</item>
-        <item name="android:paddingRight">2dp</item>
-    </style>
 
     <style name="CarTile" parent="Widget.Material3.Button.TonalButton">
         <item name="android:layout_width">0dp</item>

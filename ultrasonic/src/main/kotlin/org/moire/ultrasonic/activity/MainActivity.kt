@@ -101,6 +101,7 @@ import org.moire.ultrasonic.util.toMediaItem
 import org.moire.ultrasonic.view.BehindPlayer
 import org.moire.ultrasonic.view.PageBackdrop
 import org.moire.ultrasonic.view.TurningLogo
+import org.moire.ultrasonic.view.analog.UserTouch
 import timber.log.Timber
 
 /**
@@ -150,6 +151,11 @@ class MainActivity : ScopeActivity() {
     // Swiping past Search must not open the keyboard: it would cover the next swipe. Stays true
     // until the next touch, because the menu is prepared more than once per tab change.
     private var arrivedBySwipe = false
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        UserTouch.seen.tryEmit(Unit)
+    }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) arrivedBySwipe = false
