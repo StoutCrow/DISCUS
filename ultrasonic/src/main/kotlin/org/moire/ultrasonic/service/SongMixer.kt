@@ -79,9 +79,12 @@ class SongMixer(
         if (picks.isEmpty()) Outcome.FILLED else Outcome.STARTED
     }
 
-    /** Picks what is left of the mix again, closer to [song] or away from it. */
-    suspend fun adjust(song: Track, more: Boolean) = working.withLock {
-        val now = mix ?: return@withLock
+    /**
+     * Picks what is left of the mix again, closer to [song] or away from it. False when too few
+     * songs fit: then the others stay.
+     */
+    suspend fun adjust(song: Track, more: Boolean): Boolean = working.withLock {
+        val now = mix ?: return false
         queue.settle()
         (if (more) now.liked else now.disliked) += song
         val state = playback.snapshot.value
@@ -89,12 +92,16 @@ class SongMixer(
         val drop = upcoming.map { it.mediaItem.mediaId }.filterTo(HashSet()) { it in placed }
         val stay = state.queueInPlayOrder.filter { it.mediaItem.mediaId !in drop }
             .mapTo(HashSet()) { SongMix.keyOf(items.track(it.mediaItem)) }
-        val picks = choose(now, stay, maxOf(LEAST, drop.size))
+        val found = choose(now, stay, maxOf(LEAST, drop.size))
+        val enough = found.size >= minOf(LEAST, drop.size)
+        val picks = if (enough) found else emptyList()
+        if (!enough) drop.clear()
         if (!more) drop += song.id
         replaceUpcoming(picks) { it in drop }
         placed = placed - drop + picks.map { it.id }
         val skips = !more && playback.snapshot.value.currentMediaItem?.mediaId == song.id
         if (skips) playback.seekToNext()
+        enough
     }
 
     private suspend fun choose(from: Mix, out: Set<String>, count: Int) =

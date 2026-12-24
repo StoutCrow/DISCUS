@@ -266,6 +266,7 @@
     <string name="mix.from">Mix from %1$s</string>
     <string name="mix.filled">Nothing in your library is close to %1$s, so other songs play too</string>
     <string name="mix.closer">The rest of the mix is now closer to %1$s</string>
+    <string name="mix.same">Your library has too few other songs for that, so the mix stays</string>
     <string name="mix.away">The rest of the mix now moves away from %1$s</string>
     <string name="shuffle.all">Shuffle all</string>
     <string name="playlist.local_row">%1$s · Local</string>

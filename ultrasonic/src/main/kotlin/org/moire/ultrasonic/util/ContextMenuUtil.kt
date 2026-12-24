@@ -201,9 +201,9 @@ class ContextMenuUtil(
     val hasMix: Boolean get() = mixer.isMix
 
     fun adjustMix(fragment: Fragment, song: Track, more: Boolean) = fragment.launchWithToast {
-        mixer.adjust(song, more)
+        val changed = mixer.adjust(song, more)
         val text = if (more) R.string.mix_closer else R.string.mix_away
-        fragment.getString(text, song.title.orEmpty())
+        fragment.getString(if (changed) text else R.string.mix_same, song.title.orEmpty())
     }
 
     fun playTracksAndToast(

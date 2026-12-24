@@ -133,6 +133,17 @@ class SongMixerTest {
     }
 
     @Test
+    fun `when nothing else fits the songs stay`() = runBlocking {
+        val lonely = library.last()
+        whenever(radio.forSong(lonely)).thenReturn(library.take(5))
+        queued.add(0, item(lonely))
+        show()
+        mixer.start(listOf(lonely), replayed = true)
+        assertFalse(mixer.adjust(library[1], more = false))
+        assertEquals(listOf("jazz", "s1", "s3", "s4", "s5"), ids())
+    }
+
+    @Test
     fun `another queue is no mix any more`() = runBlocking {
         mixer.start(listOf(library[0]), replayed = true)
         queued.clear()

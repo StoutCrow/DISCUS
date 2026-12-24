@@ -84,6 +84,7 @@ class PopupMenuFactory(private val activeServerProvider: ActiveServerProvider) {
         val primary = listOfNotNull(
             item(R.id.song_menu_play_next, icon = R.drawable.ic_play_next),
             item(R.id.song_menu_play_last, R.string.sheet_add_to_queue, R.drawable.ic_play_last),
+            item(R.id.song_menu_start_mix, icon = R.drawable.ic_sheet_mix),
             if (online) {
                 SheetAction(
                     view.context.getString(R.string.download_add_to_playlist),
@@ -146,6 +147,7 @@ class PopupMenuFactory(private val activeServerProvider: ActiveServerProvider) {
             item(R.id.menu_shuffle, icon = R.drawable.ic_sheet_shuffle),
             item(R.id.menu_play_next, icon = R.drawable.ic_play_next),
             item(R.id.menu_play_last, R.string.sheet_add_to_queue, R.drawable.ic_play_last),
+            item(R.id.menu_start_mix, icon = R.drawable.ic_sheet_mix),
             item(R.id.menu_download, icon = R.drawable.ic_menu_download)
         )
         ActionSheet.show(
@@ -187,6 +189,7 @@ class PopupMenuFactory(private val activeServerProvider: ActiveServerProvider) {
                 R.id.song_menu_unpin, R.id.menu_unpin -> R.drawable.ic_menu_unpin
                 R.id.song_menu_play_now, R.id.playlist_menu_play_now -> R.drawable.ic_sheet_play
                 R.id.playlist_menu_play_shuffled -> R.drawable.ic_sheet_shuffle
+                R.id.playlist_menu_start_mix -> R.drawable.ic_sheet_mix
                 R.id.playlist_menu_download -> R.drawable.ic_menu_download
                 R.id.playlist_menu_pin -> R.drawable.ic_menu_pin
                 R.id.playlist_menu_unpin -> R.drawable.ic_menu_unpin
