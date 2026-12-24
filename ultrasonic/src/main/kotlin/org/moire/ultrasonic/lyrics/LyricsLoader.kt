@@ -57,13 +57,15 @@ class LyricsLoader(
     private val context: Context,
     private val musicServiceFactory: MusicServiceFactory,
     private val activeServerProvider: ActiveServerProvider,
-    private val onlineLyrics: OnlineLyrics
+    private val onlineLyrics: OnlineLyrics,
+    private val shared: SharedLyrics
 ) {
-    /** The song's own lyrics, or those found online earlier when they follow it more exactly. */
+    /** The song's own lyrics, or those found online by this app or on the PC when more exact. */
     suspend fun load(track: Track): LyricsDoc = withContext(Dispatchers.IO) {
         val own = ownLyrics(track)
         val saved = onlineLyrics.saved(track)
-        if (saved != null && saved.detail > own.detail) saved else own
+        val best = if (saved != null && saved.detail > own.detail) saved else own
+        if (best.detail == MOST_DETAIL) best else shared.find(track) ?: best
     }
 
     /**

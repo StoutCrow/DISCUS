@@ -8,7 +8,6 @@ package org.moire.ultrasonic.lyrics
 
 import java.io.File
 import java.io.IOException
-import java.security.MessageDigest
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.util.StringSetting
 
@@ -52,11 +51,7 @@ class OnlineLyrics(
     }
 
     // By what the song is called, so the same song from the server and from a card share one.
-    private fun fileOf(track: Track): File {
-        val name = listOf(track.artist, track.title, track.album, track.duration).joinToString("\n")
-        val hash = MessageDigest.getInstance("SHA-256").digest(name.toByteArray())
-        return File(folder, hash.joinToString("") { "%02x".format(it) } + ".lrc")
-    }
+    private fun fileOf(track: Track) = File(folder, lyricsKey(track) + ".lrc")
 
     private companion object {
         const val SEARCH_AGAIN_MS = 14L * 24 * 60 * 60 * 1000

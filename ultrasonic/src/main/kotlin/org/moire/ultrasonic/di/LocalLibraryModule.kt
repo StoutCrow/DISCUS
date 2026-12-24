@@ -28,6 +28,7 @@ import org.moire.ultrasonic.link.QueueSender
 import org.moire.ultrasonic.lyrics.LrcLib
 import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.lyrics.OnlineLyrics
+import org.moire.ultrasonic.lyrics.SharedLyrics
 import org.moire.ultrasonic.metadata.ArtistLookup
 import org.moire.ultrasonic.model.HistoryTracks
 import org.moire.ultrasonic.service.AllSongs
@@ -75,7 +76,13 @@ val localLibraryModule = module {
         val agent = "Discus/${Util.getVersionName(androidContext())} (music player for Android)"
         ArtistLookup(get(), agent)
     }
-    single { LyricsLoader(androidContext(), get(), get(), get()) }
+    single {
+        SharedLyrics { file ->
+            HistorySharing.folder.takeIf { it.isNotEmpty() }
+                ?.let { SharedLyrics.read(androidContext(), it.toUri(), file) }
+        }
+    }
+    single { LyricsLoader(androidContext(), get(), get(), get(), get()) }
     single { LocalPlaylists(androidContext(), get(), get()) }
     single {
         val servers = get<ActiveServerProvider>()
