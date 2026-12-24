@@ -6,6 +6,11 @@
     a:title="@string/menu.settings">
 
     <Preference
+        a:key="updateReady"
+        a:title="@string/update.ready"
+        app:iconSpaceReserved="false"
+        app:isPreferenceVisible="false"/>
+    <Preference
         a:key="openServers"
         a:title="@string/server_selector.label"
         app:iconSpaceReserved="false"/>

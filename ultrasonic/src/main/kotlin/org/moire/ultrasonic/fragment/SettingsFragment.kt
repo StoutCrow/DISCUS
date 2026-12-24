@@ -33,6 +33,7 @@ import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.activity.MainActivity
+import org.moire.ultrasonic.activity.UpdateOffer
 import org.moire.ultrasonic.app.UApp
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
@@ -45,6 +46,7 @@ import org.moire.ultrasonic.log.FileLoggerTree.Companion.getLogFileSizes
 import org.moire.ultrasonic.log.FileLoggerTree.Companion.plantToTimberForest
 import org.moire.ultrasonic.log.FileLoggerTree.Companion.uprootFromTimberForest
 import org.moire.ultrasonic.provider.SearchSuggestionProvider
+import org.moire.ultrasonic.service.AppUpdates
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.sync.SmartDownloads
@@ -85,6 +87,7 @@ class SettingsFragment :
     OnSharedPreferenceChangeListener {
     private val downloadManager: DownloadManager by inject()
     private val pairedDevices: PairedDevices by inject()
+    private val appUpdates: AppUpdates by inject()
     private val smartDownloads: SmartDownloads by inject()
     private val activeServerProvider: ActiveServerProvider by inject()
     private var theme: ListPreference? = null
@@ -307,6 +310,20 @@ class SettingsFragment :
                         getString(R.string.link_summary_none)
                     } else {
                         getString(R.string.link_summary_some, list.joinToString { it.name })
+                    }
+                }
+            }
+        }
+        findPreference<Preference>("updateReady")?.apply {
+            viewLifecycleOwner.lifecycleScope.launch {
+                appUpdates.ready.collect { update ->
+                    isVisible = update != null
+                    val main = activity as? MainActivity
+                    if (update == null || main == null) return@collect
+                    summary = UpdateOffer.about(main, update)
+                    setOnPreferenceClickListener {
+                        main.updateOffer.open(update)
+                        true
                     }
                 }
             }

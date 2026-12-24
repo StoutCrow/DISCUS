@@ -74,6 +74,7 @@ import org.moire.ultrasonic.link.PairedDevices
 import org.moire.ultrasonic.model.ServerSettingsModel
 import org.moire.ultrasonic.provider.SearchSuggestionProvider
 import org.moire.ultrasonic.provider.UltrasonicAppWidgetProvider
+import org.moire.ultrasonic.service.AppUpdates
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlaybackRepository
@@ -161,6 +162,8 @@ class MainActivity : ScopeActivity() {
     private val queueReplacer: QueueReplacer by inject()
     private val deviceLink: DeviceLink by inject()
     private val pairedDevices: PairedDevices by inject()
+    private val appUpdates: AppUpdates by inject()
+    val updateOffer by lazy { UpdateOffer(this, appUpdates) }
     val devicePairing by lazy { DevicePairing(this, deviceLink, pairedDevices) }
     private val cacheCleaner: CacheCleaner by inject()
     private val activeServerProvider: ActiveServerProvider by inject()
@@ -279,6 +282,7 @@ class MainActivity : ScopeActivity() {
         val content = findViewById<View>(R.id.navigation_content)
         QueueOffer(this, sharedQueue, playback, queueReplacer).start(content)
         QueueUndo(this, queueReplacer).start(content)
+        updateOffer.start(content)
         devicePairing.onIntent(intent)
 
         // Determine if this is a first run

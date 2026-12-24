@@ -22,6 +22,17 @@ def getGitCommitHash() {
     }
 }
 
+/** When the commit was made, in seconds: what tells an update from an older build. */
+def getCommitTime() {
+    try {
+        return providers.exec {
+            commandLine 'git', 'show', '-s', '--format=%ct', 'HEAD'
+        }.standardOutput.asText.get().trim()
+    } catch (Exception ignored) {
+        return '0'
+    }
+}
+
 android {
     compileSdkVersion rootProject.ext.versions.compileSdk
 
@@ -34,6 +45,7 @@ android {
         targetSdkVersion rootProject.ext.versions.targetSdk
         resourceConfigurations += ['cs', 'de', 'en', 'es', 'fr', 'gl', 'hu', 'it', 'ja', 'nb-rNO', 'nl', 'pl', 'pt', 'pt-rBR', 'ru', 'zh-rCN', 'zh-rTW']
         buildConfigField 'String', 'GIT_COMMIT', '""'
+        buildConfigField 'long', 'COMMIT_TIME', '0L'
     }
 
     bundle.language.enableSplit = false
@@ -60,6 +72,7 @@ android {
                 matchingFallbacks = ['release']
                 applicationIdSuffix = '.debug'
                 signingConfig signingConfigs.debug
+                buildConfigField 'long', 'COMMIT_TIME', "${getCommitTime()}L"
                 debuggable = false
             }
         }

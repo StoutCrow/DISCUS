@@ -5,6 +5,7 @@ import androidx.core.net.toUri
 import java.io.File
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
+import org.moire.ultrasonic.BuildConfig
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.LocalPlaylists
 import org.moire.ultrasonic.data.LocalStars
@@ -24,6 +25,7 @@ import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.lyrics.OnlineLyrics
 import org.moire.ultrasonic.model.HistoryTracks
 import org.moire.ultrasonic.service.AllSongs
+import org.moire.ultrasonic.service.AppUpdates
 import org.moire.ultrasonic.service.HistorySharing
 import org.moire.ultrasonic.service.LibraryAlbums
 import org.moire.ultrasonic.service.Mixes
@@ -35,6 +37,7 @@ import org.moire.ultrasonic.service.SharedHistory
 import org.moire.ultrasonic.service.SharedQueue
 import org.moire.ultrasonic.sync.syncModule
 import org.moire.ultrasonic.util.DocumentHistoryFolder
+import org.moire.ultrasonic.util.DocumentUpdateFolder
 import org.moire.ultrasonic.util.SdCardLibraryScanner
 import org.moire.ultrasonic.util.Util
 import org.moire.ultrasonic.util.Waveforms
@@ -69,6 +72,9 @@ val localLibraryModule = module {
             HistorySharing.folder.takeIf { it.isNotEmpty() }
                 ?.let { DocumentHistoryFolder(androidContext(), it.toUri()) }
         })
+    }
+    single {
+        AppUpdates(BuildConfig.COMMIT_TIME, { DocumentUpdateFolder.picked(androidContext()) })
     }
     single { PlayHistory(get<OverlayDao>(), get<ActiveServerProvider>(), get()) }
     single { HistoryTracks(get(), get(), get()) }

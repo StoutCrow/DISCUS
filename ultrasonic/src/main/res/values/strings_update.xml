@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update.ready">Update ready</string>
+    <string name="update.show">Show</string>
+    <string name="update.about">Made on %1$s, %2$s</string>
+    <string name="update.how">Tap %1$s in the folder that opens. Android asks before it installs. Your music and settings stay.</string>
+    <string name="update.open">Open folder</string>
+    <string name="update.no_files_app">The folder didn\'t open. In your files app, go to DiscusEdits, then app, and tap the file there.</string>
+</resources>
