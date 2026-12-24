@@ -8,8 +8,10 @@
 package org.moire.ultrasonic.service
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.os.Looper
+import android.view.KeyEvent
 import androidx.media3.common.HeartRating
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -23,6 +25,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
+import java.util.concurrent.TimeUnit
 import org.amshove.kluent.shouldBeEqualTo
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -147,6 +150,67 @@ class MediaLibrarySessionCallbackTest {
         val future = controller.sendCustomCommand(SessionCommand(action, Bundle.EMPTY), args)
         while (!future.isDone) pump()
         return future.get()
+    }
+
+    /** Presses of a cable's one button, [apart] ms from one to the next. */
+    private fun press(times: Int, apart: Long = 250, keyCode: Int = KeyEvent.KEYCODE_HEADSETHOOK) {
+        val cable = MediaSession.ControllerInfo
+            .createTestOnlyControllerInfo("android", 1, 1, 0, 0, true, Bundle.EMPTY, true)
+        repeat(times) {
+            listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { action ->
+                val intent = Intent(Intent.ACTION_MEDIA_BUTTON)
+                    .putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(action, keyCode))
+                assertTrue(callback.onMediaButtonEvent(session, cable, intent))
+            }
+            ShadowLooper.idleMainLooper(apart, TimeUnit.MILLISECONDS)
+        }
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
+    }
+
+    @Test
+    fun `a cable's button plays, skips and goes back by the number of presses`() {
+        queuePlayer.setMediaItems(mediaItems(3), 1, 0)
+
+        press(1)
+        assertTrue(queuePlayer.playWhenReady)
+        press(1)
+        assertFalse(queuePlayer.playWhenReady)
+        assertEquals(1, queuePlayer.currentMediaItemIndex)
+
+        press(2)
+        assertEquals(2, queuePlayer.currentMediaItemIndex)
+        press(3)
+        assertEquals(1, queuePlayer.currentMediaItemIndex)
+        press(3, keyCode = KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+        assertEquals(0, queuePlayer.currentMediaItemIndex)
+        assertFalse(queuePlayer.playWhenReady)
+    }
+
+    @Test
+    fun `slow presses each count for themselves`() {
+        queuePlayer.setMediaItems(mediaItems(3), 1, 0)
+
+        press(2, apart = 900)
+
+        assertEquals(1, queuePlayer.currentMediaItemIndex)
+        assertFalse(queuePlayer.playWhenReady)
+    }
+
+    @Test
+    fun `Media3 keeps the keys that say what they mean, and the first press after a restart`() {
+        val cable = MediaSession.ControllerInfo
+            .createTestOnlyControllerInfo("android", 1, 1, 0, 0, true, Bundle.EMPTY, true)
+        fun taken(keyCode: Int) = callback.onMediaButtonEvent(
+            session,
+            cable,
+            Intent(Intent.ACTION_MEDIA_BUTTON)
+                .putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+        )
+
+        assertFalse(taken(KeyEvent.KEYCODE_HEADSETHOOK))
+        queuePlayer.setMediaItems(mediaItems(3), 1, 0)
+        assertFalse(taken(KeyEvent.KEYCODE_MEDIA_NEXT))
+        assertFalse(taken(KeyEvent.KEYCODE_MEDIA_REWIND))
     }
 
     @Test

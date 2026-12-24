@@ -8,10 +8,13 @@
 package org.moire.ultrasonic.service
 
 import android.content.ContentResolver
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.annotation.OptIn
 import androidx.car.app.connection.CarConnection
+import androidx.core.content.IntentCompat
 import androidx.media3.common.HeartRating
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS
@@ -134,6 +137,7 @@ class MediaLibrarySessionCallback(
     private val musicFolderId get() = activeServerProvider.getActiveServer().musicFolderId
 
     private val placeholderButton = getPlaceholderButton()
+    private val buttonPresses = ButtonPresses()
 
     private var heartIsCurrentlyOn = false
     private var customRepeatModeSet = false
@@ -277,6 +281,27 @@ class MediaLibrarySessionCallback(
                 MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS
             )
         )
+    }
+
+    /**
+     * Media3 knows the keys for next, previous, forward and rewind. A cable's one button is
+     * counted here instead, unless the queue is still empty: Media3 brings that back itself.
+     */
+    override fun onMediaButtonEvent(
+        session: MediaSession,
+        controllerInfo: MediaSession.ControllerInfo,
+        intent: Intent
+    ): Boolean {
+        val key = IntentCompat
+            .getParcelableExtra(intent, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java)
+        val pressed = key?.action == KeyEvent.ACTION_DOWN && key.repeatCount == 0
+        if (pressed) Timber.i("Button %s", KeyEvent.keyCodeToString(key.keyCode))
+        // Discus's own buttons, like those in the notification, have a version.
+        val outside = controllerInfo.controllerVersion == 0
+        if (key == null || !outside || !ButtonPresses.isOneButton(key)) return false
+        if (session.player.mediaItemCount == 0) return false
+        if (pressed) buttonPresses.press(session.player)
+        return true
     }
 
     @OptIn(UnstableApi::class)
