@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.data.ActiveServerProvider
+import org.moire.ultrasonic.data.PhoneContent
 import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.service.DownloadManager
@@ -28,7 +29,8 @@ class DownloadUtil(
     private val cacheCleaner: CacheCleaner,
     private val musicServiceFactory: MusicServiceFactory,
     private val downloadManager: DownloadManager,
-    private val smart: SmartDownloads
+    private val smart: SmartDownloads,
+    private val phone: PhoneContent
 ) {
 
     fun justDownload(
@@ -77,6 +79,7 @@ class DownloadUtil(
         name: String?,
         isShare: Boolean
     ): MutableList<Track> {
+        phone.tracks(id)?.let { return it.toMutableList() }
         val musicService = musicServiceFactory.getMusicService()
         val songs: MutableList<Track> = LinkedList()
         val root: MusicDirectory

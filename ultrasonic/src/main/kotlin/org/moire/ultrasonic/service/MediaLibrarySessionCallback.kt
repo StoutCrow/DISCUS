@@ -15,6 +15,7 @@ import android.view.KeyEvent
 import androidx.annotation.OptIn
 import androidx.car.app.connection.CarConnection
 import androidx.core.content.IntentCompat
+import androidx.media3.common.C
 import androidx.media3.common.HeartRating
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS
@@ -51,9 +52,10 @@ import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.app.UApp
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.RatingUpdate
+import org.moire.ultrasonic.data.isSdCardId
+import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.SearchCriteria
-import org.moire.ultrasonic.domain.SearchResult
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.util.UiUtil
@@ -75,6 +77,7 @@ private const val MEDIA_SONG_RANDOM_ID = "MEDIA_SONG_RANDOM_ID"
 private const val MEDIA_SONG_STARRED_ID = "MEDIA_SONG_STARRED_ID"
 private const val MEDIA_ARTIST_ID = "MEDIA_ARTIST_ID"
 private const val MEDIA_LIBRARY_ID = "MEDIA_LIBRARY_ID"
+private const val MEDIA_SHUFFLE_ALL_ID = "MEDIA_SHUFFLE_ALL_ID"
 private const val MEDIA_PLAYLIST_ID = "MEDIA_PLAYLIST_ID"
 private const val MEDIA_SHARE_ID = "MEDIA_SHARE_ID"
 private const val MEDIA_BOOKMARK_ID = "MEDIA_BOOKMARK_ID"
@@ -93,7 +96,6 @@ private const val MEDIA_SHARE_SONG_ITEM = "MEDIA_SHARE_SONG_ITEM"
 private const val MEDIA_BOOKMARK_ITEM = "MEDIA_BOOKMARK_ITEM"
 private const val MEDIA_PODCAST_ITEM = "MEDIA_PODCAST_ITEM"
 private const val MEDIA_PODCAST_EPISODE_ITEM = "MEDIA_PODCAST_EPISODE_ITEM"
-private const val MEDIA_SEARCH_SONG_ITEM = "MEDIA_SEARCH_SONG_ITEM"
 private const val MEDIA_GENRE_ID = "MEDIA_GENRE_ID"
 private const val MEDIA_GENRE_ITEM = "MEDIA_GENRE_ITEM"
 private const val MEDIA_GENRE_SONG_ITEM = "MEDIA_GENRE_SONG_ITEM"
@@ -101,6 +103,16 @@ private const val MEDIA_GENRE_SONG_ITEM = "MEDIA_GENRE_SONG_ITEM"
 // Currently the display limit for long lists is 100 items
 private const val DISPLAY_LIMIT = 100
 private const val SEARCH_LIMIT = 20
+
+/** A song tapped in one of these lists plays with the rest of its list. */
+private val SONGS_OF_A_LIST = setOf(
+    MEDIA_PLAYLIST_SONG_ITEM,
+    MEDIA_ALBUM_SONG_ITEM,
+    MEDIA_SONG_STARRED_ITEM,
+    MEDIA_SONG_RANDOM_ITEM,
+    MEDIA_SHARE_SONG_ITEM,
+    MEDIA_GENRE_SONG_ITEM
+)
 
 // List of available custom SessionCommands
 const val PLAY_COMMAND = "play "
@@ -119,18 +131,24 @@ class MediaLibrarySessionCallback(
     private val setBackend: (PlaybackBackend) -> Unit,
     private val shutdown: () -> Unit,
     private val playbackResumption: () ->
-    ListenableFuture<MediaSession.MediaItemsWithStartPosition>
+    ListenableFuture<MediaSession.MediaItemsWithStartPosition>,
+    private val car: CarLibrary
 ) : MediaLibraryService.MediaLibrarySession.Callback {
 
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(Dispatchers.IO + serviceJob)
     private val mainScope = CoroutineScope(Dispatchers.Main)
 
-    private var playlistCache: List<Track>? = null
+    /** A list as it was last shown: it may hold random songs, or have changed since. */
+    private class Shown(val id: String, val tracks: List<Track>)
+
+    /** The songs behind a row, and which of them was tapped. */
+    private class Choice(val tracks: List<Track>, val index: Int?)
+
+    private var playlistCache: Shown? = null
     private var starredSongsCache: List<Track>? = null
     private var randomSongsCache: List<Track>? = null
-    private var searchSongsCache: List<Track>? = null
-    private var genreSongsCache: List<Track>? = null
+    private var genreSongsCache: Shown? = null
 
     private val musicService get() = musicServiceFactory.getMusicService()
     private val isOffline get() = activeServerProvider.isOffline()
@@ -436,20 +454,17 @@ class MediaLibrarySessionCallback(
     ): ListenableFuture<LibraryResult<MediaItem>> {
         Timber.i("onGetItem")
 
-        val tracks = tracksFromMediaId(mediaId)
-        val mediaItem = tracks?.firstOrNull()?.toMediaItem()
         // TODO:
         // Create LRU Cache of MediaItems, fill it in the other calls
         // and retrieve it here.
-
-        return if (mediaItem != null) {
-            Futures.immediateFuture(
+        return serviceScope.future {
+            val choice = choiceOf(mediaId)
+            val mediaItem = choice?.tracks?.getOrNull(choice.index ?: 0)?.toMediaItem()
+            if (mediaItem != null) {
                 LibraryResult.ofItem(mediaItem, null)
-            )
-        } else {
-            Futures.immediateFuture(
+            } else {
                 LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
-            )
+            }
         }
     }
 
@@ -647,73 +662,45 @@ class MediaLibrarySessionCallback(
         }
     }
 
-    @Suppress("MagicNumber", "ComplexMethod")
+    /** A song tapped in the car plays in its list, from there on. */
+    override fun onSetMediaItems(
+        mediaSession: MediaSession,
+        controller: MediaSession.ControllerInfo,
+        mediaItems: MutableList<MediaItem>,
+        startIndex: Int,
+        startPositionMs: Long
+    ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+        val mediaId = mediaItems.singleOrNull()?.mediaId.orEmpty()
+        if (mediaId.substringBefore('|') !in SONGS_OF_A_LIST) {
+            return super.onSetMediaItems(
+                mediaSession,
+                controller,
+                mediaItems,
+                startIndex,
+                startPositionMs
+            )
+        }
+        return serviceScope.future {
+            val choice = requireNotNull(choiceOf(mediaId)) { "The song is not there any more" }
+            MediaSession.MediaItemsWithStartPosition(
+                choice.tracks.map { it.toMediaItem() },
+                choice.index ?: C.INDEX_UNSET,
+                C.TIME_UNSET
+            )
+        }
+    }
+
     private fun onAddLegacyAutoItems(
         mediaItems: MutableList<MediaItem>
     ): ListenableFuture<List<MediaItem>> {
-        Timber.i("onAddLegacyAutoItems %s", mediaItems.first().mediaId)
-
-        val mediaIdParts = mediaItems.first().mediaId.split('|')
-
-        val tracks = when (mediaIdParts.first()) {
-            MEDIA_ARTIST_PLAY_ID -> playAllForArtist(mediaIdParts[1], mediaIdParts[2])
-
-            MEDIA_PLAYLIST_ITEM -> playPlaylist(mediaIdParts[1], mediaIdParts[2])
-
-            MEDIA_PLAYLIST_SONG_ITEM -> playPlaylistSong(
-                mediaIdParts[1],
-                mediaIdParts[2],
-                mediaIdParts[3]
-            )
-
-            MEDIA_ALBUM_ITEM -> playAlbum(mediaIdParts[1], mediaIdParts[2])
-
-            MEDIA_ALBUM_SONG_ITEM -> playAlbumSong(
-                mediaIdParts[1],
-                mediaIdParts[2],
-                mediaIdParts[3]
-            )
-
-            MEDIA_SONG_STARRED_ID -> playStarredSongs()
-
-            MEDIA_SONG_STARRED_ITEM -> playStarredSong(mediaIdParts[1])
-
-            MEDIA_SONG_RANDOM_ID -> playRandomSongs()
-
-            MEDIA_SONG_RANDOM_ITEM -> playRandomSong(mediaIdParts[1])
-
-            MEDIA_SHARE_ITEM -> playShare(mediaIdParts[1])
-
-            MEDIA_SHARE_SONG_ITEM -> playShareSong(mediaIdParts[1], mediaIdParts[2])
-
-            MEDIA_BOOKMARK_ITEM -> playBookmark(mediaIdParts[1])
-
-            MEDIA_PODCAST_ITEM -> playPodcast(mediaIdParts[1])
-
-            MEDIA_PODCAST_EPISODE_ITEM -> playPodcastEpisode(
-                mediaIdParts[1],
-                mediaIdParts[2]
-            )
-
-            MEDIA_SEARCH_SONG_ITEM -> playSearch(mediaIdParts[1])
-
-            MEDIA_ARTIST_PLAY_ID -> playAllForArtist(mediaIdParts[1], mediaIdParts[2])
-
-            MEDIA_GENRE_ITEM -> playGenre(mediaIdParts[1])
-
-            MEDIA_GENRE_SONG_ITEM -> playGenreSong(mediaIdParts[1])
-
-            else -> null
+        val mediaId = mediaItems.first().mediaId
+        Timber.i("onAddLegacyAutoItems %s", mediaId)
+        // Not on this thread: the songs may come from the server.
+        return serviceScope.future {
+            val choice = choiceOf(mediaId)
+            val tracks = choice?.index?.let { listOf(choice.tracks[it]) } ?: choice?.tracks
+            tracks?.map { track -> track.toMediaItem() } ?: mediaItems
         }
-
-        return tracks
-            ?.let {
-                Futures.immediateFuture(
-                    it.map { track -> track.toMediaItem() }
-                        .toMutableList()
-                )
-            }
-            ?: Futures.immediateFuture(mediaItems)
     }
 
     @Suppress("ReturnCount", "ComplexMethod")
@@ -784,102 +771,62 @@ class MediaLibrarySessionCallback(
     }
 
     private fun playFromSearch(query: String): ListenableFuture<List<MediaItem>> {
-        Timber.w("App state: %s", UApp.instance != null)
-
         Timber.i("AutoMediaBrowserService onSearch query: %s", query)
-        val mediaItems: MutableList<MediaItem> = ArrayList()
-
-        // Only accept query with pattern "play [Title]" or "[Title]"
-        // Where [Title]: must be exactly matched
-        // If no media with exact name found, play a random media instead
-        val mediaTitle = if (query.startsWith(PLAY_COMMAND, ignoreCase = true)) {
+        val wanted = if (query.startsWith(PLAY_COMMAND, ignoreCase = true)) {
             query.drop(PLAY_COMMAND.length)
         } else {
             query
         }
 
         return serviceScope.future {
-            val criteria = SearchCriteria(mediaTitle, SEARCH_LIMIT, SEARCH_LIMIT, SEARCH_LIMIT)
-            val searchResult = callWithErrorHandling { musicService.search(criteria) }
-
-            // TODO Add More... button to categories
-            if (searchResult != null) {
-                searchResult.albums.map { album ->
-                    mediaItems.add(
-                        album.title ?: "",
-                        listOf(MEDIA_ALBUM_ITEM, album.id, album.name)
-                            .joinToString("|")
-                    )
-                }
-
-                searchResult.artists.map { artist ->
-                    mediaItems.add(
-                        artist.name ?: "",
-                        listOf(MEDIA_ARTIST_PLAY_ID, artist.id, artist.name).joinToString("|")
-                    )
-                }
-
-                searchSongsCache = searchResult.songs
-                searchResult.songs.map { song ->
-                    mediaItems.add(
-                        song.toMediaItem(
-                            listOf(MEDIA_SEARCH_SONG_ITEM, song.id).joinToString("|")
-                        )
-                    )
-                }
-            }
-
-            // TODO This just picks the first result and plays it.
-            // We could make this more advanced.
-            val firstItem = mediaItems.first()
-            val tracks = tracksFromMediaId(firstItem.mediaId)
-            Timber.i("Found media id: %s", firstItem.mediaId)
-            val result = tracks?.map { it.toMediaItem() }
-            Timber.i("Result size: %d", result?.size ?: 0)
-            return@future result ?: listOf()
+            val tracks = car.find(wanted).ifEmpty { searchOnServer(wanted) }
+            // What plays now goes on when nothing was found.
+            require(tracks.isNotEmpty()) { "Nothing found" }
+            tracks.map { it.toMediaItem() }
         }
     }
 
-    @Suppress("MagicNumber", "ComplexMethod")
-    private fun tracksFromMediaId(mediaId: String?): List<Track>? {
-        Timber.d(
-            "AutoMediaBrowserService onPlayFromMediaIdRequested called. mediaId: %s",
-            mediaId
-        )
+    /** The server also knows other spellings. */
+    private fun searchOnServer(query: String): List<Track> {
+        val criteria = SearchCriteria(query, SEARCH_LIMIT, SEARCH_LIMIT, SEARCH_LIMIT)
+        val found = callWithErrorHandling { musicService.search(criteria) } ?: return emptyList()
+        val album = found.albums.firstOrNull()
+        val artist = found.artists.firstOrNull()
+        return found.songs.ifEmpty { null }
+            ?: album?.let { playAlbum(it.id, it.name) }
+            ?: artist?.let { playAllForArtist(it.id, it.name.orEmpty()) }
+            ?: emptyList()
+    }
 
-        if (mediaId == null) return null
+    private fun choiceOf(mediaId: String): Choice? {
+        val tracks = tracksFromMediaId(mediaId) ?: return null
+        if (mediaId.substringBefore('|') !in SONGS_OF_A_LIST) return Choice(tracks, null)
+        val songId = mediaId.substringAfterLast('|')
+        val index = tracks.indexOfFirst { it.id == songId }
+        return if (index < 0) null else Choice(tracks, index)
+    }
+
+    /** The songs behind a row; for a song of a list, that list. Blocks. */
+    @Suppress("MagicNumber", "ComplexMethod")
+    private fun tracksFromMediaId(mediaId: String): List<Track>? {
         val mediaIdParts = mediaId.split('|')
 
         return when (mediaIdParts.first()) {
+            MEDIA_SHUFFLE_ALL_ID -> car.shuffled()
+
             MEDIA_ARTIST_PLAY_ID -> playAllForArtist(mediaIdParts[1], mediaIdParts[2])
 
-            MEDIA_PLAYLIST_ITEM -> playPlaylist(mediaIdParts[1], mediaIdParts[2])
+            MEDIA_PLAYLIST_ITEM, MEDIA_PLAYLIST_SONG_ITEM ->
+                playPlaylist(mediaIdParts[1], mediaIdParts[2])
 
-            MEDIA_PLAYLIST_SONG_ITEM -> playPlaylistSong(
-                mediaIdParts[1],
-                mediaIdParts[2],
-                mediaIdParts[3]
-            )
+            MEDIA_ALBUM_ITEM, MEDIA_ALBUM_SONG_ITEM ->
+                playAlbum(mediaIdParts[1], mediaIdParts[2])
 
-            MEDIA_ALBUM_ITEM -> playAlbum(mediaIdParts[1], mediaIdParts[2])
+            MEDIA_SONG_STARRED_ID, MEDIA_SONG_STARRED_ITEM -> playStarredSongs()
 
-            MEDIA_ALBUM_SONG_ITEM -> playAlbumSong(
-                mediaIdParts[1],
-                mediaIdParts[2],
-                mediaIdParts[3]
-            )
+            MEDIA_SONG_RANDOM_ID, MEDIA_SONG_RANDOM_ITEM -> playRandomSongs()
 
-            MEDIA_SONG_STARRED_ID -> playStarredSongs()
-
-            MEDIA_SONG_STARRED_ITEM -> playStarredSong(mediaIdParts[1])
-
-            MEDIA_SONG_RANDOM_ID -> playRandomSongs()
-
-            MEDIA_SONG_RANDOM_ITEM -> playRandomSong(mediaIdParts[1])
-
-            MEDIA_SHARE_ITEM -> playShare(mediaIdParts[1])
-
-            MEDIA_SHARE_SONG_ITEM -> playShareSong(mediaIdParts[1], mediaIdParts[2])
+            MEDIA_SHARE_ITEM, MEDIA_SHARE_SONG_ITEM -> playShare(mediaIdParts[1])
 
             MEDIA_BOOKMARK_ITEM -> playBookmark(mediaIdParts[1])
 
@@ -890,45 +837,27 @@ class MediaLibrarySessionCallback(
                 mediaIdParts[2]
             )
 
-            MEDIA_SEARCH_SONG_ITEM -> playSearch(mediaIdParts[1])
+            MEDIA_GENRE_ITEM, MEDIA_GENRE_SONG_ITEM -> playGenre(mediaIdParts[1])
 
-            MEDIA_ARTIST_PLAY_ID -> playAllForArtist(mediaIdParts[1], mediaIdParts[2])
-
-            MEDIA_GENRE_ITEM -> playGenre(mediaIdParts[1])
-
-            MEDIA_GENRE_SONG_ITEM -> playGenreSong(mediaIdParts[1])
-
-            else -> {
-                listOf()
-            }
+            else -> null
         }
     }
 
-    private fun playSearch(id: String): List<Track>? {
-        // If there is no cache, we can't play the selected song.
-        if (searchSongsCache != null) {
-            val song = searchSongsCache!!.firstOrNull { x -> x.id == id }
-            if (song != null) return listOf(song)
-        }
-        return null
-    }
+    private fun playAllForArtist(id: String, name: String): List<Track>? =
+        car.phone.tracks(id) ?: albumsOfArtist(id, name)
+            .flatMap { album -> playAlbum(album.id, album.name).orEmpty() }
+            .ifEmpty { null }
 
-    private fun playAllForArtist(id: String, name: String): List<Track>? {
-        val albums = serviceScope.future {
+    private fun albumsOfArtist(id: String, name: String): List<Album> {
+        car.unified.directory(id)?.let { return it.getAlbums() }
+        val server = callWithErrorHandling {
             if (activeServerProvider.shouldUseId3Tags()) {
-                callWithErrorHandling { musicService.getAlbumsOfArtist(id, name, false) }
+                musicService.getAlbumsOfArtist(id, name, false)
             } else {
-                callWithErrorHandling {
-                    musicService.getMusicDirectory(id, name, false).getAlbums()
-                }
+                musicService.getMusicDirectory(id, name, false).getAlbums()
             }
-        }.get() ?: return null
-
-        return albums.flatMap { album ->
-            serviceScope.future {
-                callWithErrorHandling { musicService.getAlbumAsDir(album.id, album.name, false) }
-            }.get()?.getTracks() ?: emptyList()
-        }.ifEmpty { null }
+        }
+        return car.unified.withSdAlbumsOfArtist(name, server.orEmpty())
     }
 
     private fun getGenres(): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
@@ -936,13 +865,14 @@ class MediaLibrarySessionCallback(
 
         return mainScope.future {
             val genres = serviceScope.future {
-                callWithErrorHandling { musicService.getGenres(false) }
+                val server = callWithErrorHandling { musicService.getGenres(false) }
+                car.unified.withSdGenres(server.orEmpty().map { it.name })
             }.await()
 
-            genres?.sortedBy { it.name }?.map { genre ->
+            genres.sorted().map { genre ->
                 mediaItems.add(
-                    genre.name,
-                    listOf(MEDIA_GENRE_ITEM, genre.name).joinToString("|"),
+                    genre,
+                    listOf(MEDIA_GENRE_ITEM, genre).joinToString("|"),
                     mediaType = MEDIA_TYPE_FOLDER_MIXED,
                     isBrowsable = true
                 )
@@ -957,13 +887,10 @@ class MediaLibrarySessionCallback(
         val mediaItems: MutableList<MediaItem> = ArrayList()
 
         return mainScope.future {
-            val songs = serviceScope.future {
-                callWithErrorHandling { musicService.getSongsByGenre(genre, DISPLAY_LIMIT, 0) }
-            }.await()
+            val tracks = serviceScope.future { songsOfGenre(genre) }.await()
 
-            if (songs != null) {
-                val tracks = songs.getTracks()
-                genreSongsCache = tracks
+            if (tracks.isNotEmpty()) {
+                genreSongsCache = Shown(genre, tracks)
 
                 if (tracks.size > 1) {
                     mediaItems.addPlayAllItem(listOf(MEDIA_GENRE_ITEM, genre).joinToString("|"))
@@ -972,7 +899,7 @@ class MediaLibrarySessionCallback(
                 tracks.map { song ->
                     mediaItems.add(
                         song.toMediaItem(
-                            listOf(MEDIA_GENRE_SONG_ITEM, song.id).joinToString("|")
+                            listOf(MEDIA_GENRE_SONG_ITEM, genre, song.id).joinToString("|")
                         )
                     )
                 }
@@ -981,35 +908,29 @@ class MediaLibrarySessionCallback(
         }
     }
 
-    private fun playGenre(genre: String): List<Track>? {
-        if (genreSongsCache == null) {
-            val content = serviceScope.future {
-                callWithErrorHandling { musicService.getSongsByGenre(genre, DISPLAY_LIMIT, 0) }
-            }.get()
-            genreSongsCache = content?.getTracks()
+    private fun songsOfGenre(genre: String): List<Track> {
+        val server = callWithErrorHandling {
+            musicService.getSongsByGenre(genre, DISPLAY_LIMIT, 0).getChildren()
         }
-        return genreSongsCache
+        return car.unified.withSdGenre(genre, server.orEmpty(), DISPLAY_LIMIT, append = false)
+            .filterIsInstance<Track>()
     }
 
-    private fun playGenreSong(songId: String): List<Track>? {
-        val song = genreSongsCache?.firstOrNull { it.id == songId }
-        if (song != null) return listOf(song)
-        return null
-    }
+    private fun playGenre(genre: String): List<Track> =
+        genreSongsCache?.takeIf { it.id == genre }?.tracks ?: songsOfGenre(genre)
 
+    /** A car shows four of these at most. */
     private fun getRootItems(): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
         val mediaItems: MutableList<MediaItem> = ArrayList()
 
-        if (!isOffline) {
-            mediaItems.add(
-                R.string.music_library_label,
-                MEDIA_LIBRARY_ID,
-                null,
-                isBrowsable = true,
-                mediaType = MEDIA_TYPE_FOLDER_MIXED,
-                icon = R.drawable.ic_library
-            )
-        }
+        mediaItems.add(
+            R.string.music_library_label,
+            MEDIA_LIBRARY_ID,
+            null,
+            isBrowsable = true,
+            mediaType = MEDIA_TYPE_FOLDER_MIXED,
+            icon = R.drawable.ic_library
+        )
 
         mediaItems.add(
             R.string.main_artists_title,
@@ -1020,16 +941,14 @@ class MediaLibrarySessionCallback(
             icon = R.drawable.ic_artist
         )
 
-        if (!isOffline) {
-            mediaItems.add(
-                R.string.main_albums_title,
-                MEDIA_ALBUM_ID,
-                null,
-                isBrowsable = true,
-                mediaType = MEDIA_TYPE_FOLDER_ALBUMS,
-                icon = R.drawable.ic_menu_browse
-            )
-        }
+        mediaItems.add(
+            R.string.main_albums_title,
+            MEDIA_ALBUM_ID,
+            null,
+            isBrowsable = true,
+            mediaType = MEDIA_TYPE_FOLDER_ALBUMS,
+            icon = R.drawable.ic_menu_browse
+        )
 
         mediaItems.add(
             R.string.playlist_label,
@@ -1040,82 +959,56 @@ class MediaLibrarySessionCallback(
             icon = R.drawable.ic_menu_playlists
         )
 
-        if (!isOffline) {
-            mediaItems.add(
-                R.string.main_genres_title,
-                MEDIA_GENRE_ID,
-                null,
-                isBrowsable = true,
-                mediaType = MEDIA_TYPE_FOLDER_MIXED,
-                icon = R.drawable.ic_menu_browse
-            )
-        }
-
         return Futures.immediateFuture(LibraryResult.ofItemList(mediaItems, null))
     }
 
     private fun getLibrary(): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
         val mediaItems: MutableList<MediaItem> = ArrayList()
 
-        // Songs
         mediaItems.add(
-            R.string.main_songs_random,
-            MEDIA_SONG_RANDOM_ID,
+            R.string.shuffle_all,
+            MEDIA_SHUFFLE_ALL_ID,
             R.string.main_songs_title,
-            isBrowsable = true,
-            mediaType = MEDIA_TYPE_PLAYLIST
+            isBrowsable = false,
+            mediaType = MEDIA_TYPE_PLAYLIST,
+            icon = R.drawable.media_start
         )
+        mediaItems.addPart(R.string.main_songs_random, MEDIA_SONG_RANDOM_ID)
+        mediaItems.addPart(R.string.main_songs_starred, MEDIA_SONG_STARRED_ID)
+        mediaItems.add(R.string.main_genres_title, MEDIA_GENRE_ID, R.string.main_songs_title)
 
-        mediaItems.add(
-            R.string.main_songs_starred,
-            MEDIA_SONG_STARRED_ID,
-            R.string.main_songs_title,
-            isBrowsable = true,
-            mediaType = MEDIA_TYPE_PLAYLIST
-        )
+        mediaItems.addPart(R.string.main_albums_newest, MEDIA_ALBUM_NEWEST_ID, albums = true)
+        // Only a server keeps these.
+        if (!isOffline) {
+            mediaItems.addPart(R.string.main_albums_recent, MEDIA_ALBUM_RECENT_ID, albums = true)
+            mediaItems.addPart(
+                R.string.main_albums_frequent,
+                MEDIA_ALBUM_FREQUENT_ID,
+                albums = true
+            )
+        }
+        mediaItems.addPart(R.string.main_albums_random, MEDIA_ALBUM_RANDOM_ID, albums = true)
+        mediaItems.addPart(R.string.main_albums_starred, MEDIA_ALBUM_STARRED_ID, albums = true)
 
-        // Albums
-        mediaItems.add(
-            R.string.main_albums_newest,
-            MEDIA_ALBUM_NEWEST_ID,
-            R.string.main_albums_title
-        )
-
-        mediaItems.add(
-            R.string.main_albums_recent,
-            MEDIA_ALBUM_RECENT_ID,
-            R.string.main_albums_title,
-            mediaType = MEDIA_TYPE_FOLDER_ALBUMS
-        )
-
-        mediaItems.add(
-            R.string.main_albums_frequent,
-            MEDIA_ALBUM_FREQUENT_ID,
-            R.string.main_albums_title,
-            mediaType = MEDIA_TYPE_FOLDER_ALBUMS
-        )
-
-        mediaItems.add(
-            R.string.main_albums_random,
-            MEDIA_ALBUM_RANDOM_ID,
-            R.string.main_albums_title,
-            mediaType = MEDIA_TYPE_FOLDER_ALBUMS
-        )
-
-        mediaItems.add(
-            R.string.main_albums_starred,
-            MEDIA_ALBUM_STARRED_ID,
-            R.string.main_albums_title,
-            mediaType = MEDIA_TYPE_FOLDER_ALBUMS
-        )
-
-        // Other
-        mediaItems.add(R.string.button_bar_shares, MEDIA_SHARE_ID, null)
-        mediaItems.add(R.string.button_bar_bookmarks, MEDIA_BOOKMARK_ID, null)
-        mediaItems.add(R.string.button_bar_podcasts, MEDIA_PODCAST_ID, null)
+        if (!isOffline) {
+            mediaItems.add(R.string.button_bar_shares, MEDIA_SHARE_ID, null)
+            mediaItems.add(R.string.button_bar_bookmarks, MEDIA_BOOKMARK_ID, null)
+            mediaItems.add(R.string.button_bar_podcasts, MEDIA_PODCAST_ID, null)
+        }
 
         return Futures.immediateFuture(LibraryResult.ofItemList(mediaItems, null))
     }
+
+    private fun MutableList<MediaItem>.addPart(
+        title: Int,
+        mediaId: String,
+        albums: Boolean = false
+    ) = add(
+        title,
+        mediaId,
+        if (albums) R.string.main_albums_title else R.string.main_songs_title,
+        mediaType = if (albums) MEDIA_TYPE_FOLDER_ALBUMS else MEDIA_TYPE_PLAYLIST
+    )
 
     private fun getArtists(
         section: String? = null
@@ -1127,7 +1020,7 @@ class MediaLibrarySessionCallback(
             var childMediaId: String = MEDIA_ARTIST_ITEM
 
             var artists = serviceScope.future {
-                if (activeServerProvider.shouldUseId3Tags()) {
+                val server = if (activeServerProvider.shouldUseId3Tags()) {
                     // TODO this list can be big so we're not refreshing.
                     //  Maybe a refresh menu item can be added
                     callWithErrorHandling { musicService.getArtists(false) }
@@ -1136,9 +1029,10 @@ class MediaLibrarySessionCallback(
                     childMediaId = MEDIA_ALBUM_ITEM
                     callWithErrorHandling { musicService.getIndexes(musicFolderId, false) }
                 }
+                car.unified.withSdArtists(server.orEmpty())
             }.await()
 
-            if (artists != null) {
+            if (artists.isNotEmpty()) {
                 if (section != null) {
                     artists = artists.filter { artist ->
                         getSectionFromName(artist.name ?: "") == section
@@ -1162,9 +1056,10 @@ class MediaLibrarySessionCallback(
                     }
                 } else {
                     artists.map { artist ->
+                        val kind = if (isSdCardId(artist.id)) MEDIA_ARTIST_ITEM else childMediaId
                         mediaItems.add(
                             artist.name ?: "",
-                            listOf(childMediaId, artist.id, artist.name).joinToString("|")
+                            listOf(kind, artist.id, artist.name).joinToString("|")
                         )
                     }
                 }
@@ -1180,22 +1075,14 @@ class MediaLibrarySessionCallback(
         val mediaItems: MutableList<MediaItem> = ArrayList()
 
         return mainScope.future {
-            val albums = serviceScope.future {
-                if (activeServerProvider.shouldUseId3Tags()) {
-                    callWithErrorHandling { musicService.getAlbumsOfArtist(id, name, false) }
-                } else {
-                    callWithErrorHandling {
-                        musicService.getMusicDirectory(id, name, false).getAlbums()
-                    }
-                }
-            }.await()
+            val albums = serviceScope.future { albumsOfArtist(id, name) }.await()
 
-            if (!albums.isNullOrEmpty()) {
+            if (albums.isNotEmpty()) {
                 mediaItems.addPlayAllItem(
                     listOf(MEDIA_ARTIST_PLAY_ID, id, name).joinToString("|")
                 )
             }
-            albums?.map { album ->
+            albums.map { album ->
                 mediaItems.add(
                     album.title ?: "",
                     listOf(MEDIA_ALBUM_ITEM, album.id, album.name).joinToString("|"),
@@ -1293,7 +1180,17 @@ class MediaLibrarySessionCallback(
                 }
             }.await()
 
-            albums?.map { album ->
+            // The phone's albums come with the first page; by name they are all there.
+            val size = if (type == AlbumListType.SORTED_BY_NAME) 0 else DISPLAY_LIMIT
+            val shown = if (page == null) {
+                serviceScope.future {
+                    car.unified.withSdAlbums(albums.orEmpty(), type, null, size)
+                }.await()
+            } else {
+                albums.orEmpty()
+            }
+
+            shown.map { album ->
                 mediaItems.add(
                     album.title ?: "",
                     listOf(MEDIA_ALBUM_ITEM, album.id, album.name).joinToString("|"),
@@ -1318,10 +1215,11 @@ class MediaLibrarySessionCallback(
 
         return mainScope.future {
             val playlists = serviceScope.future {
-                callWithErrorHandling { musicService.getPlaylists(true) }
+                callWithErrorHandling { musicService.getPlaylists(true) }.orEmpty() +
+                    car.phone.playlists()
             }.await()
 
-            playlists?.map { playlist ->
+            playlists.map { playlist ->
                 mediaItems.add(
                     playlist.name,
                     listOf(MEDIA_PLAYLIST_ITEM, playlist.id, playlist.name)
@@ -1340,9 +1238,7 @@ class MediaLibrarySessionCallback(
         val mediaItems: MutableList<MediaItem> = ArrayList()
 
         return mainScope.future {
-            val content = serviceScope.future {
-                callWithErrorHandling { musicService.getPlaylist(id, name) }
-            }.await()
+            val content = serviceScope.future { songsOfPlaylist(id, name) }.await()
 
             if (content != null) {
                 if (content.size > 1) {
@@ -1352,8 +1248,8 @@ class MediaLibrarySessionCallback(
                 }
 
                 // Playlist should be cached as it may contain random elements
-                playlistCache = content.getTracks()
-                playlistCache!!.take(DISPLAY_LIMIT).map { item ->
+                playlistCache = Shown(id, content)
+                content.take(DISPLAY_LIMIT).map { item ->
                     mediaItems.add(
                         item.toMediaItem(
                             listOf(
@@ -1370,44 +1266,15 @@ class MediaLibrarySessionCallback(
         }
     }
 
-    private fun playPlaylist(id: String, name: String): List<Track>? {
-        if (playlistCache == null) {
-            // This can only happen if Android Auto cached items, but Ultrasonic has forgot them
-            val content =
-                serviceScope.future {
-                    callWithErrorHandling { musicService.getPlaylist(id, name) }
-                }.get()
-            playlistCache = content?.getTracks()
-        }
-        if (playlistCache != null) return playlistCache!!
-        return null
-    }
+    private fun songsOfPlaylist(id: String, name: String): List<Track>? = car.phone.tracks(id)
+        ?: callWithErrorHandling { musicService.getPlaylist(id, name).getTracks() }
 
-    private fun playPlaylistSong(id: String, name: String, songId: String): List<Track>? {
-        if (playlistCache == null) {
-            // This can only happen if Android Auto cached items, but Ultrasonic has forgot them
-            val content = serviceScope.future {
-                callWithErrorHandling { musicService.getPlaylist(id, name) }
-            }.get()
-            playlistCache = content?.getTracks()
-        }
-        val song = playlistCache?.firstOrNull { x -> x.id == songId }
-        if (song != null) return listOf(song)
-        return null
-    }
+    // Android Auto may still show a list from before Discus was started.
+    private fun playPlaylist(id: String, name: String): List<Track>? =
+        playlistCache?.takeIf { it.id == id }?.tracks ?: songsOfPlaylist(id, name)
 
-    private fun playAlbum(id: String, name: String?): List<Track>? {
-        val songs = listSongsInMusicService(id, name)
-        if (songs != null) return songs.getTracks()
-        return null
-    }
-
-    private fun playAlbumSong(id: String, name: String?, songId: String): List<Track>? {
-        val songs = listSongsInMusicService(id, name)
-        val song = songs?.getTracks()?.firstOrNull { x -> x.id == songId }
-        if (song != null) return listOf(song)
-        return null
-    }
+    private fun playAlbum(id: String, name: String?): List<Track>? =
+        listSongsInMusicService(id, name)?.getTracks()
 
     private fun getPodcasts(): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
         val mediaItems: MutableList<MediaItem> = ArrayList()
@@ -1571,18 +1438,6 @@ class MediaLibrarySessionCallback(
         return null
     }
 
-    private fun playShareSong(id: String, songId: String): List<Track>? {
-        val shares = serviceScope.future {
-            callWithErrorHandling { musicService.getShares(false) }
-        }.get()
-        val selectedShare = shares?.firstOrNull { share -> share.id == id }
-        if (selectedShare != null) {
-            val song = selectedShare.getEntries().firstOrNull { x -> x.id == songId }
-            if (song != null) return listOf(song)
-        }
-        return null
-    }
-
     private fun getStarredSongs(): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
         val mediaItems: MutableList<MediaItem> = ArrayList()
 
@@ -1591,13 +1446,13 @@ class MediaLibrarySessionCallback(
                 listStarredSongsInMusicService()
             }.await()
 
-            if (songs != null) {
-                if (songs.songs.count() > 1) {
+            if (songs.isNotEmpty()) {
+                if (songs.size > 1) {
                     mediaItems.addPlayAllItem(listOf(MEDIA_SONG_STARRED_ID).joinToString("|"))
                 }
 
                 // TODO: Paging is not implemented for songs, is it necessary at all?
-                val items = songs.songs.take(DISPLAY_LIMIT)
+                val items = songs.take(DISPLAY_LIMIT)
                 starredSongsCache = items
                 items.map { song ->
                     mediaItems.add(
@@ -1611,44 +1466,23 @@ class MediaLibrarySessionCallback(
         }
     }
 
-    private fun playStarredSongs(): List<Track>? {
-        if (starredSongsCache == null) {
-            // This can only happen if Android Auto cached items, but Ultrasonic has forgot them
-            val content = listStarredSongsInMusicService()
-            starredSongsCache = content?.songs
-        }
-        if (starredSongsCache != null) return starredSongsCache!!
-        return null
-    }
-
-    private fun playStarredSong(songId: String): List<Track>? {
-        if (starredSongsCache == null) {
-            // This can only happen if Android Auto cached items, but Ultrasonic has forgot them
-            val content = listStarredSongsInMusicService()
-            starredSongsCache = content?.songs
-        }
-        val song = starredSongsCache?.firstOrNull { x -> x.id == songId }
-        if (song != null) return listOf(song)
-        return null
-    }
+    private fun playStarredSongs(): List<Track> =
+        starredSongsCache ?: listStarredSongsInMusicService().also { starredSongsCache = it }
 
     private fun getRandomSongs(): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
         val mediaItems: MutableList<MediaItem> = ArrayList()
 
         return mainScope.future {
-            val songs = serviceScope.future {
-                callWithErrorHandling { musicService.getRandomSongs(DISPLAY_LIMIT) }
-            }.await()
+            val songs = serviceScope.future { randomSongs() }.await()
 
-            if (songs != null) {
+            if (songs.isNotEmpty()) {
                 if (songs.size > 1) {
                     mediaItems.addPlayAllItem(listOf(MEDIA_SONG_RANDOM_ID).joinToString("|"))
                 }
 
                 // TODO: Paging is not implemented for songs, is it necessary at all?
-                val items = songs.getTracks()
-                randomSongsCache = items
-                items.map { song ->
+                randomSongsCache = songs
+                songs.map { song ->
                     mediaItems.add(
                         song.toMediaItem(
                             listOf(MEDIA_SONG_RANDOM_ITEM, song.id).joinToString("|")
@@ -1660,44 +1494,40 @@ class MediaLibrarySessionCallback(
         }
     }
 
-    private fun playRandomSongs(): List<Track>? {
-        if (randomSongsCache == null) {
-            // This can only happen if Android Auto cached items, but Ultrasonic has forgot them
-            // In this case we request a new set of random songs
-            val content = serviceScope.future {
-                callWithErrorHandling { musicService.getRandomSongs(DISPLAY_LIMIT) }
-            }.get()
-            randomSongsCache = content?.getTracks()
+    private fun randomSongs(): List<Track> {
+        val server = callWithErrorHandling {
+            musicService.getRandomSongs(DISPLAY_LIMIT).getChildren()
         }
-        if (randomSongsCache != null) return randomSongsCache!!
-        return null
+        return car.unified.withSdRandom(server.orEmpty(), DISPLAY_LIMIT)
+            .filterIsInstance<Track>()
     }
 
-    private fun playRandomSong(songId: String): List<Track>? {
-        // If there is no cache, we can't play the selected song.
-        if (randomSongsCache != null) {
-            val song = randomSongsCache!!.firstOrNull { x -> x.id == songId }
-            if (song != null) return listOf(song)
-        }
-        return null
-    }
+    // Android Auto may still show a list from before Discus was started.
+    private fun playRandomSongs(): List<Track> =
+        randomSongsCache ?: randomSongs().also { randomSongsCache = it }
 
-    private fun listSongsInMusicService(id: String, name: String?): MusicDirectory? =
-        serviceScope.future {
+    private fun listSongsInMusicService(id: String, name: String?): MusicDirectory? {
+        car.unified.directory(id)?.let { return it }
+        val server = callWithErrorHandling {
             if (activeServerProvider.shouldUseId3Tags()) {
-                callWithErrorHandling { musicService.getAlbumAsDir(id, name, false) }
+                musicService.getAlbumAsDir(id, name, false)
             } else {
-                callWithErrorHandling { musicService.getMusicDirectory(id, name, false) }
+                musicService.getMusicDirectory(id, name, false)
             }
-        }.get()
+        } ?: return null
+        return MusicDirectory().apply { addAll(car.unified.withSdTracksOfAlbum(server)) }
+    }
 
-    private fun listStarredSongsInMusicService(): SearchResult? = serviceScope.future {
-        if (activeServerProvider.shouldUseId3Tags()) {
-            callWithErrorHandling { musicService.getStarred2() }
-        } else {
-            callWithErrorHandling { musicService.getStarred() }
+    private fun listStarredSongsInMusicService(): List<Track> {
+        val server = callWithErrorHandling {
+            if (activeServerProvider.shouldUseId3Tags()) {
+                musicService.getStarred2()
+            } else {
+                musicService.getStarred()
+            }
         }
-    }.get()
+        return car.unified.withSdStarred(server?.songs.orEmpty()).filterIsInstance<Track>()
+    }
 
     private fun MusicDirectory.Child.toArtworkUri(): Uri? {
         if (coverArt.isNullOrBlank()) return null
@@ -1772,7 +1602,7 @@ class MediaLibrarySessionCallback(
     }
 
     private fun getSectionFromName(name: String): String {
-        var section = name.first().uppercaseChar()
+        var section = name.firstOrNull()?.uppercaseChar() ?: '#'
         if (!section.isLetter()) section = '#'
         return section.toString()
     }

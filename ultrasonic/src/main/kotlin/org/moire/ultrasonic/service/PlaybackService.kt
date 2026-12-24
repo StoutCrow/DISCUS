@@ -126,6 +126,7 @@ class PlaybackService :
     )
     private val playHistory: PlayHistory by inject()
     private val radioStarter: RadioStarter by inject()
+    private val carLibrary: CarLibrary by inject()
     private val sharedQueue: SharedQueue by inject()
     private val queueSharer = QueueSharer(
         this,
@@ -289,7 +290,8 @@ class PlaybackService :
             { (player as? QueueAwarePlayer)?.shuffleFromStart() },
             ::updateBackendFromController,
             ::shutdownFromController,
-            playbackStateStore::playbackResumption
+            playbackStateStore::playbackResumption,
+            carLibrary
         )
 
         // This will need to use the AutoCalls

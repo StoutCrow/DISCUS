@@ -43,7 +43,7 @@ val applicationModule = module {
     }
     single { CacheCleaner(get(), get()) { get<DownloadManager>().inFlightDownloads() } }
     single { CommunicationError(get()) }
-    single { DownloadUtil(get(), get(), get(), get(), get()) }
+    single { DownloadUtil(get(), get(), get(), get(), get(), get()) }
     single { ContextMenuUtil(get(), get(), get(), get()) }
     single { VideoPlayer(get()) }
 }

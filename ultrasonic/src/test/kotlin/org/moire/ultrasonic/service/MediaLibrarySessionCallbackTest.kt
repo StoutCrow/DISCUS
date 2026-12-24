@@ -43,7 +43,10 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.moire.ultrasonic.app.UApp
 import org.moire.ultrasonic.data.ActiveServerProvider
+import org.moire.ultrasonic.data.PhoneContent
 import org.moire.ultrasonic.data.RatingUpdate
+import org.moire.ultrasonic.data.UnifiedLibraryRepository
+import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.util.toMediaItem
 import org.robolectric.RobolectricTestRunner
@@ -61,6 +64,11 @@ class MediaLibrarySessionCallbackTest {
     private val activeServerProvider: ActiveServerProvider = mock()
     private val musicServiceFactory: MusicServiceFactory = mock()
     private val ratingManager: RatingManager = mock()
+    private val unified: UnifiedLibraryRepository = mock()
+    private val phone: PhoneContent = mock()
+    private val library = (1..3).map {
+        Track(id = "s$it", title = "Song $it", artist = "Band", album = "Record")
+    }
 
     private var shutdownCount = 0
     private var shuffleFromStartCount = 0
@@ -96,7 +104,8 @@ class MediaLibrarySessionCallbackTest {
                         androidx.media3.common.C.TIME_UNSET
                     )
                 )
-            }
+            },
+            car = CarLibrary(unified, phone) { library }
         )
 
         session = MediaSession.Builder(ApplicationProvider.getApplicationContext(), queuePlayer)
@@ -377,7 +386,8 @@ class MediaLibrarySessionCallbackTest {
             shuffleFromStart = {},
             setBackend = {},
             shutdown = {},
-            playbackResumption = { latch }
+            playbackResumption = { latch },
+            car = CarLibrary(unified, phone) { library }
         )
 
         assertEquals(
@@ -388,6 +398,45 @@ class MediaLibrarySessionCallbackTest {
                 true
             )
         )
+    }
+
+    private fun tap(mediaId: String) = callback.onSetMediaItems(
+        session,
+        testControllerInfo(),
+        mutableListOf(MediaItem.Builder().setMediaId(mediaId).build()),
+        androidx.media3.common.C.INDEX_UNSET,
+        androidx.media3.common.C.TIME_UNSET
+    ).get(5, TimeUnit.SECONDS)
+
+    @Test
+    fun `a song tapped in a car plays in its album`() {
+        whenever(unified.directory("album")).thenReturn(MusicDirectory().apply { addAll(library) })
+        val start = tap("MEDIA_ALBUM_SONG_ITEM|album|Record|s2")
+        assertEquals(listOf("s1", "s2", "s3"), start.mediaItems.map { it.mediaId })
+        assertEquals(1, start.startIndex)
+    }
+
+    @Test
+    fun `a playlist in a car plays its own songs and not those shown before`() {
+        whenever(phone.tracks("one")).thenReturn(library.take(1))
+        whenever(phone.tracks("two")).thenReturn(library.drop(1))
+        callback.onGetChildren(
+            mock(),
+            testControllerInfo(),
+            "MEDIA_PLAYLIST_ITEM|one|One",
+            0,
+            9,
+            null
+        )
+        pump()
+        val start = tap("MEDIA_PLAYLIST_ITEM|two|Two")
+        assertEquals(listOf("s2", "s3"), start.mediaItems.map { it.mediaId })
+    }
+
+    @Test
+    fun `shuffle all in a car plays every song`() {
+        val start = tap("MEDIA_SHUFFLE_ALL_ID")
+        assertEquals(setOf("s1", "s2", "s3"), start.mediaItems.map { it.mediaId }.toSet())
     }
 
     @Test
