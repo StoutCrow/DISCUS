@@ -13,7 +13,10 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.media3.common.Player
 import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import org.amshove.kluent.shouldNotBeNull
 import org.junit.After
 import org.junit.Before
@@ -24,6 +27,7 @@ import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import org.mockito.Mockito.reset
 import org.mockito.kotlin.any
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
@@ -34,6 +38,8 @@ import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.LibraryAccessState
 import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.data.ServerSetting
+import org.moire.ultrasonic.data.overlay.OverlayDao
+import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -81,9 +87,16 @@ class PlaybackServiceLifecycleTest {
                     single { SharedQueue({ 1 }, { mock() }, { _, _ -> null }, { it }) }
                     single { FromDisctop { null } }
                     single { PlayHistory(mock(), { 1 }, SharedHistory(mock(), { null })) }
+                    single { taste() }
+                    single { mock<LyricsLoader>() }
                 }
             )
         }
+    }
+
+    private fun taste(): Taste {
+        val dao: OverlayDao = mock { on { tasteRows() } doReturn emptyFlow() }
+        return Taste(dao, mock(), mock(), CoroutineScope(Dispatchers.Unconfined))
     }
 
     @After

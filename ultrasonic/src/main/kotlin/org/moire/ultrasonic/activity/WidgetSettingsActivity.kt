@@ -63,7 +63,8 @@ class WidgetSettingsActivity : AppCompatActivity() {
         setupBackground()
         setupButtons()
         setupLines()
-        findViewById<View>(R.id.widget_preview).doOnLayout { preview() }
+        // Once its width is known, but not inside that layout: what is added there is never laid out.
+        findViewById<View>(R.id.widget_preview).doOnLayout { it.post(::preview) }
     }
 
     override fun onDestroy() {
