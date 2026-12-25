@@ -33,6 +33,7 @@ import org.moire.ultrasonic.imageloader.CoverArtFetcher
 import org.moire.ultrasonic.imageloader.CoverArtKeyer
 import org.moire.ultrasonic.log.FileLoggerTree
 import org.moire.ultrasonic.log.TimberKoinLogger
+import org.moire.ultrasonic.provider.UltrasonicAppWidgetProvider
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.ScrobbleOutbox
 import org.moire.ultrasonic.sync.LocalStarsMigrationRunner
@@ -102,6 +103,7 @@ class UApp :
         // Moves the old SD-card hearts and the old scrobble queue into the overlay. Runs off the main thread, after
         // Koin, so it adds nothing to the start-up path.
         ioScope.launch { runStartupMigrations() }
+        ioScope.launch { UltrasonicAppWidgetProvider.followSync(this@UApp) }
     }
 
     @Suppress("TooGenericExceptionCaught")

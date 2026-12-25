@@ -134,6 +134,7 @@ class SettingsFragment :
 
         setupDrawerRows()
         IconColourRow(this).setUp()
+        WidgetRow(this).setUp()
         SmartDownloadRows(this, smartDownloads, activeServerProvider).setUp(downloadManager)
 
         findPreference<Preference>("syncOpen")?.setOnPreferenceClickListener {

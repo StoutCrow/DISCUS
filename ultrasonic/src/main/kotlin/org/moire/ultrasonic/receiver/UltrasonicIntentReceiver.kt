@@ -94,6 +94,11 @@ class UltrasonicIntentReceiver :
             Constants.CMD_PREVIOUS -> playback.seekToPrevious()
 
             Constants.CMD_NEXT -> playback.seekToNext()
+
+            Constants.CMD_SHUFFLE -> {
+                playback.readProgress() // connects, if the player was not up
+                playback.setShuffleModeEnabled(!playback.snapshot.value.shuffleModeEnabled)
+            }
         }
     }
 
@@ -107,6 +112,10 @@ class UltrasonicIntentReceiver :
 
             KeyEvent.KEYCODE_MEDIA_NEXT -> playback.seekToNext()
 
+            KeyEvent.KEYCODE_MEDIA_REWIND -> playback.seekBack()
+
+            KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> playback.seekForward()
+
             KeyEvent.KEYCODE_MEDIA_STOP -> playback.stop()
 
             KeyEvent.KEYCODE_MEDIA_PLAY -> {
@@ -119,7 +128,10 @@ class UltrasonicIntentReceiver :
             in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_5 ->
                 rateCurrent(event.keyCode - KeyEvent.KEYCODE_1 + 1)
 
-            KeyEvent.KEYCODE_STAR -> toggleCurrentStar()
+            KeyEvent.KEYCODE_STAR -> {
+                playback.readProgress() // connects, if the player was not up
+                toggleCurrentStar()
+            }
         }
     }
 

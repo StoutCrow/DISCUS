@@ -132,7 +132,9 @@ class MediaLibrarySessionCallback(
     private val shutdown: () -> Unit,
     private val playbackResumption: () ->
     ListenableFuture<MediaSession.MediaItemsWithStartPosition>,
-    private val car: CarLibrary
+    private val car: CarLibrary,
+    private val markOf: (Track) -> Mark? = { null },
+    private val toggleMark: (Track, Mark) -> Unit = { _, _ -> }
 ) : MediaLibraryService.MediaLibrarySession.Callback {
 
     private val serviceJob = SupervisorJob()
@@ -209,7 +211,7 @@ class MediaLibrarySessionCallback(
             repeatOffButton,
             repeatOneButton,
             repeatAllButton
-        )
+        ) + LockCommands.all
 
         defaultCustomCommands = listOf(heartButtonToggleOn, shuffleOffButton, repeatOffButton)
     }
@@ -376,23 +378,23 @@ class MediaLibrarySessionCallback(
     private fun getHeartCommandButton(sessionCommand: SessionCommand, willHeart: Boolean) =
         CommandButton.Builder(
             if (willHeart) {
-                CommandButton.ICON_STAR_UNFILLED
+                CommandButton.ICON_HEART_UNFILLED
             } else {
-                CommandButton.ICON_STAR_FILLED
+                CommandButton.ICON_HEART_FILLED
             }
         )
             .setDisplayName(
                 if (willHeart) {
-                    "Love"
+                    "Favorite"
                 } else {
-                    "Dislike"
+                    "Remove from favorites"
                 }
             )
             .setCustomIconResId(
                 if (willHeart) {
-                    R.drawable.rating_star_hollow
+                    R.drawable.widget_ic_heart
                 } else {
-                    R.drawable.rating_star_full
+                    R.drawable.widget_ic_heart_full
                 }
             )
             .setSessionCommand(sessionCommand)
@@ -513,6 +515,12 @@ class MediaLibrarySessionCallback(
                 session.updateCustomCommands()
             }
 
+            PlaybackService.CUSTOM_COMMAND_LIKE, PlaybackService.CUSTOM_COMMAND_DISLIKE,
+            PlaybackService.CUSTOM_COMMAND_BACK, PlaybackService.CUSTOM_COMMAND_FORWARD -> {
+                customCommandFuture = Futures.immediateFuture(SessionResult(RESULT_SUCCESS))
+                onLockButton(session, customCommand)
+            }
+
             PlaybackService.CUSTOM_COMMAND_MOVE_IN_PLAY_ORDER -> {
                 val from = args.getInt(PlaybackService.COMMAND_ARGUMENT_FROM, -1)
                 val to = args.getInt(PlaybackService.COMMAND_ARGUMENT_TO, -1)
@@ -560,6 +568,26 @@ class MediaLibrarySessionCallback(
             Futures.immediateFuture(SessionResult(SessionError.ERROR_BAD_VALUE))
         }
     }
+
+    /** The mark shows once it is saved: the service then calls [updateMarks]. */
+    private fun onLockButton(session: MediaSession, command: SessionCommand) {
+        val player = session.player
+        val track = player.currentMediaItem?.toTrack()
+        when {
+            LockButton.BACK.isFor(command) -> player.seekBack()
+
+            LockButton.FORWARD.isFor(command) -> player.seekForward()
+
+            track == null -> Unit
+
+            else -> {
+                val mark = if (LockButton.LIKE.isFor(command)) Mark.LIKE else Mark.DISLIKE
+                serviceScope.launch { toggleMark(track, mark) }
+            }
+        }
+    }
+
+    fun updateMarks(session: MediaSession) = session.updateCustomCommands()
 
     private fun handleShuffleCommand(session: MediaSession, args: Bundle) {
         if (args.getBoolean(PlaybackService.COMMAND_ARGUMENT_FROM_START, false)) {
@@ -1667,31 +1695,44 @@ class MediaLibrarySessionCallback(
                     add(placeholderButton)
                 }
 
-                // due to the previous placeholder this heart button will always appear to the left
-                // of the default playback items
-                add(
-                    if (isHeart) {
-                        heartButtonToggleOff
-                    } else {
-                        heartButtonToggleOn
-                    }
+                // due to the previous placeholder the left button will always appear to the left
+                // of the default playback items; what does not fit ends up in the overflow menu
+                val order = LockButtonSettings.order(
+                    LockButtonSettings.left,
+                    LockButtonSettings.right
                 )
-
-                // both the shuffle and the active repeat mode button will end up in the overflow
-                // menu if both are available at the same time
-                if (canShuffle) {
-                    add(if (player.shuffleModeEnabled) shuffleOnButton else shuffleOffButton)
-                }
-
-                add(
-                    when (player.repeatMode) {
-                        Player.REPEAT_MODE_ONE -> repeatOneButton
-                        Player.REPEAT_MODE_ALL -> repeatAllButton
-                        else -> repeatOffButton
-                    }
-                )
+                addAll(order.mapNotNull { buttonOf(it, isHeart, canShuffle) })
             }.asIterable()
         )
+    }
+
+    private fun MediaSession.buttonOf(
+        which: LockButton,
+        isHeart: Boolean,
+        canShuffle: Boolean
+    ): CommandButton? = when (which) {
+        LockButton.HEART -> if (isHeart) heartButtonToggleOff else heartButtonToggleOn
+
+        LockButton.SHUFFLE -> when {
+            !canShuffle -> null
+            player.shuffleModeEnabled -> shuffleOnButton
+            else -> shuffleOffButton
+        }
+
+        LockButton.REPEAT -> when (player.repeatMode) {
+            Player.REPEAT_MODE_ONE -> repeatOneButton
+            Player.REPEAT_MODE_ALL -> repeatAllButton
+            else -> repeatOffButton
+        }
+
+        LockButton.LIKE, LockButton.DISLIKE -> {
+            val mark = player.currentMediaItem?.toTrack()?.let(markOf)
+            LockCommands.button(which, marked = mark?.name == which.name)
+        }
+
+        LockButton.BACK, LockButton.FORWARD -> LockCommands.button(which)
+
+        LockButton.NONE -> placeholderButton
     }
 
     fun updateCustomShuffleButton(session: MediaSession) {

@@ -85,6 +85,17 @@
             android:launchMode="singleTop"
             android:theme="@style/UltrasonicTheme.Black.Bare" />
 
+        <!-- Opened by the home screen, which may be any app. -->
+        <activity android:name=".activity.WidgetSettingsActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/widget.title"
+            android:theme="@style/UltrasonicTheme.DayNight.Bare">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- The standby screen as Android's screen saver. -->
         <service android:name=".service.StandbyDream"
             android:exported="true"

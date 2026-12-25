@@ -5,7 +5,7 @@ import androidx.core.graphics.ColorUtils
 import org.amshove.kluent.shouldBeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.moire.ultrasonic.provider.UltrasonicAppWidgetProvider.Companion.tinted
+import org.moire.ultrasonic.provider.WidgetPainter.Companion.tinted
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)

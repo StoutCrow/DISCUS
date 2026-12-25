@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:a="http://schemas.android.com/apk/res/android"
     a:layout_width="match_parent"
-    a:layout_height="match_parent">
+    a:layout_height="match_parent"
+    a:background="@drawable/widget_outline"
+    a:clipToOutline="true">
 
     <ImageView
         a:id="@+id/widget_bg"
@@ -12,10 +14,26 @@
         a:src="@drawable/widget_background"
         a:tint="@color/widget_bg" />
 
+    <ImageView
+        a:id="@+id/widget_cover"
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:importantForAccessibility="no"
+        a:scaleType="centerCrop"
+        a:visibility="gone" />
+
+    <ImageView
+        a:id="@+id/widget_shade"
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:importantForAccessibility="no"
+        a:scaleType="fitXY"
+        a:src="@drawable/widget_panel"
+        a:visibility="gone" />
     <LinearLayout
         a:layout_width="match_parent"
         a:layout_height="match_parent"
-        a:gravity="center_vertical"
+        a:gravity="center"
         a:orientation="horizontal"
         a:padding="10dp">
 
@@ -35,11 +53,11 @@
             a:id="@+id/appwidget_top"
             a:layout_width="0dp"
             a:layout_height="wrap_content"
-            a:layout_marginHorizontal="12dp"
             a:layout_weight="1"
             a:clickable="true"
             a:focusable="true"
-            a:orientation="vertical">
+            a:orientation="vertical"
+            a:paddingHorizontal="12dp">
 
             <TextView
                 a:id="@+id/title"
@@ -61,53 +79,19 @@
                 a:text="@string/widget_preview_artist"
                 a:textColor="@color/widget_text_secondary"
                 a:textSize="13sp" />
+
+            <TextView
+                a:id="@+id/widget_line"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:ellipsize="end"
+                a:fontFamily="sans-serif-medium"
+                a:maxLines="1"
+                a:textColor="@color/widget_accent"
+                a:textSize="13sp"
+                a:visibility="gone" />
         </LinearLayout>
 
-        <ImageButton
-            a:id="@+id/control_previous"
-            a:layout_width="48dp"
-            a:layout_height="48dp"
-            a:background="@null"
-            a:contentDescription="@string/widget_previous"
-            a:padding="12dp"
-            a:scaleType="fitCenter"
-            a:src="@drawable/widget_ic_prev"
-            a:tint="@color/widget_text" />
-
-        <FrameLayout
-            a:layout_width="48dp"
-            a:layout_height="48dp"
-            a:layout_marginHorizontal="4dp">
-
-            <ImageView
-                a:id="@+id/control_play_bg"
-                a:layout_width="match_parent"
-                a:layout_height="match_parent"
-                a:importantForAccessibility="no"
-                a:src="@drawable/widget_play_background"
-                a:tint="@color/widget_accent" />
-
-            <ImageButton
-                a:id="@+id/control_play"
-                a:layout_width="match_parent"
-                a:layout_height="match_parent"
-                a:background="@null"
-                a:contentDescription="@string/widget_play_pause"
-                a:padding="12dp"
-                a:scaleType="fitCenter"
-                a:src="@drawable/widget_ic_play"
-                a:tint="@color/widget_on_accent" />
-        </FrameLayout>
-
-        <ImageButton
-            a:id="@+id/control_next"
-            a:layout_width="48dp"
-            a:layout_height="48dp"
-            a:background="@null"
-            a:contentDescription="@string/widget_next"
-            a:padding="12dp"
-            a:scaleType="fitCenter"
-            a:src="@drawable/widget_ic_next"
-            a:tint="@color/widget_text" />
+        <include layout="@layout/appwidget_buttons" />
     </LinearLayout>
 </FrameLayout>

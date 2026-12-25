@@ -150,4 +150,10 @@
 
     <style name="UltrasonicTheme.Light" parent="UltrasonicTheme.Palette.Light" />
 
+    <!-- A page of its own beside the main screen; the chosen theme goes over it. -->
+    <style name="UltrasonicTheme.DayNight.Bare">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
 </resources>

@@ -54,6 +54,10 @@
             a:key="icon_colour"
             a:title="@string/settings.icon_colour"
             app:iconSpaceReserved="false"/>
+        <Preference
+            a:key="widgets"
+            a:title="@string/widget.row"
+            app:iconSpaceReserved="false"/>
         <SwitchPreferenceCompat
             a:defaultValue="true"
             a:key="cover_colours"
@@ -184,6 +188,26 @@
                 a:key="stage_up_next"
                 a:title="@string/stage.next"
                 app:iconSpaceReserved="false"/>
+        </PreferenceCategory>
+        <PreferenceCategory
+            a:title="@string/lock.group"
+            app:iconSpaceReserved="false">
+            <ListPreference
+                a:defaultValue="HEART"
+                a:entries="@array/lockButtonNames"
+                a:entryValues="@array/lockButtonValues"
+                a:key="lock_left"
+                a:title="@string/lock.left"
+                app:iconSpaceReserved="false"
+                app:useSimpleSummaryProvider="true"/>
+            <ListPreference
+                a:defaultValue="SHUFFLE"
+                a:entries="@array/lockButtonNames"
+                a:entryValues="@array/lockButtonValues"
+                a:key="lock_right"
+                a:title="@string/lock.right"
+                app:iconSpaceReserved="false"
+                app:useSimpleSummaryProvider="true"/>
         </PreferenceCategory>
         <PreferenceCategory
             a:title="@string/car.group"

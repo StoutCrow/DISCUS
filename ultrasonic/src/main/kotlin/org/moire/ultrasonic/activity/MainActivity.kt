@@ -35,6 +35,7 @@ import androidx.core.view.MenuProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.FragmentContainerView
@@ -101,6 +102,7 @@ import org.moire.ultrasonic.util.Util
 import org.moire.ultrasonic.util.toMediaItem
 import org.moire.ultrasonic.view.BehindPlayer
 import org.moire.ultrasonic.view.PageBackdrop
+import org.moire.ultrasonic.view.PageMotion
 import org.moire.ultrasonic.view.TurningLogo
 import org.moire.ultrasonic.view.analog.UserTouch
 import timber.log.Timber
@@ -188,6 +190,7 @@ class MainActivity : ScopeActivity() {
 
     private var currentFragmentId: Int = 0
     private var currentEntryId: String? = null
+    private val pageMotion = PageMotion()
     private var cachedServerCount: Int = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -240,6 +243,7 @@ class MainActivity : ScopeActivity() {
             .findFragmentById(R.id.nav_host_fragment) as NavHostFragment? ?: return
 
         val navController = host!!.navController
+        host!!.childFragmentManager.registerFragmentLifecycleCallbacks(pageMotion, false)
 
         // The three bottom tabs are the top level; every other screen gets a back arrow. The
         // side drawer is gone from view: its pages live on Home and in Settings.
@@ -812,9 +816,25 @@ class MainActivity : ScopeActivity() {
     private fun copyScreenBehindPlayer(controller: NavController) {
         // Only on the way in: on the way back, the picture is still the right one.
         val opened = controller.previousBackStackEntry?.id == currentEntryId
+        pageMotion.from = sideOf(controller.currentDestination?.id, opened)
         currentEntryId = controller.currentBackStackEntry?.id
         if (controller.currentDestination?.id == R.id.playerFragment && opened) {
             BehindPlayer.take(window, findViewById(R.id.navigation_content))
+        }
+    }
+
+    /** The player has its own way in and out, and the first page is just there. */
+    private fun sideOf(next: Int?, opened: Boolean): PageMotion.From? {
+        val player = R.id.playerFragment
+        if (currentFragmentId == 0 || currentFragmentId == player || next == player) return null
+        val tabs = findViewById<BottomNavigationView>(R.id.bottom_nav).menu.children
+            .map { it.itemId }.toList()
+        val now = tabs.indexOf(currentFragmentId)
+        val place = tabs.indexOf(next)
+        return when {
+            now >= 0 && place >= 0 -> PageMotion.side(now, place)
+            opened -> PageMotion.From.BELOW
+            else -> PageMotion.From.ABOVE
         }
     }
 

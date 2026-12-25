@@ -14,6 +14,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
@@ -25,6 +26,7 @@ import androidx.core.text.HtmlCompat
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.C.USAGE_MEDIA
+import androidx.media3.common.HeartRating
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
@@ -46,6 +48,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -53,6 +56,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.Credentials
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
+import org.koin.android.ext.android.get
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.moire.ultrasonic.R
@@ -135,6 +139,12 @@ class PlaybackService :
         player = { player.takeIf { isStarted && actualBackend == PlaybackBackend.LOCAL } },
         save = { sharedQueue.save(it) }
     )
+    private val widgetLyrics by lazy {
+        WidgetLyrics(this, this, get()) { player.takeIf { isStarted } }
+    }
+
+    // Held here: the settings keep only a weak hold on it.
+    private var lockButtonChoice: SharedPreferences.OnSharedPreferenceChangeListener? = null
     private var keepPlayingJob: Job? = null
     private var previousMediaItem: MediaItem? = null
     private var lastAccessState: LibraryAccessState? = null
@@ -186,6 +196,9 @@ class PlaybackService :
 
         initializeSessionAndPlayer()
         setListener(MediaSessionServiceListener())
+        setMediaNotificationProvider(LockButtonNotification(this))
+        followLockButtons()
+        widgetLyrics.start()
         // Send scrobbles that an earlier offline session left in the queue.
         scrobbler.retryQueued()
         disctop.refresh()
@@ -200,6 +213,26 @@ class PlaybackService :
         launch(Dispatchers.Main) {
             HardwarePlayback.states.collect { updateOffload() }
         }
+    }
+
+    /** Hearts, likes and the choice of buttons can change anywhere in the app. */
+    private fun followLockButtons() {
+        launch(Dispatchers.Main) {
+            UltrasonicBus.ratingPublished.collect {
+                val rating = it.rating as? HeartRating ?: return@collect
+                if (it.success != true || it.id != player.currentMediaItem?.mediaId) return@collect
+                updateCustomHeartButton(rating.isHeart)
+                UltrasonicAppWidgetProvider.notifyHeart(applicationContext, rating.isHeart)
+            }
+        }
+        launch(Dispatchers.Main) {
+            taste.book.drop(1).collect { librarySessionCallback.updateMarks(mediaLibrarySession) }
+        }
+        lockButtonChoice = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == LockButtonSettings.KEY_LEFT || key == LockButtonSettings.KEY_RIGHT) {
+                librarySessionCallback.updateMarks(mediaLibrarySession)
+            }
+        }.also(Settings.preferences::registerOnSharedPreferenceChangeListener)
     }
 
     private fun getWakeModeFlag(): Int =
@@ -227,6 +260,8 @@ class PlaybackService :
         stopPeriodicBookmarkSave()
         playHistory.onTrackChanged(null, playing = false)
         queueSharer.close()
+        widgetLyrics.stop()
+        lockButtonChoice?.let(Settings.preferences::unregisterOnSharedPreferenceChangeListener)
         fadeJob?.cancel()
         sleepWatch?.cancel()
         SleepTimer.shared.cancel()
@@ -297,7 +332,9 @@ class PlaybackService :
             ::updateBackendFromController,
             ::shutdownFromController,
             playbackStateStore::playbackResumption,
-            carLibrary
+            carLibrary,
+            markOf = { taste.book.value.of(it) },
+            toggleMark = taste::toggle
         )
 
         // This will need to use the AutoCalls
@@ -811,6 +848,7 @@ class PlaybackService :
         override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
             cacheNextSongs()
             librarySessionCallback.updateCustomShuffleButton(mediaLibrarySession)
+            UltrasonicAppWidgetProvider.notifyShuffle(applicationContext, shuffleModeEnabled)
             playbackStateStore.persist(player)
             queueSharer.onChanged()
         }
@@ -871,6 +909,7 @@ class PlaybackService :
                 updateCustomHeartButton(track.starred)
             }
             updateWidgetTrack(track)
+            widgetLyrics.changed()
             cacheNextSongs()
             playbackStateStore.persist(player)
             queueSharer.onChanged()
@@ -881,7 +920,9 @@ class PlaybackService :
             newPosition: Player.PositionInfo,
             reason: Int
         ) {
-            if (reason == Player.DISCONTINUITY_REASON_SEEK) queueSharer.onChanged()
+            if (reason != Player.DISCONTINUITY_REASON_SEEK) return
+            queueSharer.onChanged()
+            widgetLyrics.changed()
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -889,6 +930,7 @@ class PlaybackService :
             startupLogger.onIsPlayingChanged(isPlaying, player)
             if (isPlaying) failureTracker.onPlaybackRecovered()
             updateWidgetPlayerState(isPlaying)
+            widgetLyrics.changed()
             cacheNextSongs()
             scrobbler.onPlayingChanged(isPlaying)
             playHistory.onPlayingChanged(isPlaying)
@@ -1276,6 +1318,10 @@ class PlaybackService :
             "org.moire.ultrasonic.HEART_OFF"
         const val CUSTOM_COMMAND_SHUFFLE =
             "org.moire.ultrasonic.SHUFFLE"
+        const val CUSTOM_COMMAND_LIKE = "org.moire.ultrasonic.LIKE"
+        const val CUSTOM_COMMAND_DISLIKE = "org.moire.ultrasonic.DISLIKE"
+        const val CUSTOM_COMMAND_BACK = "org.moire.ultrasonic.BACK"
+        const val CUSTOM_COMMAND_FORWARD = "org.moire.ultrasonic.FORWARD"
         const val CUSTOM_COMMAND_PLACEHOLDER =
             "org.moire.ultrasonic.PLACEHOLDER"
         const val CUSTOM_COMMAND_REPEAT_MODE =

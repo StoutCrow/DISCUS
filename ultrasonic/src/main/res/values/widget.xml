@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget.heart">Favorite</string>
+    <string name="widget.back">Skip back</string>
+    <string name="widget.forward">Skip forward</string>
+    <string name="widget.shuffle">Shuffle</string>
+    <string name="widget.title">Widget</string>
+    <string name="widget.done">Done</string>
+    <string name="widget.background">Background</string>
+    <string name="widget.background_theme">Theme</string>
+    <string name="widget.background_colour">Cover color</string>
+    <string name="widget.background_cover">Cover</string>
+    <string name="widget.clear">See-through</string>
+    <string name="widget.clear_percent">%1$d%%</string>
+    <string name="widget.buttons">Buttons</string>
+    <string name="widget.buttons_hint">A small widget shows as many as fit.</string>
+    <string name="widget.lines">Lines</string>
+    <string name="widget.syncing">Syncing progress</string>
+    <string name="widget.lyrics">Lyrics</string>
+    <string name="widget.lyrics_hint">Changes with each line, only while the screen is on.</string>
+    <string name="widget.row">Widgets</string>
+    <string name="widget.row_none">Add one to your home screen</string>
+    <string name="widget.row_one">Background, buttons and lines</string>
+    <string name="widget.row_some">%1$d on your home screen</string>
+    <string name="widget.pin_none">Hold an empty spot on your home screen, then choose Widgets and Discus.</string>
+    <string name="widget.shape_row">Row</string>
+    <string name="widget.shape_card">Card</string>
+    <string name="widget.shape_square">Square</string>
+    <string name="widget.numbered">%1$d. %2$s</string>
+</resources>

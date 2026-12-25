@@ -94,11 +94,12 @@ class ViewSheet(private val context: Context, private val page: () -> Fragment?)
         AnalogLook.CD -> R.id.view_cd
         AnalogLook.CASSETTE -> R.id.view_cassette
     }
+}
 
-    private fun MaterialButtonToggleGroup.choose(now: Int, onChoice: (Int) -> Unit) {
-        check(now)
-        addOnButtonCheckedListener { _, id, checked -> if (checked) onChoice(id) }
-    }
+/** Checks the button [now] and hears of every other choice. */
+internal fun MaterialButtonToggleGroup.choose(now: Int, onChoice: (Int) -> Unit) {
+    check(now)
+    addOnButtonCheckedListener { _, id, checked -> if (checked) onChoice(id) }
 }
 
 /** Builds the view of a page anew, which then follows the changed settings and keeps its place. */

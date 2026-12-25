@@ -26,6 +26,7 @@ import org.moire.ultrasonic.util.LetterPlaces
 import org.moire.ultrasonic.util.LibraryLayout
 import org.moire.ultrasonic.view.LetterBar
 import org.moire.ultrasonic.view.PageBackdrop
+import org.moire.ultrasonic.view.PageMotion
 
 /**
  * The Library tab: the main lists, one tap or one swipe apart. Each keeps its place while
@@ -37,6 +38,9 @@ class LibraryFragment : ScopeFragment() {
     private var letters: LetterBar? = null
     private var places: List<LetterPlace> = emptyList()
 
+    /** Where the next list comes from, for [PageMotion]. */
+    private var side: PageMotion.From? = null
+
     private val listCallbacks = object : FragmentManager.FragmentLifecycleCallbacks() {
         private var watched: Pair<RecyclerView.Adapter<*>, RecyclerView.AdapterDataObserver>? = null
 
@@ -46,6 +50,8 @@ class LibraryFragment : ScopeFragment() {
             v: View,
             savedInstanceState: Bundle?
         ) {
+            side?.let { PageMotion.enter(v, it) }
+            side = null
             val list = f as? MultiListFragment<*> ?: return
             val changes = object : RecyclerView.AdapterDataObserver() {
                 override fun onChanged() = showLetters(list)
@@ -112,6 +118,8 @@ class LibraryFragment : ScopeFragment() {
         val lists = childFragmentManager
         val there = lists.findFragmentByTag(tab.name)
         if (there != null && !there.isDetached) return
+        val now = tabs.indexOfFirst { it.name == shownList()?.tag }
+        if (now >= 0) side = PageMotion.side(now, tabs.indexOf(tab))
         places = emptyList()
         // The colour behind a list goes with it.
         requireActivity().findViewById<PageBackdrop>(R.id.page_backdrop)?.leave()
