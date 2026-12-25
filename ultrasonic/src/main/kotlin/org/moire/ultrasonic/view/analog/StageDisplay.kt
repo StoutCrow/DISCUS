@@ -133,7 +133,9 @@ class StageDisplay(
         write(canvas, info.title, y, titleSize, bright = true, bold = true)
         y += (if (brief) 19f else 14.5f) * u
         write(canvas, info.artist, y, if (brief) 17f else 12.5f, bright = true)
-        if (info.album.isNotEmpty() && !brief) {
+        // On a low display the row at the foot needs that room.
+        val fits = height > ALBUM_ROOM * u || (info.next.isEmpty() && info.place.isEmpty())
+        if (info.album.isNotEmpty() && !brief && fits) {
             y += 13f * u
             write(canvas, info.album, y, 10.5f)
         }
@@ -219,6 +221,7 @@ class StageDisplay(
 
     private companion object {
         const val ROW = 15f
+        const val ALBUM_ROOM = 106
         const val REACH = 15f
         const val GLOW = 0x73FFFFFF
         const val FAINT = 0x66FFFFFF

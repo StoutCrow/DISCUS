@@ -37,7 +37,6 @@ class StandbyDream : DreamService() {
         super.onAttachedToWindow()
         isInteractive = false
         isFullscreen = true
-        StageSettings.takeOver()
         val host = StageHost(ContextThemeWrapper(this, R.style.UltrasonicTheme_Black))
         setContentView(host)
         host.wish = StageWish(StageSettings.lookNow, full = true)

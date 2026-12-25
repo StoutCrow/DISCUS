@@ -918,7 +918,6 @@ class PlayerFragment :
 
     /** Analog mode and full screen lie over this page; their keys press the page's buttons. */
     private fun initStage() {
-        StageSettings.takeOver()
         val over = PlayerStage(requireActivity(), viewLifecycleOwner, binding.root, playback)
         stage = over
         over.onStage = {

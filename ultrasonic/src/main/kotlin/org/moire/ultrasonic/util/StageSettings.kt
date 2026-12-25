@@ -37,10 +37,4 @@ object StageSettings {
     var quality by BooleanSetting("stage_quality", true)
     var upNext by BooleanSetting("stage_up_next", true)
     var awake by BooleanSetting("stage_awake", true)
-
-    /** Who had picked a look for standby gets it in the player. */
-    fun takeOver() {
-        val kept = Settings.preferences
-        if (!kept.contains(ANALOG)) analog = kept.contains(LOOK)
-    }
 }

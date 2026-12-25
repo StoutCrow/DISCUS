@@ -61,7 +61,7 @@ class PlayerStage(
     private val content: ViewGroup = activity.findViewById(android.R.id.content)
     private val host = StageHost(activity)
     private val bars = WindowCompat.getInsetsController(activity.window, content)
-    private val full = MutableStateFlow(false)
+    private val full = MutableStateFlow(turning)
     private val analog = MutableStateFlow(StageSettings.lookNow)
     private val hidden = MutableStateFlow(false)
     private val back = object : OnBackPressedCallback(false) {
@@ -192,12 +192,15 @@ class PlayerStage(
     }
 
     fun release() {
+        turning = full.value && activity.isChangingConfigurations
         if (full.value) bars.show(WindowInsetsCompat.Type.systemBars())
         content.removeView(host)
         page.isInvisible = false
     }
 
     private companion object {
+        /** Full screen stays when the phone is turned, which builds the player anew. */
+        var turning = false
         const val SECOND_MS = 1_000L
         const val EARLY_MS = 5_000L
         const val SHORTEST_MS = 5_000L
