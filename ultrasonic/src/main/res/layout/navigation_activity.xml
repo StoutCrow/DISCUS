@@ -111,11 +111,44 @@
             a:name="androidx.navigation.fragment.NavHostFragment"
             a:layout_width="match_parent"
             a:layout_height="match_parent"
-            a:layout_above="@+id/bottom_bar"
+            a:layout_above="@+id/sync_bar"
             a:layout_alignWithParentIfMissing="true"
             a:layout_below="@id/library_sections"
             app:defaultNavHost="true"
             app:navGraph="@navigation/navigation_graph" />
+
+        <!-- Only while something is synced. -->
+        <LinearLayout
+            a:id="@id/sync_bar"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_above="@+id/bottom_bar"
+            a:background="?attr/colorSurfaceContainer"
+            a:orientation="vertical"
+            a:paddingStart="16dp"
+            a:paddingTop="8dp"
+            a:paddingEnd="16dp"
+            a:visibility="gone">
+
+            <TextView
+                a:id="@+id/sync_bar_text"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:ellipsize="end"
+                a:maxLines="1"
+                a:textAppearance="?attr/textAppearanceBodySmall"
+                a:textColor="?attr/colorOnSurfaceVariant" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                a:id="@+id/sync_bar_progress"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:layout_marginTop="6dp"
+                a:importantForAccessibility="no"
+                app:trackCornerRadius="2dp"
+                app:trackStopIndicatorSize="0dp"
+                app:trackThickness="4dp" />
+        </LinearLayout>
 
         <include layout="@layout/bottom_bar" />
     </RelativeLayout>

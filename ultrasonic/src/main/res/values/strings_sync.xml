@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sync.title">Sync</string>
+    <string name="sync.stage_albums">Copying albums from the server</string>
+    <string name="sync.stage_playlists">Copying playlists from the server</string>
+    <string name="sync.stage_ratings">Comparing ratings and playlists</string>
+    <string name="sync.stage_card">Looking for songs on the SD card</string>
+    <string name="sync.stage_tags">Reading ratings from songs</string>
+    <string name="sync.progress">%1$s: %2$,d of %3$,d</string>
+    <string name="sync.progress_open">%1$s: %2$,d</string>
     <string name="sync.entry_summary">Ratings, stars and playlists across servers and this device</string>
     <string name="sync.group_background">Background</string>
     <string name="sync.periodic">Sync in the background</string>

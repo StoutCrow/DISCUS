@@ -120,6 +120,7 @@ class MainActivity : ScopeActivity() {
     private var nowPlayingView: FragmentContainerView? = null
     private var nowPlayingHidden = false
     private var bottomBar: View? = null
+    private var syncBar: SyncBar? = null
     private var navigationView: NavigationView? = null
     private var drawerLayout: DrawerLayout? = null
     private var host: NavHostFragment? = null
@@ -213,6 +214,7 @@ class MainActivity : ScopeActivity() {
         updateSystemBarAppearance()
         nowPlayingView = findViewById(R.id.now_playing_fragment)
         bottomBar = findViewById(R.id.bottom_bar)
+        syncBar = SyncBar(this).also { it.start() }
         setupInsets()
         navigationView = findViewById(R.id.nav_view)
         drawerLayout = findViewById(R.id.drawer_layout)
@@ -276,7 +278,7 @@ class MainActivity : ScopeActivity() {
 
             // The player has its own controls and the server form its own buttons: no bottom
             // bar there. Insets are asked for again so the content padding follows.
-            bottomBar?.isVisible = !bottomBarHidden()
+            placeBottomBar()
             findViewById<View>(R.id.navigation_content)?.let(ViewCompat::requestApplyInsets)
             // The search field belongs to the Search tab only.
             invalidateMenu()
@@ -830,7 +832,7 @@ class MainActivity : ScopeActivity() {
             }
             view.setPadding(bars.left, bars.top, bars.right, bottom)
             findViewById<PageBackdrop>(R.id.page_backdrop).inset = bars.top
-            bottomBar?.isVisible = !bottomBarHidden()
+            placeBottomBar()
             // The bottom bar sits over the system navigation bar; the player screen, which
             // hides the bottom bar, takes the same inset itself.
             bottomBar?.let {
@@ -848,6 +850,11 @@ class MainActivity : ScopeActivity() {
                 )
                 .build()
         }
+    }
+
+    private fun placeBottomBar() {
+        bottomBar?.isVisible = !bottomBarHidden()
+        syncBar?.hidden = bottomBarHidden()
     }
 
     /** The tabs and mini player hide on the player, the server form, and over the keyboard. */

@@ -22,6 +22,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.moire.ultrasonic.data.SdCardLibraryDao
 import org.moire.ultrasonic.data.SdCardTrackEntry
+import org.moire.ultrasonic.sync.SyncJob
+import org.moire.ultrasonic.sync.SyncStage
+import org.moire.ultrasonic.sync.SyncStatus
 import org.moire.ultrasonic.sync.TrackIdentity
 import org.moire.ultrasonic.sync.TrackKeys
 import timber.log.Timber
@@ -115,7 +118,9 @@ class SdCardLibraryScanner(private val dao: SdCardLibraryDao) {
             for (volumeName in sdCardVolumeNames(context) + INTERNAL_VOLUME) {
                 val scanStartedAt = System.currentTimeMillis()
                 try {
-                    val found = scanVolume(context, volumeName, hasGenreAndDisc)
+                    val found = SyncStatus.during(SyncJob.CARD) {
+                        scanVolume(context, volumeName, hasGenreAndDisc)
+                    }
                     if (found >= 0) {
                         total += found
                         dao.deleteStaleForVolume(volumeName, scanStartedAt)
@@ -195,6 +200,7 @@ class SdCardLibraryScanner(private val dao: SdCardLibraryDao) {
             val sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
             val modifiedCol = cursor.getColumnIndex(MediaStore.Audio.Media.DATE_MODIFIED)
 
+            SyncStatus.show(SyncStage.CARD, 0, cursor.count)
             while (cursor.moveToNext()) {
                 // DATA is deprecated and nullable on some OEM builds/pending items; skip
                 // rather than crash on a null path we couldn't play anyway.
@@ -230,6 +236,7 @@ class SdCardLibraryScanner(private val dao: SdCardLibraryDao) {
                     dao.upsertAll(batch.toList())
                     total += batch.size
                     batch.clear()
+                    SyncStatus.show(SyncStage.CARD, cursor.position, cursor.count)
                 }
             }
         }

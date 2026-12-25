@@ -154,10 +154,13 @@ class LibrarySync(
             if (!result.done) return run.copy(more = true)
         }
         val ids = runBlocking { servers.getAllServerIds() }
-        for (id in ids) {
-            if (shouldStop()) return run.copy(more = true)
-            if (configs.config(id).mode == SyncMode.OFF) continue
-            run = reconcile(id, run)
+        SyncStatus.during(SyncJob.SERVER) {
+            for (id in ids) {
+                if (shouldStop()) return run.copy(more = true)
+                if (configs.config(id).mode == SyncMode.OFF) continue
+                SyncStatus.show(SyncStage.RATINGS)
+                run = reconcile(id, run)
+            }
         }
         processor.runDue()
         return run
@@ -170,7 +173,7 @@ class LibrarySync(
      */
     fun mirror(activeServerId: Int, shouldStop: () -> Boolean): MirrorResult? =
         if (mirrorOn() && activeServerId > 0) {
-            mirrorFor(activeServerId).run(shouldStop)
+            SyncStatus.during(SyncJob.SERVER) { mirrorFor(activeServerId).run(shouldStop) }
         } else {
             null
         }

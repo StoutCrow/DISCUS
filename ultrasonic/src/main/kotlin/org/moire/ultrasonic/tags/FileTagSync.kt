@@ -23,6 +23,8 @@ import org.moire.ultrasonic.data.SdCardTrackEntry
 import org.moire.ultrasonic.data.overlay.FileTagRow
 import org.moire.ultrasonic.data.overlay.OverlayDao
 import org.moire.ultrasonic.data.overlay.UserTrackState
+import org.moire.ultrasonic.sync.SyncStage
+import org.moire.ultrasonic.sync.SyncStatus
 import org.moire.ultrasonic.sync.TrackIdentity
 import org.moire.ultrasonic.sync.TrackKeyResolver
 import org.moire.ultrasonic.sync.TrackSource
@@ -81,6 +83,11 @@ class FileTagSync(
                 ) {
                     return result.copy(more = true)
                 }
+                SyncStatus.show(
+                    SyncStage.TAGS,
+                    result.unchanged + result.read + result.errors,
+                    stamps.size
+                )
                 val entry = entries[stamp.path] ?: continue
                 result = readOne(entry, stamp.dateModified, result)
             }

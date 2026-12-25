@@ -84,6 +84,33 @@ class LibraryMirrorTest {
     }
 
     @Test
+    fun `a pass tells how far it is`() {
+        val seen = mutableListOf<SyncStep?>()
+        whenever(service.getAlbumAsDir(any(), anyOrNull(), eq(true))).thenAnswer { inv ->
+            seen += SyncStatus.current
+            dir(listOf(track("${inv.getArgument<String>(0)}-t1", inv.getArgument(0))))
+        }
+        whenever(service.getPlaylist(any(), any())).thenAnswer {
+            seen += SyncStatus.current
+            dir(emptyList())
+        }
+        SyncStatus.during(SyncJob.SERVER) { mirror().run() }
+        seen shouldBeEqualTo listOf(
+            SyncStep(SyncStage.ALBUMS, 0, 2),
+            SyncStep(SyncStage.ALBUMS, 1, 2),
+            SyncStep(SyncStage.PLAYLISTS, 0, 1)
+        )
+        SyncStatus.current shouldBeEqualTo null
+    }
+
+    @Test
+    fun `the number of albums is only told when it can be right`() {
+        LibraryMirror.albumsInAll(500, false, 1240) shouldBeEqualTo 1240
+        LibraryMirror.albumsInAll(500, false, 300) shouldBeEqualTo 0
+        LibraryMirror.albumsInAll(700, true, 1240) shouldBeEqualTo 700
+    }
+
+    @Test
     fun `second pass fetches only the album that changed`() {
         mirror().run()
         now += 1000

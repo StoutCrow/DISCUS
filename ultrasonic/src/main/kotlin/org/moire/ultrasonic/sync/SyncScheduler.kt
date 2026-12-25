@@ -281,7 +281,9 @@ class TagScanWorker(context: Context, params: WorkerParameters) :
         var more = false
         val volumes = sd.volumeNames()
         for (volume in volumes) {
-            val result = sync.run(volume, shouldStop = { isStopped })
+            val result = SyncStatus.during(SyncJob.TAGS) {
+                sync.run(volume, shouldStop = { isStopped })
+            }
             Timber.i("Tag scan of %s: %s", volume, result)
             more = more || result.more
         }

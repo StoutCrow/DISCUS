@@ -87,6 +87,7 @@ class LibraryMirror(
             db.artistDao().replaceAll(service.getArtists(true))
             progress.put(serverId, cursor)
         }
+        val guess = albumsExpected(cursor)
         var fetched = 0
         while (true) {
             val page = service.getAlbumList2(
@@ -100,7 +101,9 @@ class LibraryMirror(
             val counts = db.trackDao().countsByAlbum(page.map { it.id })
                 .associate { it.albumId to it.count }
             val finished = ArrayList<Album>(page.size)
+            val total = albumsInAll(cursor.offset + page.size, page.size < PAGE, guess)
             for (album in page) {
+                SyncStatus.show(SyncStage.ALBUMS, cursor.offset + finished.size, total)
                 if (shouldStop()) {
                     db.albumDao().upsert(finished)
                     return MirrorResult(false, fetched)
@@ -132,6 +135,13 @@ class LibraryMirror(
         return MirrorResult(true, fetched, deleted, playlists)
     }
 
+    /** The server has no count of its albums: what it had last time, or what its artists have. */
+    private fun albumsExpected(cursor: MirrorCursor): Int = if (cursor.mirrored) {
+        db.albumDao().allIds().size
+    } else {
+        db.artistDao().get().sumOf { it.albumCount ?: 0L }.toInt()
+    }
+
     /** Playlists only (pull to refresh): fetches the lists whose stamp or size changed. */
     fun refreshPlaylists(): Int = mirrorPlaylists(false)
 
@@ -145,7 +155,8 @@ class LibraryMirror(
                 old.songCount.toString() == p.songCount && old.name == p.name
             p.id !in pending && (full || !same)
         }
-        for (p in stale) {
+        for ((i, p) in stale.withIndex()) {
+            SyncStatus.show(SyncStage.PLAYLISTS, i, stale.size)
             val songs = service.getPlaylist(p.id, p.name).getTracks()
             db.trackDao().upsert(songs)
             dao.replace(MirrorPlaylist.of(p), songs.map { it.id })
@@ -182,6 +193,13 @@ class LibraryMirror(
         const val PAGE = 500
         private const val CHUNK = 500
         const val FULL_EVERY_MS = 7L * 24 * 60 * 60 * 1000
+
+        /** The last page tells it exactly; before it [guess] does, if it can still be right. */
+        fun albumsInAll(seen: Int, lastPage: Boolean, guess: Int): Int = when {
+            lastPage -> seen
+            guess > seen -> guess
+            else -> 0
+        }
 
         /** Id prefix of a playlist made on the device that the server has not confirmed yet. */
         const val NEW_PLAYLIST_PREFIX = "new-"
