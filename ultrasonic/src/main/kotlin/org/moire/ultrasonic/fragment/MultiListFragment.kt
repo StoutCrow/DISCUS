@@ -177,6 +177,13 @@ abstract class MultiListFragment<T : Identifiable> :
     abstract fun onContextMenuItemSelected(menuItem: MenuItem, item: T): Boolean
 
     abstract fun onItemClick(item: T)
+
+    /** Whether this is one of the lists in the Library, whose toolbar and tabs it then shares. */
+    internal val inLibrary: Boolean
+        get() = parentFragment is LibraryFragment
+
+    /** What [item] is sorted by, while the list is in alphabetical order. */
+    internal open fun letterName(item: Identifiable): String? = null
 }
 
 /** Leaves [dp] free on both sides of a list whose items don't keep the page's edge themselves. */

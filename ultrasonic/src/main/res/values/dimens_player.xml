@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The large picture at the top of an album, playlist or genre. -->
+    <dimen name="list_cover">56dp</dimen>
+    <dimen name="letter_bar_width">24dp</dimen>
     <dimen name="page_cover_corner">12dp</dimen>
     <dimen name="player_cover_margin">16dp</dimen>
 </resources>

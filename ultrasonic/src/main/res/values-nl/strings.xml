@@ -202,8 +202,6 @@
     <string name="settings.directory_cache_time_60">1 uur</string>
     <string name="settings.disc_sort">Nummers sorteren op schijf</string>
     <string name="settings.disc_sort_summary">Nummerlijst sorteren op schijfnummer en itemnummer</string>
-    <string name="settings.display_bitrate">Bitsnelheid en bestandsextensie tonen</string>
-    <string name="settings.display_bitrate_summary">Bitsnelheid en bestandsextensie toevoegen aan artiestennaam</string>
     <string name="settings.download_transition">Nu aan het afspelen tonen op afspeelscherm</string>
     <string name="settings.download_transition_summary">Toon ‘Nu aan het afspelen’ in de mediaweergave</string>
     <string name="settings.hide_media_summary">Muziekbestanden verbergen voor andere apps.</string>

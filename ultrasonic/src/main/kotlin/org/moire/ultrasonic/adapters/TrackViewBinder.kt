@@ -8,6 +8,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
+import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import com.drakeet.multitype.ItemViewBinder
@@ -39,7 +40,7 @@ class TrackViewBinder(
     /** Called by the sheet's "Select" row; the owner turns [selectMode] on. */
     val onSelectRequested: ((Track) -> Unit)? = null,
     /** Track numbers in place of covers, for the songs of one album. */
-    val numbered: Boolean = false,
+    var numbered: Boolean = false,
     /** A screen with its own dropdown (the queue) supplies it here; others get the sheet. */
     val createContextMenu: ((View, Track) -> PopupMenu)? = null
 ) : ItemViewBinder<Identifiable, TrackViewHolder>() {
@@ -113,6 +114,9 @@ class TrackViewBinder(
 
             true
         }
+
+        holder.more?.isVisible = onContextMenuClick != null && !checksShown
+        holder.more?.setOnClickListener { holder.itemView.performLongClick() }
 
         holder.itemView.setOnClickListener {
             if (checksShown && !track.isVideo) {

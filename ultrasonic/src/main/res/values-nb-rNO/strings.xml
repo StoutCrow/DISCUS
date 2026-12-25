@@ -303,7 +303,6 @@
     <string name="notification.downloading_title">Last ned medier i bakgrunnen …\?</string>
     <string name="notification.permission_required">Merknader kreves for medieavspilling. Du kan innvilge tilgangen når som helst i Android-innstillingene.</string>
     <string name="settings.use_hw_offload_description">Prøv å spille medier ved bruk av maskinvaredekoding på enheten din. Kan bruke mindre batteri.</string>
-    <string name="settings.display_bitrate_summary">Legg til artistnavn med bitrate og filendelse</string>
     <string name="main.welcome_text_demo">For å bruke Discus med din egen musikk trenger du en <b>egen tjener</b>.
 \n
 \n➤ Hvis du vil prøve ut programmet først kan du legge til en demo-tjener nå.
@@ -350,7 +349,6 @@
     <string name="settings.directory_cache_time">Mappehurtiglagringstid</string>
     <string name="settings.disc_sort">Sorter spor etter plate</string>
     <string name="settings.disc_sort_summary">Sorter sporliste etter platenummer og spornummer</string>
-    <string name="settings.display_bitrate">Vis bitrate og filendelse</string>
     <string name="settings.download_transition">Vis «Spilles nå» ved avspilling</string>
     <string name="settings.max_bitrate_112">112 kbps</string>
     <string name="settings.max_bitrate_128">128 kbps</string>

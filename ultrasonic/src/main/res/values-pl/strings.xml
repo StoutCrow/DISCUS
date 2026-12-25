@@ -161,7 +161,6 @@
     <string name="settings.directory_cache_time_60">1 godzina</string>
     <string name="settings.disc_sort">Sortuj utwory wg numeru płyty</string>
     <string name="settings.disc_sort_summary">Sortuj listę utworów wg numeru płyty i numeru utworu</string>
-    <string name="settings.display_bitrate_summary">Dołącz bitrate i rozszerzenie pliku obok nazwy wykonawcy</string>
     <string name="settings.hide_media_summary">Ukrywa pliki muzyczne przed innymi aplikacjami.</string>
     <string name="settings.hide_media_title">Ukryj pliki</string>
     <string name="settings.hide_media_toast">Efekt widoczny będzie po następnym skanowaniu muzyki przez system Android.</string>
@@ -343,7 +342,6 @@
     <string name="buttons.play">Odtwórz</string>
     <string name="language.default">Domyślne systemowe</string>
     <string name="menu.downloads">Pobrane</string>
-    <string name="settings.display_bitrate">Wyświetlaj bitrate i typ pliku</string>
     <string name="language.pt_BR">Portugalski (Brazylia)</string>
     <string name="settings.debug.log_path">Plik z logami jest dostępny w %1$s/%2$s</string>
     <string name="settings.debug.log_deleted">Usunięte pliki z logami.</string>

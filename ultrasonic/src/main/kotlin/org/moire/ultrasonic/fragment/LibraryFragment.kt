@@ -1,0 +1,154 @@
+/*
+ * LibraryFragment.kt
+ * Copyright (C) 2009-2026 Ultrasonic developers
+ *
+ * Distributed under terms of the GNU GPLv3 license.
+ */
+package org.moire.ultrasonic.fragment
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.commit
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.tabs.TabLayout
+import com.simplecityapps.recyclerview_fastscroll.views.FastScrollRecyclerView
+import org.koin.androidx.scope.ScopeFragment
+import org.moire.ultrasonic.R
+import org.moire.ultrasonic.util.LetterPlace
+import org.moire.ultrasonic.util.LetterPlaces
+import org.moire.ultrasonic.util.LibraryLayout
+import org.moire.ultrasonic.view.LetterBar
+import org.moire.ultrasonic.view.PageBackdrop
+
+/**
+ * The Library tab: the main lists, one tap or one swipe apart. Each keeps its place while
+ * another is shown, but not its views. A list in alphabetical order has its letters beside it.
+ */
+class LibraryFragment : ScopeFragment() {
+    private var tabs: List<LibraryTab> = emptyList()
+    private var bar: TabLayout? = null
+    private var letters: LetterBar? = null
+    private var places: List<LetterPlace> = emptyList()
+
+    private val listCallbacks = object : FragmentManager.FragmentLifecycleCallbacks() {
+        private var watched: Pair<RecyclerView.Adapter<*>, RecyclerView.AdapterDataObserver>? = null
+
+        override fun onFragmentViewCreated(
+            fm: FragmentManager,
+            f: Fragment,
+            v: View,
+            savedInstanceState: Bundle?
+        ) {
+            val list = f as? MultiListFragment<*> ?: return
+            val changes = object : RecyclerView.AdapterDataObserver() {
+                override fun onChanged() = showLetters(list)
+                override fun onItemRangeInserted(start: Int, count: Int) = showLetters(list)
+                override fun onItemRangeRemoved(start: Int, count: Int) = showLetters(list)
+            }
+            list.viewAdapter.registerAdapterDataObserver(changes)
+            watched = list.viewAdapter to changes
+            showLetters(list)
+        }
+
+        override fun onFragmentViewDestroyed(fm: FragmentManager, f: Fragment) {
+            val (adapter, changes) = watched ?: return
+            if ((f as? MultiListFragment<*>)?.viewAdapter !== adapter) return
+            adapter.unregisterAdapterDataObserver(changes)
+            watched = null
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        childFragmentManager.registerFragmentLifecycleCallbacks(listCallbacks, false)
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View = inflater.inflate(R.layout.library, container, false)
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        tabs = LibraryTab.arranged(LibraryLayout.order, LibraryLayout.hidden, emptySet())
+            .filter { it.main }.ifEmpty { listOf(LibraryTab.ALBUMS) }
+        val current = tabs.find { it.name == LibraryLayout.open } ?: tabs.first()
+        letters = view.findViewById<LetterBar>(R.id.library_letters).apply { onLetter = ::goTo }
+        bar = view.findViewById<TabLayout>(R.id.library_tabs).apply {
+            tabs.forEach { addTab(newTab().setText(it.title), it == current) }
+            addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+                override fun onTabSelected(tab: TabLayout.Tab) = show(tabs[tab.position])
+                override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+                override fun onTabReselected(tab: TabLayout.Tab) {
+                    shownList()?.listView?.scrollToPosition(0)
+                }
+            })
+        }
+        show(current)
+    }
+
+    override fun onDestroyView() {
+        bar = null
+        letters = null
+        super.onDestroyView()
+    }
+
+    /** Goes to the list beside the one shown; false when that was the last one. */
+    fun step(by: Int): Boolean {
+        val tabBar = bar ?: return false
+        val next = tabBar.getTabAt(tabBar.selectedTabPosition + by) ?: return false
+        tabBar.selectTab(next)
+        return true
+    }
+
+    private fun show(tab: LibraryTab) {
+        LibraryLayout.open = tab.name
+        val lists = childFragmentManager
+        val there = lists.findFragmentByTag(tab.name)
+        if (there != null && !there.isDetached) return
+        places = emptyList()
+        // The colour behind a list goes with it.
+        requireActivity().findViewById<PageBackdrop>(R.id.page_backdrop)?.leave()
+        lists.commit {
+            setReorderingAllowed(true)
+            lists.fragments.forEach(::detach)
+            if (there == null) {
+                add(R.id.library_list, LibraryNavigation.listOf(tab), tab.name)
+            } else {
+                attach(there)
+            }
+        }
+    }
+
+    private fun shownList() = childFragmentManager.fragments
+        .firstOrNull { !it.isDetached } as? MultiListFragment<*>
+
+    private fun showLetters(list: MultiListFragment<*>) {
+        val letterBar = letters ?: return
+        places = LetterPlaces.of(list.viewAdapter.getCurrentList().map(list::letterName))
+        val shown = places.isNotEmpty()
+        letterBar.isVisible = shown
+        letterBar.letters = places.map { it.letter }
+        (list.listView as? FastScrollRecyclerView)?.setFastScrollEnabled(!shown)
+        list.listView?.isVerticalScrollBarEnabled = !shown
+        view?.findViewById<View>(R.id.library_list)
+            ?.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                marginEnd =
+                    if (shown) resources.getDimensionPixelSize(R.dimen.letter_bar_width) else 0
+            }
+    }
+
+    private fun goTo(letter: Int) {
+        val place = places.getOrNull(letter) ?: return
+        val manager = shownList()?.listView?.layoutManager as? LinearLayoutManager
+        manager?.scrollToPositionWithOffset(place.position, 0)
+    }
+}

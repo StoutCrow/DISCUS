@@ -161,7 +161,6 @@
     <string name="settings.directory_cache_time_60">1 hora</string>
     <string name="settings.disc_sort">Classificar Músicas por Álbum</string>
     <string name="settings.disc_sort_summary">Classificar músicas pelo número do álbum e da faixa</string>
-    <string name="settings.display_bitrate_summary">Adiciona o nome do artista com a taxa de bits e sufixo do ficheiro</string>
     <string name="settings.hide_media_summary">Esconder músicas de outros aplicativos.</string>
     <string name="settings.hide_media_title">Esconder de Outros</string>
     <string name="settings.hide_media_toast">Será realizado na próxima vez que o Android procurar por músicas em seu telemóvel.</string>
@@ -389,7 +388,6 @@
     <string name="main.welcome_cancel">Vá às configurações</string>
     <string name="select_album.no_network">Atenção: Nenhuma rede encontrada.
 \nSe usa dados móveis, deve permitir descargas em conexões deste tipo, nas configurações.</string>
-    <string name="settings.display_bitrate">Mostrar Taxa de Bits e Sufixo de Ficheiro</string>
     <string name="settings.download_transition">Mostrar Agora Tocando ao Reproduzir</string>
     <string name="settings.download_transition_summary">Alternar para Tocando Agora após iniciar o playback na visualização de mídia</string>
     <string name="settings.increment_time">Pular Intervalo</string>

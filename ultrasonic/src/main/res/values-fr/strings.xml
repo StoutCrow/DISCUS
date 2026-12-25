@@ -198,8 +198,6 @@
     <string name="settings.directory_cache_time_60">1 hour</string>
     <string name="settings.disc_sort">Trier les titres par disque</string>
     <string name="settings.disc_sort_summary">Trier la liste des titres par numéro de disques/pistes</string>
-    <string name="settings.display_bitrate">Afficher le débit et l’extension de fichier</string>
-    <string name="settings.display_bitrate_summary">Ajouter le nom d\'artiste, débit et suffixe du fichier</string>
     <string name="settings.hide_media_summary">Masquer les fichiers musicaux et les couvertures d\'album aux autres applis (Galerie, Musique, etc.)</string>
     <string name="settings.hide_media_title">Masquer aux autres</string>
     <string name="settings.hide_media_toast">Prendra effet la prochaine fois qu\'Android recensera les médias disponibles sur l\'appareil.</string>

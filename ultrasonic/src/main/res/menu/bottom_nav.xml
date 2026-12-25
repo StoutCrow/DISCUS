@@ -1,20 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The four bottom tabs. Ids are the destinations they open. -->
+<!-- The bottom tabs. Ids are the destinations they open. -->
 <menu xmlns:a="http://schemas.android.com/apk/res/android">
     <item
         a:id="@+id/mainFragment"
+        a:icon="@drawable/ic_home"
+        a:title="@string/bottom_nav.home" />
+    <item
+        a:id="@+id/libraryFragment"
         a:icon="@drawable/ic_library"
         a:title="@string/bottom_nav.library" />
     <item
         a:id="@+id/searchFragment"
         a:icon="@drawable/ic_menu_search"
         a:title="@string/search.title" />
-    <item
-        a:id="@+id/playlistsFragment"
-        a:icon="@drawable/ic_menu_playlists"
-        a:title="@string/playlist.label" />
-    <item
-        a:id="@+id/settingsFragment"
-        a:icon="@drawable/ic_menu_settings"
-        a:title="@string/menu.settings" />
 </menu>

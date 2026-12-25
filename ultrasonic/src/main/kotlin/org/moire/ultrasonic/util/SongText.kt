@@ -9,6 +9,7 @@ package org.moire.ultrasonic.util
 
 import android.content.res.Resources
 import org.moire.ultrasonic.R
+import org.moire.ultrasonic.domain.Album
 
 /** How the details of songs and albums are written, the same on every screen. */
 object SongText {
@@ -23,6 +24,25 @@ object SongText {
     /** Files list several artists with semicolons in between; people use commas. */
     fun artists(names: String?): String = names.orEmpty().split(';')
         .map(String::trim).filter(String::isNotEmpty).distinct().joinToString(", ")
+
+    private val noAlbum = setOf("[unknown album]", "unknown album", "<unknown>")
+
+    /** The name of an album; null for what servers call the songs that have none. */
+    fun album(name: String?): String? =
+        name?.trim()?.takeIf { it.isNotEmpty() && it.lowercase() !in noAlbum }
+
+    /** The title of an album's page; null stays unknown. */
+    fun albumPage(resources: Resources, name: String?): String? =
+        if (name == null) null else album(name) ?: resources.getString(R.string.album_none_page)
+
+    /** What to call [album] in a list, and the line under it. Songs without one go by artist. */
+    fun albumLines(resources: Resources, album: Album): Pair<String, String> {
+        val name = album(album.title ?: album.album)
+        val artist = artists(album.artist)
+        if (name != null) return name to artist
+        val none = resources.getString(R.string.album_none)
+        return if (artist.isEmpty()) none to "" else artist to none
+    }
 
     /** A year that is known; files without one say 0. */
     fun year(year: Int?): Int? = year?.takeIf { it > 0 }

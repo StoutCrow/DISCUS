@@ -178,6 +178,7 @@ internal fun mergeAlbums(server: List<Album>, sd: List<SdAlbumRow>): List<Album>
  * Which SD albums a list type shows. The catalog has no play counts, ratings or release years,
  * so lists ranked by those (frequent, recent, highest, by year) fall back to alphabetical
  * rather than showing nothing; random is mixed with the server albums and cut to [size];
+ * alphabetical lists are sorted as one, unless the server has more albums than it sent;
  * newest, starred and by-genre arrive already narrowed or ordered in [rows].
  */
 internal fun mergeAlbumsForType(
@@ -188,6 +189,15 @@ internal fun mergeAlbumsForType(
     random: Random = Random.Default
 ): List<Album> {
     val merged = mergeAlbums(server, rows)
+    val letters: ((Album) -> String)? = when (type) {
+        AlbumListType.SORTED_BY_NAME -> { album -> sortKey(album.anyName()) }
+        AlbumListType.SORTED_BY_ARTIST -> { album -> sortKey(album.artist) }
+        else -> null
+    }
+    // The server's albums are all here: those of the card go between them, not after.
+    if (letters != null && rows.isNotEmpty() && (size <= 0 || server.size < size)) {
+        return merged.sortedBy(letters)
+    }
     val capped = if (size > 0) merged.take(size) else merged
     return if (type == AlbumListType.RANDOM) {
         val mixed = merged.shuffled(random)

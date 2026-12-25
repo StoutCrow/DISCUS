@@ -195,7 +195,6 @@
     <string name="settings.directory_cache_time_2">2 minutos</string>
     <string name="settings.directory_cache_time_60">1 hora</string>
     <string name="settings.disc_sort_summary">Orde das cancións da lista por número de disco e de pista</string>
-    <string name="settings.display_bitrate_summary">Anexar nome do artista coa taxa de bits e sufixo do ficheiro</string>
     <string name="settings.download_transition">Mostrar A Reproducir cando estea reproducindo</string>
     <string name="settings.download_transition_summary">Cambiar a A Reproducir despois de iniciar a reprodución no explorador multimedia</string>
     <string name="settings.increment_time">Intervalo do salto</string>
@@ -330,7 +329,6 @@
     <string name="settings.cache_size_5000">5 GB</string>
     <string name="settings.default_albums">Álbums por defecto</string>
     <string name="settings.directory_cache_time_10">10 minutos</string>
-    <string name="settings.display_bitrate">Mostrar Taxa de bits e Sufixo do ficheiro</string>
     <string name="settings.hide_media_title">Agochar a Outras</string>
     <string name="settings.hide_media_summary">Agochar ficheiros de música ás outras apps.</string>
     <string name="settings.hide_media_toast">Ten efecto a próxima vez que Android escanee o móbil buscando música.</string>

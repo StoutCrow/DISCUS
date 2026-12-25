@@ -12,14 +12,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.drakeet.multitype.ItemViewBinder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.moire.ultrasonic.R
-import org.moire.ultrasonic.data.isLocalPlaylistId
-import org.moire.ultrasonic.data.isOverlayPlaylistId
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.domain.Track
@@ -31,6 +30,7 @@ data class PlaylistPreview(val songs: Int, val cover: Track?)
 class PlaylistRowBinder(
     private val scope: CoroutineScope,
     private val imageLoaderProvider: ImageLoaderProvider,
+    private val nameOf: (Playlist) -> String,
     private val previewOf: suspend (Playlist) -> PlaylistPreview?,
     private val onClick: (Playlist) -> Unit,
     private val openMenu: (View, Playlist) -> Unit
@@ -48,8 +48,8 @@ class PlaylistRowBinder(
         Holder(inflater.inflate(R.layout.list_item_playlist, parent, false))
 
     override fun onBindViewHolder(holder: Holder, item: Playlist) {
-        holder.name.text = item.name
-        showDetails(holder, item, item.songCount.toIntOrNull())
+        holder.name.text = nameOf(item)
+        showDetails(holder, item.songCount.toIntOrNull())
         showCover(holder, null)
         holder.itemView.setOnClickListener { onClick(item) }
         holder.itemView.setOnLongClickListener { view ->
@@ -59,18 +59,15 @@ class PlaylistRowBinder(
         holder.job?.cancel()
         holder.job = scope.launch {
             val preview = previewOf(item) ?: return@launch
-            showDetails(holder, item, preview.songs)
+            showDetails(holder, preview.songs)
             showCover(holder, preview.cover)
         }
     }
 
-    private fun showDetails(holder: Holder, item: Playlist, songs: Int?) {
-        val resources = holder.itemView.resources
-        val onPhone = isLocalPlaylistId(item.id) || isOverlayPlaylistId(item.id)
-        holder.details.text = listOfNotNull(
-            songs?.let { resources.getQuantityString(R.plurals.n_songs, it, it) },
-            resources.getString(R.string.track_source_local).takeIf { onPhone }
-        ).joinToString(PageHeader.SEPARATOR)
+    private fun showDetails(holder: Holder, songs: Int?) {
+        holder.details.text = songs
+            ?.let { holder.itemView.resources.getQuantityString(R.plurals.n_songs, it, it) }
+        holder.details.isVisible = songs != null
     }
 
     private fun showCover(holder: Holder, track: Track?) {

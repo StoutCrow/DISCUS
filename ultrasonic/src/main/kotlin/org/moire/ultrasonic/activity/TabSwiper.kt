@@ -20,7 +20,8 @@ private const val SWITCH_DP = 72
 private const val CLAIM_SLOPS = 2
 
 /**
- * A sideways swipe on a tab's first screen moves to the neighbouring tab. It stays out of the
+ * A sideways swipe on a tab's first screen moves to the neighbouring tab, or first through the
+ * lists [inside] this one. It stays out of the
  * way of anything that already uses sideways movement: shelves and other horizontal scrollers,
  * song rows (they swipe) and everything below the content, such as the mini player.
  */
@@ -28,6 +29,8 @@ class TabSwiper(
     private val content: () -> View?,
     private val tabs: () -> BottomNavigationView?,
     private val enabled: () -> Boolean,
+    /** Moves by one place within the tab, if there is one. */
+    private val inside: (Int) -> Boolean,
     /** Called right before a swipe changes the tab. */
     private val onSwitch: () -> Unit
 ) {
@@ -73,11 +76,13 @@ class TabSwiper(
     private fun switchTab(dx: Float) {
         val bar = tabs() ?: return
         if (abs(dx) < SWITCH_DP * bar.resources.displayMetrics.density) return
+        val step = if (dx < 0) 1 else -1
+        if (inside(step)) return
         val menu = bar.menu
         val current = (0 until menu.size()).indexOfFirst {
             menu.getItem(it).itemId == bar.selectedItemId
         }
-        val next = if (dx < 0) current + 1 else current - 1
+        val next = current + step
         if (current >= 0 && next in 0 until menu.size()) {
             onSwitch()
             bar.selectedItemId = menu.getItem(next).itemId

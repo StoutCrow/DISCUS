@@ -126,7 +126,6 @@ object FormatUtil {
 
     @Suppress("ComplexMethod", "LongMethod")
     fun readableEntryDescription(song: Track): ReadableEntryDescription {
-        val artist = StringBuilder(LINE_LENGTH)
         var bitRate: String? = null
         var trackText = ""
 
@@ -151,29 +150,6 @@ object FormatUtil {
             String.format(Locale.ROOT, "%s > %s", suffix, transcodedSuffix)
         }
 
-        val artistName = song.artist?.let(SongText::artists)
-
-        if (artistName != null) {
-            if (Settings.shouldDisplayBitrateWithArtist && (
-                    !bitRate.isNullOrBlank() || !fileFormat.isNullOrBlank()
-                    )
-            ) {
-                artist.append(artistName).append(" (").append(
-                    String.format(
-                        applicationContext().getString(R.string.song_details_all),
-                        if (bitRate == null) {
-                            ""
-                        } else {
-                            String.format(Locale.ROOT, "%s ", bitRate)
-                        },
-                        fileFormat
-                    )
-                ).append(')')
-            } else {
-                artist.append(artistName)
-            }
-        }
-
         val trackNumber = song.track ?: 0
 
         val title = StringBuilder(LINE_LENGTH)
@@ -183,22 +159,8 @@ object FormatUtil {
 
         title.append(song.title)
 
-        if (song.isVideo && Settings.shouldDisplayBitrateWithArtist) {
-            title.append(" (").append(
-                String.format(
-                    applicationContext().getString(R.string.song_details_all),
-                    if (bitRate == null) {
-                        ""
-                    } else {
-                        String.format(Locale.ROOT, "%s ", bitRate)
-                    },
-                    fileFormat
-                )
-            ).append(')')
-        }
-
         return ReadableEntryDescription(
-            artist = artist.toString(),
+            artist = SongText.artists(song.artist),
             title = title.toString(),
             trackNumber = trackText,
             duration = formatTotalDuration(duration?.toLong()),

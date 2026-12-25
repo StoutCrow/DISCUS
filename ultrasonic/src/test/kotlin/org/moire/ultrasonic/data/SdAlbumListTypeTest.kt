@@ -44,6 +44,20 @@ class SdAlbumListTypeTest {
     }
 
     @Test
+    fun `the alphabet runs through both sides once the server sent everything`() {
+        val server = listOf(
+            Album(id = "1", title = "Ring Ring", artist = "Abba"),
+            Album(id = "2", title = "Zoo", artist = "Aa")
+        )
+        fun shown(type: AlbumListType, size: Int) =
+            mergeAlbumsForType(type, server, rows, size).map { it.title ?: it.album }
+        shown(AlbumListType.SORTED_BY_NAME, 50) shouldBeEqualTo
+            listOf("Arrival", "Ring Ring", "Voulez-Vous", "Waterloo", "Zoo")
+        shown(AlbumListType.SORTED_BY_ARTIST, 50).first() shouldBeEqualTo "Zoo"
+        shown(AlbumListType.SORTED_BY_NAME, 2) shouldBeEqualTo listOf("Ring Ring", "Zoo")
+    }
+
+    @Test
     fun `random mixes the sources and respects size`() {
         val result = mergeAlbumsForType(AlbumListType.RANDOM, emptyList(), rows, 2, Random(1))
         result.size shouldBeEqualTo 2

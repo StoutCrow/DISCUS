@@ -130,6 +130,8 @@ class NowPlayingFragment : ScopeFragment() {
                 .navigate(R.id.playerFragment)
         }
         playButton!!.setOnClickListener { viewModel.togglePlayPause() }
+        view.findViewById<View>(R.id.now_playing_control_next)
+            .setOnClickListener { viewModel.seekToNext() }
     }
 
     private fun render(state: NowPlayingUiState) {

@@ -202,8 +202,6 @@
     <string name="settings.directory_cache_time_60">1 hora</string>
     <string name="settings.disc_sort">Ordenar canciones por disco</string>
     <string name="settings.disc_sort_summary">Ordena las canciones por el número de disco y el número de pista</string>
-    <string name="settings.display_bitrate">Mostrar tasa de bits y la extensión del archivo</string>
-    <string name="settings.display_bitrate_summary">Añadir el nombre del artista con la tasa de bits y la extensión del archivo</string>
     <string name="settings.download_transition">Mostrar reproduciendo ahora al reproducir</string>
     <string name="settings.download_transition_summary">Cambiar a reproduciendo ahora después de iniciar la reproducción en la vista multimedia</string>
     <string name="settings.hide_media_summary">Oculta los archivos de música desde otras aplicaciones.</string>

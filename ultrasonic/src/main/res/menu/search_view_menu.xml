@@ -9,4 +9,11 @@
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="always" />
 
+    <item
+        a:id="@+id/action_settings"
+        a:icon="@drawable/ic_menu_settings"
+        a:title="@string/menu.settings"
+        a:visible="false"
+        app:showAsAction="always" />
+
 </menu>

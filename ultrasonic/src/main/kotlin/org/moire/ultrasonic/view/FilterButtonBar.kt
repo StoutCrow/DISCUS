@@ -47,7 +47,7 @@ class FilterButtonBar(context: Context, attrs: AttributeSet?) : LinearLayout(con
         viewToggle.isVisible = caps.supportsGrid
         sortButton.isVisible = orders.isNotEmpty()
         val selected = currentSortOrder?.takeIf { it in orders } ?: orders.firstOrNull() ?: return
-        sortButton.setText(getStringForSortOrder(selected))
+        sortButton.setText(selected.title)
     }
 
     fun setOnLayoutTypeChangedListener(callback: (LayoutType) -> Unit) {
@@ -72,11 +72,11 @@ class FilterButtonBar(context: Context, attrs: AttributeSet?) : LinearLayout(con
     private fun chooseOrder() {
         val popup = PopupMenu(context, sortButton)
         orders.forEachIndexed { i, order ->
-            popup.menu.add(Menu.NONE, i, i, getStringForSortOrder(order))
+            popup.menu.add(Menu.NONE, i, i, order.title)
         }
         popup.setOnMenuItemClickListener {
             val order = orders[it.itemId]
-            sortButton.setText(getStringForSortOrder(order))
+            sortButton.setText(order.title)
             orderChangedListener?.invoke(order)
             true
         }
@@ -85,8 +85,11 @@ class FilterButtonBar(context: Context, attrs: AttributeSet?) : LinearLayout(con
 
     private fun other(type: LayoutType) =
         if (type == LayoutType.LIST) LayoutType.COVER else LayoutType.LIST
+}
 
-    private fun getStringForSortOrder(sortOrder: SortOrder): Int = when (sortOrder) {
+/** How an order is called where it is chosen. */
+internal val SortOrder.title: Int
+    get() = when (this) {
         SortOrder.RANDOM -> R.string.main_albums_random
         SortOrder.NEWEST -> R.string.main_albums_newest
         SortOrder.HIGHEST -> R.string.main_albums_highest
@@ -98,7 +101,6 @@ class FilterButtonBar(context: Context, attrs: AttributeSet?) : LinearLayout(con
         SortOrder.STARRED -> R.string.main_albums_starred
         SortOrder.BY_YEAR -> R.string.main_albums_by_year
     }
-}
 
 /**
  * ViewCapabilities defines which layout and sort orders a view can support

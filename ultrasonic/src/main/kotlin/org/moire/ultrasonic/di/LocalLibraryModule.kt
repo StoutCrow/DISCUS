@@ -36,6 +36,7 @@ import org.moire.ultrasonic.service.AppUpdates
 import org.moire.ultrasonic.service.CarLibrary
 import org.moire.ultrasonic.service.FromDisctop
 import org.moire.ultrasonic.service.HistorySharing
+import org.moire.ultrasonic.service.LastPlayed
 import org.moire.ultrasonic.service.LibraryAlbums
 import org.moire.ultrasonic.service.Mixes
 import org.moire.ultrasonic.service.MusicServiceFactory
@@ -107,6 +108,10 @@ val localLibraryModule = module {
     }
     single { CarLibrary(get(), get(), get<Taste>()::fresh, get<AllSongs>()::load) }
     single { LibraryAlbums(get(), get(), get()) }
+    single {
+        val servers = get<ActiveServerProvider>()
+        LastPlayed(get(), get(), server = { servers.getActiveServer().id })
+    }
     single { AllSongs(get(), get()) }
     single { Mixes(get(), get(), get<Taste>()::fresh) }
     single {

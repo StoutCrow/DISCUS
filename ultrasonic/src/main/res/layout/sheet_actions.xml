@@ -47,6 +47,16 @@
                 a:singleLine="true"
                 a:textAppearance="?attr/textAppearanceBodyMedium"
                 a:textColor="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                a:id="@+id/sheet_details"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:ellipsize="end"
+                a:singleLine="true"
+                a:textAppearance="?attr/textAppearanceBodySmall"
+                a:textColor="?attr/colorOnSurfaceVariant"
+                a:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
 

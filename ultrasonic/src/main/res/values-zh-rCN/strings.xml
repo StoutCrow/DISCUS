@@ -190,8 +190,6 @@
     <string name="settings.directory_cache_time_60">1 小时</string>
     <string name="settings.disc_sort">按光盘排序歌曲</string>
     <string name="settings.disc_sort_summary">按光盘编号和曲目编号对歌曲列表进行排序</string>
-    <string name="settings.display_bitrate">展示比特率和文件后缀</string>
-    <string name="settings.display_bitrate_summary">在艺术家姓名后追加比特率和文件后缀</string>
     <string name="settings.download_transition">播放时显示正在播放界面</string>
     <string name="settings.hide_media_summary">隐藏来自其他应用的音乐。</string>
     <string name="settings.hide_media_title">隐藏其他来源</string>

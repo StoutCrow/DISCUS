@@ -11,7 +11,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.MenuHost
 import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -44,6 +46,7 @@ import org.moire.ultrasonic.service.PlaybackQueueActions
 import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.service.QueueInsertionMode
 import org.moire.ultrasonic.util.LayoutType
+import org.moire.ultrasonic.util.LibraryLayout
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.ViewSettings
 import org.moire.ultrasonic.view.FilterButtonBar
@@ -129,7 +132,11 @@ class AlbumListFragment :
 
     override fun setLayoutType(newType: LayoutType) {
         layoutType = newType
-        Settings.lastViewType = newType.value
+        if (inLibrary) {
+            LibraryLayout.albumLook = newType
+        } else {
+            Settings.lastViewType = newType.value
+        }
         viewManager = if (layoutType == LayoutType.LIST) {
             LinearLayoutManager(this.context)
         } else {
@@ -244,8 +251,8 @@ class AlbumListFragment :
         savedInstanceState: Bundle?
     ): View? {
         // Every album list now opens as its own screen, so each one carries its sort bar;
-        // on an artist's page it is part of the header.
-        val layout = if (navArgs.byArtist) {
+        // on an artist's page it is part of the header, and in the Library it is in the toolbar.
+        val layout = if (navArgs.byArtist || inLibrary) {
             mainLayout
         } else {
             R.layout.list_layout_filterable
@@ -265,9 +272,18 @@ class AlbumListFragment :
         }
 
         // Load last layout from settings
-        layoutType = LayoutType.from(Settings.lastViewType)
+        layoutType =
+            if (inLibrary) LibraryLayout.albumLook else LayoutType.from(Settings.lastViewType)
         if (navArgs.byArtist) {
             setTitle("")
+        } else if (inLibrary) {
+            (requireActivity() as MenuHost).addMenuProvider(
+                AlbumSortMenu(::getOrderType, viewCapabilities, {
+                    layoutType
+                }, ::sortBy, ::lookLike),
+                viewLifecycleOwner,
+                Lifecycle.State.RESUMED
+            )
         } else {
             setTitle(navArgs.title)
             setupFilterBar(view.findViewById(R.id.filter_button_bar))
@@ -450,6 +466,25 @@ class AlbumListFragment :
         super.onSaveInstanceState(outState)
         outState.putString(ARG_ORDER_TYPE, orderType?.name)
         outState.putString(ARG_SELECTED_GENRE, selectedGenre)
+    }
+
+    private fun sortBy(order: SortOrder) {
+        setOrderType(order)
+        requireActivity().invalidateMenu()
+    }
+
+    private fun lookLike(type: LayoutType) {
+        setLayoutType(type)
+        requireActivity().invalidateMenu()
+    }
+
+    override fun letterName(item: Identifiable): String? {
+        val album = item as? Album
+        return when (orderType) {
+            SortOrder.BY_NAME -> album?.title
+            SortOrder.BY_ARTIST -> album?.artist
+            else -> null
+        }
     }
 
     private fun setupFilterBar(bar: FilterButtonBar) {

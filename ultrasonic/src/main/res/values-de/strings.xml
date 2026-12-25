@@ -200,8 +200,6 @@
     <string name="settings.directory_cache_time_60">1 hour</string>
     <string name="settings.disc_sort">Sortiere Titel nach CD</string>
     <string name="settings.disc_sort_summary">Sortierung der Titelliste nach CD-Nummer und Titelnummer</string>
-    <string name="settings.display_bitrate">Bitrate und Dateiendung anzeigen</string>
-    <string name="settings.display_bitrate_summary">Bitrate und Dateityp hinter der Künstler anzeigen</string>
     <string name="settings.download_transition">Zeige Aktuelle Wiedergabe bei Play</string>
     <string name="settings.download_transition_summary">Zeige Aktuelle Wiedergabe nach dem Start der Wiedergabe in der Medienansicht</string>
     <string name="settings.hide_media_summary">Musikdateien vor anderen Apps verbergen</string>

@@ -17,7 +17,7 @@ import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.core.view.isVisible
 import org.moire.ultrasonic.R
-import org.moire.ultrasonic.domain.Album
+import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.imageloader.ImageLoader
 
 /** One tile of the Library screens (library_tile.xml). */
@@ -35,13 +35,13 @@ class LibraryTile(val view: View) {
         cover.isVisible = false
     }
 
-    /** Puts [album]'s cover over the icon. */
-    fun showCover(imageLoader: ImageLoader, album: Album) {
+    /** Puts the cover of [entry] over the icon. */
+    fun showCover(imageLoader: ImageLoader, entry: MusicDirectory.Child?) {
         picture.isVisible = true
         cover.isVisible = true
         imageLoader.loadImage(
             cover,
-            album,
+            entry,
             false,
             0,
             R.drawable.unknown_album,

@@ -183,7 +183,6 @@
     <string name="settings.directory_cache_time_60">1 час</string>
     <string name="settings.disc_sort">Время кэша каталогов</string>
     <string name="settings.disc_sort_summary">Сортировать список песен по номеру диска и треку</string>
-    <string name="settings.display_bitrate_summary">Добавить имя исполнителя с битрейтом и суффиксом файла</string>
     <string name="settings.hide_media_summary">Включить воспроизведение без паузы</string>
     <string name="settings.hide_media_title">Скрыть от других</string>
     <string name="settings.hide_media_toast">Вступает в силу в следующий раз, Android сканирует ваш телефон на предмет музыки</string>
@@ -341,7 +340,6 @@
         <item quantity="other">Выбрано %d песен</item>
     </plurals>
     <string name="settings.custom_cache_location">Использовать пользовательское расположение кэша</string>
-    <string name="settings.display_bitrate">Показать битрейт и расширение файла</string>
     <string name="settings.replaygain_title">Режим ReplayGain</string>
     <string name="settings.replaygain_disabled">Выключено</string>
     <string name="settings.replaygain_dynamic">Песня или альбом</string>

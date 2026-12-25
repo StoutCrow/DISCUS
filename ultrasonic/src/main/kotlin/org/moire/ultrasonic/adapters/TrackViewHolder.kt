@@ -36,9 +36,7 @@ import kotlinx.coroutines.withContext
 import org.koin.java.KoinJavaComponent
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.data.ActiveServerProvider
-import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.data.RatingUpdate
-import org.moire.ultrasonic.data.isSdTrackId
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.DownloadState
@@ -86,6 +84,14 @@ class TrackViewHolder(
 
     companion object {
         private const val NO_NUMBER = "\u2013"
+        private val STARS = listOf(
+            R.drawable.rating_star_0,
+            R.drawable.rating_star_1,
+            R.drawable.rating_star_2,
+            R.drawable.rating_star_3,
+            R.drawable.rating_star_4,
+            R.drawable.rating_star_5
+        )
         val COLOR_NEUTRAL = com.google.android.material.R.attr.colorSurfaceContainerHighest
     }
 
@@ -103,7 +109,7 @@ class TrackViewHolder(
     private var title: TextView = view.findViewById(R.id.song_title)
     private var artist: TextView = view.findViewById(R.id.song_artist)
     private var duration: TextView = view.findViewById(R.id.song_duration)
-    private var source: TextView = view.findViewById(R.id.song_source)
+    val more: View? = view.findViewById(R.id.song_more)
     private var statusImage: ImageView = view.findViewById(R.id.song_status_image)
     private val progressStub: ViewStub = view.findViewById(R.id.song_status_progress_stub)
 
@@ -135,32 +141,9 @@ class TrackViewHolder(
     private var tintJob: Job? = null
     private var barsJob: Job? = null
     private var isInQueue = false
-    private var badgeJob: Job? = null
-    private val phoneCopies by lazy {
-        KoinJavaComponent.get<PhoneCopies>(PhoneCopies::class.java)
-    }
     private val mixer by lazy { KoinJavaComponent.get<SongMixer>(SongMixer::class.java) }
     private val imageLoaderProvider by lazy {
         KoinJavaComponent.get<ImageLoaderProvider>(ImageLoaderProvider::class.java)
-    }
-
-    /**
-     * Tags tracks that live on this device, alone or as a second version of the server's song;
-     * tracks only on the server are the default, so no tag.
-     */
-    private fun bindSourceBadge(song: Track) {
-        val local = isSdTrackId(song.id)
-        if (local) source.setText(R.string.track_source_local)
-        // Offline, every song is on the phone.
-        source.isVisible = local && !song.isVideo && !activeServerProvider.isOffline()
-        if (local || song.isVideo) return
-        badgeJob = scope.launch {
-            if (phoneCopies.copy(PhoneCopies.keyOf(song)) == null) return@launch
-            withContext(Dispatchers.Main) {
-                source.setText(R.string.track_source_both)
-                source.isVisible = true
-            }
-        }
     }
 
     /** The player's queue always has covers; elsewhere they are a setting. */
@@ -253,16 +236,15 @@ class TrackViewHolder(
         val year = song.year.takeUnless { numbered || showPlayingInPlayOrder }
         val why = mixer.takeIf { showPlayingInPlayOrder }?.why(song.id).orEmpty()
         artist.text = SongText.line(
-            // The reason needs the room of the file's details.
-            if (why.isEmpty()) entryDescription.artist else SongText.artists(song.artist),
+            entryDescription.artist,
             SongText.year(year),
             MixReason.say(view.resources, why)
         )
         title.text = entryDescription.title
         duration.text = entryDescription.duration
-        bindSourceBadge(song)
 
-        val withNumber = Settings.shouldShowTrackNumber && !numbered && (song.track ?: 0) > 0
+        val withNumber = Settings.shouldShowTrackNumber && !numbered && (song.track ?: 0) > 0 &&
+            SongText.album(song.album) != null
         track.isVisible = withNumber
         if (withNumber) track.text = entryDescription.trackNumber
 
@@ -319,7 +301,6 @@ class TrackViewHolder(
         playbackSubscription?.cancel()
         tintJob?.cancel()
         barsJob?.cancel()
-        badgeJob?.cancel()
     }
 
     fun dispose() {
@@ -421,7 +402,6 @@ class TrackViewHolder(
         }
     }
     private fun setupRating(track: Track) {
-        star.isVisible = true
         updateRatingDisplay(track.userRating, track.starred)
 
         star.setOnClickListener { toggleHeart(track) }
@@ -465,28 +445,21 @@ class TrackViewHolder(
 
     @Suppress("MagicNumber")
     private fun updateRatingDisplay(rating: Int?, starred: Boolean) {
+        // Most songs have neither; the heart and the stars are then in the song's menu.
+        val rated = (rating ?: 0) > 0
+        star.isVisible = starred || rated
         // A recycled row often shows the same rating again: skip rebuilding the drawables.
         if (ratingShown && shownRating == rating && shownStarred == starred) return
         ratingShown = true
         shownRating = rating
         shownStarred = starred
-
-        val ratingDrawable = when (rating) {
-            1 -> R.drawable.rating_star_1
-
-            2 -> R.drawable.rating_star_2
-
-            3 -> R.drawable.rating_star_3
-
-            4 -> R.drawable.rating_star_4
-
-            5 -> R.drawable.rating_star_5
-
-            else -> {
-                R.drawable.rating_star_0
-            }
+        if (starred && !rated) {
+            star.setImageResource(R.drawable.player_heart_full)
+            star.tintStar(true)
+            return
         }
 
+        val ratingDrawable = STARS.getOrElse(rating ?: 0) { STARS.first() }
         val layers = if (starred) {
             arrayOf(
                 ResourcesCompat.getDrawable(view.resources, ratingDrawable, null)!!,
@@ -513,7 +486,7 @@ class TrackViewHolder(
         }
 
         star.setImageDrawable(ratingDisplay)
-        star.tintStar(starred || (rating ?: 0) > 0)
+        star.tintStar(true)
     }
 
     private fun updateStatus(status: DownloadState, progress: Int?) {
@@ -526,10 +499,6 @@ class TrackViewHolder(
         cachedStatus = status
 
         when (status) {
-            DownloadState.DONE -> {
-                showStatusImage(R.drawable.ic_downloaded)
-            }
-
             DownloadState.PINNED -> {
                 showStatusImage(R.drawable.ic_menu_pin)
             }

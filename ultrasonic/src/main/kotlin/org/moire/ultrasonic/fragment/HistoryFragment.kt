@@ -11,10 +11,10 @@ import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import androidx.documentfile.provider.DocumentFile
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -108,7 +108,11 @@ class HistoryFragment : MultiListFragment<Identifiable>() {
                 requireContext().contentResolver
                     .takePersistableUriPermission(tree, SettingsFragment.RW_FLAG)
                 listModel.share(tree.toString())
-                if (DocumentFile.fromTreeUri(requireContext(), tree)?.name == HISTORY) askForParent()
+                if (DocumentFile.fromTreeUri(requireContext(), tree)?.name ==
+                    HISTORY
+                ) {
+                    askForParent()
+                }
             }
         }
 

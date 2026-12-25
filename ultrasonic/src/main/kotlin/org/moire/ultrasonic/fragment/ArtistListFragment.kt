@@ -23,6 +23,7 @@ import org.moire.ultrasonic.adapters.ArtistRowBinder
 import org.moire.ultrasonic.adapters.PopupMenuFactory
 import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.domain.ArtistOrIndex
+import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.Index
 import org.moire.ultrasonic.model.ArtistListModel
 import org.moire.ultrasonic.util.Settings
@@ -86,6 +87,8 @@ class ArtistListFragment : EntryListFragment<ArtistOrIndex>() {
     override fun onItemClick(item: ArtistOrIndex) {
         findNavController().navigate(pageOf(item))
     }
+
+    override fun letterName(item: Identifiable): String? = (item as? ArtistOrIndex)?.name
 
     companion object {
         private const val GRID_EDGE_DP = 8

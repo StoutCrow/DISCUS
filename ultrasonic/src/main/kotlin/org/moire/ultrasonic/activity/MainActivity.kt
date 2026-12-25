@@ -65,8 +65,7 @@ import org.moire.ultrasonic.app.UApp
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.LibraryAccessState
 import org.moire.ultrasonic.data.ServerSettingDao
-import org.moire.ultrasonic.fragment.LibraryNavigation
-import org.moire.ultrasonic.fragment.LibrarySectionBar
+import org.moire.ultrasonic.fragment.LibraryFragment
 import org.moire.ultrasonic.fragment.SearchFragment
 import org.moire.ultrasonic.link.DeviceLink
 import org.moire.ultrasonic.link.HomeNetwork
@@ -145,6 +144,10 @@ class MainActivity : ScopeActivity() {
         enabled = {
             GestureSettings.tabSwipes &&
                 currentFragmentId in appBarConfiguration.topLevelDestinations
+        },
+        inside = { step ->
+            val page = host?.childFragmentManager?.primaryNavigationFragment
+            (page as? LibraryFragment)?.step(step) == true
         },
         onSwitch = { arrivedBySwipe = true }
     )
@@ -235,15 +238,14 @@ class MainActivity : ScopeActivity() {
 
         val navController = host!!.navController
 
-        // The four bottom tabs are the top level; every other screen gets a back arrow. The
-        // side drawer is gone from view: its pages live in the Library list and Settings.
+        // The three bottom tabs are the top level; every other screen gets a back arrow. The
+        // side drawer is gone from view: its pages live on Home and in Settings.
         drawerLayout?.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
         appBarConfiguration = AppBarConfiguration(
             setOf(
                 R.id.mainFragment,
-                R.id.searchFragment,
-                R.id.playlistsFragment,
-                R.id.settingsFragment
+                R.id.libraryFragment,
+                R.id.searchFragment
             )
         )
 
@@ -253,13 +255,9 @@ class MainActivity : ScopeActivity() {
         setupNavigationMenu(navController)
 
         val backdrop = findViewById<PageBackdrop>(R.id.page_backdrop)
-        val sections = LibrarySectionBar(findViewById(R.id.library_sections)) { tab ->
-            LibraryNavigation.open(navController, this, tab)
-        }
 
-        navController.addOnDestinationChangedListener { controller, destination, arguments ->
+        navController.addOnDestinationChangedListener { controller, destination, _ ->
             copyScreenBehindPlayer(controller)
-            sections.show(LibraryNavigation.sectionOf(destination.id, arguments))
             // The page that opens brings its own colour, if it has one.
             backdrop.leave()
             val dest: String = try {
@@ -395,13 +393,18 @@ class MainActivity : ScopeActivity() {
     private val searchMenuProvider: MenuProvider = object : MenuProvider {
         override fun onPrepareMenu(menu: Menu) {
             setupSearchField(menu)
+            menu.findItem(R.id.action_settings).isVisible = currentFragmentId == R.id.mainFragment
         }
 
         override fun onCreateMenu(menu: Menu, inflater: MenuInflater) {
             inflater.inflate(R.menu.search_view_menu, menu)
         }
 
-        override fun onMenuItemSelected(item: MenuItem): Boolean = false
+        override fun onMenuItemSelected(item: MenuItem): Boolean {
+            if (item.itemId != R.id.action_settings) return false
+            host?.navController?.navigate(R.id.settingsFragment)
+            return true
+        }
     }
 
     fun setupSearchField(menu: Menu) {

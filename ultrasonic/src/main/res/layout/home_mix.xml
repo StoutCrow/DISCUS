@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One of the mixes on Home, as a word in a line of them. -->
+<TextView xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="wrap_content"
+    a:layout_height="match_parent"
+    a:background="?attr/selectableItemBackgroundBorderless"
+    a:gravity="center"
+    a:paddingStart="10dp"
+    a:paddingEnd="10dp"
+    a:textAppearance="?attr/textAppearanceTitleSmall"
+    a:textColor="?attr/colorOnSurface" />

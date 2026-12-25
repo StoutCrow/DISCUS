@@ -249,8 +249,6 @@
     <string name="settings.directory_cache_time_60">1 hour</string>
     <string name="settings.disc_sort">Sort by disc</string>
     <string name="settings.disc_sort_summary">Song lists go by disc number, then track number</string>
-    <string name="settings.display_bitrate">Bitrate and format</string>
-    <string name="settings.display_bitrate_summary">After the artist\'s name on song rows</string>
     <string name="settings.download_transition">Open the player when music starts</string>
     <string name="settings.download_transition_summary">After you choose something to play in a list</string>
     <string name="sleep.title">Sleep timer</string>
@@ -370,7 +368,6 @@
     <string name="main.video" tools:ignore="UnusedResources">Video</string>
     <string name="settings.wifi_required_summary">Not on connections with a data limit</string>
     <string name="settings.wifi_required_title">Download on Wi-Fi only</string>
-    <string name="song_details.all" translatable="false">%1$s%2$s</string>
     <string name="song_details.kbps">%d kbps</string>
     <string name="util.no_time" tools:ignore="TypographyDashes">‒:‒‒</string>
     <string name="util.zero_time">0:00</string>

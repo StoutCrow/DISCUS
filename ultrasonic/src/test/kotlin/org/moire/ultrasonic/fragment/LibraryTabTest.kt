@@ -17,13 +17,13 @@ class LibraryTabTest {
     fun `home rows come in library order, main lists first`() {
         assertEquals(
             listOf(
-                "ARTISTS", "ALBUMS", "SONGS", "GENRES", "STARRED",
+                "ALBUMS", "ARTISTS", "SONGS", "PLAYLISTS", "GENRES", "STARRED",
                 "RANDOM", "PODCASTS", "DOWNLOADS", "HISTORY", "BOOKMARKS", "SHARES", "CHAT",
                 "VIDEOS"
             ),
             LibraryTab.entries.map { it.name }
         )
-        assertEquals(LibraryTab.STARRED, LibraryTab.entries.last { it.main })
+        assertEquals(LibraryTab.GENRES, LibraryTab.entries.last { it.main })
     }
 
     @Test
@@ -45,8 +45,8 @@ class LibraryTabTest {
 
     @Test
     fun `an order saved before the main lists came first still puts them first`() {
-        val order = LibraryTab.ordered("RANDOM,NEWEST,FOLDERS,STARRED,ARTISTS")
-        assertEquals(listOf(LibraryTab.STARRED, LibraryTab.ARTISTS), order.take(2))
+        val order = LibraryTab.ordered("RANDOM,NEWEST,FOLDERS,GENRES,ARTISTS")
+        assertEquals(listOf(LibraryTab.GENRES, LibraryTab.ARTISTS), order.take(2))
         assertEquals(LibraryTab.RANDOM, order.first { !it.main })
     }
 

@@ -1316,9 +1316,9 @@ class PlayerFragment :
         songTitleTextView.text = track?.title
         artistTextView.text = SongText.artists(track?.artist)
         albumTextView.text = if (details) {
-            SongText.line(track?.album, SongText.year(track?.year), track?.genre)
+            SongText.line(SongText.album(track?.album), SongText.year(track?.year), track?.genre)
         } else {
-            track?.album
+            SongText.album(track?.album)
         }
         bitrateFormatTextView.isVisible = track != null && details
         track?.let { versions?.show(it) }

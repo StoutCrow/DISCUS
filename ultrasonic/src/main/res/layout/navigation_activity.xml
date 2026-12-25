@@ -85,26 +85,6 @@
                 a:text="@string/automatic_offline_refresh" />
         </LinearLayout>
 
-        <!-- Artists, Albums, Songs, Genres, Starred: only above those lists. -->
-        <HorizontalScrollView
-            a:id="@+id/library_sections"
-            a:layout_width="match_parent"
-            a:layout_height="wrap_content"
-            a:layout_below="@id/automatic_offline_banner"
-            a:clipToPadding="false"
-            a:paddingStart="16dp"
-            a:paddingEnd="16dp"
-            a:scrollbars="none"
-            a:visibility="gone">
-
-            <com.google.android.material.chip.ChipGroup
-                a:id="@+id/section_chips"
-                a:layout_width="wrap_content"
-                a:layout_height="wrap_content"
-                app:chipSpacingHorizontal="8dp"
-                app:singleLine="true" />
-        </HorizontalScrollView>
-
         <!-- Content stops above the bottom bar, so nothing scrolls under the mini player. -->
         <androidx.fragment.app.FragmentContainerView
             a:id="@+id/nav_host_fragment"
@@ -113,7 +93,7 @@
             a:layout_height="match_parent"
             a:layout_above="@+id/sync_bar"
             a:layout_alignWithParentIfMissing="true"
-            a:layout_below="@id/library_sections"
+            a:layout_below="@id/automatic_offline_banner"
             app:defaultNavHost="true"
             app:navGraph="@navigation/navigation_graph" />
 

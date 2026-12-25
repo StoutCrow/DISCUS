@@ -156,8 +156,6 @@
     <string name="settings.directory_cache_time_60">1時間</string>
     <string name="settings.disc_sort">ディスクで曲を並べ替え</string>
     <string name="settings.disc_sort_summary">ディスク番号とトラック番号で曲リストを並び替え</string>
-    <string name="settings.display_bitrate">ビットレートと拡張子の表示</string>
-    <string name="settings.display_bitrate_summary">アーティスト名に加え、ビットレートと拡張子も表示します</string>
     <string name="settings.download_transition">再生時に、再生中画面を表示</string>
     <string name="settings.download_transition_summary">メディア一覧表示から再生を開始した場合、自動で再生中画面に切り替えます</string>
     <string name="settings.hide_media_title">他アプリから隠す</string>

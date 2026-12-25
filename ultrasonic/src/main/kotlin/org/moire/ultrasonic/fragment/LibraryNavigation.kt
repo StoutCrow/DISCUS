@@ -6,69 +6,56 @@
  */
 package org.moire.ultrasonic.fragment
 
-import android.content.Context
 import android.os.Bundle
+import androidx.fragment.app.Fragment
 import androidx.navigation.ActionOnlyNavDirections
 import androidx.navigation.NavController
 import androidx.navigation.NavDirections
-import androidx.navigation.NavOptions
 import org.moire.ultrasonic.NavigationGraphDirections
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.view.SortOrder
 
-/** Opens the screens of the Library, from its home and from [LibrarySectionBar]. */
+/** Opens the lists of [LibraryTab]. */
 object LibraryNavigation {
-    // One step below the home, so Back leads home however many lists were visited.
-    private val belowHome = NavOptions.Builder().setPopUpTo(R.id.mainFragment, false).build()
+    // As many albums as a server gives at once, so that the letters beside them are complete.
+    private const val ALBUMS = 500
 
-    fun open(navController: NavController, context: Context, tab: LibraryTab) {
-        val title = context.getString(tab.title)
-        if (tab == LibraryTab.ALBUMS) {
+    fun open(navController: NavController, tab: LibraryTab) = navController.navigate(pageOf(tab))
+
+    fun openAlbums(navController: NavController, title: String, order: String) =
+        navController.navigate(R.id.albumListFragment, albums(title, order, Settings.maxAlbums))
+
+    private fun albums(title: String?, order: String, size: Int) =
+        NavigationGraphDirections.toAlbumList(AlbumListType.NEWEST, title = title, size = size)
+            .arguments.apply { putString(AlbumListFragment.ARG_ORDER_TYPE, order) }
+
+    /** One of the main lists, for the Library. */
+    fun listOf(tab: LibraryTab): Fragment = when (tab) {
+        LibraryTab.ALBUMS -> AlbumListFragment().apply {
             val order = Settings.lastAlbumSortOrder.ifEmpty { SortOrder.BY_NAME.name }
-            openAlbums(navController, title, order)
-        } else {
-            navController.navigate(directionsFor(tab, title), belowHome)
+            arguments = albums(null, order, maxOf(ALBUMS, Settings.maxAlbums))
         }
-    }
 
-    fun openAlbums(navController: NavController, title: String, order: String) {
-        val args = NavigationGraphDirections.toAlbumList(
-            AlbumListType.NEWEST,
-            title = title,
-            size = Settings.maxAlbums
-        ).arguments
-        args.putString(AlbumListFragment.ARG_ORDER_TYPE, order)
-        navController.navigate(R.id.albumListFragment, args, belowHome)
-    }
-
-    /** The main list a screen shows; null for every other screen, such as one artist's albums. */
-    fun sectionOf(destinationId: Int, arguments: Bundle?): LibraryTab? {
-        fun given(name: String) = arguments?.getBoolean(name) == true
-        return when (destinationId) {
-            R.id.artistListFragment -> LibraryTab.ARTISTS
-
-            R.id.albumListFragment -> LibraryTab.ALBUMS.takeUnless { given("byArtist") }
-
-            R.id.selectGenreFragment -> LibraryTab.GENRES
-
-            R.id.trackCollectionFragment -> when {
-                given("getSongs") -> LibraryTab.SONGS
-                given("getStarred") -> LibraryTab.STARRED
-                else -> null
-            }
-
-            else -> null
+        LibraryTab.ARTISTS -> ArtistListFragment().apply {
+            arguments = NavigationGraphDirections.toArtistList().arguments
         }
+
+        LibraryTab.SONGS -> TrackCollectionFragment().apply {
+            arguments = NavigationGraphDirections.toTrackCollection(getSongs = true).arguments
+        }
+
+        LibraryTab.PLAYLISTS -> PlaylistsFragment().apply { arguments = Bundle() }
+
+        LibraryTab.GENRES -> SelectGenreFragment()
+
+        else -> error("$tab is not in the Library")
     }
 
-    private fun directionsFor(tab: LibraryTab, title: String): NavDirections = when (tab) {
-        LibraryTab.ARTISTS -> NavigationGraphDirections.toArtistList(title = title)
-        LibraryTab.SONGS -> NavigationGraphDirections.toTrackCollection(getSongs = true)
+    internal fun pageOf(tab: LibraryTab): NavDirections = when (tab) {
         LibraryTab.STARRED -> NavigationGraphDirections.toTrackCollection(getStarred = true)
         LibraryTab.RANDOM -> NavigationGraphDirections.toTrackCollection(getRandom = true)
-        LibraryTab.GENRES -> NavigationGraphDirections.toGenreList()
         LibraryTab.BOOKMARKS -> NavigationGraphDirections.toBookmarks()
         LibraryTab.VIDEOS -> NavigationGraphDirections.toTrackCollection(getVideos = true)
         LibraryTab.PODCASTS -> ActionOnlyNavDirections(R.id.podcastFragment)
@@ -76,6 +63,6 @@ object LibraryNavigation {
         LibraryTab.HISTORY -> ActionOnlyNavDirections(R.id.historyFragment)
         LibraryTab.SHARES -> ActionOnlyNavDirections(R.id.sharesFragment)
         LibraryTab.CHAT -> ActionOnlyNavDirections(R.id.chatFragment)
-        LibraryTab.ALBUMS -> error("Albums open through openAlbums")
+        else -> error("$tab opens in the Library")
     }
 }

@@ -6,11 +6,16 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.ImageView
 import android.widget.PopupMenu
+import android.widget.TextView
 import android.widget.Toast
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.findFragment
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import androidx.media3.common.HeartRating
+import androidx.media3.common.Rating
+import androidx.media3.common.StarRating
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +25,9 @@ import org.koin.java.KoinJavaComponent
 import org.moire.ultrasonic.NavigationGraphDirections
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.data.ActiveServerProvider
+import org.moire.ultrasonic.data.PhoneCopies
+import org.moire.ultrasonic.data.RatingUpdate
+import org.moire.ultrasonic.data.isSdTrackId
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.fragment.PlaylistForm
@@ -27,6 +35,9 @@ import org.moire.ultrasonic.service.Mark
 import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.Taste
+import org.moire.ultrasonic.service.UltrasonicBus
+import org.moire.ultrasonic.util.FormatUtil
+import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.view.TasteButtons
 import timber.log.Timber
 
@@ -36,7 +47,8 @@ import timber.log.Timber
  */
 class PopupMenuFactory(
     private val activeServerProvider: ActiveServerProvider,
-    private val taste: Lazy<Taste>
+    private val taste: Lazy<Taste>,
+    private val phoneCopies: Lazy<PhoneCopies>
 ) {
 
     fun createPopupMenu(view: View, layout: Int = R.menu.context_menu_artist): PopupMenu {
@@ -114,10 +126,13 @@ class PopupMenuFactory(
             view.context,
             SheetContent(
                 title = track.title.orEmpty(),
-                subtitle = track.artist,
+                subtitle = SongText.artists(track.artist),
                 loadCover = loadCover,
+                loadDetails = { showFile(it, view, track) },
                 primary = primary,
-                more = marksOf(view, track) + remaining(menu, used, onClick),
+                more =
+                    heartAndStars(view, track) + marksOf(view, track) +
+                        remaining(menu, used, onClick),
                 select = onSelect?.let {
                     SheetAction(
                         view.context.getString(R.string.sheet_select),
@@ -128,6 +143,63 @@ class PopupMenuFactory(
             )
         )
     }
+
+    /** What kind of file the song is, and where it is kept. */
+    private fun showFile(line: TextView, view: View, track: Track) {
+        view.findViewTreeLifecycleOwner()?.lifecycleScope?.launch {
+            val place = withContext(Dispatchers.IO) { placeOf(track) }
+            val file = FormatUtil.readableEntryDescription(track)
+            line.text = SongText.line(
+                file.fileFormat?.uppercase(),
+                file.bitrate,
+                place?.let(line.context::getString)
+            )
+            line.isVisible = line.text.isNotEmpty()
+        }
+    }
+
+    /** Offline every song is on the phone, so nothing is said. */
+    private fun placeOf(track: Track): Int? = when {
+        activeServerProvider.isOffline() -> null
+        isSdTrackId(track.id) -> R.string.track_source_local
+        phoneCopies.value.copy(PhoneCopies.keyOf(track)) != null -> R.string.track_source_both
+        else -> R.string.track_source_server
+    }
+
+    private fun heartAndStars(view: View, track: Track): List<SheetAction> {
+        if (activeServerProvider.isOffline() || track.isDirectory || track.isVideo) {
+            return emptyList()
+        }
+        val heart = if (track.starred) R.string.sheet_no_heart else R.string.sheet_heart
+        return listOf(
+            SheetAction(view.context.getString(heart), R.drawable.player_heart) {
+                track.starred = !track.starred
+                rate(track, HeartRating(track.starred))
+            },
+            SheetAction(view.context.getString(R.string.sheet_rate), R.drawable.player_star) {
+                chooseStars(view, track)
+            }
+        )
+    }
+
+    private fun chooseStars(view: View, track: Track) {
+        val none = view.context.getString(R.string.menu_rating_no_rating)
+        val choices = (0..MOST_STARS).map { stars ->
+            if (stars == 0) none else "\u2605".repeat(stars) + "\u2606".repeat(MOST_STARS - stars)
+        }
+        MaterialAlertDialogBuilder(view.context)
+            .setTitle(track.title)
+            .setSingleChoiceItems(choices.toTypedArray(), track.userRating ?: 0) { dialog, stars ->
+                track.userRating = stars
+                rate(track, StarRating(MOST_STARS, stars.toFloat()))
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    /** The server hears of it, and so do the rows that show the song. */
+    private fun rate(track: Track, rating: Rating) =
+        UltrasonicBus.publishRatingSubmitted(RatingUpdate(track.id, rating, track = track))
 
     /** Like and dislike; a song with a heart has neither. */
     private fun marksOf(view: View, track: Track): List<SheetAction> {
@@ -278,6 +350,7 @@ class PopupMenuFactory(
 
     private companion object {
         const val PLAYLIST_ROWS = 5
+        const val MOST_STARS = 5
     }
 }
 

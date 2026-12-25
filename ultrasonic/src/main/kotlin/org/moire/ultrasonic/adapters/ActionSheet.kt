@@ -20,7 +20,9 @@ class SheetContent(
     val loadCover: (ImageView) -> Unit,
     val primary: List<SheetAction>,
     val more: List<SheetAction>,
-    val select: SheetAction? = null
+    val select: SheetAction? = null,
+    /** Fills in the line under the subtitle, which stays hidden without. */
+    val loadDetails: (TextView) -> Unit = {}
 )
 
 /** The Material bottom sheet that replaces the dropdown menu on long-press. */
@@ -34,6 +36,7 @@ object ActionSheet {
             text = content.subtitle
             isGone = content.subtitle.isNullOrEmpty()
         }
+        content.loadDetails(root.findViewById(R.id.sheet_details))
         content.loadCover(root.findViewById(R.id.sheet_cover))
         val rows = root.findViewById<ViewGroup>(R.id.sheet_rows)
 

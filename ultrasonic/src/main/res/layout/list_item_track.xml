@@ -9,7 +9,7 @@
     a:gravity="center_vertical"
     a:orientation="horizontal"
     a:paddingStart="16dp"
-    a:paddingEnd="8dp">
+    a:paddingEnd="4dp">
 
     <ImageView
         a:id="@+id/song_drag"
@@ -89,33 +89,15 @@
                 tools:text="Title" />
         </LinearLayout>
 
-        <LinearLayout
+        <TextView
+            a:id="@+id/song_artist"
             a:layout_width="match_parent"
             a:layout_height="wrap_content"
-            a:gravity="center_vertical"
-            a:orientation="horizontal">
-
-            <TextView
-                a:id="@+id/song_artist"
-                a:layout_width="0dp"
-                a:layout_height="wrap_content"
-                a:layout_weight="1"
-                a:ellipsize="end"
-                a:singleLine="true"
-                a:textAppearance="?attr/textAppearanceBodyMedium"
-                a:textColor="?attr/colorOnSurfaceVariant"
-                tools:text="Artist" />
-
-            <TextView
-                a:id="@+id/song_source"
-                a:layout_width="wrap_content"
-                a:layout_height="wrap_content"
-                a:layout_marginStart="8dp"
-                a:singleLine="true"
-                a:textAppearance="?attr/textAppearanceBodySmall"
-                a:textColor="?attr/colorOnSurfaceVariant"
-                tools:text="Local" />
-        </LinearLayout>
+            a:ellipsize="end"
+            a:singleLine="true"
+            a:textAppearance="?attr/textAppearanceBodyMedium"
+            a:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Artist" />
     </LinearLayout>
 
     <ImageView
@@ -148,13 +130,24 @@
 
     <ImageView
         a:id="@+id/song_star"
-        a:layout_width="40dp"
+        a:layout_width="32dp"
         a:layout_height="48dp"
         a:background="?attr/selectableItemBackgroundBorderless"
         a:contentDescription="@string/download.menu_star"
         a:focusable="false"
-        a:padding="8dp"
+        a:padding="6dp"
         a:scaleType="fitCenter"
         a:src="@drawable/rating_star_5" />
+
+    <ImageView
+        a:id="@+id/song_more"
+        a:layout_width="40dp"
+        a:layout_height="48dp"
+        a:background="?attr/selectableItemBackgroundBorderless"
+        a:contentDescription="@string/library.more"
+        a:focusable="false"
+        a:scaleType="center"
+        a:src="@drawable/ic_more_vert"
+        app:tint="?attr/colorOnSurfaceVariant" />
 
 </LinearLayout>

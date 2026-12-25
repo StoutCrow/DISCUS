@@ -110,7 +110,6 @@
     <string name="settings.directory_cache_time_30">30 分</string>
     <string name="settings.directory_cache_time_5">5 分</string>
     <string name="settings.directory_cache_time_60">1 小時</string>
-    <string name="settings.display_bitrate">顯示位元速率和副檔名</string>
     <string name="settings.max_bitrate_mobile">最大位元速率 - 行動網路</string>
     <string name="settings.max_bitrate_unlimited">不限制</string>
     <string name="settings.max_bitrate_wifi">最大位元速率 - 無線網路</string>
@@ -209,7 +208,6 @@
     <string name="settings.disc_sort_summary">依光碟編號和曲目編號對歌曲清單進行排序</string>
     <string name="settings.clear_search_history">清空搜尋記錄</string>
     <string name="settings.chat_refresh">聊天訊息刷新時間間隔</string>
-    <string name="settings.display_bitrate_summary">在藝術家名稱後附加位元速率和檔案後綴</string>
     <string name="settings.clear_bookmark_summary">歌曲播放完畢後清除書籤</string>
     <string name="settings.disc_sort">依光碟排序歌曲</string>
     <string name="select_album.no_sdcard">錯誤：無可用的 SD 卡。</string>

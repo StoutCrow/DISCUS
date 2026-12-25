@@ -33,4 +33,12 @@ class SongTextTest {
         assertEquals(1L to 0L, SongText.hoursAndMinutes(3_599))
         assertEquals(35L to 1L, SongText.hoursAndMinutes(126_060))
     }
+
+    @Test
+    fun `a name that servers give to songs without an album is none`() {
+        listOf(null, " ", "[Unknown Album]", "Unknown album", "<unknown>").forEach {
+            assertEquals(null, SongText.album(it))
+        }
+        assertEquals("Album of the unknown", SongText.album("Album of the unknown"))
+    }
 }

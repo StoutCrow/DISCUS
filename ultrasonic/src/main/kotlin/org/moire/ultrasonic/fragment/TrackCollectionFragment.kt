@@ -56,6 +56,7 @@ import org.moire.ultrasonic.model.TrackCollectionModel
 import org.moire.ultrasonic.service.AllSongs
 import org.moire.ultrasonic.service.CachedMusicService
 import org.moire.ultrasonic.service.DownloadManager
+import org.moire.ultrasonic.service.LastPlayed
 import org.moire.ultrasonic.service.Mix
 import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.service.MusicServiceFactory
@@ -75,6 +76,7 @@ import org.moire.ultrasonic.util.DownloadUtil
 import org.moire.ultrasonic.util.EntryByDiscAndTrackComparator
 import org.moire.ultrasonic.util.GestureSettings
 import org.moire.ultrasonic.util.Settings
+import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.util.SwipeAction
 import org.moire.ultrasonic.util.UiUtil.navigateToCurrent
 import org.moire.ultrasonic.util.UiUtil.toast
@@ -126,6 +128,7 @@ open class TrackCollectionFragment :
     private val serviceFactory: MusicServiceFactory by inject()
     private val allSongs: AllSongs by inject()
     private val keepList: KeepList by inject()
+    private val lastPlayed: LastPlayed by inject()
 
     override val listModel: TrackCollectionModel by viewModel()
 
@@ -606,10 +609,14 @@ open class TrackCollectionFragment :
                     autoPlay = insertionMode != QueueInsertionMode.APPEND,
                     shuffle = shuffle
                 )
-                if (insertionMode == QueueInsertionMode.CLEAR) navigateToCurrent()
+                if (insertionMode == QueueInsertionMode.CLEAR) {
+                    lastPlayed.add(navArgs, getAllTracks())
+                    navigateToCurrent()
+                }
             }
         }
     }
+
     private fun unpinSelectedTracks() {
         downloadUtil.justDownload(
             action = DownloadAction.UNPIN,
@@ -696,6 +703,10 @@ open class TrackCollectionFragment :
         if (navArgs.isAlbum) {
             // An album shows its track numbers, so it is always in their order.
             entryList.sortWith(albumOrder)
+            // Songs that only share a folder all say 1, or nothing.
+            trackBinder?.numbered = entryList.size == 1 ||
+                entryList.filterIsInstance<Track>().mapNotNull { song -> song.track }
+                    .distinct().size > 1
         } else if (listModel.currentListIsSortable && Settings.shouldSortByDisc) {
             Collections.sort(entryList, EntryByDiscAndTrackComparator())
         }
@@ -727,7 +738,7 @@ open class TrackCollectionFragment :
         shareButton?.isVisible = shareButtonVisible
 
         if (withHeader) {
-            val header = AlbumHeader(it, navArgs.name ?: pageTitle)
+            val header = AlbumHeader(it, pageTitle ?: navArgs.name)
                 .toPage(resources, navArgs.isAlbum)
             pageTop?.show(header)
             val mixedList: MutableList<Identifiable> = mutableListOf(header)
@@ -846,7 +857,7 @@ open class TrackCollectionFragment :
                     setTitle(R.string.main_songs_random)
                     listModel.getRandom(size, append)
                 } else {
-                    setTitle(name)
+                    setTitle(if (isAlbum) SongText.albumPage(resources, name) else name)
 
                     if (isAlbum && !refresh && !navArgs.autoPlay) {
                         listModel.getAlbumWithBackgroundRefresh(
@@ -925,6 +936,7 @@ open class TrackCollectionFragment :
         val startIndex = allTracks.indexOfFirst { it.id == track.id }
         if (startIndex < 0) return false
 
+        lastPlayed.add(navArgs, allTracks)
         viewLifecycleOwner.lifecycleScope.launch {
             playbackQueue.add(
                 tracks = allTracks,

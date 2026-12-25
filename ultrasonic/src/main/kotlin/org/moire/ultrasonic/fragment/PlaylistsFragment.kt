@@ -17,10 +17,12 @@ import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -29,6 +31,8 @@ import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.NavigationGraphDirections
 import org.moire.ultrasonic.R
+import org.moire.ultrasonic.adapters.GenreLists
+import org.moire.ultrasonic.adapters.GenreListsBinder
 import org.moire.ultrasonic.adapters.PlaylistRowBinder
 import org.moire.ultrasonic.adapters.PopupMenuFactory
 import org.moire.ultrasonic.data.isLocalPlaylistId
@@ -36,6 +40,7 @@ import org.moire.ultrasonic.data.isOverlayPlaylistId
 import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
 import org.moire.ultrasonic.model.PlaylistListModel
+import org.moire.ultrasonic.service.LastPlayed
 import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.util.ConfirmationDialog
 import org.moire.ultrasonic.util.ContextMenuUtil
@@ -52,6 +57,7 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
     private val popupMenuFactory: PopupMenuFactory by inject()
     private val downloadUtil: DownloadUtil by inject()
     private val contextMenuUtil: ContextMenuUtil by inject()
+    private val lastPlayed: LastPlayed by inject()
 
     /**
      * The ViewModel to use to get the data
@@ -68,6 +74,15 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
      */
     override fun getLiveData(refresh: Boolean, append: Boolean): LiveData<List<Playlist>> =
         listModel.getItems(refresh)
+
+    private val navArgs: PlaylistsFragmentArgs by navArgs()
+
+    override val defaultObserver: (List<Playlist>) -> Unit = {
+        emptyView.isVisible = it.isEmpty() && swipeRefresh?.isRefreshing != true
+        viewAdapter.submitList(
+            if (navArgs.genres) it.filter(GenreLists::isOne) else GenreLists.fold(it)
+        )
+    }
 
     private val transfer = PlaylistTransferController(this) { listModel.getItems(true) }
 
@@ -104,7 +119,10 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
             Lifecycle.State.RESUMED
         )
 
-        setTitle(this, R.string.playlist_label)
+        setTitle(
+            this,
+            if (navArgs.genres) R.string.playlist_genres else R.string.playlist_label
+        )
         emptyTextView.setText(R.string.select_playlist_empty)
 
         viewAdapter.register(
@@ -112,10 +130,24 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
             PlaylistRowBinder(
                 viewLifecycleOwner.lifecycleScope,
                 imageLoaderProvider,
+                nameOf = { if (navArgs.genres) GenreLists.genreOf(it) else it.name },
                 previewOf = listModel::preview,
                 onClick = ::onItemClick,
                 openMenu = ::openMenu
             )
+        )
+        viewAdapter.register(
+            GenreListsBinder(
+                viewLifecycleOwner.lifecycleScope,
+                imageLoaderProvider,
+                previewOf = listModel::preview
+            ) {
+                findNavController()
+                    .navigate(
+                        R.id.playlistsFragment,
+                        PlaylistsFragmentArgs(genres = true).toBundle()
+                    )
+            }
         )
     }
 
@@ -245,6 +277,7 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
                     }
 
                     listModel.onPlaylistDeleted(playlist)
+                    lastPlayed.remove(playlist.id)
                     toast(resources.getString(R.string.menu_deleted_playlist, playlist.name))
                 }
             }.setNegativeButton(R.string.common_cancel, null).show()

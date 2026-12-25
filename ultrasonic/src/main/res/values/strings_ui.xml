@@ -9,7 +9,16 @@
     <string name="sheet.add_to_queue">Add to queue</string>
     <string name="sheet.more">More</string>
     <string name="sheet.select">Select</string>
+    <string name="bottom_nav.home">Home</string>
     <string name="bottom_nav.library">Library</string>
+    <string name="library.sort">Sort</string>
+    <string name="album.none">No album</string>
+    <string name="album.none_page">Songs without an album</string>
+    <string name="playlist.genres">Genre playlists</string>
+    <string name="playlist.genres_more">%1$s and more</string>
+    <string name="sheet.heart">Add a heart</string>
+    <string name="sheet.no_heart">Remove the heart</string>
+    <string name="sheet.rate">Rate</string>
     <string name="lyrics.online_find">Find lyrics online</string>
     <string name="playlist.new">New playlist</string>
     <string name="playlist.create">Create</string>

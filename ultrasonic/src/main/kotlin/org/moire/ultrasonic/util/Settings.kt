@@ -140,12 +140,6 @@ object Settings {
     var keepScreenOn by BooleanSetting(getKey(R.string.setting_key_keep_screen_on), false)
 
     @JvmStatic
-    var shouldDisplayBitrateWithArtist by BooleanSetting(
-        getKey(R.string.setting_key_display_bitrate_with_artist),
-        true
-    )
-
-    @JvmStatic
     var shouldUseFolderForArtistName
         by BooleanSetting(getKey(R.string.setting_key_use_folder_for_album_artist), false)
 

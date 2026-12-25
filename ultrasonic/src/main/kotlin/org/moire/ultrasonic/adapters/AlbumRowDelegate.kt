@@ -45,15 +45,16 @@ open class AlbumRowDelegate(
     open var layoutType = LayoutType.LIST
 
     override fun onBindViewHolder(holder: ListViewHolder, item: Album) {
-        holder.album.text = item.title
-        holder.artist.text = SongText.line(SongText.artists(item.artist), SongText.year(item.year))
+        val (name, below) = SongText.albumLines(holder.itemView.resources, item)
+        holder.album.text = name
+        holder.artist.text = SongText.line(below, SongText.year(item.year))
         holder.details.setOnClickListener { onItemClick(item) }
         holder.coverArt.setOnClickListener { onItemClick(item) }
         holder.details.setOnLongClickListener {
             popupMenuFactory.showCollectionSheet(
                 view = holder.itemView,
-                title = item.title.orEmpty(),
-                subtitle = item.artist,
+                title = name,
+                subtitle = below,
                 loadCover = { cover ->
                     imageLoaderProvider.getImageLoader().loadImage(
                         cover,

@@ -32,6 +32,7 @@ import org.moire.ultrasonic.util.ContextMenuUtil
  */
 abstract class EntryListFragment<T : GenericEntry> : MultiListFragment<T>() {
     internal val contextMenuUtil: ContextMenuUtil by inject()
+    private var listening = false
 
     /**
      * Whether to show the folder selector
@@ -60,6 +61,10 @@ abstract class EntryListFragment<T : GenericEntry> : MultiListFragment<T>() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        viewAdapter.register(
+            FolderSelectorBinder(view.context)
+        )
+
         // Call a cheap function on ServerSettingsModel to make sure it is initialized by Koin,
         // because it can't be initialized from inside the callback
         serverSettingsModel.toString()
@@ -68,6 +73,9 @@ abstract class EntryListFragment<T : GenericEntry> : MultiListFragment<T>() {
         // they must therefore not be started in onCreate.
 
         // Update displayed media when switching between online and offline or changing servers.
+        // They live as long as the fragment, whose view can be made more than once.
+        if (listening) return
+        listening = true
         lifecycleScope.launch {
             UltrasonicBus.activeServerChanged.collect {
                 getLiveData(refresh = true)
@@ -84,10 +92,6 @@ abstract class EntryListFragment<T : GenericEntry> : MultiListFragment<T>() {
                 listModel.refresh()
             }
         }
-
-        viewAdapter.register(
-            FolderSelectorBinder(view.context)
-        )
     }
 
     override fun onDestroy() {
