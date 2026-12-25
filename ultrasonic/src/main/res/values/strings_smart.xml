@@ -2,7 +2,7 @@
 <!-- Smart downloads: the songs the user likes and plays most, fetched by themselves. -->
 <resources>
     <string name="smart.title">Smart downloads</string>
-    <string name="smart.on">Keep my favourites here</string>
+    <string name="smart.on">Keep my favorites here</string>
     <string name="smart.on_summary">And the songs I play most. Fetched once a day, on Wi-Fi while charging. Only deletes songs it fetched itself, never my own downloads</string>
     <string name="smart.limit">Use at most</string>
     <string name="smart.held_title">Fetched so far</string>

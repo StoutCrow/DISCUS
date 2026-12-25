@@ -231,7 +231,7 @@
     <string name="speed.times">%1$s\u00D7</string>
 
     <string name="mix.title">Mixes</string>
-    <string name="mix.favourites">Favourites</string>
+    <string name="mix.favourites">Favorites mix</string>
     <string name="mix.on_repeat">On repeat</string>
     <string name="mix.rediscover">Rediscover</string>
     <string name="mix.never_played">Unplayed</string>
@@ -245,7 +245,7 @@
     <string name="queue.offer">Continue from %1$s: %2$s</string>
     <string name="queue.your_pc">your PC</string>
     <string name="queue.continue">Continue</string>
-    <string name="history.title">Listening history</string>
+    <string name="history.title">Listening stats</string>
     <string name="history.week">7 days</string>
     <string name="history.month">30 days</string>
     <string name="history.year">12 months</string>

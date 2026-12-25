@@ -121,7 +121,7 @@
     <string name="main.albums_newest">Recently Added</string>
     <string name="main.albums_random">Random</string>
     <string name="main.albums_recent">Recently Played</string>
-    <string name="main.albums_starred">Starred</string>
+    <string name="main.albums_starred">Favorites</string>
     <string name="main.albums_by_year">Chronological</string>
     <string name="main.albums_title">Albums</string>
     <string name="main.artists_title">Artists</string>
@@ -131,7 +131,7 @@
     <string name="automatic_offline_refresh">Refresh</string>
     <string name="main.setup_server">%s - Set up Server</string>
     <string name="main.songs_random">Random</string>
-    <string name="main.songs_starred">Starred</string>
+    <string name="main.songs_starred">Favorites</string>
     <string name="main.songs_title">Songs</string>
     <string name="main.videos">Videos</string>
     <string name="main.welcome_text_demo">To use Discus with your own music you will need your <b>own server</b>. \n\n➤ In case you want to try out the app first, it can add a demo server now. \n\n➤ Otherwise you can configure your server in the <b>settings</b>.</string>
@@ -432,7 +432,7 @@
     <string name="server_editor.label">Editing server</string>
     <string name="server_editor.new_label">Add server</string>
     <string name="server_editor.leave_confirmation">Are you sure you want to leave and lose your changes?</string>
-    <string name="empty_starred">Nothing starred yet. Tap the star on a song.</string>
+    <string name="empty_starred">No favorites yet. Tap the star on a song.</string>
     <string name="empty_random">Nothing to shuffle yet. Add a server or turn on the local music scan.</string>
     <string name="server_sign_in_again">Please sign in again to %1$s: its saved password can\'t be read. Open the server and enter the password.</string>
     <string name="server_sign_in_again_short">Please sign in again</string>
