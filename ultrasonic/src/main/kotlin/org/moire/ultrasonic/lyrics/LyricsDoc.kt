@@ -25,9 +25,7 @@ fun sungChars(line: LyricLine, nextStartMs: Long?, positionMs: Long): Int =
 /**
  * How much of a synced line is sung, as a position in its text from 0 to its length; the
  * fraction is how far through the next character the singer is. Uses the line's word times
- * when it has them; otherwise it sweeps evenly by letters from the line's start towards
- * [nextStartMs]. The estimate never runs slower than [MAX_MS_PER_CHAR] a letter, so an
- * instrumental gap or the last line (no next start) does not crawl.
+ * when it has them; otherwise it sweeps evenly by letters for as long as [estimatedMs] says.
  */
 fun sungFraction(line: LyricLine, nextStartMs: Long?, positionMs: Long): Float {
     val length = line.text.length
@@ -44,9 +42,21 @@ fun sungFraction(line: LyricLine, nextStartMs: Long?, positionMs: Long): Float {
             ?: minOf(nextStartMs ?: Long.MAX_VALUE, capMs)
         return word.charIndex + share(chars, positionMs - word.timeMs, endMs - word.timeMs)
     }
-    val endMs = minOf(nextStartMs ?: Long.MAX_VALUE, line.timeMs + length * MAX_MS_PER_CHAR)
-    return share(length, positionMs - line.timeMs, endMs - line.timeMs)
+    return share(length, positionMs - line.timeMs, line.estimatedMs(nextStartMs))
 }
+
+/**
+ * How long a line without word times is probably sung: up to just before the next one, or less
+ * when that is far away. Measured on some 5,700 lines with word times; Discus Desktop does the same.
+ */
+internal fun LyricLine.estimatedMs(nextStartMs: Long?): Long {
+    val most = text.length * ESTIMATED_MS_PER_CHAR
+    val gap = nextStartMs?.let { ((it - timeMs) * SUNG_SHARE).toLong() } ?: most
+    return minOf(gap, most).coerceAtLeast(0)
+}
+
+private const val ESTIMATED_MS_PER_CHAR = 130L
+private const val SUNG_SHARE = 0.95
 
 /** [chars] scaled by [elapsed] / [span], clamped to 0..chars. */
 private fun share(chars: Int, elapsed: Long, span: Long): Float {
@@ -54,7 +64,7 @@ private fun share(chars: Int, elapsed: Long, span: Long): Float {
     return (chars * elapsed.toDouble() / span).toFloat().coerceIn(0f, chars.toFloat())
 }
 
-/** Slowest estimated sweep, per character (about the pace of slow singing). */
+/** Slowest pace of a last word that has no end time, per character. */
 const val MAX_MS_PER_CHAR = 90L
 
 /**

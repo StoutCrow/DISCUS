@@ -47,18 +47,18 @@ class LyricSweepTest {
     @Test
     fun `estimate sweeps evenly to the next line`() {
         val line = LyricLine(0, "abcd")
-        sungChars(line, 200, 100) shouldBeEqualTo 2
-        sungChars(line, 200, 200) shouldBeEqualTo 4
+        sungChars(line, 200, 95) shouldBeEqualTo 2 // 95% of the time until the next line
+        sungChars(line, 200, 190) shouldBeEqualTo 4
     }
 
     @Test
     fun `fraction moves smoothly inside a character`() {
         val line = LyricLine(0, "abcd")
-        sungFraction(line, 200, 25) shouldBeEqualTo 0.5f
-        sungFraction(line, 200, 75) shouldBeEqualTo 1.5f
-        sungFraction(line, 200, 200) shouldBeEqualTo 4f
-        sungFraction(line, 200, 900) shouldBeEqualTo 4f
-        sungFraction(line, 200, -5) shouldBeEqualTo 0f
+        sungFraction(line, 400, 47) shouldBeEqualTo 47 * 4 / 380f
+        sungFraction(line, 400, 190) shouldBeEqualTo 2f
+        sungFraction(line, 400, 380) shouldBeEqualTo 4f
+        sungFraction(line, 400, 900) shouldBeEqualTo 4f
+        sungFraction(line, 400, -5) shouldBeEqualTo 0f
         val words = LyricLine(1000, "Hello you", listOf(LyricWord(0, 1000), LyricWord(6, 2000)))
         sungFraction(words, 5000, 1250) shouldBeEqualTo 1.5f
         sungFraction(words, 5000, 500) shouldBeEqualTo 0f
@@ -66,9 +66,9 @@ class LyricSweepTest {
 
     @Test
     fun `estimate is capped over a long gap and on the last line`() {
-        val line = LyricLine(0, "abcd") // 4 letters: done by 360 ms at most
-        sungChars(line, 30_000, 180) shouldBeEqualTo 2
-        sungChars(line, 30_000, 400) shouldBeEqualTo 4
-        sungChars(line, null, 400) shouldBeEqualTo 4
+        val line = LyricLine(0, "abcd") // 4 letters: done by 520 ms at most
+        sungChars(line, 30_000, 260) shouldBeEqualTo 2
+        sungChars(line, 30_000, 520) shouldBeEqualTo 4
+        sungChars(line, null, 520) shouldBeEqualTo 4
     }
 }

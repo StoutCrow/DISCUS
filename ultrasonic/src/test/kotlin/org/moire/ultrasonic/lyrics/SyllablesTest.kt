@@ -20,11 +20,12 @@ private typealias ApiLine = org.moire.ultrasonic.api.subsonic.models.LyricLine
 class SyllablesTest {
     @Test
     fun `without word times the words share the line's time and none is long`() {
-        val parts = LyricLine(1000, "ab cd").syllables(1450)
+        val parts = LyricLine(1000, "ab cd").syllables(1500)
         parts shouldBeEqualTo listOf(
-            Syllable(0, 3, 1000, 1270),
-            Syllable(3, 5, 1270, 1450)
+            Syllable(0, 3, 1000, 1285, isEstimate = true),
+            Syllable(3, 5, 1285, 1475, isEstimate = true)
         )
+        LyricLine(0, "wonderful").syllables(60_000).single().isLong.shouldBeFalse()
         LyricLine(0, "a").syllables(60_000).any { it.isLong }.shouldBeFalse()
         LyricLine(0, "").syllables(null) shouldBeEqualTo emptyList()
     }

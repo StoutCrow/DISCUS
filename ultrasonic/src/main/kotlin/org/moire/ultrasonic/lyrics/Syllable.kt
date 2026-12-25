@@ -7,9 +7,15 @@
 package org.moire.ultrasonic.lyrics
 
 /** The characters [start] until [end] of a line, sung from [startMs] to [endMs]. */
-data class Syllable(val start: Int, val end: Int, val startMs: Long, val endMs: Long) {
+data class Syllable(
+    val start: Int,
+    val end: Int,
+    val startMs: Long,
+    val endMs: Long,
+    val isEstimate: Boolean = false
+) {
     /** A note held long enough to deserve its own animation. */
-    val isLong: Boolean get() = endMs - startMs >= LONG_NOTE_MS
+    val isLong: Boolean get() = !isEstimate && endMs - startMs >= LONG_NOTE_MS
 
     /** How far it is sung at [positionMs], from 0 to 1. */
     fun progress(positionMs: Long): Float = when {
@@ -65,8 +71,7 @@ private fun LyricLine.timed(nextStartMs: Long?): List<Syllable> {
 
 private fun LyricLine.estimated(nextStartMs: Long?): List<Syllable> {
     if (text.isEmpty()) return emptyList()
-    val cap = timeMs + text.length * MAX_MS_PER_CHAR
-    val span = (minOf(nextStartMs ?: Long.MAX_VALUE, cap) - timeMs).coerceAtLeast(0)
+    val span = estimatedMs(nextStartMs)
     fun at(index: Int) = timeMs + span * index / text.length
     // Each piece is a word with the spaces after it, so no character is left out.
     val starts = listOf(0) + (1 until text.length).filter {
@@ -74,6 +79,6 @@ private fun LyricLine.estimated(nextStartMs: Long?): List<Syllable> {
     }
     return starts.mapIndexed { i, start ->
         val end = starts.getOrNull(i + 1) ?: text.length
-        Syllable(start, end, at(start), at(end))
+        Syllable(start, end, at(start), at(end), isEstimate = true)
     }
 }

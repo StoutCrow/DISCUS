@@ -15,7 +15,8 @@ import org.moire.ultrasonic.domain.Track
 
 /** A name for the song's lyrics file, by what it is called. Discus Desktop uses the same. */
 internal fun lyricsKey(track: Track, seconds: Int? = track.duration): String {
-    val name = listOf(track.artist, track.title, track.album, seconds).joinToString("\n")
+    val name = listOf(track.artist, track.title, track.album, seconds)
+        .joinToString("\n") { it?.toString().orEmpty() }
     val hash = MessageDigest.getInstance("SHA-256").digest(name.toByteArray())
     return hash.joinToString("") { "%02x".format(it) }
 }

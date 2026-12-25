@@ -28,6 +28,11 @@ class SharedLyricsTest {
     }
 
     @Test
+    fun `a song without an album has an empty place for it in the name`() {
+        assertEquals(lyricsKey(song.copy(album = "")), lyricsKey(song.copy(album = null)))
+    }
+
+    @Test
     fun `leaves out lyrics without word times and those that may be another version`() {
         assertNull(with("[source:none]").find(song))
         assertNull(with("[00:01.000]Hello you").find(song))
