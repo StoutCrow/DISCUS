@@ -176,7 +176,6 @@ class CarActivity : AppCompatActivity() {
         private const val RESTS = "rests"
         private const val COVER_PX = 720
 
-        fun open(context: Context) =
-            context.startActivity(Intent(context, CarActivity::class.java))
+        fun open(context: Context) = context.startActivity(Intent(context, CarActivity::class.java))
     }
 }

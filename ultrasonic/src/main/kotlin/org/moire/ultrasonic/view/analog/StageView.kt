@@ -43,6 +43,9 @@ import org.moire.ultrasonic.view.DiscSpin
  */
 data class StageWish(val look: AnalogLook?, val full: Boolean, val brief: Boolean = false)
 
+/** The room for it in units of the drawing, and how many pixels each unit has. */
+class StageRoom(val size: Place, val unit: Double)
+
 enum class StageKey(val label: Int) {
     ANALOG(R.string.stage_analog),
     VINYL(R.string.car_look_vinyl),
@@ -103,10 +106,13 @@ private class KeyView(context: Context, key: StageKey, private val u: Float) : V
             it.draw(canvas)
         }
         word?.let {
-            text.textSize = min(wordSize * u, wordSize * u * (width - 6 * u) / text.run {
-                textSize = wordSize * u
-                max(measureText(it), 1f)
-            })
+            text.textSize = min(
+                wordSize * u,
+                wordSize * u * (width - 6 * u) / text.run {
+                    textSize = wordSize * u
+                    max(measureText(it), 1f)
+                }
+            )
             canvas.drawText(it, width / 2f, height - wordFoot * u, text)
         }
     }
@@ -125,7 +131,7 @@ private class KeyView(context: Context, key: StageKey, private val u: Float) : V
 
 /**
  * The player as a machine, or as a large cover with the song's details. Everything that stands
- * still is one finished picture, so a frame only turns the record. [unit]: pixels per unit.
+ * still is one finished picture, so a frame only turns the record.
  */
 @SuppressLint("ViewConstructor") // only made in code
 @Suppress("MagicNumber", "TooManyFunctions") // a drawing
@@ -134,10 +140,11 @@ class StageView(
     val wish: StageWish,
     private val machine: MachineLayout?,
     private val pictures: Map<String, StagePicture>,
-    private val size: Place,
-    private val unit: Double,
+    room: StageRoom,
     private val press: ((StageKey, View) -> Unit)?
 ) : ViewGroup(context) {
+    private val size = room.size
+    private val unit = room.unit
     private val places = LinkedHashMap<View, Place>()
     private val spins = mutableListOf<DiscSpin>()
     private val keys = mutableMapOf<StageKey, KeyView>()
@@ -211,7 +218,16 @@ class StageView(
         val upright = size.height > size.width
         val wide = if (upright) min(222.0, size.height - 300) else size.height - 56
         val place =
-            if (upright) Place((size.width - wide) / 2, 22.0, wide, wide) else Place(24.0, 28.0, wide, wide)
+            if (upright) {
+                Place(
+                    (size.width - wide) / 2,
+                    22.0,
+                    wide,
+                    wide
+                )
+            } else {
+                Place(24.0, 28.0, wide, wide)
+            }
         put(disc, place)
         if (round) turn(disc)
         return if (upright) {
@@ -299,7 +315,16 @@ class StageView(
         key(StageKey.NEXT, at.next)
         SMALL.entries.forEachIndexed { i, (small, picture) ->
             key(small, at.small[i]) {
-                icon = drawable(if (small == StageKey.FULL && wish.full) R.drawable.stage_exit else picture)
+                icon =
+                    drawable(
+                        if (small == StageKey.FULL &&
+                            wish.full
+                        ) {
+                            R.drawable.stage_exit
+                        } else {
+                            picture
+                        }
+                    )
                 ink(ink())
             }
         }
@@ -346,7 +371,16 @@ class StageView(
         val on = if (wish.look == AnalogLook.CD) LAMP else LAMP_DARK
         keys[StageKey.SHUFFLE]?.ink(if (shuffle) on else ink())
         keys[StageKey.REPEAT]?.apply {
-            icon = drawable(if (repeat == 1) R.drawable.media_repeat_one else R.drawable.media_repeat_all)
+            icon =
+                drawable(
+                    if (repeat ==
+                        1
+                    ) {
+                        R.drawable.media_repeat_one
+                    } else {
+                        R.drawable.media_repeat_all
+                    }
+                )
             ink(if (repeat != 0) on else ink())
         }
     }

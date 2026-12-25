@@ -106,14 +106,28 @@ class StageDisplay(
     }
 
     override fun onDraw(canvas: Canvas) {
-        var y = 0f
+        bar = drawSong(canvas, drawTop(canvas))
+        drawBar(canvas, bar)
+        if (!brief) drawRest(canvas, bar + 14.5f * u)
+    }
+
+    /** The time and the sound quality; gives the foot of what it drew, as the next one does. */
+    private fun drawTop(canvas: Canvas): Float {
         val clock = if (showClock) DateFormat.getTimeFormat(context).format(Date()) else ""
-        if (clock.isNotEmpty() || info.quality.isNotEmpty()) {
-            val size = if (brief) 52f else if (largeClock) 38f else 12f
-            y += (if (clock.isEmpty()) 12f else size * 1.02f) * u
-            write(canvas, clock, y, size, bright = brief || largeClock, bold = true)
-            if (!brief) write(canvas, info.quality, y, 9.5f, end = true)
+        if (clock.isEmpty() && info.quality.isEmpty()) return 0f
+        val size = when {
+            brief -> 52f
+            largeClock -> 38f
+            else -> 12f
         }
+        val y = (if (clock.isEmpty()) 12f else size * 1.02f) * u
+        write(canvas, clock, y, size, bright = brief || largeClock, bold = true)
+        if (!brief) write(canvas, info.quality, y, 9.5f, end = true)
+        return y
+    }
+
+    private fun drawSong(canvas: Canvas, top: Float): Float {
+        var y = top
         val titleSize = if (brief) 24f else 18f
         y += (titleSize + if (largeClock || brief) 8f else 3.5f) * u
         write(canvas, info.title, y, titleSize, bright = true, bold = true)
@@ -123,11 +137,11 @@ class StageDisplay(
             y += 13f * u
             write(canvas, info.album, y, 10.5f)
         }
-        y += (if (brief) 14f else 9f) * u
-        bar = y
-        drawBar(canvas, y)
-        if (brief) return
-        y += 14.5f * u
+        return y + (if (brief) 14f else 9f) * u
+    }
+
+    /** How far the song is, what comes next, and the lyrics between them. */
+    private fun drawRest(canvas: Canvas, y: Float) {
         val shown = scrubbed?.let { (it * durationMs).toLong() } ?: positionMs
         write(canvas, time(shown), y, 10.5f)
         val left = "-" + time((durationMs - shown).coerceAtLeast(0))

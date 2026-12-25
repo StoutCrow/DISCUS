@@ -22,5 +22,4 @@ object CarSettings {
     private var cableKey by StringSetting("car_cable", CarCable.OFFER.key)
 
     val cable get() = CarCable.parse(cableKey)
-
 }

@@ -37,13 +37,10 @@ class AnalogMachineTest {
                 assertTrue(name, at.deckScale > 0.3 && at.display.height >= 90)
                 val all = at.small + at.looks + at.meters +
                     listOf(at.display, at.power, at.previous, at.play, at.next)
-                val screen = { it: Place ->
-                    it.x >= 0 && it.y >= 0 && it.right <= wide && it.bottom <= high
-                }
-                assertTrue(name, all.all(screen))
-                for (i in all.indices) {
-                    for (j in 0 until i) assertTrue(name, apart(all[i], all[j]))
-                }
+                assertTrue(name, all.all { it.x >= 0 && it.y >= 0 })
+                assertTrue(name, all.all { it.right <= wide && it.bottom <= high })
+                val clear = all.indices.all { i -> all.take(i).all { apart(all[i], it) } }
+                assertTrue(name, clear)
             }
         }
     }

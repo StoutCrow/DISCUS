@@ -136,8 +136,12 @@ class MachineLayout(val look: AnalogLook, val width: Double, val height: Double)
     }
 
     /** A place on the deck's drawing, on the machine. */
-    fun deck(p: Place) =
-        Place(deckX + p.x * deckScale, deckY + p.y * deckScale, p.width * deckScale, p.height * deckScale)
+    fun deck(p: Place) = Place(
+        deckX + p.x * deckScale,
+        deckY + p.y * deckScale,
+        p.width * deckScale,
+        p.height * deckScale
+    )
 
     companion object {
         const val SHORT = 270.0
@@ -331,7 +335,18 @@ class AnalogMachine(
             val shape = Art.box(x, y, cap, 3.2)
             val shade = face * (1.05 - 0.4 * (y - cap.y) / cap.height)
             ink.over(Art.mix(0x17171A, 0x6B6D74, shade), Art.cover(shape, s))
-            ink.over(0xFFFFFF, 0.30 * Art.edge(shape, 0.7, s) * (if (y < cap.centreY) 1.0 else 0.15))
+            ink.over(
+                0xFFFFFF,
+                0.30 * Art.edge(shape, 0.7, s) * (
+                    if (y <
+                        cap.centreY
+                    ) {
+                        1.0
+                    } else {
+                        0.15
+                    }
+                    )
+            )
         }
         lamp(cap.x + cap.width * 0.76, cap.centreY, 3.0, 0x62F08A, true)
         val rx = cap.x + cap.width * 0.24

@@ -100,9 +100,9 @@ import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.domain.Track
-import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.link.DeviceLink
 import org.moire.ultrasonic.link.QueueSender
+import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.metadata.SongInfoDialog
 import org.moire.ultrasonic.model.PlayerViewModel
 import org.moire.ultrasonic.service.DownloadManager

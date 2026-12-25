@@ -41,7 +41,11 @@ import org.moire.ultrasonic.util.StageSettings
 
 /** Every touch and key in the app: left alone for a while, the player goes full screen. */
 object UserTouch {
-    val seen = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val seen =
+        MutableSharedFlow<Unit>(
+            extraBufferCapacity = 1,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST
+        )
 }
 
 /**
@@ -72,7 +76,11 @@ class PlayerStage(
     var onStage: (StageView?) -> Unit = {}
 
     fun start(feed: StageFeed, press: (StageKey, View) -> Unit) {
-        content.addView(host, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        content.addView(
+            host,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
         activity.onBackPressedDispatcher.addCallback(owner, back)
         bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         ViewCompat.setOnApplyWindowInsetsListener(host) { view, insets ->
