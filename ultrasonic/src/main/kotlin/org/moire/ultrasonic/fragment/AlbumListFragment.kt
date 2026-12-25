@@ -8,9 +8,7 @@
 package org.moire.ultrasonic.fragment
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.core.view.MenuHost
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
@@ -33,6 +31,7 @@ import org.moire.ultrasonic.adapters.DividerBinder
 import org.moire.ultrasonic.adapters.HeaderViewBinder
 import org.moire.ultrasonic.adapters.PageHeader
 import org.moire.ultrasonic.adapters.PopupMenuFactory
+import org.moire.ultrasonic.adapters.TileGrid
 import org.moire.ultrasonic.adapters.TrackViewBinder
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.domain.Album
@@ -49,7 +48,6 @@ import org.moire.ultrasonic.util.LayoutType
 import org.moire.ultrasonic.util.LibraryLayout
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.ViewSettings
-import org.moire.ultrasonic.view.FilterButtonBar
 import org.moire.ultrasonic.view.SortOrder
 import org.moire.ultrasonic.view.ViewCapabilities
 
@@ -74,6 +72,7 @@ class AlbumListFragment :
     private val downloadManager: DownloadManager by inject()
 
     private var pageTop: PageTop? = null
+    private var edges: TileGrid? = null
 
     override val defaultObserver: (List<Album>) -> Unit = {
         if (navArgs.byArtist) showArtist() else super.defaultObserver(it)
@@ -132,23 +131,22 @@ class AlbumListFragment :
 
     override fun setLayoutType(newType: LayoutType) {
         layoutType = newType
-        if (inLibrary) {
-            LibraryLayout.albumLook = newType
-        } else {
-            Settings.lastViewType = newType.value
-        }
+        LibraryLayout.albumLook = newType
+        val columns = ViewSettings.albumColumns(resources.configuration)
         viewManager = if (layoutType == LayoutType.LIST) {
             LinearLayoutManager(this.context)
         } else {
-            GridLayoutManager(
-                this.context,
-                ViewSettings.albumColumns(resources.configuration)
-            ).also(::fillWidth)
+            GridLayoutManager(this.context, columns).also(::fillWidth)
         }
 
         listView!!.layoutManager = viewManager
-        // An artist's page has all of it already.
-        if (navArgs.byArtist) return
+        // An artist's page has all of it already, and other rows that go from edge to edge.
+        if (navArgs.byArtist) {
+            edges?.let(listView!!::removeItemDecoration)
+            edges = TileGrid(columns, resources.displayMetrics.density, GRID_EDGE_DP)
+                .takeIf { newType == LayoutType.COVER }?.also(listView!!::addItemDecoration)
+            return
+        }
         listView!!.sidePadding(if (layoutType == LayoutType.COVER) GRID_EDGE_DP else 0)
 
         // Attach our onScrollListener
@@ -170,8 +168,8 @@ class AlbumListFragment :
         // and Settings is only written for the main Albums tab.
         arguments?.putString(ARG_ORDER_TYPE, newOrder.name)
 
-        // Only persist the sort order for the main Albums tab (not artist-specific views)
-        if (!navArgs.byArtist) {
+        // Only the Library remembers its order: a shelf of Home always opens in its own.
+        if (inLibrary) {
             Settings.lastAlbumSortOrder = newOrder.name
         }
 
@@ -245,21 +243,6 @@ class AlbumListFragment :
         }
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Every album list now opens as its own screen, so each one carries its sort bar;
-        // on an artist's page it is part of the header, and in the Library it is in the toolbar.
-        val layout = if (navArgs.byArtist || inLibrary) {
-            mainLayout
-        } else {
-            R.layout.list_layout_filterable
-        }
-        return inflater.inflate(layout, container, false)
-    }
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -272,22 +255,14 @@ class AlbumListFragment :
         }
 
         // Load last layout from settings
-        layoutType =
-            if (inLibrary) LibraryLayout.albumLook else LayoutType.from(Settings.lastViewType)
-        if (navArgs.byArtist) {
-            setTitle("")
-        } else if (inLibrary) {
-            (requireActivity() as MenuHost).addMenuProvider(
-                AlbumSortMenu(::getOrderType, viewCapabilities, {
-                    layoutType
-                }, ::sortBy, ::lookLike),
-                viewLifecycleOwner,
-                Lifecycle.State.RESUMED
-            )
-        } else {
-            setTitle(navArgs.title)
-            setupFilterBar(view.findViewById(R.id.filter_button_bar))
-        }
+        layoutType = LibraryLayout.albumLook
+        if (!inLibrary) setTitle(if (navArgs.byArtist) "" else navArgs.title)
+        val orders = if (navArgs.byArtist) ARTIST_ORDERS else viewCapabilities.supportedSortOrders
+        (requireActivity() as MenuHost).addMenuProvider(
+            ListLookMenu(::shownOrder, orders, { layoutType }, ::sortBy, ::lookLike),
+            viewLifecycleOwner,
+            Lifecycle.State.RESUMED
+        )
 
         // Get a reference to the listView
         listView = view.findViewById(recyclerViewId)
@@ -326,7 +301,7 @@ class AlbumListFragment :
         val list = listView ?: return
         pageTop = PageTop(this, list, imageLoaderProvider)
         viewAdapter.register(
-            HeaderViewBinder(imageLoaderProvider, ::playArtist, setupSort = ::setupFilterBar)
+            HeaderViewBinder(imageLoaderProvider, ::playArtist)
         )
         viewAdapter.register(DividerBinder())
         viewAdapter.register(
@@ -374,8 +349,7 @@ class AlbumListFragment :
             details = counts.joinToString(PageHeader.SEPARATOR),
             entry = albums.firstOrNull(),
             artistCover = listModel.artistCover.value?.takeIf { it.isNotEmpty() },
-            round = true,
-            sortable = albums.size > 1
+            round = true
         )
         pageTop?.show(header)
         aboutModel.show(navArgs.title, albums.mapNotNull { it.title })
@@ -422,6 +396,7 @@ class AlbumListFragment :
     }
 
     override fun onDestroyView() {
+        edges = null
         pageTop = null
         super.onDestroyView()
     }
@@ -468,6 +443,9 @@ class AlbumListFragment :
         outState.putString(ARG_SELECTED_GENRE, selectedGenre)
     }
 
+    /** An artist's albums come by name until another order is chosen. */
+    private fun shownOrder() = getOrderType() ?: SortOrder.BY_NAME.takeIf { navArgs.byArtist }
+
     private fun sortBy(order: SortOrder) {
         setOrderType(order)
         requireActivity().invalidateMenu()
@@ -487,26 +465,6 @@ class AlbumListFragment :
         }
     }
 
-    private fun setupFilterBar(bar: FilterButtonBar) {
-        bar.setOnLayoutTypeChangedListener(::setLayoutType)
-        bar.setOnOrderChangedListener(::setOrderType)
-        // An artist's albums sort by name or year; the library lists offer every server order.
-        val capabilities = if (navArgs.byArtist) {
-            ViewCapabilities(
-                supportsGrid = true,
-                supportedSortOrders = listOf(
-                    SortOrder.BY_NAME,
-                    SortOrder.BY_YEAR
-                )
-            )
-        } else {
-            viewCapabilities
-        }
-        bar.configureWithCapabilities(capabilities, orderType)
-
-        bar.setLayoutType(layoutType)
-    }
-
     override fun onItemClick(item: Album) {
         val action = NavigationGraphDirections.toTrackCollection(
             id = item.id,
@@ -520,6 +478,7 @@ class AlbumListFragment :
     companion object {
         private const val ALBUM_VISIBLE_THRESHOLD = 20
         private const val GRID_EDGE_DP = 8
+        private val ARTIST_ORDERS = listOf(SortOrder.BY_NAME, SortOrder.BY_YEAR)
 
         /** Key for the initial [LayoutType], stored in the arguments by the creator. */
         const val ARG_LAYOUT_TYPE = "album_list_layout_type"

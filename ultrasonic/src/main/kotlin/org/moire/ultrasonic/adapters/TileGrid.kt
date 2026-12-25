@@ -17,8 +17,13 @@ import androidx.recyclerview.widget.RecyclerView
  * Tiles side by side in a list whose other rows go from edge to edge. With their own margin the
  * tiles keep the page's 16dp at the sides, and all of them stay equally wide.
  */
-class TileGrid(private val columns: Int, density: Float) : RecyclerView.ItemDecoration() {
-    private val edge = (EDGE_DP * density).toInt()
+class TileGrid(
+    private val columns: Int,
+    density: Float,
+    /** With the margin or padding a tile has itself, this makes the 16dp of the page. */
+    edgeDp: Int = EDGE_DP
+) : RecyclerView.ItemDecoration() {
+    private val edge = (edgeDp * density).toInt()
 
     override fun getItemOffsets(
         outRect: Rect,

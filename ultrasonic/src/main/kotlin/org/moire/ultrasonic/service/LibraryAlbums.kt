@@ -8,6 +8,7 @@
 package org.moire.ultrasonic.service
 
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,14 +30,28 @@ class LibraryAlbums(
     private val few = Dispatchers.IO.limitedParallelism(2)
     private val genreCovers = ConcurrentHashMap<String, Album>()
 
+    @Volatile
+    private var drawn: Pair<String, List<Album>>? = null
+
     /** Empty when there is nothing to show, or the list needs a server and there is none. */
     suspend fun load(type: AlbumListType, size: Int): List<Album> = withContext(Dispatchers.IO) {
         val offline = activeServerProvider.isOffline()
         // Only a server knows what was played; the phone's files have no play counts.
         val played = type == AlbumListType.RECENT || type == AlbumListType.FREQUENT
         if (offline && played) return@withContext emptyList()
+        if (type == AlbumListType.RANDOM) return@withContext random(size)
         val server = fetch(type, size, null)
         if (played) server else unifiedLibrary.withSdAlbums(server, type, null, size)
+    }
+
+    /** The same ones for an hour: an album seen on Home is still there on the way back. */
+    private suspend fun random(size: Int): List<Album> {
+        val hour = TimeUnit.MILLISECONDS.toHours(System.currentTimeMillis())
+        val key = "${activeServerProvider.getActiveServer().id}|$hour"
+        drawn?.let { (drawnFor, albums) -> if (drawnFor == key) return albums }
+        val type = AlbumListType.RANDOM
+        return unifiedLibrary.withSdAlbums(fetch(type, size, null), type, null, size)
+            .also { if (it.isNotEmpty()) drawn = key to it }
     }
 
     /** An album of [genre] whose cover stands for it; asked once per server and genre. */

@@ -10,12 +10,14 @@ package org.moire.ultrasonic.fragment
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
+import androidx.annotation.StringRes
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.android.material.tabs.TabLayout
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.NavigationGraphDirections
@@ -72,10 +74,19 @@ class SearchFragment :
     private val videoPlayer: VideoPlayer by inject()
     private val navArgs by navArgs<SearchFragmentArgs>()
     override val listModel: SearchListModel by viewModel()
-    override val mainLayout: Int = R.layout.search
+    override val mainLayout: Int = R.layout.list_layout_tabs
     private val genreModel: GenreListModel by viewModel()
     private val libraryAlbums: LibraryAlbums by inject()
     private var genres: List<Genre> = emptyList()
+    private var tabs: TabLayout? = null
+    private var kind = Kind.ALL
+
+    private enum class Kind(@StringRes val title: Int) {
+        ALL(R.string.search_all),
+        SONGS(R.string.search_songs),
+        ALBUMS(R.string.search_albums),
+        ARTISTS(R.string.search_artists)
+    }
 
     /** What the results on screen are for; empty before a search. */
     val shownQuery get() = listModel.query
@@ -89,15 +100,13 @@ class SearchFragment :
         ) {
             searchResult = it
             if (it != null) {
-                // Shorten the display initially
-                populateList(listModel.trimResultLength(it))
+                populateList(it)
             } else {
                 showStart()
             }
         }
 
-        swipeRefresh = view.findViewById(R.id.swipe_refresh_view)
-        swipeRefresh!!.isEnabled = false
+        setupTabs(view)
 
         registerForContextMenu(listView!!)
 
@@ -195,8 +204,24 @@ class SearchFragment :
         showStart()
     }
 
+    private fun setupTabs(view: View) {
+        // There is nothing to load again.
+        swipeRefresh = view.findViewById<SwipeRefreshLayout>(R.id.swipe_refresh_view)
+            .apply { isEnabled = false }
+        tabs = view.findViewById<TabLayout>(R.id.list_tabs).apply {
+            offer(Kind.entries.map { it.title }, kind.ordinal, onChoice = ::showKind)
+        }
+    }
+
+    private fun showKind(place: Int) {
+        kind = Kind.entries[place]
+        searchResult?.let(::populateList)
+        listView?.scrollToPosition(0)
+    }
+
     private fun showStart() {
         if (listModel.query.isNotEmpty() || searchResult != null) return
+        tabs?.isVisible = false
         val recent = RecentSearches.all.map(RecentSearchBinder::RecentSearch)
         val list = mutableListOf<Identifiable>()
         if (recent.isNotEmpty()) list.add(DividerBinder.Divider(R.string.search_recent))
@@ -219,6 +244,7 @@ class SearchFragment :
 
     override fun onDestroyView() {
         UiUtil.hideKeyboard(activity)
+        tabs = null
         super.onDestroyView()
     }
 
@@ -234,52 +260,34 @@ class SearchFragment :
         }
     }
 
+    /** The first of each kind, or everything of the kind that was chosen in the tabs. */
     private fun populateList(result: SearchResult) {
-        val list = mutableListOf<Identifiable>()
-
-        val artists = result.artists
-        if (artists.isNotEmpty()) {
-            list.add(DividerBinder.Divider(R.string.search_artists))
-            list.addAll(artists)
-            if (searchResult!!.artists.size > artists.size) {
-                list.add(MoreButton(0, ::expandArtists))
-            }
+        tabs?.isVisible = true
+        val list = when (kind) {
+            Kind.ALL -> firstOfEach(result)
+            Kind.SONGS -> result.songs
+            Kind.ALBUMS -> result.albums
+            Kind.ARTISTS -> result.artists
         }
-        val albums = result.albums
-        if (albums.isNotEmpty()) {
-            list.add(DividerBinder.Divider(R.string.search_albums))
-            list.addAll(albums)
-            if (searchResult!!.albums.size > albums.size) {
-                list.add(MoreButton(1, ::expandAlbums))
-            }
-        }
-        val songs = result.songs
-        if (songs.isNotEmpty()) {
-            list.add(DividerBinder.Divider(R.string.search_songs))
-            list.addAll(songs)
-            if (searchResult!!.songs.size > songs.size) {
-                list.add(MoreButton(2, ::expandSongs))
-            }
-        }
-
-        // Show/hide the empty text view
         emptyView.isVisible = list.isEmpty()
-
         viewAdapter.submitList(list)
     }
 
-    private fun expandArtists() {
-        populateList(listModel.trimResultLength(searchResult!!, maxArtists = Int.MAX_VALUE))
+    private fun firstOfEach(all: SearchResult): List<Identifiable> = buildList {
+        val first = listModel.trimResultLength(all)
+        addPart(Kind.ARTISTS, first.artists, all.artists.size)
+        addPart(Kind.ALBUMS, first.albums, all.albums.size)
+        addPart(Kind.SONGS, first.songs, all.songs.size)
     }
 
-    private fun expandAlbums() {
-        populateList(listModel.trimResultLength(searchResult!!, maxAlbums = Int.MAX_VALUE))
+    private fun MutableList<Identifiable>.addPart(of: Kind, first: List<Identifiable>, all: Int) {
+        if (first.isEmpty()) return
+        add(DividerBinder.Divider(of.title))
+        addAll(first)
+        if (all > first.size) {
+            add(MoreButton(of.ordinal) { tabs?.run { selectTab(getTabAt(of.ordinal)) } })
+        }
     }
-
-    private fun expandSongs() {
-        populateList(listModel.trimResultLength(searchResult!!, maxSongs = Int.MAX_VALUE))
-    }
-
     private fun onArtistSelected(item: ArtistOrIndex) {
         // Create action based on type
         val action = if (item is Index) {

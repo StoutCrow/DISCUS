@@ -306,12 +306,6 @@ object Settings {
         false
     )
 
-    @JvmStatic
-    var lastViewType by IntSetting(
-        getKey(R.string.setting_key_last_view_type),
-        0
-    )
-
     var lastAlbumSortOrder by StringSetting(
         getKey(R.string.setting_key_last_album_sort_order),
         ""

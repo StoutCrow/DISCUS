@@ -9,6 +9,8 @@ package org.moire.ultrasonic.fragment
 
 import android.os.Bundle
 import android.view.View
+import androidx.core.view.MenuHost
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LiveData
 import androidx.navigation.NavDirections
 import androidx.navigation.fragment.findNavController
@@ -26,8 +28,9 @@ import org.moire.ultrasonic.domain.ArtistOrIndex
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.Index
 import org.moire.ultrasonic.model.ArtistListModel
+import org.moire.ultrasonic.util.LayoutType
+import org.moire.ultrasonic.util.LibraryLayout
 import org.moire.ultrasonic.util.Settings
-import org.moire.ultrasonic.util.UiModes
 
 /**
  * Displays the list of Artists or Indexes (folders) from the media library
@@ -57,9 +60,16 @@ class ArtistListFragment : EntryListFragment<ArtistOrIndex>() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setTitle(navArgs.title)
-        // Round pictures side by side in Complex; Simple, and lists without pictures, keep rows.
-        val grid = UiModes.profile.animations && Settings.shouldShowArtistPicture &&
-            activeServerProvider.shouldUseId3Tags()
+        // Round pictures side by side, or rows; lists without pictures only have rows.
+        val pictures = Settings.shouldShowArtistPicture && activeServerProvider.shouldUseId3Tags()
+        if (pictures) {
+            (requireActivity() as MenuHost).addMenuProvider(
+                ListLookMenu(look = LibraryLayout::artistLook, onLook = ::lookLike),
+                viewLifecycleOwner,
+                Lifecycle.State.RESUMED
+            )
+        }
+        val grid = pictures && LibraryLayout.artistLook == LayoutType.COVER
         if (grid) {
             viewManager = GridLayoutManager(context, ArtistGrid.columns(resources))
             listView?.layoutManager = viewManager
@@ -77,6 +87,12 @@ class ArtistListFragment : EntryListFragment<ArtistOrIndex>() {
                 grid = grid
             )
         )
+    }
+
+    private fun lookLike(look: LayoutType) {
+        if (look == LibraryLayout.artistLook) return
+        LibraryLayout.artistLook = look
+        buildAgain()
     }
 
     /**

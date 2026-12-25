@@ -17,9 +17,9 @@
     <string name="buttons.shuffle">Shuffle</string>
     <string name="buttons.next">Next</string>
     <string name="buttons.previous">Previous</string>
-    <string name="podcasts.label">Podcast</string>
-    <string name="podcasts_channels.empty">No podcasts channels registered</string>
-    <string name="button_bar.podcasts">Podcast</string>
+    <string name="podcasts.label">Podcasts</string>
+    <string name="podcasts_channels.empty">No podcasts yet. Add them on your server, and they show up here.</string>
+    <string name="button_bar.podcasts">Podcasts</string>
     <string name="button_bar.search">Search</string>
     <string name="chat.send_a_message">Send a message</string>
     <string name="chat.send_button">Send</string>
@@ -156,6 +156,8 @@
     <string name="playlist.update_info">Edit playlist</string>
     <string name="playlist.updated_info">Saved %s</string>
     <string name="playlist.updated_info_error">Could not save %s</string>
+    <string name="search.all">All</string>
+    <string name="search.hint">Songs, albums and artists</string>
     <string name="search.albums">Albums</string>
     <string name="search.artists">Artists</string>
     <string name="search.more">Show More</string>
@@ -499,7 +501,7 @@
     <string name="settings.use_hw_offload_title">Use hardware playback</string>
     <string name="settings.use_hw_offload_description">The phone\'s audio chip decodes the songs, which saves battery. On some phones the sound stutters.</string>
     <string name="list_view">List</string>
-    <string name="grid_view">Cover</string>
+    <string name="grid_view">Covers</string>
     <string name="supported_server_features">Supported features</string>
     <string name="jukebox">Jukebox</string>
     <string name="foreground_exception_title">Playback cannot be resumed</string>

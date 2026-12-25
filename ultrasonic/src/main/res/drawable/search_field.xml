@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The search field in the toolbar, level with the page's 16dp edges and 40dp high. -->
+<inset xmlns:a="http://schemas.android.com/apk/res/android"
+    a:insetRight="16dp"
+    a:insetTop="4dp"
+    a:insetBottom="4dp">
+    <shape>
+        <corners a:radius="8dp" />
+        <solid a:color="?attr/colorSurfaceContainerHighest" />
+    </shape>
+</inset>

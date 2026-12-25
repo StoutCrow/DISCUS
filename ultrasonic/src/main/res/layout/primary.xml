@@ -9,6 +9,7 @@
     a:layout_height="match_parent">
 
         <LinearLayout
+            a:id="@+id/home_content"
             a:layout_width="match_parent"
             a:layout_height="wrap_content"
             a:orientation="vertical"

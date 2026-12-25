@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="view.title">View</string>
+    <string name="view.look">Look</string>
+    <string name="view.machine_vinyl">Vinyl</string>
+    <string name="view.machine_cd">CD</string>
+    <string name="view.machine_cassette">Cassette</string>
+</resources>

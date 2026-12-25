@@ -72,7 +72,7 @@ class HistoryListModel(
         period.flatMapLatest { chosen ->
             history.since(chosen.start(System.currentTimeMillis()))
                 .combine(shared.state) { plays, state -> plays to state }.conflate()
-                .map { (plays, state) -> rows(chosen, ListeningStats(plays), state) }
+                .map { (plays, state) -> rows(ListeningStats(plays), state) }
         }.flowOn(Dispatchers.IO).asLiveData()
     }
 
@@ -90,17 +90,14 @@ class HistoryListModel(
 
     fun clear() = history.clear()
 
-    private fun rows(
-        chosen: HistoryPeriod,
-        stats: ListeningStats,
-        state: SharedHistory.State
-    ): List<Identifiable> = buildList {
-        topSongs = tracksOf(stats.topSongs.take(MOST_PLAYED).map { it.play })
-        recent = tracksOf(stats.recent.take(MOST_RECENT))
-        add(Section(chosen.title, summary(stats), R.string.history_change))
-        if (stats.songs > 0) addAll(played(stats))
-        add(sharing(state))
-    }
+    private fun rows(stats: ListeningStats, state: SharedHistory.State): List<Identifiable> =
+        buildList {
+            topSongs = tracksOf(stats.topSongs.take(MOST_PLAYED).map { it.play })
+            recent = tracksOf(stats.recent.take(MOST_RECENT))
+            add(Section(R.string.history_listened, summary(stats), null))
+            if (stats.songs > 0) addAll(played(stats))
+            add(sharing(state))
+        }
 
     private fun sharing(state: SharedHistory.State): Section {
         val details = when {

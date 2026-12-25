@@ -16,6 +16,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -50,11 +51,22 @@ class HistoryFragment : MultiListFragment<Identifiable>() {
     override fun getLiveData(refresh: Boolean, append: Boolean): LiveData<List<Identifiable>> =
         listModel.page
 
+    override val mainLayout = R.layout.list_layout_tabs
+
     override fun setTitle(title: String?) = FragmentTitle.setTitle(this, R.string.history_title)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setTitle(null)
+        val periods = HistoryPeriod.entries
+        view.findViewById<TabLayout>(R.id.list_tabs).offer(
+            periods.map { it.title },
+            periods.indexOf(listModel.period.value),
+            onChoice = {
+                listModel.period.value = periods[it]
+                listView?.scrollToPosition(0)
+            }
+        )
         // The page follows the history by itself.
         swipeRefresh?.isEnabled = false
 
@@ -81,25 +93,11 @@ class HistoryFragment : MultiListFragment<Identifiable>() {
 
     private fun onSectionAction(section: SectionBinder.Section) {
         when (section.action) {
-            R.string.history_change -> choosePeriod()
             R.string.history_play -> play(listModel.topSongs, 0)
             R.string.history_clear -> askToClear()
             R.string.history_share -> askForFolder()
             R.string.history_sharing -> changeSharing()
         }
-    }
-
-    private fun choosePeriod() {
-        val periods = HistoryPeriod.entries
-        MaterialAlertDialogBuilder(requireContext())
-            .setSingleChoiceItems(
-                periods.map { getString(it.title) }.toTypedArray(),
-                periods.indexOf(listModel.period.value)
-            ) { dialog, which ->
-                listModel.period.value = periods[which]
-                dialog.dismiss()
-            }
-            .show()
     }
 
     private val folderPicker =

@@ -83,14 +83,7 @@ class LibraryFragment : ScopeFragment() {
         val current = tabs.find { it.name == LibraryLayout.open } ?: tabs.first()
         letters = view.findViewById<LetterBar>(R.id.library_letters).apply { onLetter = ::goTo }
         bar = view.findViewById<TabLayout>(R.id.library_tabs).apply {
-            tabs.forEach { addTab(newTab().setText(it.title), it == current) }
-            addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
-                override fun onTabSelected(tab: TabLayout.Tab) = show(tabs[tab.position])
-                override fun onTabUnselected(tab: TabLayout.Tab) = Unit
-                override fun onTabReselected(tab: TabLayout.Tab) {
-                    shownList()?.listView?.scrollToPosition(0)
-                }
-            })
+            offer(tabs.map { it.title }, tabs.indexOf(current), { show(tabs[it]) }, ::showTop)
         }
         show(current)
     }
@@ -107,6 +100,11 @@ class LibraryFragment : ScopeFragment() {
         val next = tabBar.getTabAt(tabBar.selectedTabPosition + by) ?: return false
         tabBar.selectTab(next)
         return true
+    }
+
+    /** Back to the start of the list that is shown. */
+    fun showTop() {
+        shownList()?.listView?.scrollToPosition(0)
     }
 
     private fun show(tab: LibraryTab) {

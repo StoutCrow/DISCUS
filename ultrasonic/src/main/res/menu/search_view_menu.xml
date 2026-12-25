@@ -10,6 +10,13 @@
         app:showAsAction="always" />
 
     <item
+        a:id="@+id/action_view"
+        a:icon="@drawable/ic_view_modes"
+        a:title="@string/view.title"
+        a:visible="false"
+        app:showAsAction="always" />
+
+    <item
         a:id="@+id/action_settings"
         a:icon="@drawable/ic_menu_settings"
         a:title="@string/menu.settings"

@@ -246,11 +246,11 @@
     <string name="queue.your_pc">your PC</string>
     <string name="queue.continue">Continue</string>
     <string name="history.title">Listening history</string>
-    <string name="history.week">Last 7 days</string>
-    <string name="history.month">Last 30 days</string>
-    <string name="history.year">Last 12 months</string>
+    <string name="history.week">7 days</string>
+    <string name="history.month">30 days</string>
+    <string name="history.year">12 months</string>
     <string name="history.all">All time</string>
-    <string name="history.change">Change</string>
+    <string name="history.listened">Listened</string>
     <string name="history.none">Nothing played in this time</string>
     <string name="history.top_artists">Top artists</string>
     <string name="history.top_songs">Top songs</string>

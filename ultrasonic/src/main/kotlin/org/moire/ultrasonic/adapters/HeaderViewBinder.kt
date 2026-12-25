@@ -18,15 +18,13 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.view.CoverView
-import org.moire.ultrasonic.view.FilterButtonBar
 
 /** Shows a [PageHeader] with Play and Shuffle for everything on the page. */
 class HeaderViewBinder(
     private val imageLoaderProvider: ImageLoaderProvider,
     private val onPlay: (shuffle: Boolean) -> Unit,
     /** Opens what the subtitle names; null when it leads nowhere. */
-    private val onSubtitle: () -> (() -> Unit)? = { null },
-    private val setupSort: (FilterButtonBar) -> Unit = {}
+    private val onSubtitle: () -> (() -> Unit)? = { null }
 ) : ItemViewBinder<PageHeader, HeaderViewBinder.ViewHolder>() {
 
     class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -37,14 +35,12 @@ class HeaderViewBinder(
         val buttons: View = itemView.findViewById(R.id.header_buttons)
         val play: View = itemView.findViewById(R.id.header_play)
         val shuffle: View = itemView.findViewById(R.id.header_shuffle)
-        val sort: FilterButtonBar = itemView.findViewById(R.id.filter_button_bar)
     }
 
     override fun onCreateViewHolder(inflater: LayoutInflater, parent: ViewGroup): ViewHolder =
         ViewHolder(inflater.inflate(R.layout.list_header_page, parent, false)).also {
             it.play.setOnClickListener { onPlay(false) }
             it.shuffle.setOnClickListener { onPlay(true) }
-            setupSort(it.sort)
         }
 
     override fun onBindViewHolder(holder: ViewHolder, item: PageHeader) {
@@ -61,7 +57,6 @@ class HeaderViewBinder(
         holder.subtitle.isClickable = open != null
         holder.details.text = item.details
         holder.buttons.isVisible = item.playable
-        holder.sort.isVisible = item.sortable
 
         holder.cover.corner = if (item.round) {
             Float.MAX_VALUE

@@ -66,7 +66,9 @@ import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.LibraryAccessState
 import org.moire.ultrasonic.data.ServerSettingDao
 import org.moire.ultrasonic.fragment.LibraryFragment
+import org.moire.ultrasonic.fragment.MultiListFragment
 import org.moire.ultrasonic.fragment.SearchFragment
+import org.moire.ultrasonic.fragment.ViewSheet
 import org.moire.ultrasonic.link.DeviceLink
 import org.moire.ultrasonic.link.HomeNetwork
 import org.moire.ultrasonic.link.PairedDevices
@@ -175,6 +177,7 @@ class MainActivity : ScopeActivity() {
     private val deviceLink: DeviceLink by inject()
     private val pairedDevices: PairedDevices by inject()
     private val appUpdates: AppUpdates by inject()
+    val viewSheet = ViewSheet(this) { host?.childFragmentManager?.primaryNavigationFragment }
     val updateOffer by lazy { UpdateOffer(this, appUpdates) }
     val devicePairing by lazy { DevicePairing(this, deviceLink, pairedDevices) }
     private val cacheCleaner: CacheCleaner by inject()
@@ -393,7 +396,9 @@ class MainActivity : ScopeActivity() {
     private val searchMenuProvider: MenuProvider = object : MenuProvider {
         override fun onPrepareMenu(menu: Menu) {
             setupSearchField(menu)
-            menu.findItem(R.id.action_settings).isVisible = currentFragmentId == R.id.mainFragment
+            val home = currentFragmentId == R.id.mainFragment
+            menu.findItem(R.id.action_view).isVisible = home
+            menu.findItem(R.id.action_settings).isVisible = home
         }
 
         override fun onCreateMenu(menu: Menu, inflater: MenuInflater) {
@@ -401,8 +406,11 @@ class MainActivity : ScopeActivity() {
         }
 
         override fun onMenuItemSelected(item: MenuItem): Boolean {
-            if (item.itemId != R.id.action_settings) return false
-            host?.navController?.navigate(R.id.settingsFragment)
+            when (item.itemId) {
+                R.id.action_view -> viewSheet.show()
+                R.id.action_settings -> host?.navController?.navigate(R.id.settingsFragment)
+                else -> return false
+            }
             return true
         }
     }
@@ -417,6 +425,10 @@ class MainActivity : ScopeActivity() {
         val searchableInfo = searchManager.getSearchableInfo(this.componentName)
         searchView.setSearchableInfo(searchableInfo)
         searchView.setIconifiedByDefault(false)
+        searchView.queryHint = getString(R.string.search_hint)
+        searchView.setBackgroundResource(R.drawable.search_field)
+        // Only the field itself is drawn, not the line under its text.
+        searchView.findViewById<View>(androidx.appcompat.R.id.search_plate)?.background = null
 
         // The Search tab is the way in: the field shows there only, open and ready to type.
         val onSearch = currentFragmentId == R.id.searchFragment
@@ -881,9 +893,19 @@ class MainActivity : ScopeActivity() {
             true
         }
         bottomNav.setOnItemReselectedListener { item ->
-            if (!navController.popBackStack(item.itemId, false)) {
+            if (navController.currentDestination?.id == item.itemId) {
+                showTop()
+            } else if (!navController.popBackStack(item.itemId, false)) {
                 item.onNavDestinationSelected(navController)
             }
+        }
+    }
+
+    private fun showTop() {
+        when (val page = host?.childFragmentManager?.primaryNavigationFragment) {
+            is LibraryFragment -> page.showTop()
+            is MultiListFragment<*> -> page.listView?.scrollToPosition(0)
+            else -> page?.view?.scrollTo(0, 0)
         }
     }
 

@@ -21,8 +21,6 @@ data class PageHeader(
     val entry: MusicDirectory.Child? = null,
     val artistCover: String? = null,
     val round: Boolean = false,
-    /** Whether the list under it has something to sort. */
-    val sortable: Boolean = false,
     val playable: Boolean = true
 ) : Identifiable {
     override val id: String

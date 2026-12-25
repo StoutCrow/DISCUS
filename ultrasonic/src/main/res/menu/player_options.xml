@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:a="http://schemas.android.com/apk/res/android">
     <item
-        a:id="@+id/menu_car"
-        a:title="@string/car.title" />
-    <item
-        a:id="@+id/menu_full"
-        a:title="@string/stage.full" />
+        a:id="@+id/menu_view"
+        a:title="@string/view.title" />
     <item
         a:id="@+id/menu_speed"
         a:title="@string/speed.title" />

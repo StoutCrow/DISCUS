@@ -86,7 +86,7 @@ import org.koin.android.ext.android.inject
 import org.koin.androidx.scope.ScopeFragment
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.R
-import org.moire.ultrasonic.activity.CarActivity
+import org.moire.ultrasonic.activity.MainActivity
 import org.moire.ultrasonic.adapters.BaseAdapter
 import org.moire.ultrasonic.adapters.PopupMenuFactory
 import org.moire.ultrasonic.adapters.TrackViewBinder
@@ -687,8 +687,7 @@ class PlayerFragment :
         if (menuRes == R.menu.player_options) coverSend?.addTo(popup.menu)
         popup.setOnMenuItemClickListener {
             when (it.itemId) {
-                R.id.menu_car -> CarActivity.open(anchor.context)
-                R.id.menu_full -> showFullScreen()
+                R.id.menu_view -> (activity as? MainActivity)?.viewSheet?.show()
                 else -> return@setOnMenuItemClickListener menuItemSelected(it.itemId, currentSong)
             }
             true
@@ -953,9 +952,15 @@ class PlayerFragment :
         stageView?.setMarks(currentSong?.starred == true, now.shuffleModeEnabled, now.repeatMode)
     }
 
-    private fun showFullScreen() {
+    fun showFullScreen() {
         clearPage()
         stage?.toggleFull()
+    }
+
+    /** Analog mode or its machine was changed in the View menu. */
+    fun showStage() {
+        if (StageSettings.analog) clearPage()
+        stage?.refresh()
     }
 
     @Suppress("CyclomaticComplexMethod") // one line for each key

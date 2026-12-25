@@ -14,6 +14,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.doOnLayout
 import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -57,6 +58,10 @@ class MainFragment : ScopeFragment() {
     private val libraryAlbums: LibraryAlbums by inject()
     private val lastPlayed: LastPlayed by inject()
     private val imageLoaderProvider: ImageLoaderProvider by inject()
+
+    /** How far the page was scrolled, and how long it was. */
+    private var place = 0
+    private var length = 0
 
     // Asked once ever (Settings.sdCardPermissionAsked). After a refusal, a message offers
     // Android settings, and Settings keeps an "Allow access to music files" row.
@@ -123,11 +128,20 @@ class MainFragment : ScopeFragment() {
             openAlbum(album.id, album.title, album.parent)
         }
         showMixes(view.findViewById(R.id.home_mixes))
+        val content = view.findViewById<View>(R.id.home_content)
+        savedInstanceState?.let {
+            place = it.getInt(PLACE)
+            length = it.getInt(LENGTH)
+        }
+        // As long as before until the covers are back, so the page can open where it was left.
+        content.minimumHeight = length
+        view.doOnLayout { it.scrollTo(0, place) }
         // Some rows depend on the server, so the rows follow server switches and offline mode.
         showRows(view, activeServerProvider.getActiveServer())
         viewLifecycleOwner.lifecycleScope.launch {
             showPlayed(view.findViewById(R.id.home_played), colour)
             shelves.load()
+            content.minimumHeight = 0
             UltrasonicBus.activeServerChanged.collect { server ->
                 showRows(view, server)
                 showPlayed(view.findViewById(R.id.home_played), colour)
@@ -135,6 +149,24 @@ class MainFragment : ScopeFragment() {
             }
         }
         scanSdCardIfEnabled()
+    }
+
+    private fun keepPlace() {
+        val page = view ?: return
+        place = page.scrollY
+        length = page.findViewById<View>(R.id.home_content).height
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        keepPlace()
+        outState.putInt(PLACE, place)
+        outState.putInt(LENGTH, length)
+    }
+
+    override fun onDestroyView() {
+        keepPlace()
+        super.onDestroyView()
     }
 
     private fun openAlbum(id: String, name: String?, parent: String?) = findNavController()
@@ -206,6 +238,7 @@ class MainFragment : ScopeFragment() {
         }
         row.addView(word)
     }
+
     private fun scanSdCardIfEnabled() {
         if (!Settings.scanSdCardEnabled || !sdCardLibraryScanner.hasSdCard(requireContext())) return
         if (SdCardLibraryScanner.hasPermission(requireContext())) {
@@ -217,6 +250,8 @@ class MainFragment : ScopeFragment() {
     }
 
     private companion object {
+        const val PLACE = "place"
+        const val LENGTH = "length"
         const val PLAYED = 6
     }
 }
