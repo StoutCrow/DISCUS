@@ -134,7 +134,6 @@ class SettingsFragment :
 
         setupDrawerRows()
         IconColourRow(this).setUp()
-        WidgetRow(this).setUp()
         SmartDownloadRows(this, smartDownloads, activeServerProvider).setUp(downloadManager)
 
         findPreference<Preference>("syncOpen")?.setOnPreferenceClickListener {
@@ -182,6 +181,8 @@ class SettingsFragment :
         super.onResume()
         preferences.registerOnSharedPreferenceChangeListener(this)
         updatePowerStatus()
+        // A widget may have been added since.
+        WidgetRow(this).setUp()
         // Only offered while the permission is missing; rechecked on return from Android settings.
         findPreference<Preference>(getString(R.string.setting_key_sd_card_permission))
             ?.isVisible = !SdCardLibraryScanner.hasPermission(requireContext())
