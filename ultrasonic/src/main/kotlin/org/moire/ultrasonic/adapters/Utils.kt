@@ -215,13 +215,14 @@ class PopupMenuFactory(
         }
     }
 
-    /** Long-press sheet for an album or artist. */
+    /** Long-press sheet for an album or artist; [first] comes at the top of "More". */
     @Suppress("LongParameterList")
     fun showCollectionSheet(
         view: View,
         title: CharSequence,
         subtitle: CharSequence?,
         loadCover: (ImageView) -> Unit,
+        first: SheetAction? = null,
         onClick: (MenuItem) -> Boolean
     ) {
         val menu = inflatePopup(view, R.menu.context_menu_collection).menu
@@ -245,7 +246,13 @@ class PopupMenuFactory(
         )
         ActionSheet.show(
             view.context,
-            SheetContent(title, subtitle, loadCover, primary, remaining(menu, used, onClick))
+            SheetContent(
+                title,
+                subtitle,
+                loadCover,
+                primary,
+                listOfNotNull(first) + remaining(menu, used, onClick)
+            )
         )
     }
 

@@ -10,6 +10,7 @@ package org.moire.ultrasonic.util
 import android.content.res.Resources
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.Album
+import org.moire.ultrasonic.domain.Track
 
 /** How the details of songs and albums are written, the same on every screen. */
 object SongText {
@@ -30,6 +31,12 @@ object SongText {
     /** The name of an album; null for what servers call the songs that have none. */
     fun album(name: String?): String? =
         name?.trim()?.takeIf { it.isNotEmpty() && it.lowercase() !in noAlbum }
+
+    /** Songs that only share a folder repeat a number, or have none; then none is shown. */
+    fun hasOrder(songs: List<Track>): Boolean {
+        val places = songs.filter { (it.track ?: 0) > 0 }.map { it.discNumber to it.track }
+        return places.isNotEmpty() && places.distinct().size == places.size
+    }
 
     /** The title of an album's page; null stays unknown. */
     fun albumPage(resources: Resources, name: String?): String? =

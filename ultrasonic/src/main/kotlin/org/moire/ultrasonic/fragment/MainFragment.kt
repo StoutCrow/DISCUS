@@ -140,7 +140,7 @@ class MainFragment : ScopeFragment() {
     private fun openAlbum(id: String, name: String?, parent: String?) = findNavController()
         .navigate(
             NavigationGraphDirections.toTrackCollection(
-                id,
+                id = id,
                 isAlbum = true,
                 name = name,
                 parentId = parent

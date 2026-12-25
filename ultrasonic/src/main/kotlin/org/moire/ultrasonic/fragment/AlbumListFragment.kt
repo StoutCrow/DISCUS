@@ -509,7 +509,7 @@ class AlbumListFragment :
 
     override fun onItemClick(item: Album) {
         val action = NavigationGraphDirections.toTrackCollection(
-            item.id,
+            id = item.id,
             isAlbum = item.isDirectory,
             name = item.title,
             parentId = item.parent

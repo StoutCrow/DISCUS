@@ -194,8 +194,9 @@ internal fun mergeAlbumsForType(
         AlbumListType.SORTED_BY_ARTIST -> { album -> sortKey(album.artist) }
         else -> null
     }
-    // The server's albums are all here: those of the card go between them, not after.
-    if (letters != null && rows.isNotEmpty() && (size <= 0 || server.size < size)) {
+    // With the server's albums all here, those of the card go between them, not after.
+    val complete = size <= 0 || server.size < size
+    if (letters != null && rows.isNotEmpty() && complete) {
         return merged.sortedBy(letters)
     }
     val capped = if (size > 0) merged.take(size) else merged

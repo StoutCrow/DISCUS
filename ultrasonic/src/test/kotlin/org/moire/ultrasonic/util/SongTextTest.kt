@@ -10,6 +10,7 @@ package org.moire.ultrasonic.util
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.moire.ultrasonic.domain.Track
 
 class SongTextTest {
     @Test
@@ -40,5 +41,14 @@ class SongTextTest {
             assertEquals(null, SongText.album(it))
         }
         assertEquals("Album of the unknown", SongText.album("Album of the unknown"))
+    }
+
+    @Test
+    fun `numbers are shown when they put the songs in order`() {
+        fun song(number: Int?, disc: Int = 1) =
+            Track("$disc$number", track = number, discNumber = disc)
+        assertEquals(true, SongText.hasOrder(listOf(song(1), song(2), song(1, disc = 2))))
+        assertEquals(false, SongText.hasOrder(listOf(song(1), song(1), song(2))))
+        assertEquals(false, SongText.hasOrder(listOf(song(null), song(0))))
     }
 }

@@ -703,10 +703,7 @@ open class TrackCollectionFragment :
         if (navArgs.isAlbum) {
             // An album shows its track numbers, so it is always in their order.
             entryList.sortWith(albumOrder)
-            // Songs that only share a folder all say 1, or nothing.
-            trackBinder?.numbered = entryList.size == 1 ||
-                entryList.filterIsInstance<Track>().mapNotNull { song -> song.track }
-                    .distinct().size > 1
+            trackBinder?.numbered = SongText.hasOrder(entryList.filterIsInstance<Track>())
         } else if (listModel.currentListIsSortable && Settings.shouldSortByDisc) {
             Collections.sort(entryList, EntryByDiscAndTrackComparator())
         }

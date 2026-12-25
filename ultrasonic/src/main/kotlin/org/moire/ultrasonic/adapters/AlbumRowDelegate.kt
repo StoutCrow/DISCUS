@@ -16,6 +16,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.R as AppCompatR
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.media3.common.HeartRating
 import androidx.recyclerview.widget.RecyclerView
 import com.drakeet.multitype.ItemViewDelegate
@@ -64,14 +66,15 @@ open class AlbumRowDelegate(
                         R.drawable.unknown_album
                     )
                 },
+                first = heartAction(holder, item),
                 onClick = { menuItem -> onContextMenuClick(menuItem, item) }
             )
 
             true
         }
         holder.coverArtId = item.coverArt
-        showStar(holder.star, item.starred)
-        holder.star.setOnClickListener { onStarClick(item, holder.star) }
+        showStar(holder, item.starred)
+        holder.star.setOnClickListener { onStarClick(item, holder) }
 
         // Bind the load request synchronously: Coil keys its requests per view and
         // retargets them when the holder is rebound, so a background dispatcher hop is
@@ -120,7 +123,22 @@ open class AlbumRowDelegate(
         )
     }
 
-    private fun showStar(star: ImageView, starred: Boolean) {
+    private fun heartAction(holder: ListViewHolder, item: Album): SheetAction {
+        val label = if (item.starred) R.string.sheet_no_heart else R.string.sheet_heart
+        return SheetAction(holder.itemView.context.getString(label), R.drawable.player_heart) {
+            onStarClick(item, holder)
+        }
+    }
+
+    private fun showStar(holder: ListViewHolder, starred: Boolean) {
+        val star = holder.star
+        if (layoutType == LayoutType.COVER) {
+            // There is little room under a cover: the names get it all when there is no star.
+            star.isVisible = starred
+            holder.artist.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                marginEnd = if (starred) star.layoutParams.width else 0
+            }
+        }
         star.setImageResource(if (starred) starDrawable else starHollowDrawable)
         star.tintStar(starred)
     }
@@ -128,9 +146,9 @@ open class AlbumRowDelegate(
     /**
      * Handles the star / unstar action for an album
      */
-    private fun onStarClick(entry: Album, star: ImageView) {
+    private fun onStarClick(entry: Album, holder: ListViewHolder) {
         entry.starred = !entry.starred
-        showStar(star, entry.starred)
+        showStar(holder, entry.starred)
 
         UltrasonicBus.publishRatingSubmitted(
             RatingUpdate(
