@@ -564,7 +564,8 @@ class PlaybackService :
         } else {
             getLocalPlayer()
         },
-        taste = { taste.book.value }
+        taste = { taste.book.value },
+        disctop = disctop
     )
 
     private fun releaseEqualizer() {

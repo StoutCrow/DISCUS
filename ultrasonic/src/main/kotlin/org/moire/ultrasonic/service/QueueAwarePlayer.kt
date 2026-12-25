@@ -12,6 +12,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.ShuffleOrder
 import java.util.Random
 import kotlin.random.asKotlinRandom
+import org.moire.ultrasonic.util.toTrack
 
 internal object ShuffleOrderCoordinator {
     fun shuffled(length: Int, random: Random): IntArray {
@@ -51,6 +52,34 @@ internal object ShuffleOrderCoordinator {
         return order.copyOf(from) + rest.sortedByDescending(keys::getValue)
     }
 
+    /**
+     * [order] with the songs after [from] moved so that each key of [links] is followed by its
+     * value. A song that already played, or plays now, stays where it is.
+     */
+    fun paired(order: IntArray, from: Int, links: Map<Int, Int>): IntArray {
+        if (links.isEmpty()) return order
+        val result = order.take(from).toMutableList()
+        val waiting = order.drop(from).toMutableSet()
+        val first = links.entries.associate { (song, next) -> next to song }
+        fun addNext() {
+            var next = result.lastOrNull()?.let(links::get)
+            while (next != null && waiting.remove(next)) {
+                result += next
+                next = links[next]
+            }
+        }
+        fun add(song: Int) {
+            if (!waiting.remove(song)) return
+            result += song
+            addNext()
+        }
+        addNext()
+        order.drop(from).filter { first[it] !in waiting }.forEach(::add)
+        // Only pairs that go in a circle are left.
+        order.drop(from).forEach(::add)
+        return result.toIntArray()
+    }
+
     fun insertNext(
         assignedOrder: IntArray,
         currentMediaItemIndex: Int,
@@ -79,7 +108,8 @@ internal object ShuffleOrderCoordinator {
 @androidx.annotation.OptIn(UnstableApi::class)
 internal class QueueAwarePlayer(
     player: Player,
-    private val taste: () -> TasteBook = { TasteBook() }
+    private val taste: () -> TasteBook = { TasteBook() },
+    private val disctop: FromDisctop? = null
 ) : ForwardingPlayer(player) {
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -143,9 +173,12 @@ internal class QueueAwarePlayer(
 
     private fun ExoPlayer.byTaste(order: IntArray, from: Int, seed: Long): IntArray {
         val book = taste()
-        return ShuffleOrderCoordinator.weighted(order, from, Random(seed)) {
+        val mixed = ShuffleOrderCoordinator.weighted(order, from, Random(seed)) {
             book.weight(getMediaItemAt(it))
         }
+        if (disctop == null || disctop.transitions.none { it.always }) return mixed
+        val songs = List(mediaItemCount) { getMediaItemAt(it).toTrack(false) }
+        return ShuffleOrderCoordinator.paired(mixed, from, disctop.links(songs))
     }
 
     fun shuffleFromStart() {

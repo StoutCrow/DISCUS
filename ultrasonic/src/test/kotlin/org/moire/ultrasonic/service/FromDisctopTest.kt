@@ -75,6 +75,18 @@ class FromDisctopTest {
     }
 
     @Test
+    fun `shuffle keeps the pairs that always go together`() {
+        val songs = listOf(song("Two"), song("Three"), song("One"))
+        val folder = Folder().apply { texts["made-pc-1.json"] = sample }
+        val disctop = FromDisctop { folder }.apply { read() }
+        assertEquals(mapOf(2 to 0), disctop.links(songs))
+        assertTrue(disctop.links(songs.drop(1)).isEmpty())
+        folder.texts["made-pc-1.json"] = sample.replace("\"always\":true", "\"always\":false")
+        disctop.read()
+        assertTrue(disctop.links(songs).isEmpty())
+    }
+
+    @Test
     fun `a half synced or missing file keeps what was there, a deleted one goes`() {
         val folder = Folder().apply { texts["made-pc-1.json"] = sample }
         val disctop = FromDisctop { folder }.apply { read() }

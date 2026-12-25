@@ -52,7 +52,9 @@ data class MadeTransition(
     val to: NamedSong,
     val outAt: Long,
     val inAt: Long,
-    val length: Long
+    val length: Long,
+    /** Shuffle, too, plays the second song right after the first. */
+    val always: Boolean = false
 ) {
     private val half = length / 2
 
@@ -124,7 +126,7 @@ class MadeFile(
             val times = listOf("outAt", "inAt", "length").map { json.optDouble(it, 0.0) }
             if (times.any { it.isInfinite() || it < 0 }) return null
             val (outAt, inAt, length) = times.map { (it * SECOND).toLong() }
-            return MadeTransition(from, to, outAt, inAt, length)
+            return MadeTransition(from, to, outAt, inAt, length, json.optBoolean("always"))
         }
 
         private fun song(json: JSONObject): NamedSong? {
@@ -191,6 +193,20 @@ class FromDisctop(private val folder: () -> HistoryFolder?) :
             val last = files[entry.name]?.entry
             if (last?.size == entry.size && last.changedAt == entry.changedAt) return@forEach
             MadeFile.parse(shared.read(entry.name))?.let { files[entry.name] = Read(entry, it) }
+        }
+    }
+
+    /** Which of [songs] must follow which, by their places, for the pairs that shuffle keeps. */
+    fun links(songs: List<Track>): Map<Int, Int> {
+        val pairs = transitions.filter { it.always }
+        val byTitle = songs.indices.groupBy { sortKey(songs[it].title) }
+        fun placesOf(song: NamedSong) =
+            byTitle[sortKey(song.title)].orEmpty().filter { song.isSame(songs[it]) }
+        return buildMap {
+            pairs.forEach { pair ->
+                val second = placesOf(pair.to).firstOrNull() ?: return@forEach
+                placesOf(pair.from).firstOrNull { it != second }?.let { putIfAbsent(it, second) }
+            }
         }
     }
 

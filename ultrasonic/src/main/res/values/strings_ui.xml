@@ -258,6 +258,7 @@
     <string name="history.folder">Choose folder</string>
     <string name="history.stop">Stop sharing</string>
     <string name="history.share_explained">Choose a folder that an app such as Syncthing keeps the same on your devices, in both directions. Discus puts what you listened to in a file there and shows what you played on the others.</string>
+    <string name="history.parent_folder">You chose the history folder itself, so Discus can only share your listening history. To also get transitions, smart playlists and remixes from Discus Desktop, choose the DiscusEdits folder it is in.</string>
     <string name="history.stop_explained">If you stop, the file this phone wrote stays in the folder until you delete it.</string>
     <string name="history.clear_shared_question">Delete the listening history of this phone, also on the devices it is shared with? This can\'t be undone. What you played on other devices and play counts on your server stay.</string>
     <string name="history.clear_question">Delete the listening history on this phone? This can\'t be undone. Play counts on your server stay.</string>

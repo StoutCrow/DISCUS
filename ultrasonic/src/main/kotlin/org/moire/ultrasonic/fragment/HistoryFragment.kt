@@ -14,6 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import androidx.documentfile.provider.DocumentFile
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -107,8 +108,18 @@ class HistoryFragment : MultiListFragment<Identifiable>() {
                 requireContext().contentResolver
                     .takePersistableUriPermission(tree, SettingsFragment.RW_FLAG)
                 listModel.share(tree.toString())
+                if (DocumentFile.fromTreeUri(requireContext(), tree)?.name == HISTORY) askForParent()
             }
         }
+
+    /** Android opens nothing beside the picked folder, but Discus Desktop puts more there. */
+    private fun askForParent() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setMessage(R.string.history_parent_folder)
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.history_folder) { _, _ -> folderPicker.launch(null) }
+            .show()
+    }
 
     private fun askForFolder() {
         MaterialAlertDialogBuilder(requireContext())
@@ -186,5 +197,6 @@ class HistoryFragment : MultiListFragment<Identifiable>() {
 
     private companion object {
         const val ALL_ALBUMS = 1000
+        const val HISTORY = "history"
     }
 }

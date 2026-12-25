@@ -2,6 +2,7 @@ package org.moire.ultrasonic.service
 
 import java.util.Random
 import org.amshove.kluent.shouldBeEqualTo
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ShuffleOrderCoordinatorTest {
@@ -48,5 +49,20 @@ class ShuffleOrderCoordinatorTest {
     fun `move changes play order rather than canonical indexes`() {
         ShuffleOrderCoordinator.move(intArrayOf(4, 1, 3, 0, 2), 1, 4).toList() shouldBeEqualTo
             listOf(4, 3, 0, 2, 1)
+    }
+
+    @Test
+    fun `pairs stay together and what has played stays`() {
+        val order = intArrayOf(0, 3, 1, 4, 2, 5)
+        fun paired(from: Int, vararg links: Pair<Int, Int>) =
+            ShuffleOrderCoordinator.paired(order, from, mapOf(*links)).toList()
+
+        assertEquals(order.toList(), paired(1))
+        assertEquals(listOf(0, 3, 1, 2, 4, 5), paired(1, 1 to 2))
+        assertEquals("the one that plays", listOf(0, 5, 3, 1, 4, 2), paired(1, 0 to 5))
+        assertEquals("the second came first", listOf(0, 1, 4, 2, 3, 5), paired(1, 2 to 3))
+        assertEquals("three in a row", listOf(0, 1, 4, 5, 3, 2), paired(1, 5 to 3, 3 to 2))
+        assertEquals("already played", listOf(0, 3, 1, 4, 2, 5), paired(3, 2 to 3))
+        assertEquals("a circle", listOf(0, 1, 2, 5, 3, 4), paired(1, 3 to 4, 4 to 3))
     }
 }
