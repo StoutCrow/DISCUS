@@ -9,7 +9,6 @@ package org.moire.ultrasonic.service
 
 import android.service.dreams.DreamService
 import android.view.ContextThemeWrapper
-import android.view.LayoutInflater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,11 +18,14 @@ import org.koin.android.ext.android.inject
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
-import org.moire.ultrasonic.view.StandbyScreen
+import org.moire.ultrasonic.util.StageSettings
+import org.moire.ultrasonic.view.analog.StageFeed
+import org.moire.ultrasonic.view.analog.StageHost
+import org.moire.ultrasonic.view.analog.StageWish
 
 /**
- * The standby screen as Android's screen saver: Android itself shows it while the phone charges
- * or stands in a dock, and any touch ends it. The user picks it in Android's settings.
+ * The player in full screen as Android's screen saver: Android itself shows it while the phone
+ * charges or stands in a dock, and any touch ends it. The user picks it in Android's settings.
  */
 class StandbyDream : DreamService() {
     private val playback: PlaybackRepository by inject()
@@ -35,14 +37,12 @@ class StandbyDream : DreamService() {
         super.onAttachedToWindow()
         isInteractive = false
         isFullscreen = true
-        val themed = ContextThemeWrapper(this, R.style.UltrasonicTheme_Black)
-        val view = LayoutInflater.from(themed).inflate(R.layout.car_standby, null)
-        view.setBackgroundColor(getColor(android.R.color.black))
-        setContentView(view)
-        val screen = StandbyScreen(view, playback, images, lyrics)
-        screen.show(true)
+        StageSettings.takeOver()
+        val host = StageHost(ContextThemeWrapper(this, R.style.UltrasonicTheme_Black))
+        setContentView(host)
+        host.wish = StageWish(StageSettings.lookNow, full = true)
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also {
-            it.launch { screen.follow() }
+            it.launch { host.follow(StageFeed(playback, images, lyrics), null) }
         }
     }
 

@@ -4,8 +4,8 @@
         a:id="@+id/menu_car"
         a:title="@string/car.title" />
     <item
-        a:id="@+id/menu_standby"
-        a:title="@string/car.standby" />
+        a:id="@+id/menu_full"
+        a:title="@string/stage.full" />
     <item
         a:id="@+id/menu_speed"
         a:title="@string/speed.title" />

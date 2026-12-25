@@ -7,8 +7,6 @@
 
 package org.moire.ultrasonic.util
 
-import org.moire.ultrasonic.view.StandbyLook
-
 /** What happens when a cable goes into the headphone jack while Discus is open. */
 enum class CarCable(val key: String) {
     OFFER("offer"),
@@ -22,16 +20,7 @@ enum class CarCable(val key: String) {
 
 object CarSettings {
     private var cableKey by StringSetting("car_cable", CarCable.OFFER.key)
-    private var lookKey by StringSetting("car_look", StandbyLook.VINYL.key)
 
     val cable get() = CarCable.parse(cableKey)
 
-    var look: StandbyLook
-        get() = StandbyLook.parse(lookKey)
-        set(value) {
-            lookKey = value.key
-        }
-
-    /** The standby screen has a clock. */
-    var clock by BooleanSetting("car_clock", true)
 }

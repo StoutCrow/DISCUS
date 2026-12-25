@@ -48,5 +48,9 @@
         </LinearLayout>
     </LinearLayout>
 
-    <include layout="@layout/car_standby" />
+    <org.moire.ultrasonic.view.analog.StageHost
+        a:id="@+id/car_standby"
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:contentDescription="@string/car.wake" />
 </org.moire.ultrasonic.view.CarLayout>
