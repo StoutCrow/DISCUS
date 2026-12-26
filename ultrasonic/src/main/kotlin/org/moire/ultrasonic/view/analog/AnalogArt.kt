@@ -384,13 +384,32 @@ object AnalogArt {
     private val SCREWS =
         doubleArrayOf(12.0, 37.0, 278.0, 37.0, 12.0, 213.0, 278.0, 213.0, 145.0, 197.0)
 
+    private class Plastic(val dark: Int, val light: Int, val foot: Int, val footLight: Int)
+
+    /** Ivory, or the [colour] that a mixtape has. */
+    private fun plastic(colour: Int?) = if (colour == null) {
+        Plastic(0xB9B3A3, 0xECE8DC, 0xA9A290, 0xD8D3C4)
+    } else {
+        Plastic(
+            Art.mix(colour, 0x000000, 0.28),
+            Art.mix(colour, 0xFFFFFF, 0.14),
+            Art.mix(colour, 0x000000, 0.36),
+            Art.mix(colour, 0xFFFFFF, 0.04)
+        )
+    }
+
     /** The shell; the tape is seen through its window. */
-    fun cassetteShell(s: Double) = part(0.0, 0.0, 290.0, 250.0, s) { ink, x, y ->
+    fun cassetteShell(s: Double, colour: Int? = null): ArtPicture {
+        val made = plastic(colour)
+        return part(0.0, 0.0, 290.0, 250.0, s) { ink, x, y -> shell(ink, x, y, s, made) }
+    }
+
+    private fun shell(ink: Ink, x: Double, y: Double, s: Double, made: Plastic) {
         ink.over(0x000000, 0.45 * Art.soft(Art.box(x, y, 3.0, 30.0, 287.0, 197.0, 14.0), 6.0))
         val shell = Art.box(x, y, SHELL, 12.0)
         val speck = Art.noise(x * 1.9, y * 1.9) - 0.5
         val plastic = 0.72 - 0.42 * (y - 25) / 200 + 0.05 * speck
-        ink.over(Art.mix(0xB9B3A3, 0xECE8DC, plastic), Art.cover(shell, s))
+        ink.over(Art.mix(made.dark, made.light, plastic), Art.cover(shell, s))
         ink.over(0xFFFFFF, 0.65 * Art.edge(shell, 1.4, s) * Art.lit(x - 145, y - 125))
         ink.over(0x4A4436, 0.45 * Art.edge(shell, 2.2, s) * Art.lit(145 - x, 125 - y))
         val seam = abs(Art.box(x, y, 5.0, 30.0, 280.0, 190.0, 9.0)) - 0.35
@@ -398,7 +417,8 @@ object AnalogArt {
         // The raised part around the tape's opening.
         val foot = max(max(183 - y, y - 225), (abs(x - 145) - (71 + (y - 183) / 3)) * 0.95)
         ink.over(0x3A3528, 0.35 * Art.soft(foot - 0.5, 2.5))
-        ink.over(Art.mix(0xA9A290, 0xD8D3C4, 0.8 - 0.6 * (y - 183) / 42), Art.cover(foot, s))
+        val lit = 0.8 - 0.6 * (y - 183) / 42
+        ink.over(Art.mix(made.foot, made.footLight, lit), Art.cover(foot, s))
         ink.over(0xFFFFFF, 0.5 * Art.edge(foot, 1.0, s) * (if (y < 190) 1.0 else 0.2))
         for (i in HOLES.indices step 3) {
             val dx = x - HOLES[i]

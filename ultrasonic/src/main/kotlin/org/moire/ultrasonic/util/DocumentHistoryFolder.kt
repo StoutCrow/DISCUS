@@ -49,11 +49,13 @@ class DocumentHistoryFolder(
         file.name?.let { HistoryFolder.Entry(it, file.length(), file.lastModified()) }
     }
 
-    override fun read(file: String): String {
+    override fun read(file: String): String = bytes(file).decodeToString()
+
+    override fun bytes(file: String): ByteArray {
         val found = folder().findFile(file) ?: throw FileNotFoundException(file)
         val stream = context.contentResolver.openInputStream(found.uri)
             ?: throw FileNotFoundException(file)
-        return stream.use { it.readBytes() }.decodeToString()
+        return stream.use { it.readBytes() }
     }
 
     override fun write(file: String, text: String, append: Boolean) {
@@ -82,5 +84,6 @@ class DocumentHistoryFolder(
         private const val PARENT = "DiscusEdits"
         private const val FOLDER = "history"
         const val MADE = "made"
+        const val TAPES = "tapes"
     }
 }

@@ -41,6 +41,7 @@ import org.moire.ultrasonic.service.FromDisctop
 import org.moire.ultrasonic.service.HistorySharing
 import org.moire.ultrasonic.service.LastPlayed
 import org.moire.ultrasonic.service.LibraryAlbums
+import org.moire.ultrasonic.service.MadeLists
 import org.moire.ultrasonic.service.Mixes
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlayHistory
@@ -88,7 +89,7 @@ val localLibraryModule = module {
         }
     }
     single { LyricsLoader(androidContext(), get(), get(), get(), get()) }
-    single { LocalPlaylists(androidContext(), get(), get()) }
+    single { LocalPlaylists(androidContext(), get(), get(), get()) }
     single {
         val servers = get<ActiveServerProvider>()
         PhoneCopies(get(), offline = servers::isOffline)
@@ -147,6 +148,18 @@ val localLibraryModule = module {
     }
     single { DiscSources(get(), get()) }
     single { SmartLists(get(), get(), get(), get()) }
+    single {
+        MadeLists(
+            get(),
+            get(),
+            pictures = {
+                HistorySharing.folder.takeIf { it.isNotEmpty() }?.let {
+                    DocumentHistoryFolder(androidContext(), it.toUri(), DocumentHistoryFolder.TAPES)
+                }
+            },
+            cache = File(androidContext().cacheDir, "tapes")
+        )
+    }
     single { PlayHistory(get<OverlayDao>(), get<ActiveServerProvider>(), get()) }
     single { HistoryTracks(get(), get(), get()) }
     single {

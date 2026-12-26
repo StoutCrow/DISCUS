@@ -7,6 +7,7 @@
 
 package org.moire.ultrasonic.adapters
 
+import android.graphics.Bitmap
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -25,7 +26,7 @@ import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 
 /** What a playlist's row shows beyond its name. */
-data class PlaylistPreview(val songs: Int, val cover: Track?)
+data class PlaylistPreview(val songs: Int, val cover: Track?, val picture: Bitmap? = null)
 
 class PlaylistRowBinder(
     private val scope: CoroutineScope,
@@ -60,7 +61,11 @@ class PlaylistRowBinder(
         holder.job = scope.launch {
             val preview = previewOf(item) ?: return@launch
             showDetails(holder, preview.songs)
-            showCover(holder, preview.cover)
+            if (preview.picture == null) {
+                showCover(holder, preview.cover)
+            } else {
+                imageLoaderProvider.getImageLoader().showPicture(holder.cover, preview.picture)
+            }
         }
     }
 

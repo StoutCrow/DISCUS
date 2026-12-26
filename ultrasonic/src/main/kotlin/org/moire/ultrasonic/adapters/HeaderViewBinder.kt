@@ -64,7 +64,9 @@ class HeaderViewBinder(
             holder.itemView.resources.getDimension(R.dimen.page_cover_corner)
         }
         val loader = imageLoaderProvider.getImageLoader()
-        if (item.artistCover != null) {
+        if (item.picture != null) {
+            loader.showPicture(holder.cover, item.picture)
+        } else if (item.artistCover != null) {
             loader.loadImage(
                 view = holder.cover,
                 id = item.artistCover,

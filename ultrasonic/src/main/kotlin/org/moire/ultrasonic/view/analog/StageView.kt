@@ -32,6 +32,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.moire.ultrasonic.R
+import org.moire.ultrasonic.service.PlayingTape
 import org.moire.ultrasonic.service.SoundLevels
 import org.moire.ultrasonic.util.UiMode
 import org.moire.ultrasonic.util.UiModes
@@ -160,6 +161,8 @@ class StageView(
     private var arms = emptyList<View>()
     private var packs = emptyList<View>()
     private var label: PaperLabel? = null
+    private var shell: ImageView? = null
+    private var tape: Pair<PlayingTape, Int>? = null
     private var needles = emptyList<View>()
     private var level = 0f
     private var moves = false
@@ -280,7 +283,7 @@ class StageView(
         val reels = listOf(AnalogDecks.LEFT_X, AnalogDecks.RIGHT_X)
         val y = AnalogDecks.REEL_Y * k
         packs = reels.map { picture(StagePictures.PACK, it * k, y) }
-        picture(StagePictures.SHELL)
+        shell = picture(StagePictures.SHELL)
         label = put(PaperLabel(context, (k * unit).toFloat()), at.deck(AnalogArt.PAPER))
         reels.forEach { turn(picture(StagePictures.HUB, it * k, y), -REEL_MS) }
         picture(StagePictures.GLASS)
@@ -423,7 +426,25 @@ class StageView(
 
     fun setInfo(info: StageInfo) {
         display.info = info
-        label?.show(info.title, info.artist)
+        if (tape == null) label?.show(info.title, info.artist)
+    }
+
+    /** The mixtape in the deck, and the place among its songs; null for other music. */
+    suspend fun setTape(now: Pair<PlayingTape, Int>?) {
+        val shell = shell ?: return
+        val at = machine ?: return
+        tape = now
+        val colour = now?.first?.colour
+        shell.setImageBitmap(
+            if (colour == null) {
+                pictures.getValue(StagePictures.SHELL).bitmap
+            } else {
+                StagePictures.shell(context, at, unit, colour)
+            }
+        )
+        val (made, place) = now ?: return
+        val side = if (made.isSideB(place)) R.string.tape_side_b else R.string.tape_side_a
+        label?.show(made.name, context.getString(side))
     }
 
     /** Prints the cover on what turns, once per song: a frame then turns a single picture. */
@@ -503,7 +524,8 @@ class StageView(
             arms.forEach { it.rotation = angle }
         }
         if (packs.isNotEmpty()) {
-            val (left, right) = AnalogDecks.reels(part)
+            val wound = tape?.let { (made, place) -> made.part(place, positionMs) } ?: part
+            val (left, right) = AnalogDecks.reels(wound)
             packs.zip(listOf(left, right)).forEach { (pack, radius) ->
                 pack.scaleX = (radius / AnalogDecks.FULL).toFloat()
                 pack.scaleY = pack.scaleX

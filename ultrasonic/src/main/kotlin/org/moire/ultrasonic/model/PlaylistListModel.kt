@@ -22,6 +22,7 @@ import org.moire.ultrasonic.data.isOverlayPlaylistId
 import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.service.MusicServiceFactory
+import org.moire.ultrasonic.service.isMadeListId
 import org.moire.ultrasonic.service.isSmartListId
 import org.moire.ultrasonic.util.CacheCleaner
 import org.moire.ultrasonic.util.CommunicationError
@@ -58,6 +59,12 @@ class PlaylistListModel(
     suspend fun preview(playlist: Playlist): PlaylistPreview? = withContext(few) {
         val id = playlist.id
         previews[id]?.let { return@withContext it }
+        if (isMadeListId(id)) {
+            // Which of its songs are here is only known on its page.
+            val picture = localPlaylists.picture(id, PICTURE_PX)
+            return@withContext PlaylistPreview(playlist.songCount.toIntOrNull() ?: 0, null, picture)
+                .also { previews[id] = it }
+        }
         val tracks = try {
             when {
                 isOverlayPlaylistId(id) -> overlayPlaylists.tracks(id)
@@ -133,5 +140,9 @@ class PlaylistListModel(
         playlists.postValue(result.orEmpty() + local + onDevice)
 
         if (!isOffline && result != null) cacheCleaner.cleanPlaylists(result)
+    }
+
+    private companion object {
+        const val PICTURE_PX = 160
     }
 }

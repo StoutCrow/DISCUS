@@ -998,6 +998,7 @@ class PlaybackService :
         val seed = item.toTrack(false)
         if (!KeepPlaying.continues(seed)) return
         val queue = List(player.mediaItemCount) { player.getMediaItemAt(it) }
+        if (TapeDeck.endsWith(queue.map { it.mediaId })) return
         keepPlayingJob = launch {
             val queued = queue.mapTo(HashSet()) { trackKey(it.toTrack(false)) }
             val items = KeepPlaying.next(radioStarter.forSong(seed), queued).map {

@@ -39,6 +39,7 @@ import org.moire.ultrasonic.adapters.AlbumRowDelegate
 import org.moire.ultrasonic.adapters.DividerBinder
 import org.moire.ultrasonic.adapters.HeaderViewBinder
 import org.moire.ultrasonic.adapters.PopupMenuFactory
+import org.moire.ultrasonic.adapters.SectionBinder
 import org.moire.ultrasonic.adapters.SwipeQueueDecor
 import org.moire.ultrasonic.adapters.TrackViewBinder
 import org.moire.ultrasonic.adapters.TrackViewHolder
@@ -235,6 +236,7 @@ open class TrackCollectionFragment :
         viewAdapter.register(binder)
 
         viewAdapter.register(DividerBinder())
+        viewAdapter.register(SectionBinder { listModel.made?.let { playFromHere(it.sideB) } })
         if (navArgs.isAlbum) albumDiscs = AlbumDiscs(this, extrasModel, viewAdapter)
         viewAdapter.register(
             AlbumRowDelegate(
@@ -315,18 +317,18 @@ open class TrackCollectionFragment :
         }
 
         pinButton?.setOnClickListener {
-            downloadSelectedOrAllTracks(true)
+            download(DownloadAction.PIN, getSelectedOrAllTracks())
         }
 
         downloadButton?.setOnClickListener {
-            downloadSelectedOrAllTracks(false)
+            download(DownloadAction.DOWNLOAD, getSelectedOrAllTracks())
         }
 
         unpinButton?.setOnClickListener {
             requireContext().confirmed(
                 R.string.common_unpin_selection_confirmation,
                 R.string.common_unpin,
-                ::unpinSelectedTracks
+                { download(DownloadAction.UNPIN, getSelectedTracks()) }
             )
         }
 
@@ -334,7 +336,7 @@ open class TrackCollectionFragment :
             requireContext().confirmed(
                 R.string.common_delete_selection_confirmation,
                 R.string.common_delete,
-                ::deleteSelectedTracks
+                { download(DownloadAction.DELETE, getSelectedTracks()) }
             )
         }
     }
@@ -605,6 +607,9 @@ open class TrackCollectionFragment :
             )
         } else {
             viewLifecycleOwner.lifecycleScope.launch {
+                if (!shuffle && insertionMode == QueueInsertionMode.CLEAR) {
+                    listModel.made?.putIn(playback)
+                }
                 playbackQueue.add(
                     // The Songs list loads in pages; play all of them, not only those on screen.
                     tracks = if (navArgs.getSongs) {
@@ -624,35 +629,14 @@ open class TrackCollectionFragment :
         }
     }
 
-    private fun unpinSelectedTracks() {
-        downloadUtil.justDownload(
-            action = DownloadAction.UNPIN,
-            fragment = this,
-            tracks = getSelectedTracks()
-        )
-    }
-
-    private fun downloadSelectedOrAllTracks(save: Boolean) {
-        downloadUtil.justDownload(
-            action = if (save) DownloadAction.PIN else DownloadAction.DOWNLOAD,
-            fragment = this,
-            tracks = getSelectedOrAllTracks()
-        )
-    }
+    private fun download(action: DownloadAction, tracks: List<Track>) =
+        downloadUtil.justDownload(action = action, fragment = this, tracks = tracks)
 
     private fun playSelectedOrAllTracks(insertionMode: QueueInsertionMode) {
         contextMenuUtil.playTracksAndToast(
             fragment = this,
             insertionMode = insertionMode,
             tracks = getSelectedOrAllTracks()
-        )
-    }
-
-    private fun deleteSelectedTracks() {
-        downloadUtil.justDownload(
-            action = DownloadAction.DELETE,
-            fragment = this,
-            tracks = getSelectedTracks()
         )
     }
 
@@ -746,7 +730,8 @@ open class TrackCollectionFragment :
                 .toPage(resources, navArgs.isAlbum)
             pageTop?.show(header)
             val page = listOf(header) + entryList
-            albumDiscs?.show(navArgs.id, page) ?: viewAdapter.submitList(page)
+            listModel.made?.let { made -> viewAdapter.submitList(made.rows(header, resources)) }
+                ?: albumDiscs?.show(navArgs.id, page) ?: viewAdapter.submitList(page)
         } else {
             viewAdapter.submitList(entryList)
         }
@@ -932,13 +917,15 @@ open class TrackCollectionFragment :
         }
     }
 
-    private fun playFromHere(track: Track): Boolean {
-        val allTracks = getAllTracks()
-        val startIndex = allTracks.indexOfFirst { it.id == track.id }
-        if (startIndex < 0) return false
+    private fun playFromHere(track: Track) =
+        playFromHere(getAllTracks().indexOfFirst { it.id == track.id })
 
+    private fun playFromHere(startIndex: Int): Boolean {
+        if (startIndex < 0) return false
+        val allTracks = getAllTracks()
         lastPlayed.add(navArgs, allTracks)
         viewLifecycleOwner.lifecycleScope.launch {
+            listModel.made?.putIn(playback)
             playbackQueue.add(
                 tracks = allTracks,
                 autoPlay = true,

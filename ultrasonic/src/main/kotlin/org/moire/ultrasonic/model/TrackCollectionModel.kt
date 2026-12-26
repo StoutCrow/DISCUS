@@ -24,6 +24,7 @@ import org.moire.ultrasonic.data.isOverlayPlaylistId
 import org.moire.ultrasonic.data.isSdCardId
 import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.fragment.MadeListPage
 import org.moire.ultrasonic.service.CachedMusicService
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.DownloadState
@@ -223,6 +224,10 @@ class TrackCollectionModel(
         }
     }
 
+    /** What the page shows beside the songs, when Disctop put them together. */
+    internal var made: MadeListPage? = null
+        private set
+
     suspend fun getPlaylist(playlistId: String, playlistName: String) {
         withContext(Dispatchers.IO) {
             if (isOverlayPlaylistId(playlistId)) {
@@ -233,7 +238,10 @@ class TrackCollectionModel(
             }
             if (isLocalPlaylistId(playlistId)) {
                 currentListIsSortable = false
-                updateList(localPlaylists.tracks(playlistId))
+                made = localPlaylists.made(playlistId)?.let {
+                    MadeListPage(it, localPlaylists.picture(playlistId, COVER_PX))
+                }
+                updateList(made?.songs ?: localPlaylists.tracks(playlistId))
                 return@withContext
             }
             val service = musicServiceFactory.getMusicService()
@@ -341,6 +349,8 @@ class TrackCollectionModel(
     }
 
     companion object {
+        private const val COVER_PX = 640
+
         data class ButtonStates(
             val all: Boolean,
             val pin: Boolean,

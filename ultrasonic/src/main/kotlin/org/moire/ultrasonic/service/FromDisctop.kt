@@ -93,12 +93,15 @@ data class MadeTransition(
 class MadeFile(
     val device: String,
     val transitions: List<MadeTransition>,
-    val lists: List<SmartList>
+    val lists: List<SmartList>,
+    val made: List<MadeList>
 ) {
     companion object {
         private const val TYPE = "discus-made"
         private const val VERSION = 1
         private const val SECOND = 1_000
+        private const val HEX = 16
+        private val COLOUR = Regex("#[0-9a-fA-F]{6}")
 
         fun isMade(file: String) =
             file.startsWith("made-") && file.endsWith(".json") && "sync-conflict" !in file
@@ -112,7 +115,9 @@ class MadeFile(
                 MadeFile(
                     json.optString("device"),
                     json.optJSONArray("transitions").mapObjects(::transition),
-                    json.optJSONArray("smartPlaylists").mapObjects(SmartList::of)
+                    json.optJSONArray("smartPlaylists").mapObjects(SmartList::of),
+                    json.optJSONArray("mixtapes").mapObjects(::mixtape) +
+                        json.optJSONArray("playlists").mapObjects(::playlist)
                 )
             }
         } catch (e: JSONException) {
@@ -128,6 +133,30 @@ class MadeFile(
             val (outAt, inAt, length) = times.map { (it * SECOND).toLong() }
             return MadeTransition(from, to, outAt, inAt, length, json.optBoolean("always"))
         }
+
+        private fun playlist(json: JSONObject): MadeList? = MadeList(
+            json.text("id") ?: return null,
+            json.text("name") ?: return null,
+            json.optLong("changedAt"),
+            json.optJSONArray("songs").mapObjects(::song)
+        )
+
+        private fun mixtape(json: JSONObject): MadeList? {
+            val minutes = json.optInt("minutes").takeIf { it > 0 } ?: return null
+            return playlist(json)?.copy(
+                sideA = json.optJSONArray("sideA").mapObjects(::song),
+                sideB = json.optJSONArray("sideB").mapObjects(::song),
+                tape = MadeList.Tape(
+                    json.text("note").orEmpty(),
+                    minutes,
+                    json.text("color")?.takeIf(COLOUR::matches)?.drop(1)?.toInt(HEX),
+                    json.text("cover")?.takeIf(::isCover)
+                )
+            )
+        }
+
+        private fun isCover(name: String) =
+            name.endsWith(".jpg") && listOf("/", "\\", "..").none { it in name }
 
         private fun song(json: JSONObject): NamedSong? {
             return NamedSong(
@@ -147,7 +176,7 @@ class MadeFile(
     }
 }
 
-/** The transitions and smart playlists of the user's PCs, from the folder they share. Read only. */
+/** The transitions, playlists and mixtapes of the user's PCs, from the folder they share. Read only. */
 class FromDisctop(private val folder: () -> HistoryFolder?) :
     CoroutineScope by CoroutinePatterns.loggingScope(Dispatchers.IO) {
     private class Read(val entry: HistoryFolder.Entry, val file: MadeFile)
@@ -160,6 +189,10 @@ class FromDisctop(private val folder: () -> HistoryFolder?) :
 
     @Volatile
     var lists: List<SmartList> = emptyList()
+        private set
+
+    @Volatile
+    var made: List<MadeList> = emptyList()
         private set
 
     fun refresh() {
@@ -184,6 +217,7 @@ class FromDisctop(private val folder: () -> HistoryFolder?) :
         val all = files.values.map { it.file }.distinctBy { it.device }
         transitions = all.flatMap { it.transitions }
         lists = all.flatMap { it.lists }.distinctBy { it.id }
+        made = all.flatMap { it.made }.sortedByDescending { it.changedAt }.distinctBy { it.listId }
     }
 
     private fun pull(shared: HistoryFolder) {

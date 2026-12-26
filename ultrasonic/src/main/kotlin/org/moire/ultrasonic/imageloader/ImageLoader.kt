@@ -12,6 +12,7 @@ import android.graphics.Bitmap
 import android.view.View
 import android.widget.ImageView
 import coil3.SingletonImageLoader
+import coil3.dispose
 import coil3.load
 import coil3.request.crossfade
 import coil3.request.error
@@ -226,6 +227,13 @@ class ImageLoader(
             view.setImageResource(defaultResourceId)
             onResult?.invoke(true)
         }
+    }
+
+    /** Shows a [picture] made in the app, instead of any cover that is still on its way. */
+    fun showPicture(view: ImageView, picture: Bitmap) {
+        (view.getTag(R.id.cover_load_job) as? Job)?.cancel()
+        view.dispose()
+        view.setImageBitmap(picture)
     }
 
     /**

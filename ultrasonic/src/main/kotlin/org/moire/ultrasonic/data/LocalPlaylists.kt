@@ -8,6 +8,7 @@ package org.moire.ultrasonic.data
 
 import android.content.ContentUris
 import android.content.Context
+import android.graphics.Bitmap
 import android.provider.MediaStore
 import java.io.File
 import java.net.URLDecoder
@@ -16,7 +17,10 @@ import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.playlist.PlaylistDecoder
 import org.moire.ultrasonic.playlist.PlaylistPaths
+import org.moire.ultrasonic.service.FoundList
+import org.moire.ultrasonic.service.MadeLists
 import org.moire.ultrasonic.service.SmartLists
+import org.moire.ultrasonic.service.isMadeListId
 import org.moire.ultrasonic.service.isSmartListId
 import org.moire.ultrasonic.util.Settings
 import timber.log.Timber
@@ -26,7 +30,7 @@ private const val SQL_CHUNK = 500
 
 /** True for a playlist from an M3U file on this device or from Disctop's rules (read-only). */
 fun isLocalPlaylistId(id: String?): Boolean =
-    id != null && (id.startsWith(LOCAL_PLAYLIST_PREFIX) || isSmartListId(id))
+    id != null && (id.startsWith(LOCAL_PLAYLIST_PREFIX) || isSmartListId(id) || isMadeListId(id))
 
 /** One entry of an M3U file: the audio file's path, [title] from an #EXTINF line if any. */
 data class M3uEntry(val path: String, val title: String?)
@@ -74,11 +78,20 @@ object M3uParser {
 class LocalPlaylists(
     private val context: Context,
     private val dao: SdCardLibraryDao,
-    private val smartLists: SmartLists
+    private val smartLists: SmartLists,
+    private val madeLists: MadeLists
 ) {
     private data class Found(val mediaId: Long, val path: String)
 
-    fun list(): List<Playlist> = smartLists.list() + files()
+    fun list(): List<Playlist> {
+        val smart = smartLists.list() // reads what Disctop made, too
+        return madeLists.list() + smart + files()
+    }
+
+    /** Blocks; null for anything but what was put together in Disctop. */
+    fun made(id: String): FoundList? = if (isMadeListId(id)) madeLists.find(id) else null
+
+    fun picture(id: String, width: Int): Bitmap? = madeLists.picture(id, width)
 
     private fun files(): List<Playlist> {
         if (!Settings.scanSdCardEnabled) return emptyList()
@@ -95,6 +108,7 @@ class LocalPlaylists(
     /** The playable tracks of a local playlist, in file order. */
     fun tracks(id: String): List<Track> {
         if (isSmartListId(id)) return smartLists.tracks(id)
+        if (isMadeListId(id)) return made(id)?.songs.orEmpty()
         val path = URLDecoder.decode(id.removePrefix(LOCAL_PLAYLIST_PREFIX), "UTF-8")
         val text = read(path) ?: return emptyList()
         val entries = M3uParser.parse(text, File(path).parent.orEmpty())

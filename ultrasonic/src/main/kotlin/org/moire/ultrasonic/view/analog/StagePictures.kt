@@ -47,6 +47,7 @@ object StagePictures {
     // To be raised with every change of the drawings.
     private const val VERSION = 1
     private const val QUALITY = 100
+    private const val HEX = 16
 
     private class Recipe(val name: String, val place: Place, val paint: () -> Bitmap)
 
@@ -56,16 +57,29 @@ object StagePictures {
         at: MachineLayout,
         scale: Double
     ): Map<String, StagePicture> = withContext(Dispatchers.Default) {
-        val size = "${(at.width * scale).toInt()}x${(at.height * scale).toInt()}"
-        val folder = File(context.cacheDir, "stage/$VERSION-${at.look.key}-$size")
-        folder.mkdirs()
+        val folder = folder(context, at, scale)
         recipes(at, scale).associate { recipe ->
             ensureActive()
-            val file = File(folder, recipe.name)
-            val bitmap = BitmapFactory.decodeFile(file.path)
-                ?: recipe.paint().also { save(it, file) }
-            recipe.name to StagePicture(bitmap, recipe.place)
+            recipe.name to StagePicture(kept(folder, recipe.name, recipe.paint), recipe.place)
         }
+    }
+
+    /** The cassette's shell in the [colour] of a mixtape. */
+    suspend fun shell(context: Context, at: MachineLayout, scale: Double, colour: Int): Bitmap =
+        withContext(Dispatchers.Default) {
+            kept(folder(context, at, scale), "$SHELL-${colour.toString(HEX)}") {
+                shell(scale * at.deckScale, colour)
+            }
+        }
+
+    private fun folder(context: Context, at: MachineLayout, scale: Double): File {
+        val size = "${(at.width * scale).toInt()}x${(at.height * scale).toInt()}"
+        return File(context.cacheDir, "stage/$VERSION-${at.look.key}-$size").apply { mkdirs() }
+    }
+
+    private fun kept(folder: File, name: String, paint: () -> Bitmap): Bitmap {
+        val file = File(folder, name)
+        return BitmapFactory.decodeFile(file.path) ?: paint().also { save(it, file) }
     }
 
     private fun save(bitmap: Bitmap, file: File) {
@@ -126,8 +140,8 @@ object StagePictures {
     }
 
     /** The light on the window lies under the shell's edge. */
-    private fun shell(k: Double): Bitmap {
-        val shell = AnalogArt.cassetteShell(k)
+    private fun shell(k: Double, colour: Int? = null): Bitmap {
+        val shell = AnalogArt.cassetteShell(k, colour)
         val glass = AnalogArt.cassetteGlass(k)
         val all = Bitmap.createBitmap(shell.width, shell.height, Bitmap.Config.ARGB_8888)
         Canvas(all).draw(glass, glass.place, k)

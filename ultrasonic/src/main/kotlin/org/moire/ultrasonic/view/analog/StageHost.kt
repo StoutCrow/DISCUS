@@ -32,6 +32,7 @@ import org.moire.ultrasonic.lyrics.LyricsDoc
 import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.service.PlaybackSnapshot
+import org.moire.ultrasonic.service.TapeDeck
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.util.RichMotion
 import org.moire.ultrasonic.util.SongText
@@ -53,7 +54,14 @@ class StageFeed(
                 old.currentMediaItem?.mediaId == new.currentMediaItem?.mediaId &&
                     old.currentPlayOrderIndex == new.currentPlayOrderIndex &&
                     old.queueInPlayOrder.size == new.queueInPlayOrder.size
-            }.collect { stage.setInfo(info(stage, it)) }
+            }.collectLatest {
+                val queue = it.queueInPlayOrder.map { item -> item.mediaItem.mediaId }
+                val place = it.currentPlayOrderIndex
+                // Songs that were put behind the tape are not on it.
+                val tape = TapeDeck.inside(queue)?.takeIf { made -> place in made.songs.indices }
+                stage.setTape(tape?.to(place))
+                stage.setInfo(info(stage, it))
+            }
         }
         launch {
             playback.snapshot.map { it.currentMediaItem }

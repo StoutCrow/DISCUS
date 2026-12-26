@@ -36,6 +36,9 @@ interface HistoryFolder {
     @Throws(IOException::class)
     fun read(file: String): String
 
+    @Throws(IOException::class)
+    fun bytes(file: String): ByteArray = read(file).encodeToByteArray()
+
     /** Makes the file if there is none; [append] adds to its end, else it is replaced. */
     @Throws(IOException::class)
     fun write(file: String, text: String, append: Boolean)
