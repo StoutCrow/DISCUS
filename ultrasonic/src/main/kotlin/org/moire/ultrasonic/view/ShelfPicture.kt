@@ -9,6 +9,7 @@ package org.moire.ultrasonic.view
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
@@ -19,11 +20,12 @@ import android.text.TextPaint
 import android.text.TextUtils
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatImageView
+import androidx.core.graphics.applyCanvas
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withTranslation
 import kotlin.math.ceil
 import kotlin.math.max
-import kotlin.math.min
 
 /** What a thing on the shelf is kept in. */
 enum class ShelfCase { RECORD, CD, TAPE, BOX }
@@ -42,7 +44,9 @@ class ShelfPicture(context: Context, attrs: AttributeSet?) : AppCompatImageView(
         val color: Int,
         val edgeWidth: Float = 0f,
         val edgeHeight: Float = 0f
-    )
+    ) {
+        fun edge() = RectF(0f, HEIGHT - edgeHeight, edgeWidth, HEIGHT)
+    }
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -51,11 +55,10 @@ class ShelfPicture(context: Context, attrs: AttributeSet?) : AppCompatImageView(
     private var case = ShelfCase.RECORD
     private val form get() = FORMS.getValue(case)
     private var isEdge = false
-    private var isMarked = false
     private var title = ""
     private var badge: String? = null
     private var words: StaticLayout? = null
-    private var spine: CharSequence? = null
+    private var edge: Bitmap? = null
     private var unit = 1f
 
     /** How far it is taken off the shelf, from 0 to 1. */
@@ -69,26 +72,21 @@ class ShelfPicture(context: Context, attrs: AttributeSet?) : AppCompatImageView(
     }
 
     fun show(case: ShelfCase, title: String, badge: String?) =
-        set(case, title, badge, isEdge = false, isMarked = false)
+        set(case, title, badge, isEdge = false)
 
-    fun showEdge(case: ShelfCase, title: String, isMarked: Boolean) =
-        set(case, title, null, isEdge = true, isMarked = isMarked)
+    /** [picture] is from [edgeOf], or null while that is being made. */
+    fun showEdge(case: ShelfCase, picture: Bitmap?) {
+        edge = picture
+        set(case, "", null, isEdge = true)
+    }
 
-    private fun set(
-        case: ShelfCase,
-        title: String,
-        badge: String?,
-        isEdge: Boolean,
-        isMarked: Boolean
-    ) {
+    private fun set(case: ShelfCase, title: String, badge: String?, isEdge: Boolean) {
         val isOther = case != this.case || isEdge != this.isEdge
         this.case = case
         this.title = title
         this.badge = badge
         this.isEdge = isEdge
-        this.isMarked = isMarked
         words = null
-        spine = null
         if (isOther) requestLayout() else invalidate()
     }
 
@@ -139,7 +137,7 @@ class ShelfPicture(context: Context, attrs: AttributeSet?) : AppCompatImageView(
             canvas.drawRect(HINGE_AT, fill)
         }
         if (drawable == null || case == ShelfCase.TAPE) drawWords(canvas)
-        drawPicture(canvas, form.picture, stretch = false)
+        drawPicture(canvas, form.picture)
         if (case != ShelfCase.RECORD) {
             line.color = FRAME
             line.strokeWidth = 1f
@@ -203,94 +201,118 @@ class ShelfPicture(context: Context, attrs: AttributeSet?) : AppCompatImageView(
     }
 
     private fun drawEdge(canvas: Canvas) {
-        val wide = min(form.edgeWidth, width / unit - 1)
-        val place = RectF(0f, HEIGHT - form.edgeHeight, wide, HEIGHT)
         canvas.translate(0f, -LIFT * out)
-        fill.color = form.color
-        canvas.drawRect(place, fill)
-        drawPicture(canvas, place, stretch = true)
-        fill.color = SHADE
-        canvas.drawRect(place, fill)
-        line.color = SHINE
-        line.strokeWidth = 1f
-        canvas.drawLine(place.left, place.top, place.left, place.bottom, line)
-        ink.color = PALE
-        ink.textSize = SMALL
-        val length = place.height() - EDGE - MARK_ROOM
-        val text = spine ?: TextUtils.ellipsize(title, ink, length, TextUtils.TruncateAt.END)
-            .also { spine = it }
-        canvas.withTranslation(place.centerX(), place.top + EDGE) {
-            rotate(QUARTER)
-            drawText(text, 0, text.length, 0f, -(ink.ascent() + ink.descent()) / 2, ink)
-        }
-        if (isMarked) {
-            fill.color = PALE
-            canvas.drawCircle(place.centerX(), place.bottom - MARK_ROOM / 2, MARK_R, fill)
+        val place = form.edge()
+        val made = edge
+        if (made == null) {
+            fill.color = form.color
+            canvas.drawRect(place, fill)
+        } else {
+            canvas.drawBitmap(made, null, place, fill)
         }
     }
 
-    private fun drawPicture(canvas: Canvas, into: RectF, stretch: Boolean) {
+    private fun drawPicture(canvas: Canvas, into: RectF) {
         val picture = drawable ?: return
         val wide = picture.intrinsicWidth
         val high = picture.intrinsicHeight
         if (wide <= 0 || high <= 0) return
         picture.setBounds(0, 0, wide, high)
-        var x = into.width() / wide
-        var y = into.height() / high
-        if (!stretch) {
-            x = max(x, y)
-            y = x
-        }
+        val size = max(into.width() / wide, into.height() / high)
         canvas.withClip(into) {
-            translate(into.centerX() - wide * x / 2, into.centerY() - high * y / 2)
-            scale(x, y)
+            translate(into.centerX() - wide * size / 2, into.centerY() - high * size / 2)
+            scale(size, size)
             picture.draw(this)
         }
     }
 
-    private companion object {
-        const val HEIGHT = 146f
+    companion object {
+        /**
+         * A case from the side in the colors of its [cover], as one picture. Not on the main
+         * thread: there are some fifty on the screen, and a row of them comes in at once.
+         */
+        fun edgeOf(
+            case: ShelfCase,
+            title: String,
+            isMarked: Boolean,
+            cover: Bitmap?,
+            density: Float
+        ): Bitmap {
+            val form = FORMS.getValue(case)
+            val unit = EDGE_DP * density
+            val place = RectF(0f, 0f, form.edgeWidth, form.edgeHeight)
+            val fill = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            val ink = TextPaint(Paint.ANTI_ALIAS_FLAG)
+            val made = createBitmap(
+                (place.width() * unit).toInt(),
+                (place.height() * unit).toInt(),
+                Bitmap.Config.RGB_565
+            )
+            made.applyCanvas {
+                scale(unit, unit)
+                drawColor(form.color)
+                cover?.let { drawBitmap(it, null, place, fill) }
+                drawColor(SHADE)
+                fill.color = SHINE
+                drawRect(0f, 0f, 1f, place.bottom, fill)
+                ink.color = PALE
+                ink.textSize = SMALL
+                val length = place.height() - EDGE - MARK_ROOM
+                val text = TextUtils.ellipsize(title, ink, length, TextUtils.TruncateAt.END)
+                withTranslation(place.centerX(), EDGE) {
+                    rotate(QUARTER)
+                    drawText(text, 0, text.length, 0f, -(ink.ascent() + ink.descent()) / 2, ink)
+                }
+                if (isMarked) {
+                    fill.color = PALE
+                    drawCircle(place.centerX(), place.bottom - MARK_ROOM / 2, MARK_R, fill)
+                }
+            }
+            return made
+        }
+
+        private const val HEIGHT = 146f
 
         /** How large a unit is from the side, where the width says nothing. */
-        const val EDGE_DP = 1.25f
-        const val TAKE_MS = 180L
-        const val QUARTER = 90f
+        private const val EDGE_DP = 1.25f
+        private const val TAKE_MS = 180L
+        private const val QUARTER = 90f
 
         // The record behind its sleeve, and how far it comes out.
-        const val DISC_X = 87f
-        const val DISC_Y = 80f
-        const val DISC_R = 62.5f
-        const val GROOVE_R = 47f
-        const val LABEL_R = 23f
-        const val HOLE_R = 3f
-        const val OUT = 17f
-        const val LIFT = 4f
+        private const val DISC_X = 87f
+        private const val DISC_Y = 80f
+        private const val DISC_R = 62.5f
+        private const val GROOVE_R = 47f
+        private const val LABEL_R = 23f
+        private const val HOLE_R = 3f
+        private const val OUT = 17f
+        private const val LIFT = 4f
 
-        const val EDGE = 6f
-        const val SMALL = 11f
-        const val MIDDLE = 13f
-        const val BADGE_HEIGHT = 20f
-        const val BADGE_LINE = 14f
-        const val MARK_ROOM = 14f
-        const val MARK_R = 3f
+        private const val EDGE = 6f
+        private const val SMALL = 11f
+        private const val MIDDLE = 13f
+        private const val BADGE_HEIGHT = 20f
+        private const val BADGE_LINE = 14f
+        private const val MARK_ROOM = 14f
+        private const val MARK_R = 3f
 
-        const val VINYL = 0xFF0A0A0B.toInt()
-        const val RIM = 0xFF77767A.toInt()
-        const val GROOVE = 0xFF414044.toInt()
-        const val LABEL = 0xFF8C3B2E.toInt()
-        const val SLEEVE = 0xFF2A2926.toInt()
-        const val PAPER = 0xFFEDE8DC.toInt()
-        const val BADGE = 0xFF3F3C37.toInt()
-        const val HINGE = 0x33FFFFFF
-        const val FRAME = 0x66FFFFFF
-        const val SHADE = 0x99000000.toInt()
-        const val SHINE = 0x40FFFFFF
-        const val PALE = 0xFFF4F1EA.toInt()
-        const val DARK = 0xFF23211D.toInt()
-        val HINGE_AT = RectF(6f, 24f, 8f, 138f)
+        private const val VINYL = 0xFF0A0A0B.toInt()
+        private const val RIM = 0xFF77767A.toInt()
+        private const val GROOVE = 0xFF414044.toInt()
+        private const val LABEL = 0xFF8C3B2E.toInt()
+        private const val SLEEVE = 0xFF2A2926.toInt()
+        private const val PAPER = 0xFFEDE8DC.toInt()
+        private const val BADGE = 0xFF3F3C37.toInt()
+        private const val HINGE = 0x33FFFFFF
+        private const val FRAME = 0x66FFFFFF
+        private const val SHADE = 0x99000000.toInt()
+        private const val SHINE = 0x40FFFFFF
+        private const val PALE = 0xFFF4F1EA.toInt()
+        private const val DARK = 0xFF23211D.toInt()
+        private val HINGE_AT = RectF(6f, 24f, 8f, 138f)
 
         // The sizes of Disctop's shelf.
-        val FORMS = mapOf(
+        private val FORMS = mapOf(
             ShelfCase.RECORD to Form(
                 168f,
                 RectF(0f, 14f, 132f, HEIGHT),

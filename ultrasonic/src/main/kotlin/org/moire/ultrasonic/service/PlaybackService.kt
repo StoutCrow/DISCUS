@@ -34,9 +34,6 @@ import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.TrackSelectionParameters
 import androidx.media3.common.Tracks
-import androidx.media3.datasource.DataSource
-import androidx.media3.datasource.ResolvingDataSource
-import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.MediaLibraryService
@@ -53,19 +50,14 @@ import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import okhttp3.Credentials
-import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.OkHttpClient
 import org.koin.android.ext.android.get
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.activity.MainActivity
-import org.moire.ultrasonic.api.subsonic.allowSelfSignedCertificates
 import org.moire.ultrasonic.app.UApp
 import org.moire.ultrasonic.audiofx.EqualizerController
 import org.moire.ultrasonic.data.ActiveServerProvider
-import org.moire.ultrasonic.data.CachedDataSource
 import org.moire.ultrasonic.data.LibraryAccessState
 import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.data.isSdTrackId
@@ -113,6 +105,7 @@ class PlaybackService :
     private val musicServiceFactory: MusicServiceFactory by inject()
     private val playbackStateSerializer: PlaybackStateSerializer by inject()
     private val phoneCopies: PhoneCopies by inject()
+    private val songSource: SongSource by inject()
     private val ratingManager: RatingManager by inject()
     private val imageLoaderProvider: ImageLoaderProvider by inject()
 
@@ -277,30 +270,6 @@ class PlaybackService :
         isStarted = false
         stopForegroundRemoveNotification()
         stopSelf()
-    }
-
-    private val resolver: ResolvingDataSource.Resolver = ResolvingDataSource.Resolver {
-        val components = it.uri.toString().split('|')
-        val id = components[0]
-        val bitrate = components[1].toInt()
-        val uri = musicServiceFactory.getMusicService().getStreamUrl(id, bitrate, null)!!
-
-        val headers = HashMap<String, String>()
-        val httpUrl = uri.toHttpUrl()
-        if (httpUrl.username.isNotEmpty() &&
-            httpUrl.password.isNotEmpty()
-        ) {
-            headers["Authorization"] =
-                Credentials.basic(
-                    httpUrl.username,
-                    httpUrl.password
-                )
-        }
-
-        // Set request headers to:
-        // 1. Remove icy-metadata headers set by media3 (for AirSonic to stream correctly)
-        // 2. Add the Authorization header for streaming with HTTP basic auth to work
-        it.buildUpon().setUri(uri).setHttpRequestHeaders(headers).build()
     }
 
     private fun initializeSessionAndPlayer() {
@@ -614,29 +583,13 @@ class PlaybackService :
         JukeboxMediaPlayer(activeServerProvider, musicServiceFactory)
 
     private fun getLocalPlayer(): Player {
-        // Create a new plain OkHttpClient
-        val builder = OkHttpClient.Builder()
-        if (activeServerProvider.getActiveServer().allowSelfSignedCertificate) {
-            builder.allowSelfSignedCertificates()
-        }
-        val client = builder.build()
-
-        // Create the wrapped data sources:
-        // CachedDataSource is the first. If it cannot find a file,
-        // it will forward to ResolvingDataSource, which will create a URL through the resolver
-        // and pass it onto the OkHttpDataSource.
-        val okHttpDataSource = OkHttpDataSource.Factory(client)
-        val resolvingDataSource = ResolvingDataSource.Factory(okHttpDataSource, resolver)
-        val cacheDataSourceFactory: DataSource.Factory =
-            CachedDataSource.Factory(resolvingDataSource, phoneCopies::find)
-
         // Create the player
         val player = ExoPlayer.Builder(this, ListeningRenderersFactory(this))
             .setAudioAttributes(getAudioAttributes(), true)
             .setWakeMode(getWakeModeFlag())
             .setHandleAudioBecomingNoisy(true)
             .setMediaSourceFactory(
-                DefaultMediaSourceFactory(cacheDataSourceFactory)
+                DefaultMediaSourceFactory(songSource.factory())
                     .setLoadErrorHandlingPolicy(playbackLoadErrorPolicy)
             )
             .setSeekBackIncrementMs(Settings.seekInterval.toLong())

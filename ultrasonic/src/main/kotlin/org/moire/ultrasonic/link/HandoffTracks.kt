@@ -49,6 +49,9 @@ class HandoffTracks(
         else -> null
     }
 
+    suspend fun find(songs: List<HandoffSong>): List<Track?> =
+        find(LinkMessage.Handoff("", songs, 0, 0, false, LinkMessage.Repeat.OFF))
+
     /** One for each song sent; null for those this phone can't play. */
     suspend fun find(handoff: LinkMessage.Handoff): List<Track?> {
         val current = handoff.songs[handoff.index]

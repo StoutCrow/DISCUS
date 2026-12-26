@@ -74,6 +74,7 @@ import org.moire.ultrasonic.fragment.ViewSheet
 import org.moire.ultrasonic.link.DeviceLink
 import org.moire.ultrasonic.link.HomeNetwork
 import org.moire.ultrasonic.link.PairedDevices
+import org.moire.ultrasonic.link.RoomGuest
 import org.moire.ultrasonic.model.ServerSettingsModel
 import org.moire.ultrasonic.provider.SearchSuggestionProvider
 import org.moire.ultrasonic.provider.UltrasonicAppWidgetProvider
@@ -182,6 +183,7 @@ class MainActivity : ScopeActivity() {
     private val taste: Taste by inject()
     private val queueReplacer: QueueReplacer by inject()
     private val deviceLink: DeviceLink by inject()
+    private val room: RoomGuest by inject()
     private val pairedDevices: PairedDevices by inject()
     private val appUpdates: AppUpdates by inject()
     val viewSheet = ViewSheet(this) { host?.childFragmentManager?.primaryNavigationFragment }
@@ -663,6 +665,7 @@ class MainActivity : ScopeActivity() {
 
     override fun onStart() {
         super.onStart()
+        room.start()
         if (HomeNetwork.allowed) deviceLink.start()
         TruckSchedule.onOpen(applicationContext)
     }

@@ -7,6 +7,7 @@
 
 package org.moire.ultrasonic.link
 
+import android.os.SystemClock
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -25,6 +26,9 @@ sealed interface LinkMessage {
     data class Remote(val json: JSONObject) : LinkMessage {
         val type: String get() = json.optString("type")
     }
+
+    /** One of the messages of Disctop's docs/rooms.md, and when it came by the phone's clock. */
+    data class Room(val json: JSONObject, val heardAt: Double = clock()) : LinkMessage
 
     /** A queue in the order it plays, to go on with at [index] and [positionMs]. */
     data class Handoff(
@@ -58,6 +62,11 @@ sealed interface LinkMessage {
         const val BUSY = "busy"
         const val ERROR = "error"
 
+        private const val NANOS = 1_000_000.0
+
+        /** In milliseconds; it only goes forward. */
+        fun clock() = SystemClock.elapsedRealtimeNanos() / NANOS
+
         fun encode(message: LinkMessage): String = when (message) {
             is Pair -> json("pair").put("device", message.device).put("name", message.name)
                 .put("secret", message.secret)
@@ -67,11 +76,15 @@ sealed interface LinkMessage {
             is PairRefused -> json("pair-refused").put("reason", message.reason)
 
             is Hello -> json("hello").put("device", message.device).put("token", message.token)
+                // It can play along with the PC.
+                .put("rooms", 1)
 
             is Welcome -> json("welcome").put("name", message.name)
                 .apply { if (message.remote) put("remote", 1) }
 
             is Remote -> message.json.put("v", VERSION)
+
+            is Room -> message.json.put("v", VERSION)
 
             is Handoff -> json("handoff").put("id", message.id).put("index", message.index)
                 .put("positionMs", message.positionMs).put("playing", message.playing)
@@ -118,6 +131,8 @@ sealed interface LinkMessage {
             )
 
             "handoff-cancel" -> Cancel(json.getString("id"))
+
+            "clock", "room-play", "room-end" -> Room(json)
 
             else -> Remote(json).takeIf { it.type.startsWith("remote-") }
         }

@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONObject
 import org.moire.ultrasonic.util.CoroutinePatterns
 
 /** Takes the queues that a PC sends here. */
@@ -48,7 +49,8 @@ class DeviceLink(
     private val home: Home,
     private val taker: HandoffTaker,
     dispatcher: CoroutineDispatcher = Dispatchers.IO
-) : CoroutineScope by CoroutinePatterns.loggingScope(dispatcher) {
+) : CoroutineScope by CoroutinePatterns.loggingScope(dispatcher),
+    RoomLine {
     class Me(val id: () -> String, val name: () -> String)
 
     /** [sockets] gives null when that address is not on the network the phone is in. */
@@ -74,6 +76,12 @@ class DeviceLink(
     /** What the PCs say about their own player, with the id of the PC. */
     val remote: SharedFlow<Pair<String, LinkMessage.Remote>> = mutableRemote
 
+    private val mutableRooms = MutableSharedFlow<RoomLine.Said>(extraBufferCapacity = SAID_KEPT)
+    override val rooms: Flow<RoomLine.Said> = mutableRooms
+    override val here = linked.map { list -> list.associate { it.id to it.name } }
+    private var isHeld = false
+    private var isWanted = false
+
     private val answers = ConcurrentHashMap<String, CompletableDeferred<LinkMessage.Result>>()
     private val seen = MutableSharedFlow<String>(extraBufferCapacity = SEEN_KEPT)
     private var running: Job? = null
@@ -81,6 +89,7 @@ class DeviceLink(
 
     @Synchronized
     fun start() {
+        isWanted = true
         stopping?.cancel()
         if (running?.isActive == true) return
         running = launch {
@@ -97,12 +106,23 @@ class DeviceLink(
     /** Not at once: the screen may only turn, and an answer may still be on its way. */
     @Synchronized
     fun stop() {
+        isWanted = false
         stopping?.cancel()
+        if (isHeld) return
         stopping = launch {
             delay(STOP_MS)
             running?.cancel()
         }
     }
+
+    @Synchronized
+    override fun hold(on: Boolean) {
+        isHeld = on
+        if (!on && !isWanted) stop()
+    }
+
+    override fun sendRoom(device: String, json: JSONObject): Boolean =
+        sessionOf(device)?.send(LinkMessage.Room(json)) == true
 
     /** The PC asks its user first, so this can take a while. */
     suspend fun pair(link: PairLink): PairResult {
@@ -206,6 +226,10 @@ class DeviceLink(
 
             is LinkMessage.Cancel -> taker.cancel(message.id)
 
+            is LinkMessage.Room -> mutableRooms.tryEmit(
+                RoomLine.Said(device.id, message.json, message.heardAt)
+            )
+
             is LinkMessage.Result -> answers[message.id]?.complete(message)
 
             else -> Unit
@@ -218,6 +242,7 @@ class DeviceLink(
     private companion object {
         const val DECLINED = "declined"
         const val SEEN_KEPT = 8
+        const val SAID_KEPT = 64
         const val STOP_MS = 20_000L
         const val WELCOME_MS = 10_000L
 

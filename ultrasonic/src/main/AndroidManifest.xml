@@ -110,6 +110,11 @@
             android:launchMode="singleTop"
             android:theme="@style/UltrasonicTheme.DayNight.Bare" />
 
+        <activity android:name=".activity.RoomActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/UltrasonicTheme.DayNight.Bare" />
+
         <activity android:name=".activity.DiscActivity"
             android:exported="false"
             android:launchMode="singleTop"
@@ -249,6 +254,10 @@
         </service>
 
         <!-- Needs to be exported: https://android.googlesource.com/platform/developers/build/+/4de32d4/prebuilts/gradle/MediaBrowserService/README.md -->
+        <service android:name=".service.RoomService"
+            android:foregroundServiceType="mediaPlayback"
+            android:exported="false" />
+
         <service android:name=".service.PlaybackService"
             android:label="@string/common.appname"
             android:foregroundServiceType="mediaPlayback"

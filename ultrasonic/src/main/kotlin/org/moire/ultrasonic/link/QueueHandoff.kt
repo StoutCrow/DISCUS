@@ -32,12 +32,15 @@ class QueueSender(
     private val link: DeviceLink,
     private val playback: PlaybackRepository,
     private val tracks: HandoffTracks,
-    dispatcher: CoroutineDispatcher = Dispatchers.Main
+    dispatcher: CoroutineDispatcher = Dispatchers.Main,
+    /** A phone that plays along with a PC stops that first. */
+    private val leaveRoom: () -> Unit = {}
 ) : CoroutineScope by CoroutinePatterns.loggingScope(dispatcher) {
     enum class Outcome { SENT, SENT_SOME, NOTHING, NOT_FOUND, FAILED, NO_ANSWER }
 
     suspend fun send(deviceId: String): Outcome {
         val handoff = handoff() ?: return Outcome.NOTHING
+        leaveRoom()
         val playing = playback.snapshot.value.currentMediaItem?.mediaId
         val answer = link.send(deviceId, handoff) ?: return Outcome.NO_ANSWER
         val result = withTimeoutOrNull(ANSWER_MS) { answer.await() }

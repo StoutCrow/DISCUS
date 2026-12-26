@@ -6,7 +6,9 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 import org.moire.ultrasonic.BuildConfig
@@ -30,9 +32,11 @@ import org.moire.ultrasonic.discs.TitleShelf
 import org.moire.ultrasonic.link.DeviceLink
 import org.moire.ultrasonic.link.HandoffTracks
 import org.moire.ultrasonic.link.HomeNetwork
+import org.moire.ultrasonic.link.LinkMessage
 import org.moire.ultrasonic.link.PairedDevices
 import org.moire.ultrasonic.link.QueueReceiver
 import org.moire.ultrasonic.link.QueueSender
+import org.moire.ultrasonic.link.RoomGuest
 import org.moire.ultrasonic.lyrics.LrcLib
 import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.lyrics.OnlineLyrics
@@ -55,12 +59,15 @@ import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.service.QueueReplacer
 import org.moire.ultrasonic.service.QuickActions
 import org.moire.ultrasonic.service.RadioStarter
+import org.moire.ultrasonic.service.RoomPlayer
+import org.moire.ultrasonic.service.RoomService
 import org.moire.ultrasonic.service.ScrobbleOutbox
 import org.moire.ultrasonic.service.Scrobbler
 import org.moire.ultrasonic.service.SharedHistory
 import org.moire.ultrasonic.service.SharedQueue
 import org.moire.ultrasonic.service.SmartLists
 import org.moire.ultrasonic.service.SongMixer
+import org.moire.ultrasonic.service.SongSource
 import org.moire.ultrasonic.service.Taste
 import org.moire.ultrasonic.sync.Outbox
 import org.moire.ultrasonic.sync.OutboxProcessor
@@ -266,7 +273,23 @@ val localLibraryModule = module {
             QueueReceiver(get(), get(), get())
         )
     }
-    single { QueueSender(get(), get(), get()) }
+    single { SongSource(get(), get(), get()) }
+    single {
+        val playback = get<PlaybackRepository>()
+        val tracks = get<HandoffTracks>()
+        RoomGuest(
+            get<DeviceLink>(),
+            RoomGuest.Own(
+                pause = playback::pause,
+                isPlaying = playback.snapshot.map { it.isPlaying },
+                find = { songs -> withContext(Dispatchers.IO) { tracks.find(songs) } },
+                sound = { onTaken -> RoomPlayer(androidContext(), get(), onTaken) },
+                open = { RoomService.open(androidContext()) }
+            ),
+            LinkMessage::clock
+        )
+    }
+    single { QueueSender(get(), get(), get(), leaveRoom = { get<RoomGuest>().leave() }) }
     single { RadioStarter(get(), get(), get(), get(), get(), get<Taste>()::fresh) }
     single {
         val songs = get<AllSongs>()

@@ -199,6 +199,7 @@
         </LinearLayout>
 
         <TextView
+            a:id="@+id/remote_volume_name"
             a:layout_width="match_parent"
             a:layout_height="wrap_content"
             a:importantForAccessibility="no"
