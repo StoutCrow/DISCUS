@@ -22,6 +22,8 @@ class AllSongs(
         unifiedLibrary.withSdSongs(emptyList(), fromServer()).filterIsInstance<Track>()
             .filter { !it.isVideo }
 
+    fun onServer(): List<Track> = fromServer().filterIsInstance<Track>().filter { !it.isVideo }
+
     @Suppress("TooGenericExceptionCaught") // the songs on the phone play without the server
     private fun fromServer(): List<MusicDirectory.Child> {
         val songs = LinkedHashMap<String, MusicDirectory.Child>()

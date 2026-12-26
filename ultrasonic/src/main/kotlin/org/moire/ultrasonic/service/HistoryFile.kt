@@ -25,6 +25,12 @@ class HistoryFile(val device: String, val name: String, val plays: List<PlayRow>
         /** Marks the plays of other devices; no server has this id. */
         const val OTHER_DEVICE = -2
 
+        /** Marks the plays that a backup brought back. */
+        const val RESTORED = -3
+
+        /** Whether the song of [play] has to be found by its name. */
+        fun isNamed(play: PlayRow) = play.serverId == OTHER_DEVICE || play.serverId == RESTORED
+
         fun nameOf(device: String) = "history-$device.jsonl"
 
         fun isHistory(file: String) = file.startsWith("history-") && file.endsWith(".jsonl") &&
@@ -41,8 +47,12 @@ class HistoryFile(val device: String, val name: String, val plays: List<PlayRow>
             .putOpt("artist", play.artist)
             .putOpt("album", play.album)
             .putOpt("durationSec", play.durationSec)
-            .putOpt("trackId", play.trackId.takeUnless(::isSdTrackId))
+            .putOpt("trackId", play.trackId.takeUnless { isSdTrackId(it) || isMadeUp(play) })
             .toString() + "\n"
+
+        /** The id of a play that came without one, see [play]. */
+        private fun isMadeUp(play: PlayRow) =
+            isNamed(play) && play.trackId.endsWith("@${play.startedAt}")
 
         /** Null when it isn't a history this version can read. Lines that make no sense are left out. */
         fun parse(text: String): HistoryFile? {

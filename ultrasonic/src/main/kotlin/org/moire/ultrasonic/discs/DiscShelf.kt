@@ -186,6 +186,19 @@ class DiscShelf(
         )
     )
 
+    /** Adds what a backup held, from when it was added then. */
+    @Synchronized
+    @Throws(IOException::class)
+    fun bring(added: List<Disc>, wish: Boolean) {
+        val lines = if (wish) wishes else discs
+        val owned = if (wish) discs.winners() else emptyMap()
+        val changed = added.map { disc ->
+            val line = changed(lines, disc.copy(removed = false), owned[disc.key]?.changedAt ?: 0)
+            line.copy(addedAt = disc.addedAt.takeIf { it > 0 } ?: line.addedAt)
+        }
+        put(lines, changed)
+    }
+
     /** Puts [new] in the place of [old]: with other names or another format it is another disc. */
     @Synchronized
     @Throws(IOException::class)

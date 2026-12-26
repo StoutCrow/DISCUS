@@ -25,7 +25,7 @@ class HistoryTracks(
 ) {
     /** The songs as they are now, with their stars. Those of another server can't be played. */
     fun of(plays: List<PlayRow>): List<Track> {
-        val (others, own) = plays.partition { it.serverId == HistoryFile.OTHER_DEVICE }
+        val (others, own) = plays.partition(HistoryFile::isNamed)
         val copies = others.associateWith {
             phoneCopies.copy(PhoneCopies.keyOf(it.toTrack()))?.path
         }
@@ -39,7 +39,7 @@ class HistoryTracks(
         return plays.mapNotNull { play ->
             when {
                 // An id is only sure to mean the same song when the name agrees.
-                play.serverId == HistoryFile.OTHER_DEVICE ->
+                HistoryFile.isNamed(play) ->
                     known[play.trackId]?.takeIf { sortKey(it.title) == sortKey(play.title) }
                         ?: copies[play]?.let(onPhone::get)
 

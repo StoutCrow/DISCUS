@@ -67,7 +67,7 @@ import org.moire.ultrasonic.util.Waveforms
  * from [applicationModule] since this is additive and independent of server/download state.
  */
 val localLibraryModule = module {
-    includes(syncModule)
+    includes(syncModule, backupModule)
     single { SdCardLibraryDatabase.getInstance().sdCardLibraryDao() }
     single { SdCardLibraryScanner(get()) }
     single { LocalStars() }

@@ -525,6 +525,12 @@ interface OverlayDao {
     @Query("DELETE FROM play")
     fun clearPlays()
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    fun putPlays(rows: List<PlayRow>)
+
+    @Query("DELETE FROM play WHERE startedAt IN (:starts) AND serverId = :serverId")
+    fun deletePlays(starts: List<Long>, serverId: Int)
+
     // Likes and dislikes
     @Query("SELECT * FROM taste")
     fun tasteRows(): Flow<List<TasteRow>>

@@ -131,8 +131,20 @@ class SharedHistory(
         return files.flatMap { it.plays }.distinctBy(::play).filter { play(it) !in here }
     }
 
+    /** Without the plays of a backup that the device they were made on still shares itself. */
+    private fun ofThisPhone(shared: HistoryFolder): List<PlayRow> {
+        val all = dao.allPlays()
+        if (all.none { it.serverId == HistoryFile.RESTORED }) return all
+        if (others.isEmpty()) pull(shared)
+        val theirs = others.values.flatMap { it.file.plays }
+            .mapTo(HashSet()) { it.startedAt to it.title }
+        return all.filter {
+            it.serverId != HistoryFile.RESTORED || it.startedAt to it.title !in theirs
+        }
+    }
+
     private fun push(shared: HistoryFolder) {
-        val mine = dao.allPlays()
+        val mine = ofThisPhone(shared)
         val file = HistoryFile.nameOf(device())
         val known = written ?: readOwn(shared, file)
         val here = mine.mapTo(HashSet()) { it.startedAt }

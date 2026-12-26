@@ -12,6 +12,7 @@ import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.io.InputStream
 import org.moire.ultrasonic.service.HistoryFolder
 
 /**
@@ -51,32 +52,41 @@ class DocumentHistoryFolder(
 
     override fun read(file: String): String = bytes(file).decodeToString()
 
-    override fun bytes(file: String): ByteArray {
+    override fun bytes(file: String): ByteArray = open(file).use { it.readBytes() }
+
+    /** For a file that may be large. */
+    @Throws(IOException::class)
+    fun open(file: String): InputStream {
         val found = folder().findFile(file) ?: throw FileNotFoundException(file)
-        val stream = context.contentResolver.openInputStream(found.uri)
+        return context.contentResolver.openInputStream(found.uri)
             ?: throw FileNotFoundException(file)
-        return stream.use { it.readBytes() }
     }
 
-    override fun write(file: String, text: String, append: Boolean) {
+    override fun write(file: String, text: String, append: Boolean) =
+        write(file, text.encodeToByteArray(), append)
+
+    private fun write(file: String, bytes: ByteArray, append: Boolean) {
         val folder = folder()
         // A type Android knows would get its own ending after the name.
         val target = folder.findFile(file) ?: folder.createFile("application/octet-stream", file)
         val stream = target?.let {
             context.contentResolver.openOutputStream(it.uri, if (append) "wa" else "wt")
         } ?: throw IOException("Can't write $file")
-        stream.use { it.write(text.encodeToByteArray()) }
+        stream.use { it.write(bytes) }
     }
 
+    override fun replace(file: String, text: String) = replace(file, text.encodeToByteArray())
+
     /** Written beside it under a name that Syncthing passes over, then put in its place. */
-    override fun replace(file: String, text: String) {
+    @Throws(IOException::class)
+    fun replace(file: String, bytes: ByteArray) {
         val next = "~syncthing~" + file.substringBeforeLast('.') + ".tmp"
-        write(next, text, append = false)
+        write(next, bytes, append = false)
         val folder = folder()
         val written = folder.findFile(next)
         folder.findFile(file)?.delete()
         if (written?.renameTo(file) == true) return
-        write(file, text, append = false)
+        write(file, bytes, append = false)
         written?.delete()
     }
 
@@ -85,5 +95,6 @@ class DocumentHistoryFolder(
         private const val FOLDER = "history"
         const val MADE = "made"
         const val TAPES = "tapes"
+        const val BACKUPS = "backups"
     }
 }

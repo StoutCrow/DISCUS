@@ -36,6 +36,7 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.activity.MainActivity
 import org.moire.ultrasonic.activity.UpdateOffer
 import org.moire.ultrasonic.app.UApp
+import org.moire.ultrasonic.backup.Backups
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
 import org.moire.ultrasonic.link.HomeNetwork
@@ -91,6 +92,8 @@ class SettingsFragment :
     private val appUpdates: AppUpdates by inject()
     private val smartDownloads: SmartDownloads by inject()
     private val activeServerProvider: ActiveServerProvider by inject()
+    private val savedCopies: Backups by inject()
+    private val backupRows = BackupRows(this) { savedCopies }
     private var theme: ListPreference? = null
     private var cacheLocation: Preference? = null
     private var showArtistPicture: TwoStatePreference? = null
@@ -134,6 +137,7 @@ class SettingsFragment :
 
         setupDrawerRows()
         IconColourRow(this).setUp()
+        backupRows.setUp()
         SmartDownloadRows(this, smartDownloads, activeServerProvider).setUp(downloadManager)
 
         findPreference<Preference>("syncOpen")?.setOnPreferenceClickListener {

@@ -692,6 +692,32 @@
             app:iconSpaceReserved="false"/>
     </PreferenceScreen>
     <PreferenceScreen
+        a:key="page_backup"
+        a:summary="@string/backup.summary"
+        a:title="@string/backup.title"
+        app:iconSpaceReserved="false">
+        <Preference
+            a:key="backup_save"
+            a:title="@string/backup.save"
+            app:iconSpaceReserved="false"/>
+        <Preference
+            a:key="backup_restore"
+            a:summary="@string/backup.restore_summary"
+            a:title="@string/backup.restore"
+            app:iconSpaceReserved="false"/>
+        <Preference
+            a:key="backup_undo"
+            a:title="@string/backup.undo"
+            app:iconSpaceReserved="false"
+            app:isPreferenceVisible="false"/>
+        <Preference
+            a:key="backup_contents"
+            a:selectable="false"
+            a:summary="@string/backup.contents_summary"
+            a:title="@string/backup.contents"
+            app:iconSpaceReserved="false"/>
+    </PreferenceScreen>
+    <PreferenceScreen
         a:key="page_advanced"
         a:summary="@string/settings.page_advanced_summary"
         a:title="@string/settings.page_advanced"
