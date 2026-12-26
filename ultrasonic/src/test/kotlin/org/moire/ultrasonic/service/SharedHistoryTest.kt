@@ -70,6 +70,19 @@ class SharedHistoryTest {
     }
 
     @Test
+    fun `a play that a restored backup put on two devices counts once`() {
+        phone.plays += listOf(play(1), play(2))
+        phone.shared.onPlayed()
+        desktop.plays += play(1)
+        desktop.shared.refresh()
+        assertEquals(listOf(2L), desktop.seen)
+
+        val third = Device("third", folder)
+        third.shared.refresh()
+        assertEquals(listOf(1L, 2L), third.seen.sorted())
+    }
+
+    @Test
     fun `a play that goes on replaces what was known of it`() {
         phone.plays += play(1, playedMs = 100)
         phone.shared.onPlayed()

@@ -121,7 +121,7 @@ object WidgetShelves : KoinComponent {
 /** Covers in a grid, under the names of the shelves if there is more than one. */
 object AlbumsPage : WidgetPage {
     const val TAB = "tab"
-    private const val COVER = 88
+    private const val COVER = 100
     private const val CELL = 100
     private const val NAMES = 34
     private const val TABS = 40
@@ -181,7 +181,7 @@ object AlbumsPage : WidgetPage {
             views.setTextViewText(id, frame.context.getText(tab.title))
             views.setTextColor(
                 id,
-                if (tab == shown) frame.colours.accent else frame.colours.soft
+                if (tab == shown) frame.colours.text else frame.colours.soft
             )
             val tap = Intent(WidgetTaps.TAB).putExtra(WidgetTaps.INDEX, frame.id)
                 .putExtra(WidgetTaps.NAME, tab.name)
@@ -245,10 +245,7 @@ object QueuePage : WidgetPage {
                 ?: views.setImageViewResource(R.id.widget_item_cover, R.drawable.widget_no_cover)
         }
         views.setTextViewText(R.id.widget_item_title, track.title)
-        views.setTextColor(
-            R.id.widget_item_title,
-            if (first) frame.colours.accent else frame.colours.text
-        )
+        views.setTextColor(R.id.widget_item_title, frame.colours.text)
         val artist = SongText.artists(track.artist)
         val now = when {
             !first -> artist

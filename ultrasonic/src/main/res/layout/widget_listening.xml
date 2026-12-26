@@ -41,7 +41,7 @@
             a:layout_height="wrap_content"
             a:ellipsize="end"
             a:fontFamily="sans-serif"
-            a:maxLines="1"
+            a:maxLines="3"
             a:textColor="@color/widget_text"
             a:textSize="13sp" />
 

@@ -85,7 +85,8 @@ object AnalogPage : WidgetPage {
         return "${time(state.positionMs)} / ${time(state.durationMs)}"
     }
 
-    private fun time(ms: Long) = DateUtils.formatElapsedTime(TimeUnit.MILLISECONDS.toSeconds(ms))
+    private fun time(ms: Long) =
+        DateUtils.formatElapsedTime(TimeUnit.MILLISECONDS.toSeconds(ms)).removePrefix("0")
 }
 
 /** Buttons that each start something. */
@@ -215,8 +216,11 @@ object ListeningPage : WidgetPage, KoinComponent {
         }
         show(R.id.widget_period, frame.context.getString(period(frame).title), frame.colours.soft)
         val length = SongText.length(resources, TimeUnit.MILLISECONDS.toSeconds(stats.playedMs))
+        val none = frame.context.getString(R.string.widget_listening_none)
+        val nothing = stats.songs == 0
         show(R.id.widget_length, length, frame.colours.text)
-        show(R.id.widget_plays, plays(stats.songs), frame.colours.soft)
+        views.setViewVisibility(R.id.widget_length, if (nothing) GONE else VISIBLE)
+        show(R.id.widget_plays, if (nothing) none else plays(stats.songs), frame.colours.soft)
         views.removeAllViews(R.id.widget_rows)
         val room = ((frame.size.height - HEAD) / ROW).coerceIn(0, MOST)
         stats.topArtists.take(room).forEach { top ->

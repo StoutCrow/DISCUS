@@ -112,9 +112,16 @@ class SharedHistory(
         mutableState.value = State(
             shared.name,
             files.map { it.name }.filter { it.isNotBlank() },
-            files.flatMap { it.plays },
+            onlyTheirs(files),
             failed
         )
+    }
+
+    /** A restored backup can put a play in two files: it counts once, and here if it is here. */
+    private fun onlyTheirs(files: List<HistoryFile>): List<PlayRow> {
+        fun play(row: PlayRow) = row.startedAt to row.title
+        val here = dao.allPlays().mapTo(HashSet(), ::play)
+        return files.flatMap { it.plays }.distinctBy(::play).filter { play(it) !in here }
     }
 
     private fun push(shared: HistoryFolder) {

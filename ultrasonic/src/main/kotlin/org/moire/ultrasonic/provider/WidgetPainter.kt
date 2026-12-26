@@ -174,7 +174,12 @@ class WidgetPainter(private val context: Context, private val state: WidgetState
     fun coloursOf(background: WidgetBackground): WidgetColours {
         val cover = state.coverColor
         if (background == WidgetBackground.COVER) {
-            val accent = CoverColor.accent(DIMMED_WHITE, Color.WHITE, cover ?: Color.WHITE)
+            val accent = CoverColor.accent(
+                DIMMED_WHITE,
+                Color.WHITE,
+                cover ?: Color.WHITE,
+                ICON_CONTRAST
+            )
             val soft = ColorUtils.blendARGB(DIMMED_WHITE, Color.WHITE, SOFTER)
             return WidgetColours(Color.BLACK, Color.WHITE, soft, accent, on(accent))
         }
@@ -195,7 +200,7 @@ class WidgetPainter(private val context: Context, private val state: WidgetState
             )
         }
         val tinted = tinted(plain, cover, text)
-        val accent = CoverColor.accent(tinted, text, cover)
+        val accent = CoverColor.accent(tinted, text, cover, ICON_CONTRAST)
         return WidgetColours(
             tinted,
             text,
@@ -212,6 +217,9 @@ class WidgetPainter(private val context: Context, private val state: WidgetState
         // How much of the cover's colour the background takes: as much as keeps text readable.
         private val TINT_AMOUNTS = listOf(0.4f, 0.3f, 0.2f, 0.12f)
         private const val READABLE = 7.0
+
+        // More than icons need at least: a home screen is looked at from further away.
+        private const val ICON_CONTRAST = 4.5
         private const val SOFTER = 0.8f
         private const val LUMINANCE_SPLIT = 0.5
         private const val OPAQUE = 255

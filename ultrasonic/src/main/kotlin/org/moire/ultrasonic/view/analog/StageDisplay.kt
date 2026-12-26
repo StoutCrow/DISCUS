@@ -115,10 +115,19 @@ class StageDisplay(
     private fun drawTop(canvas: Canvas): Float {
         val clock = if (showClock) DateFormat.getTimeFormat(context).format(Date()) else ""
         if (clock.isEmpty() && info.quality.isEmpty()) return 0f
-        val size = when {
+        var size = when {
             brief -> 52f
             largeClock -> 38f
             else -> 12f
+        }
+        // A large clock makes way for the quality beside it.
+        if (!brief && clock.isNotEmpty() && info.quality.isNotEmpty()) {
+            text.typeface = medium
+            text.textSize = size * u
+            val wide = text.measureText(clock)
+            text.textSize = 9.5f * u
+            val room = width - text.measureText(info.quality) - 8 * u
+            if (wide > room) size *= room / wide
         }
         val y = (if (clock.isEmpty()) 12f else size * 1.02f) * u
         write(canvas, clock, y, size, bright = brief || largeClock, bold = true)

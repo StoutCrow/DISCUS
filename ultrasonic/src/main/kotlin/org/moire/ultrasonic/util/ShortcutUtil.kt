@@ -19,9 +19,9 @@ import org.moire.ultrasonic.service.QuickAction
 /** What holding the app's icon offers. */
 object ShortcutUtil {
     private val ACTIONS = listOf(
-        QuickAction.SHUFFLE_ALL to R.drawable.media_shuffle,
+        QuickAction.SHUFFLE_ALL to R.drawable.shortcut_shuffle,
         QuickAction.FAVOURITES to R.drawable.shortcut_star,
-        QuickAction.ON_REPEAT to R.drawable.media_repeat_all,
+        QuickAction.ON_REPEAT to R.drawable.shortcut_repeat,
         QuickAction.FROM_PC to R.drawable.shortcut_pc
     )
 

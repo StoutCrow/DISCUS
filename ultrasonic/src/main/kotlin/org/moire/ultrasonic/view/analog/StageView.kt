@@ -448,7 +448,13 @@ class StageView(
         }
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         paint.color = PLAIN
-        if (cover != null) paint.shader = shader(cover, middle, radius)
+        // This canvas is in software, which cannot read a bitmap kept on the graphics chip.
+        val soft = if (cover?.config == Bitmap.Config.HARDWARE) {
+            cover.copy(Bitmap.Config.ARGB_8888, false)
+        } else {
+            cover
+        }
+        if (soft != null) paint.shader = shader(soft, middle, radius)
         if (round) {
             canvas.drawCircle(middle, middle, radius, paint)
         } else {
