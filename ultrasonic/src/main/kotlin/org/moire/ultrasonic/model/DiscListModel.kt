@@ -13,12 +13,16 @@ import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.adapters.DiscRowBinder.Row
 import org.moire.ultrasonic.adapters.PageHeader
+import org.moire.ultrasonic.adapters.PosterRow
 import org.moire.ultrasonic.adapters.SectionBinder.Section
 import org.moire.ultrasonic.adapters.Shelves
 import org.moire.ultrasonic.adapters.TitleRow
@@ -27,6 +31,7 @@ import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.discs.Disc
 import org.moire.ultrasonic.discs.DiscFormat
 import org.moire.ultrasonic.discs.DiscShelf
+import org.moire.ultrasonic.discs.Posters
 import org.moire.ultrasonic.discs.Title
 import org.moire.ultrasonic.discs.TitleKind
 import org.moire.ultrasonic.discs.TitleShelf
@@ -39,7 +44,12 @@ import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.util.CommunicationError
 
 /** What the discs need besides what every list does. */
-class DiscSources(val shelf: DiscShelf, val titles: TitleShelf, val albums: LibraryAlbums)
+class DiscSources(
+    val shelf: DiscShelf,
+    val titles: TitleShelf,
+    val albums: LibraryAlbums,
+    val posters: Posters
+)
 
 /** The Discs page: the music that is owned, then what is wanted; or the movies, or the games. */
 class DiscListModel(
@@ -65,8 +75,9 @@ class DiscListModel(
 
     val page: LiveData<List<Identifiable>> by lazy {
         val music = sources.shelf.state.combine(albums, ::rows)
-        combine(shown, tv, music, sources.titles.state) { kind, isTv, discs, titles ->
-            if (kind == null) listOf(Shelves(null)) + discs else rows(kind, titles, isTv)
+        val titles = sources.titles.state.combine(sources.posters.state, ::Pair)
+        combine(shown, tv, music, titles) { kind, isTv, discs, (state, posters) ->
+            if (kind == null) listOf(Shelves(null)) + discs else rows(kind, state, isTv, posters)
         }.asLiveData()
     }
 
@@ -83,6 +94,10 @@ class DiscListModel(
             withContext(Dispatchers.IO) { refreshAll() }
             albums.value = sources.albums.load(AlbumListType.SORTED_BY_NAME, ALBUMS)
         }
+        viewModelScope.launch {
+            sources.titles.state.map { it.titles }.distinctUntilChanged()
+                .collectLatest(sources.posters::fill)
+        }
     }
 
     override fun load(
@@ -98,7 +113,12 @@ class DiscListModel(
     }
 
     /** What the other devices changed meanwhile. */
-    fun look() = launchWithErrorHandler { withContext(Dispatchers.IO) { refreshAll() } }
+    fun look() = launchWithErrorHandler {
+        withContext(Dispatchers.IO) { refreshAll() }
+        sources.posters.fill(sources.titles.state.value.titles)
+    }
+
+    val posters get() = sources.posters
 
     fun changeTitles(block: TitleShelf.() -> Unit) = launchWithErrorHandler {
         withContext(Dispatchers.IO) { sources.titles.block() }
@@ -124,7 +144,12 @@ class DiscListModel(
             rows(state.wanted, wanted = true)
     }
 
-    private fun rows(kind: TitleKind, state: TitleShelf.State, isTv: Boolean?): List<Identifiable> {
+    private fun rows(
+        kind: TitleKind,
+        state: TitleShelf.State,
+        isTv: Boolean?,
+        posters: Posters.State
+    ): List<Identifiable> {
         val all = state.titles.filter { it.kind == kind }
         val hasBoth = all.distinctBy { it.isTv }.size > 1
         val titles = if (hasBoth && isTv != null) all.filter { it.isTv == isTv } else all
@@ -142,8 +167,12 @@ class DiscListModel(
             applicationContext.getString(R.string.disc_not_shared)
                 .takeIf { HistorySharing.folder.isEmpty() }
         ).joinToString("\n")
-        val owned = listOf(top, Section(R.string.disc_owned_title, details, R.string.title_add)) +
-            titles.map { TitleRow.Owned(it, state.book.factsOf(it.named)) }
+        val hasPosters = isMovie && posters.pictures != null
+        val credit = PosterRow(hasPosters).takeIf { isMovie && posters.isRead && all.isNotEmpty() }
+        val section = Section(R.string.disc_owned_title, details, R.string.title_add)
+        val owned = listOfNotNull(top, section, credit) + titles.map {
+            TitleRow.Owned(it, state.book.factsOf(it.named), hasPosters, posters.of(it))
+        }
         val steam = state.steam
         if (isMovie || steam.isEmpty()) return owned
         val games = resources.getQuantityString(R.plurals.n_games, steam.size, steam.size)

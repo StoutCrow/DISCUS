@@ -11,15 +11,17 @@ import android.content.res.Resources
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.IdRes
-import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
+import coil3.load
 import com.drakeet.multitype.ItemViewBinder
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.ChipGroup
+import java.io.File
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.discs.Named
 import org.moire.ultrasonic.discs.SteamGame
@@ -91,7 +93,13 @@ sealed interface TitleRow : Identifiable {
     fun line(resources: Resources): String
     override val longId get() = id.hashCode().toLong()
 
-    data class Owned(val title: Title, override val facts: TitleFacts) : TitleRow {
+    /** With [hasPosters] it has a place for one, empty while there is no [poster]. */
+    data class Owned(
+        val title: Title,
+        override val facts: TitleFacts,
+        val hasPosters: Boolean = false,
+        val poster: File? = null
+    ) : TitleRow {
         override val id get() = "title ${title.key}"
         override val named get() = title.named
         override fun line(resources: Resources) = TitleText.line(
@@ -110,20 +118,21 @@ sealed interface TitleRow : Identifiable {
     }
 }
 
-/** By name and format only: no picture of it is known. */
+/** By name and format, and for a movie its poster if they are on. */
 class TitleRowBinder(private val onClick: (TitleRow) -> Unit) :
     ItemViewBinder<TitleRow, TitleRowBinder.Holder>() {
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
         val name: TextView = view.findViewById(R.id.playlist_name)
         val details: TextView = view.findViewById(R.id.playlist_details)
+        val poster: ImageView = view.findViewById(R.id.playlist_cover)
     }
 
     override fun onCreateViewHolder(inflater: LayoutInflater, parent: ViewGroup): Holder {
         val view = inflater.inflate(R.layout.list_item_playlist, parent, false)
-        view.findViewById<View>(R.id.playlist_cover).isGone = true
         return Holder(view).also {
-            (it.name.parent as View).updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                marginStart = 0
+            it.poster.updateLayoutParams {
+                width = view.resources.getDimensionPixelSize(R.dimen.poster_width)
+                height = view.resources.getDimensionPixelSize(R.dimen.poster_height)
             }
         }
     }
@@ -132,6 +141,17 @@ class TitleRowBinder(private val onClick: (TitleRow) -> Unit) :
         holder.name.text = item.name
         holder.details.text = item.line(holder.itemView.resources)
         holder.details.isVisible = holder.details.text.isNotEmpty()
+        val owned = item as? TitleRow.Owned
+        holder.poster.isVisible = owned?.hasPosters == true
+        (holder.name.parent as View).updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            marginStart = if (holder.poster.isVisible) {
+                holder.itemView.resources.getDimensionPixelSize(R.dimen.poster_gap)
+            } else {
+                0
+            }
+        }
+        // Without one this also clears what the row showed before.
+        holder.poster.load(owned?.poster)
         holder.itemView.setOnClickListener { onClick(item) }
         holder.itemView.setOnLongClickListener {
             onClick(item)

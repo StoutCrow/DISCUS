@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="poster_width">40dp</dimen>
+    <dimen name="poster_height">60dp</dimen>
+    <dimen name="poster_gap">12dp</dimen>
+    <string name="poster.title">Movie posters</string>
+    <string name="poster.offer">Show posters</string>
+    <string name="poster.explained">Shows the posters of the movies and TV shows you own, from TMDB (The Movie Database). Discus sends TMDB their titles and years. Your token stays on this phone, encrypted, and is never shared or put in a backup.</string>
+    <string name="poster.token">API Read Access Token</string>
+    <string name="poster.token_help">Copy the long token, not the short key</string>
+    <string name="poster.site">Get a free token</string>
+    <string name="poster.on">Turn on</string>
+    <string name="poster.off">Turn off</string>
+    <string name="poster.not_token">This is not the long token. It has three parts with dots between them</string>
+    <string name="poster.refused">TMDB did not accept this token. Copy it again</string>
+    <string name="poster.failed">TMDB could not be asked now. Check the connection and try again</string>
+    <!-- Word for word as TMDB asks for it. -->
+    <string name="poster.credit" translatable="false">This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</string>
+    <string name="poster.tmdb" translatable="false">TMDB</string>
+</resources>

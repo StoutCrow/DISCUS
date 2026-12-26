@@ -20,6 +20,7 @@ import org.moire.ultrasonic.activity.DiscActivity
 import org.moire.ultrasonic.activity.ScanActivity
 import org.moire.ultrasonic.adapters.ActionSheet
 import org.moire.ultrasonic.adapters.DiscRowBinder
+import org.moire.ultrasonic.adapters.PosterRowBinder
 import org.moire.ultrasonic.adapters.SectionBinder
 import org.moire.ultrasonic.adapters.SheetAction
 import org.moire.ultrasonic.adapters.SheetContent
@@ -54,6 +55,11 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
             }
         )
         viewAdapter.register(TitleRow::class.java, TitleRowBinder(::onItemClick))
+        viewAdapter.register(
+            PosterRowBinder { row ->
+                PosterDialog(this, listModel.posters).show(row.isOn) { listModel.look() }
+            }
+        )
         viewAdapter.register(DiscRowBinder(imageLoaderProvider, ::onItemClick, ::showSheet))
     }
 

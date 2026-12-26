@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wherever posters show, TMDB asks for its logo and this notice. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:id="@+id/tmdb_credit"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:gravity="center_vertical">
+
+    <ImageView
+        a:layout_width="wrap_content"
+        a:layout_height="wrap_content"
+        a:contentDescription="@string/poster.tmdb"
+        a:src="@drawable/tmdb_logo" />
+
+    <TextView
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_marginStart="12dp"
+        a:layout_weight="1"
+        a:text="@string/poster.credit"
+        a:textAppearance="?attr/textAppearanceBodySmall"
+        a:textColor="?attr/colorOnSurfaceVariant" />
+</LinearLayout>

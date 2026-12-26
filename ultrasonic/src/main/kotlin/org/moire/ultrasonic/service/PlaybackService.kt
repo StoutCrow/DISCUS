@@ -1187,10 +1187,9 @@ class PlaybackService :
     }
 
     private fun nextTransition(): MadeTransition? {
-        val stays =
-            Practice.state.value.on || !player.isPlaying || actualBackend != PlaybackBackend.LOCAL ||
-                player.repeatMode == Player.REPEAT_MODE_ONE || SleepTimer.shared.stopsAtTrackEnd
-        if (stays || disctop.transitions.isEmpty()) return null
+        val stays = !player.isPlaying || actualBackend != PlaybackBackend.LOCAL ||
+            player.repeatMode == Player.REPEAT_MODE_ONE || SleepTimer.shared.stopsAtTrackEnd
+        if (stays || Practice.state.value.on || disctop.transitions.isEmpty()) return null
         return disctop.transition(player.currentMediaItem?.toTrack(false), nextTrack())
     }
 

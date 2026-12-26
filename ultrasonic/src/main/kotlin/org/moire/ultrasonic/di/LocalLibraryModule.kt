@@ -24,6 +24,8 @@ import org.moire.ultrasonic.discs.DiscFile
 import org.moire.ultrasonic.discs.DiscPlayer
 import org.moire.ultrasonic.discs.DiscShelf
 import org.moire.ultrasonic.discs.DiscSides
+import org.moire.ultrasonic.discs.PosterSite
+import org.moire.ultrasonic.discs.Posters
 import org.moire.ultrasonic.discs.TitleShelf
 import org.moire.ultrasonic.link.DeviceLink
 import org.moire.ultrasonic.link.HandoffTracks
@@ -187,7 +189,12 @@ val localLibraryModule = module {
             DiscDevice(HistorySharing::device, Build.MODEL.orEmpty())
         )
     }
-    single { DiscSources(get(), get(), get()) }
+    single {
+        val agent = "Discus/${Util.getVersionName(androidContext())} (music player for Android)"
+        // Android leaves this folder out of its backups.
+        Posters(PosterSite(get(), agent), File(androidContext().noBackupFilesDir, "posters"), get())
+    }
+    single { DiscSources(get(), get(), get(), get()) }
     single {
         Scrobbler(
             get(),
