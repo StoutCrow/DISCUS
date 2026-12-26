@@ -9,6 +9,7 @@ package org.moire.ultrasonic.discs
 
 import java.io.File
 import java.io.IOException
+import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.moire.ultrasonic.service.HistoryFolder
@@ -106,19 +107,35 @@ class TitleShelf(
     @Synchronized
     @Throws(IOException::class)
     fun correct(old: Title, new: Title) {
+        move(old, new)
+        share()
+    }
+
+    /** Gives a collection another name, with all that is in it. */
+    @Synchronized
+    @Throws(IOException::class)
+    fun rename(collection: String, name: String) {
+        state.value.titles
+            .filter { it.kind == TitleKind.ITEM && normed(it.format) == normed(collection) }
+            .forEach { move(it, it.copy(format = name)) }
+        share()
+    }
+
+    private fun move(old: Title, new: Title) {
         val before = titles.winners()
         val said = current().book.notesOf(old.named)
-        val same = old.name == new.name && old.year == new.year
+        val same = old.named == new.named
         val line = new.copy(
             addedAt = old.addedAt,
             changedAt = maxOf(now(), (before[new.key]?.changedAt ?: 0) + 1),
             removed = false,
+            cover = new.cover?.takeIf { same || it != old.cover },
             // What was looked up belongs to the name it was looked up for.
             line = old.line?.takeIf { same }
         )
         val gone = changed(before, old.copy(removed = true)).takeIf { old.key != new.key }
         titles.save(listOfNotNull(gone, line)) { title, text -> title.copy(line = text) }
-        put(if (same) emptyList() else moved(said, old.named, new.named))
+        if (!same) save(moved(said, old.named, new.named))
     }
 
     /** What was said about a title goes along to its right name, unless it had its own there. */
@@ -146,6 +163,21 @@ class TitleShelf(
         put(facts.flatMap { (fact, isSaid) -> said(book, fact, isSaid) })
     }
 
+    /** Says how far a book is; one that wasn't begun is now. */
+    @Synchronized
+    @Throws(IOException::class)
+    fun reach(place: TitleNote, today: LocalDate = LocalDate.now()) {
+        val status = current().book.factsOf(place.about).status
+        val isNew = status == null || status == TitleStatus.PLANNED.word
+        val begun = TitleNote(
+            place.about,
+            TitleNote.What.STATUS,
+            TitleStatus.STARTED.word,
+            today.toString()
+        )
+        say(listOfNotNull(place to true, (begun to true).takeIf { isNew }))
+    }
+
     private fun said(book: TitleBook, fact: TitleNote, isSaid: Boolean): List<TitleNote> {
         val before = book.notesOf(fact.about).filter { it.fact == fact.fact }
         if (!isSaid) {
@@ -164,6 +196,11 @@ class TitleShelf(
         val last = before[title.key]
         return title.copy(
             barcode = title.barcode ?: last?.barcode,
+            by = title.by ?: last?.by,
+            isComic = title.isComic || last?.isComic == true,
+            pages = title.pages ?: last?.pages,
+            cover = title.cover ?: last?.cover,
+            count = if (title.count > 1) title.count else last?.count ?: 1,
             addedAt = last?.takeIf { !it.removed }?.addedAt ?: now(),
             changedAt = maxOf(now(), (last?.changedAt ?: 0) + 1),
             line = last?.line ?: title.line
@@ -177,9 +214,12 @@ class TitleShelf(
     }
 
     private fun put(changed: List<TitleNote>) {
-        notes.save(changed) { note, line -> note.copy(line = line) }
+        save(changed)
         share()
     }
+
+    private fun save(changed: List<TitleNote>) =
+        notes.save(changed) { note, line -> note.copy(line = line) }
 
     /** It is seen at once; the shared folder can take seconds. */
     private fun share() {

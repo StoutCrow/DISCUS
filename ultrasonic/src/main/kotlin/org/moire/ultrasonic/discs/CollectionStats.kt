@@ -44,6 +44,7 @@ class CollectionStats(val titles: List<StatTitle>) {
 
     companion object {
         private const val MOST = 10
+        private val COUNTED = setOf(TitleKind.MOVIE, TitleKind.GAME, TitleKind.BOOK)
 
         /** The same order on every device: never that of a language. */
         val BY_NAME: Comparator<StatTitle> =
@@ -55,7 +56,7 @@ class CollectionStats(val titles: List<StatTitle>) {
 
             /** Copies without a year belong to the only year there is of the name. */
             fun key(one: Named) = one.nameKey to years.getOrPut(one) { book.yearOf(one) }
-            val copies = state.titles.groupBy { key(it.named) }
+            val copies = state.titles.filter { it.kind in COUNTED }.groupBy { key(it.named) }
             val steam = state.steam.groupBy { key(it.named) }
             return CollectionStats(
                 (copies.keys + steam.keys).map { key ->

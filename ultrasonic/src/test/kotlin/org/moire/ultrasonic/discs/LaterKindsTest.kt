@@ -7,14 +7,21 @@
 
 package org.moire.ultrasonic.discs
 
+import java.time.LocalDate
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /** Books and other shelves, as Disctop writes them: not shown here yet, and never lost. */
 @RunWith(RobolectricTestRunner::class)
 class LaterKindsTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private val titles = """
 {"type":"discus-titles","version":1,"device":"11111111-2222-3333-4444-555555555555","name":"PC"}
 {"kind":"book","format":"paperback","title":"Dune","by":"Frank Herbert","year":1965,"barcode":"9780441172719","pages":535,"cover":11481354,"addedAt":1798070400000,"changedAt":1798070400000}
@@ -37,17 +44,88 @@ class LaterKindsTest {
 {"kind":"item","format":"Stamps","title":"1990","what":"rating","value":8,"changedAt":1798070406000}
     """.trim()
 
-    private fun <T : SharedLine> check(file: LineFile<T>, text: String) {
-        val content = requireNotNull(file.content(text))
-        assertEquals(emptyList<T>(), content.known)
-        assertEquals(text.lines().drop(1), content.odd)
+    @Test
+    fun `things of the other shelves are read and written as they were`() {
+        val all = requireNotNull(TitleFile.TITLES.content(titles))
+        assertEquals(emptyList<String>(), all.odd)
+        titles.lines().drop(1).zip(all.known).forEach { (line, title) ->
+            val (then, anew) = JSONObject(line) to JSONObject(written(title))
+            assertEquals(then.keys().asSequence().toSet(), anew.keys().asSequence().toSet())
+            then.keys().forEach { assertEquals(then[it].toString(), anew[it].toString()) }
+        }
+        val saga = all.known.single { it.isComic }
+        assertEquals("Brian K. Vaughan, Fiona Staples", saga.by)
+        assertEquals(2, all.known.single { it.kind == TitleKind.CONSOLE }.count)
+        assertEquals("item|coins|1990|", all.known.last().key)
+    }
+
+    /** Anew, as one that was typed here. */
+    private fun written(title: Title) = TitleFile.TITLES.written(title.copy(line = null))
+
+    @Test
+    fun `facts about them are read and written as they were`() {
+        val all = requireNotNull(TitleFile.NOTES.content(notes))
+        assertEquals(emptyList<String>(), all.odd)
+        notes.lines().drop(1).zip(all.known).forEach { (line, note) ->
+            val anew = JSONObject(TitleFile.NOTES.written(note.copy(line = null)))
+            val then = JSONObject(line)
+            assertEquals(then.keys().asSequence().toSet(), anew.keys().asSequence().toSet())
+            then.keys().forEach { assertEquals(then[it].toString(), anew[it].toString()) }
+        }
+        val book = TitleBook(
+            requireNotNull(TitleFile.TITLES.content(titles)).known,
+            emptyList(),
+            all.known
+        )
+        assertEquals(8, book.factsOf(Named(TitleKind.ITEM, "1990", null, "stamps")).rating)
+        assertEquals(null, book.factsOf(Named(TitleKind.ITEM, "1990", null, "Coins")).rating)
+        // Listening came last.
+        val place = book.factsOf(Named(TitleKind.BOOK, "Dune", 1965)).place
+        assertEquals(TitleNote.What.LISTENED to 75720, place?.what to place?.of)
     }
 
     @Test
-    fun `things of other kinds are kept as they are`() = check(TitleFile.TITLES, titles)
+    fun `a book that is begun is being read, and a collection takes its facts along`() {
+        val shelf = TitleShelf(folder.root, DiscDevice({ "device" }, "Phone"), { null })
+        val book = Title(TitleKind.BOOK, "paperback", "Dune", 1965)
+        val stamp = Title(TitleKind.ITEM, "Stamps", "1990", cover = null)
+        shelf.own(book)
+        shelf.own(stamp)
+        val page = TitleNote(book.named, TitleNote.What.PROGRESS, "120", of = 535)
+        shelf.reach(page, LocalDate.of(2026, 12, 20))
+        val facts = shelf.state.value.book.factsOf(book.named)
+        assertEquals("started" to "2026-12-20", facts.status to facts.date)
+        assertEquals("120", facts.place?.value)
+        shelf.say(TitleNote(stamp.named, TitleNote.What.RATING, "8"), true)
+        shelf.rename("Stamps", "Old stamps")
+        val now = shelf.state.value.titles.single { it.kind == TitleKind.ITEM }
+        assertEquals("Old stamps", now.format)
+        assertEquals(8, shelf.state.value.book.factsOf(now.named).rating)
+        assertEquals(null, shelf.state.value.book.factsOf(stamp.named).rating)
+    }
 
     @Test
-    fun `facts about them are kept as they are`() = check(TitleFile.NOTES, notes)
+    fun `an old number of a book becomes the new one`() {
+        assertEquals("9780441172719", Isbn.cleaned("0-441-17271-7"))
+        assertEquals("9780441172719", Isbn.cleaned("978044117271951299"))
+        assertEquals("9780804429573", Isbn.cleaned("080442957X"))
+        assertEquals("761941200019", Isbn.cleaned("761941200019"))
+    }
+
+    @Test
+    fun `books are found with what is known of them`() {
+        val found = OpenLibrary.booksIn(
+            """{"docs":[{"title":"Dune","author_name":["Frank Herbert"],"first_publish_year":1965,
+                "cover_i":11481354,"number_of_pages_median":592},{"title":"Bare"}]}"""
+        )
+        assertEquals(
+            listOf(
+                OpenLibrary.Book("Dune", "Frank Herbert", 1965, 11481354, 592),
+                OpenLibrary.Book("Bare", null, null, null, null)
+            ),
+            found
+        )
+    }
 
     @Test
     fun `a movie kept as a file has a name for its format`() {

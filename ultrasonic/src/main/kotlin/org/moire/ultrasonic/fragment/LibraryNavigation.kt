@@ -33,6 +33,7 @@ object LibraryNavigation {
             .arguments.apply { putString(AlbumListFragment.ARG_ORDER_TYPE, order) }
 
     /** One of the lists of the Library or the Collection. */
+    @Suppress("CyclomaticComplexMethod") // one line for each
     fun listOf(tab: LibraryTab): Fragment = when (tab) {
         LibraryTab.ALBUMS -> AlbumListFragment().apply {
             val order = Settings.lastAlbumSortOrder.ifEmpty { SortOrder.BY_NAME.name }
@@ -56,6 +57,16 @@ object LibraryNavigation {
         LibraryTab.MOVIES -> DiscsFragment.of(TitleKind.MOVIE)
 
         LibraryTab.GAMES -> DiscsFragment.of(TitleKind.GAME)
+
+        LibraryTab.BOOKS -> DiscsFragment.of(TitleKind.BOOK)
+
+        LibraryTab.BOARD_GAMES -> DiscsFragment.of(TitleKind.BOARDGAME)
+
+        LibraryTab.CONSOLES -> DiscsFragment.of(TitleKind.CONSOLE)
+
+        LibraryTab.CARDS -> DiscsFragment.of(TitleKind.CARD)
+
+        LibraryTab.COLLECTIONS -> DiscsFragment.of(TitleKind.ITEM)
 
         else -> error("$tab is not in the Library")
     }

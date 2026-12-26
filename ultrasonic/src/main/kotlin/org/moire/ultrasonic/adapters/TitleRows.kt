@@ -35,7 +35,9 @@ sealed interface TitleRow : ShelfThing {
     override val name get() = named.name
     override val case get() = ShelfCase.BOX
     override fun below(resources: Resources) =
-        TitleText.line(resources, named.kind, facts, named.year?.toString())
+        TitleText.line(resources, named.kind, facts, by, named.year?.toString())
+
+    val by: String? get() = null
 
     /** What is under the name. */
     fun line(resources: Resources): String
@@ -46,16 +48,20 @@ sealed interface TitleRow : ShelfThing {
         val title: Title,
         override val facts: TitleFacts,
         val hasPosters: Boolean = false,
-        val poster: File? = null
+        /** A file, or an address. */
+        val poster: Any? = null
     ) : TitleRow {
         override val id get() = "title ${title.key}"
         override val named get() = title.named
+        override val by get() = title.by
         override fun line(resources: Resources) = TitleText.line(
             resources,
             title.kind,
             facts,
+            title.by,
             title.formatName,
-            title.year?.toString()
+            title.year?.toString(),
+            title.count.takeIf { it > 1 }?.let { "\u00D7$it" }
         )
     }
 

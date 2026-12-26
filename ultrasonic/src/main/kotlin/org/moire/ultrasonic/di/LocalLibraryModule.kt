@@ -28,6 +28,7 @@ import org.moire.ultrasonic.discs.DiscFile
 import org.moire.ultrasonic.discs.DiscPlayer
 import org.moire.ultrasonic.discs.DiscShelf
 import org.moire.ultrasonic.discs.DiscSides
+import org.moire.ultrasonic.discs.OpenLibrary
 import org.moire.ultrasonic.discs.PlayMonths
 import org.moire.ultrasonic.discs.PosterSite
 import org.moire.ultrasonic.discs.Posters
@@ -189,11 +190,11 @@ val localLibraryModule = module {
             }
         }
     }
-    val airAgent = named("air")
-    single(airAgent) { "Discus/${Util.getVersionName(androidContext())}" }
+    val appAgent = named("agent")
+    single(appAgent) { "Discus/${Util.getVersionName(androidContext())}" }
     single { AirStore(File(androidContext().filesDir, "air")) }
-    single { Airwaves(get(), get(airAgent)) }
-    single { AirPlayer(androidContext(), get(), get(airAgent), get()) }
+    single { Airwaves(get(), get(appAgent)) }
+    single { AirPlayer(androidContext(), get(), get(appAgent), get()) }
     single { TruckStore(File(androidContext().filesDir, "truck.json")) }
     single {
         TruckList(
@@ -214,7 +215,8 @@ val localLibraryModule = module {
         // Android leaves this folder out of its backups.
         Posters(PosterSite(get(), agent), File(androidContext().noBackupFilesDir, "posters"), get())
     }
-    single { DiscSources(get(), get(), get(), get()) }
+    single { OpenLibrary(get(), get(appAgent)) }
+    single { DiscSources(get(), get(), get(), get(), get()) }
     single {
         Scrobbler(
             get(),

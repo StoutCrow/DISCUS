@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Books and the other shelves -->
+    <string name="kind.books">Books</string>
+    <string name="kind.comics">Comics</string>
+    <string name="kind.board_games">Board games</string>
+    <string name="kind.consoles">Consoles</string>
+    <string name="kind.cards">Trading cards</string>
+    <string name="kind.collections">Collections</string>
+    <string name="kind.add_book">Add a book or comic</string>
+    <string name="kind.edit_book">Edit the book</string>
+    <string name="kind.no_books">Add the books, comics and audiobooks you own.</string>
+    <string name="kind.add_board_game">Add a board game</string>
+    <string name="kind.edit_board_game">Edit the board game</string>
+    <string name="kind.no_board_games">Add the board games you own.</string>
+    <string name="kind.add_console">Add a console</string>
+    <string name="kind.edit_console">Edit the console</string>
+    <string name="kind.no_consoles">Add the consoles and handhelds you own.</string>
+    <string name="kind.add_card">Add a card</string>
+    <string name="kind.edit_card">Edit the card</string>
+    <string name="kind.no_cards">Add the trading cards you own.</string>
+    <string name="kind.card_game">Card game or sport</string>
+    <string name="kind.add_item">Add to a collection</string>
+    <string name="kind.edit_item">Edit the item</string>
+    <string name="kind.no_items">Anything else you collect. Give each collection a name, such as Stamps.</string>
+    <string name="kind.collection">Collection</string>
+    <string name="kind.rename">Rename the collection</string>
+    <string name="kind.author">Author</string>
+    <string name="kind.no_author">No author</string>
+    <string name="kind.maker">Made by</string>
+    <string name="kind.is_comic">It is a comic, graphic novel or manga</string>
+    <string name="kind.pages">Pages</string>
+    <string name="kind.count">How many you have</string>
+    <string name="kind.look_up">Look it up</string>
+    <string name="kind.looking">Asking Open Library\u2026</string>
+    <string name="kind.found">Found at Open Library</string>
+    <string name="kind.open_library" translatable="false">Open Library</string>
+    <string name="kind.not_found">Open Library doesn\'t know it. Type it instead.</string>
+    <string name="kind.not_reached">Open Library could not be reached.</string>
+    <string name="kind.no_browser">No app can open the page.</string>
+    <string name="kind.have">Already on your shelf: %s</string>
+    <string name="kind.want_to_read">Want to read</string>
+    <string name="kind.reading">Reading</string>
+    <string name="kind.read">Read</string>
+    <string name="kind.played">Played</string>
+    <string name="kind.place">How far you are</string>
+    <string name="kind.page">Page</string>
+    <string name="kind.last_page">Last page</string>
+    <string name="kind.in_percent">In percent</string>
+    <string name="kind.page_at">Page %d</string>
+    <string name="kind.page_of">Page %1$d of %2$d</string>
+    <string name="kind.time_of">%1$s of %2$s</string>
+    <plurals name="n_books">
+        <item quantity="one">%d book</item>
+        <item quantity="other">%d books</item>
+    </plurals>
+    <plurals name="n_comics">
+        <item quantity="one">%d comic</item>
+        <item quantity="other">%d comics</item>
+    </plurals>
+    <plurals name="n_board_games">
+        <item quantity="one">%d board game</item>
+        <item quantity="other">%d board games</item>
+    </plurals>
+    <plurals name="n_consoles">
+        <item quantity="one">%d console</item>
+        <item quantity="other">%d consoles</item>
+    </plurals>
+    <plurals name="n_cards">
+        <item quantity="one">%d card</item>
+        <item quantity="other">%d cards</item>
+    </plurals>
+    <plurals name="n_items">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+</resources>

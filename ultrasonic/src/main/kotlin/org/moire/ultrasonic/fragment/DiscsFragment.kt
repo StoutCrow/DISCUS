@@ -18,6 +18,7 @@ import kotlin.math.max
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.activity.ScanActivity
+import org.moire.ultrasonic.activity.ScanCode
 import org.moire.ultrasonic.adapters.DiscItem
 import org.moire.ultrasonic.adapters.DiscRowBinder
 import org.moire.ultrasonic.adapters.PosterRowBinder
@@ -47,6 +48,14 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
     internal val contextMenuUtil: ContextMenuUtil by inject()
     private val titles by lazy { TitleSheets(this, listModel) }
     private val discs by lazy { DiscSheets(this, listModel) }
+    private var onCode: (String) -> Unit = {}
+    private val scanner = registerForActivityResult(ScanCode()) { code -> code?.let(onCode) }
+
+    /** Gives [onCode] the barcode that is read. */
+    internal fun scan(onCode: (String) -> Unit) {
+        this.onCode = onCode
+        scanner.launch(Unit)
+    }
 
     override val defaultObserver: (List<Identifiable>) -> Unit = { rows ->
         showEmpty(rows.isEmpty())

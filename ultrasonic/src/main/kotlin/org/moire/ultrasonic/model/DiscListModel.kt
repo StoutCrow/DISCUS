@@ -22,12 +22,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.discs.DiscShelf
+import org.moire.ultrasonic.discs.OpenLibrary
 import org.moire.ultrasonic.discs.Posters
 import org.moire.ultrasonic.discs.ShelfChoice
 import org.moire.ultrasonic.discs.ShelfPart
 import org.moire.ultrasonic.discs.Title
 import org.moire.ultrasonic.discs.TitleKind
 import org.moire.ultrasonic.discs.TitleShelf
+import org.moire.ultrasonic.discs.normed
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.service.HistorySharing
 import org.moire.ultrasonic.service.LibraryAlbums
@@ -40,7 +42,8 @@ class DiscSources(
     val shelf: DiscShelf,
     val titles: TitleShelf,
     val albums: LibraryAlbums,
-    val posters: Posters
+    val posters: Posters,
+    val books: OpenLibrary
 )
 
 /** One shelf of the Collection: the user's albums as discs, or their movies, or games. */
@@ -64,6 +67,7 @@ class DiscListModel(
     val albums get() = library.value?.albums.orEmpty()
     val choice get() = choices.value
     val posters get() = sources.posters
+    val books get() = sources.books
 
     val page: LiveData<List<Identifiable>> by lazy {
         val music = sources.shelf.state.combine(library, ::Pair)
@@ -101,9 +105,25 @@ class DiscListModel(
     fun blank(kind: TitleKind): Title {
         val last = sources.titles.state.value.titles.filter { it.kind == kind }
             .maxByOrNull { it.addedAt }
-        val isTv = kind == TitleKind.MOVIE && choice.part == ShelfPart.SECOND
-        return Title(kind, last?.format ?: kind.formats.keys.first(), "", isTv = isTv)
+        val isSecond = choice.part == ShelfPart.SECOND
+        return Title(
+            kind,
+            last?.format ?: kind.formats.keys.firstOrNull().orEmpty(),
+            "",
+            isTv = kind == TitleKind.MOVIE && isSecond,
+            isComic = kind == TitleKind.BOOK && isSecond
+        )
     }
+
+    /** Those that are offered, and the ones the user typed. */
+    fun formatsOf(kind: TitleKind): List<String> {
+        val used = sources.titles.state.value.titles.filter { it.kind == kind }
+            .sortedByDescending { it.changedAt }.map { it.formatName }
+        return (kind.formats.values + used).distinctBy(::normed)
+    }
+
+    fun owned(kind: TitleKind, code: String) =
+        sources.titles.state.value.titles.find { it.kind == kind && it.barcode == code }
 
     /** The user asked for it: the albums anew as well. */
     override fun load(

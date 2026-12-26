@@ -23,6 +23,7 @@ import org.moire.ultrasonic.adapters.TitleRow
 import org.moire.ultrasonic.discs.Disc
 import org.moire.ultrasonic.discs.DiscFormat
 import org.moire.ultrasonic.discs.DiscShelf
+import org.moire.ultrasonic.discs.KindText
 import org.moire.ultrasonic.discs.Posters
 import org.moire.ultrasonic.discs.ShelfChoice
 import org.moire.ultrasonic.discs.ShelfLook
@@ -33,6 +34,7 @@ import org.moire.ultrasonic.discs.ShelfSort
 import org.moire.ultrasonic.discs.TitleKind
 import org.moire.ultrasonic.discs.TitleShelf
 import org.moire.ultrasonic.discs.TitleText
+import org.moire.ultrasonic.discs.normed
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.service.LibraryAlbums
@@ -156,23 +158,30 @@ class ShelfRows(private val resources: Resources, private val isShared: () -> Bo
     ): List<Identifiable> {
         val isMovie = kind == TitleKind.MOVIE
         val hasPosters = isMovie && posters.pictures != null
+        val hasPictures = hasPosters || state.titles.any { it.kind == kind && it.cover != null }
         val owned = state.titles.filter { it.kind == kind }.map {
-            TitleRow.Owned(it, state.book.factsOf(it.named), hasPosters, posters.of(it))
+            TitleRow.Owned(
+                it,
+                state.book.factsOf(it.named),
+                hasPictures,
+                posters.of(it) ?: it.coverAddress
+            )
         }
         val steam = state.steam.takeIf { kind == TitleKind.GAME }.orEmpty()
             .map { TitleRow.Steam(it, state.book.factsOf(it.named)) }
         val all = owned + steam
         val (second, first) = all.partition { it is TitleRow.Steam || it.isShow() }
         val hasParts =
-            if (isMovie) first.isNotEmpty() && second.isNotEmpty() else steam.isNotEmpty()
+            if (kind == TitleKind.GAME) steam.isNotEmpty() else first.any() && second.any()
         val items = when (choice.part.takeIf { hasParts }) {
             ShelfPart.FIRST -> first
             ShelfPart.SECOND -> second
             else -> all
         }.sortedWith(byName)
-        val about = when (kind) {
-            TitleKind.MOVIE -> movies(first.size, second.size)
-            TitleKind.GAME -> games(owned.size, steam.size, all)
+        val about = if (kind == TitleKind.GAME) {
+            games(owned.size, steam.size, all)
+        } else {
+            count(kind, owned, first.size, second.size)
         }
         return listOfNotNull(
             ShelfControls(choice, hasParts),
@@ -180,30 +189,72 @@ class ShelfRows(private val resources: Resources, private val isShared: () -> Bo
             PosterRow(hasPosters).takeIf { isMovie && posters.isRead && all.isNotEmpty() }
         ) + shown(ordered(items, choice.order), choice.seen)
     }
-    private fun TitleRow.isShow() = this is TitleRow.Owned && title.isTv
+    private fun TitleRow.isShow() = this is TitleRow.Owned && (title.isTv || title.isComic)
 
-    private fun ordered(items: List<TitleRow>, order: ShelfSort) = when (order) {
-        ShelfSort.NAME -> listOf(null to items)
-
-        ShelfSort.YEAR -> byYear(items) { it.named.year }
-
-        ShelfSort.GROUP -> ShelfOrder.byGroup(items, text(R.string.title_steam)) {
-            (it as? TitleRow.Owned)?.title?.formatName
-        }
-
-        ShelfSort.RATING -> ShelfOrder.ranked(items, text(R.string.shelf_not_rated)) {
-            it.facts.rating?.toLong() ?: 0
-        }
-
-        ShelfSort.PLAYED -> ShelfOrder.ranked(items, text(R.string.shelf_not_played)) {
-            it.facts.minutes
-        }
+    private fun ordered(
+        items: List<TitleRow>,
+        order: ShelfSort
+    ): List<Pair<String?, List<TitleRow>>> {
+        // A collection goes by the name it was given last.
+        val names = items.filterIsInstance<TitleRow.Owned>().sortedBy { it.title.changedAt }
+            .associate { normed(it.title.format) to it.title.formatName }
+        return parts(items, order, names)
     }
+
+    private fun parts(items: List<TitleRow>, order: ShelfSort, names: Map<String, String>) =
+        when (order) {
+            ShelfSort.NAME -> listOf(null to items)
+
+            ShelfSort.YEAR -> byYear(items) { it.named.year }
+
+            ShelfSort.GROUP -> ShelfOrder.byGroup(items, text(R.string.title_steam)) {
+                (it as? TitleRow.Owned)?.title?.let { title -> names[normed(title.format)] }
+            }
+
+            ShelfSort.MAKER -> ShelfOrder.byGroup(items, text(R.string.kind_no_author)) {
+                (it as? TitleRow.Owned)?.title?.by
+            }
+
+            ShelfSort.RATING -> ShelfOrder.ranked(items, text(R.string.shelf_not_rated)) {
+                it.facts.rating?.toLong() ?: 0
+            }
+
+            ShelfSort.PLAYED -> ShelfOrder.ranked(items, text(R.string.shelf_not_played)) {
+                it.facts.minutes
+            }
+        }
 
     private fun movies(movies: Int, shows: Int) = SongText.line(
         count(R.plurals.n_only_movies, movies).takeIf { movies > 0 },
         count(R.plurals.n_shows, shows).takeIf { shows > 0 }
     ).ifEmpty { text(R.string.title_no_movies) }
+
+    private fun books(books: Int, comics: Int) = SongText.line(
+        count(R.plurals.n_books, books).takeIf { books > 0 },
+        count(R.plurals.n_comics, comics).takeIf { comics > 0 }
+    ).ifEmpty { text(R.string.kind_no_books) }
+
+    /** Three of the same are three. */
+    private fun count(
+        kind: TitleKind,
+        owned: List<TitleRow.Owned>,
+        first: Int,
+        second: Int
+    ): String {
+        if (kind == TitleKind.MOVIE) return movies(first, second)
+        if (kind == TitleKind.BOOK) return books(first, second)
+        val words = KindText.of(kind)
+        return if (owned.isEmpty()) {
+            text(words.none)
+        } else {
+            count(
+                words.count,
+                owned.sumOf {
+                    it.title.count
+                }
+            )
+        }
+    }
 
     private fun games(owned: Int, steam: Int, all: List<TitleRow>): String {
         if (all.isEmpty()) return text(R.string.title_no_games)

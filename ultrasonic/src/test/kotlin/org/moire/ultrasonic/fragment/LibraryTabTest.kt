@@ -18,7 +18,9 @@ class LibraryTabTest {
         assertEquals(
             listOf(
                 "SONGS", "ALBUMS", "ARTISTS", "GENRES", "PLAYLISTS", "DISCS",
-                "MOVIES", "GAMES", "STARRED", "RANDOM", "PODCASTS", "AIR",
+                "MOVIES", "GAMES",
+                "BOOKS", "BOARD_GAMES", "CONSOLES", "CARDS", "COLLECTIONS",
+                "STARRED", "RANDOM", "PODCASTS", "AIR",
                 "DOWNLOADS", "HISTORY", "BOOKMARKS", "SHARES", "CHAT", "VIDEOS"
             ),
             LibraryTab.entries.map { it.name }
