@@ -127,7 +127,7 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
         if (grid.spanCount != columns) grid.spanCount = columns
         if (first is ShelfSpine) {
             // A row is more than the few views that are kept otherwise.
-            val type = viewAdapter.getItemViewType(rows.indexOf(first))
+            val type = viewAdapter.types.firstIndexOf(ShelfSpine::class.java)
             listView?.recycledViewPool?.setMaxRecycledViews(type, columns * ROWS_KEPT)
         }
     }
