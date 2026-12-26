@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice.title">Sing and practice</string>
+    <string name="practice.vocals">Vocals</string>
+    <string name="practice.key">Key</string>
+    <string name="practice.speed">Speed</string>
+    <string name="practice.key_down">Lower key</string>
+    <string name="practice.key_up">Higher key</string>
+    <string name="practice.slower">Slower</string>
+    <string name="practice.faster">Faster</string>
+    <string name="practice.close">Stop practising</string>
+    <string name="practice.line">Repeat line</string>
+    <string name="practice.more">Add next</string>
+    <string name="practice.start">Start here</string>
+    <string name="practice.end">End here</string>
+    <string name="practice.stop">Stop</string>
+    <string name="practice.explained">Turns down the middle of the sound: some of the voice stays</string>
+    <string name="practice.started">Starts at %s. Press End here where it should end</string>
+    <string name="practice.repeats">Repeats %1$s to %2$s</string>
+    <string name="practice.mono">This song is mono, so its vocals can\'t be turned down</string>
+    <string name="practice.no_line">There is no timed line from here on</string>
+    <string name="practice.no_more">There is no line after this part</string>
+    <string name="practice.end_first">The end has to come after the start</string>
+</resources>

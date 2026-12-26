@@ -7,6 +7,9 @@
         a:id="@+id/menu_speed"
         a:title="@string/speed.title" />
     <item
+        a:id="@+id/menu_practice"
+        a:title="@string/practice.title" />
+    <item
         a:id="@+id/menu_queue_save"
         a:title="@string/download.menu_save" />
     <item

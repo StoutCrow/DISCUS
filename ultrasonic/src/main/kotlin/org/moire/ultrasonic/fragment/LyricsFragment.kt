@@ -223,8 +223,12 @@ class LyricsFragment :
                 }
             })
         }
-        viewLifecycleOwner.lifecycleScope.launch {
+        val scope = viewLifecycleOwner.lifecycleScope
+        val practice = view.takeIf { parentFragment is PlayerFragment }
+            ?.let { PracticeBar(it.findViewById(R.id.practice_bar), playerViewModel, scope, ::doc) }
+        scope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { practice?.follow() }
                 launch { followTrack() }
                 launch { followPosition() }
                 launch { RichMotion.enabled.collect(::setRich) }

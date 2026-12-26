@@ -85,4 +85,6 @@
         a:text="@string/lyrics.online_better"
         a:visibility="gone" />
 
+    <include layout="@layout/practice_bar" />
+
 </LinearLayout>

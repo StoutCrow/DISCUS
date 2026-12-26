@@ -206,6 +206,10 @@ class PlaybackService :
         launch(Dispatchers.Main) {
             HardwarePlayback.states.collect { updateOffload() }
         }
+        launch(Dispatchers.Main) {
+            val practice = PracticePlayer({ player }, ::updateOffload)
+            Practice.state.collect(practice::apply)
+        }
     }
 
     /** Hearts, likes and the choice of buttons can change anywhere in the app. */
@@ -233,6 +237,7 @@ class PlaybackService :
 
     override fun onDestroy() {
         Timber.i("onDestroy called")
+        Practice.close()
         if (isStarted) releasePlayerAndSession()
         super.onDestroy()
     }
@@ -662,7 +667,7 @@ class PlaybackService :
 
     /** The audio chip of many phones plays at one speed only. */
     private fun updateOffload() {
-        val normal = player.playbackParameters.speed == 1f
+        val normal = player.playbackParameters.speed == 1f && !Practice.state.value.on
         (player as? ExoPlayer)?.setOffload(HardwarePlayback.allowed() && normal)
     }
 
@@ -873,6 +878,7 @@ class PlaybackService :
             playHistory.onTrackChanged(mediaItem?.toTrack(), player.isPlaying)
             keepPlaying()
             disctop.refresh() // new transitions count from the next song on
+            Practice.onSong()
             entering = entering?.takeIf { made ->
                 mediaItem?.toTrack(false)?.let(made.to::isSame) == true
             }
@@ -1138,7 +1144,7 @@ class PlaybackService :
         val seconds = Settings.crossfadeSeconds
         val half = CrossfadePlanner.fadeHalfMs(seconds)
         if (fadeInPending && position >= half) fadeInPending = false
-        crossFade = if (seconds > 0) {
+        crossFade = if (seconds > 0 && !Practice.state.value.on) {
             val fadeOut = CrossfadePlanner.shouldFade(
                 player.currentMediaItem?.toTrack(false),
                 nextTrack()
@@ -1181,8 +1187,9 @@ class PlaybackService :
     }
 
     private fun nextTransition(): MadeTransition? {
-        val stays = !player.isPlaying || actualBackend != PlaybackBackend.LOCAL ||
-            player.repeatMode == Player.REPEAT_MODE_ONE || SleepTimer.shared.stopsAtTrackEnd
+        val stays =
+            Practice.state.value.on || !player.isPlaying || actualBackend != PlaybackBackend.LOCAL ||
+                player.repeatMode == Player.REPEAT_MODE_ONE || SleepTimer.shared.stopsAtTrackEnd
         if (stays || disctop.transitions.isEmpty()) return null
         return disctop.transition(player.currentMediaItem?.toTrack(false), nextTrack())
     }

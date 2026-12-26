@@ -111,6 +111,7 @@ import org.moire.ultrasonic.service.PlaybackBackend
 import org.moire.ultrasonic.service.PlaybackProgress
 import org.moire.ultrasonic.service.PlaybackQueueEntry
 import org.moire.ultrasonic.service.PlaybackRepository
+import org.moire.ultrasonic.service.Practice
 import org.moire.ultrasonic.service.SleepTimer
 import org.moire.ultrasonic.service.Taste
 import org.moire.ultrasonic.service.UltrasonicBus
@@ -719,6 +720,9 @@ class PlayerFragment :
             queued && !activeServerProvider.isOffline()
 
         val state = playerViewModel.uiState.value
+        menu.findItem(R.id.menu_practice)?.isVisible =
+            Player.COMMAND_SET_SPEED_AND_PITCH in state.availableCommands &&
+            !Practice.state.value.on
         menu.findItem(R.id.menu_speed)?.apply {
             isVisible = Player.COMMAND_SET_SPEED_AND_PITCH in state.availableCommands
             title = getString(
@@ -862,6 +866,13 @@ class PlayerFragment :
                     playerViewModel.uiState.value.speed,
                     playerViewModel::setSpeed
                 )
+                return true
+            }
+
+            R.id.menu_practice -> {
+                Practice.open()
+                // From the queue this brings them up too.
+                if (!lyricsShown() || playlistFlipper.displayedChild == 1) toggleLyrics()
                 return true
             }
 

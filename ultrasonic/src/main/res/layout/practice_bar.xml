@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sing and practice, under the lyrics in the player. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:id="@+id/practice_bar"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:orientation="vertical"
+    a:paddingHorizontal="16dp"
+    a:visibility="gone">
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="48dp"
+        a:gravity="center_vertical">
+            <TextView
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                a:text="@string/practice.vocals"
+                a:textAppearance="?attr/textAppearanceBodyMedium"
+                a:textColor="?attr/colorOnSurfaceVariant" />
+            <com.google.android.material.slider.Slider
+                a:id="@+id/practice_vocals"
+                a:layout_width="0dp"
+                a:layout_height="wrap_content"
+                a:layout_weight="1"
+                a:contentDescription="@string/practice.vocals"
+                a:value="100"
+                a:valueFrom="0"
+                a:valueTo="100" />
+
+            <ImageButton
+                a:id="@+id/practice_close"
+                a:layout_width="48dp"
+                a:layout_height="48dp"
+                a:background="?attr/selectableItemBackgroundBorderless"
+                a:contentDescription="@string/practice.close"
+                a:src="@drawable/ic_menu_close" />
+    </LinearLayout>
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="48dp"
+        a:gravity="center_vertical">
+            <TextView
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                a:text="@string/practice.key"
+                a:textAppearance="?attr/textAppearanceBodyMedium"
+                a:textColor="?attr/colorOnSurfaceVariant" />
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/practice_key_down"
+                style="@style/Widget.Material3.Button.IconButton"
+                a:layout_width="44dp"
+                a:layout_height="48dp"
+                a:contentDescription="@string/practice.key_down"
+                a:text="−"
+                a:textAppearance="?attr/textAppearanceTitleLarge"
+                a:padding="0dp" />
+            <TextView
+                a:id="@+id/practice_key"
+                a:layout_width="0dp"
+                a:layout_height="wrap_content"
+                a:layout_weight="1"
+                a:gravity="center"
+                a:maxLines="1"
+                a:textAppearance="?attr/textAppearanceBodyMedium" />
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/practice_key_up"
+                style="@style/Widget.Material3.Button.IconButton"
+                a:layout_width="44dp"
+                a:layout_height="48dp"
+                a:contentDescription="@string/practice.key_up"
+                a:text="+"
+                a:textAppearance="?attr/textAppearanceTitleLarge"
+                a:padding="0dp" />
+            <TextView
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                a:text="@string/practice.speed"
+                a:textAppearance="?attr/textAppearanceBodyMedium"
+                a:textColor="?attr/colorOnSurfaceVariant" />
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/practice_slower"
+                style="@style/Widget.Material3.Button.IconButton"
+                a:layout_width="44dp"
+                a:layout_height="48dp"
+                a:contentDescription="@string/practice.slower"
+                a:text="−"
+                a:textAppearance="?attr/textAppearanceTitleLarge"
+                a:padding="0dp" />
+            <TextView
+                a:id="@+id/practice_speed"
+                a:layout_width="0dp"
+                a:layout_height="wrap_content"
+                a:layout_weight="1"
+                a:gravity="center"
+                a:maxLines="1"
+                a:textAppearance="?attr/textAppearanceBodyMedium" />
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/practice_faster"
+                style="@style/Widget.Material3.Button.IconButton"
+                a:layout_width="44dp"
+                a:layout_height="48dp"
+                a:contentDescription="@string/practice.faster"
+                a:text="+"
+                a:textAppearance="?attr/textAppearanceTitleLarge"
+                a:padding="0dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="48dp"
+        a:gravity="center">
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/practice_line"
+                style="@style/Widget.Material3.Button.TextButton"
+                a:layout_width="wrap_content"
+                a:layout_height="48dp"
+                a:maxLines="1"
+                a:minWidth="0dp"
+                a:paddingHorizontal="10dp"
+                a:text="@string/practice.line" />
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/practice_more"
+                style="@style/Widget.Material3.Button.TextButton"
+                a:layout_width="wrap_content"
+                a:layout_height="48dp"
+                a:maxLines="1"
+                a:minWidth="0dp"
+                a:paddingHorizontal="10dp"
+                a:text="@string/practice.more"
+                a:visibility="gone" />
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/practice_mark"
+                style="@style/Widget.Material3.Button.TextButton"
+                a:layout_width="wrap_content"
+                a:layout_height="48dp"
+                a:maxLines="1"
+                a:minWidth="0dp"
+                a:paddingHorizontal="10dp"
+                a:text="@string/practice.start" />
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/practice_stop"
+                style="@style/Widget.Material3.Button.TextButton"
+                a:layout_width="wrap_content"
+                a:layout_height="48dp"
+                a:maxLines="1"
+                a:minWidth="0dp"
+                a:paddingHorizontal="10dp"
+                a:text="@string/practice.stop"
+                a:visibility="gone" />
+    </LinearLayout>
+
+    <TextView
+        a:id="@+id/practice_says"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:accessibilityLiveRegion="polite"
+        a:gravity="center"
+        a:maxLines="2"
+        a:textAppearance="?attr/textAppearanceBodySmall"
+        a:textColor="?attr/colorOnSurfaceVariant" />
+</LinearLayout>
