@@ -246,6 +246,9 @@
         android:id="@+id/historyFragment"
         android:name="org.moire.ultrasonic.fragment.HistoryFragment" />
     <fragment
+        android:id="@+id/statsFragment"
+        android:name="org.moire.ultrasonic.fragment.StatsFragment" />
+    <fragment
         android:id="@+id/downloadsFragment"
         android:name="org.moire.ultrasonic.fragment.DownloadsFragment" />
     <fragment

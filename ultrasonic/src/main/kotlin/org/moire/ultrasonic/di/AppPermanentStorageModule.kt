@@ -114,6 +114,7 @@ val appPermanentStorage = module {
         TrackCollectionModel(get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
     viewModel { HistoryListModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { StatsListModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { AlbumExtrasModel(get(), get(), get()) }
     viewModel { DiscListModel(get(), get(), get(), get(), get()) }
     viewModel { DownloadListModel(get(), get(), get(), get(), get()) }

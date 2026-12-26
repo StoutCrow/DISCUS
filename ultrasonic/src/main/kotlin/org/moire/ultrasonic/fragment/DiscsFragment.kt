@@ -60,6 +60,7 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         listModel.start(TitleKind.entries.find { it.name == arguments?.getString(KIND) })
         super.onViewCreated(view, savedInstanceState)
+        if (listModel.choice.kind != null) StatsFragment.offer(this)
         register()
         viewManager = GridLayoutManager(requireContext(), 1).apply {
             spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {

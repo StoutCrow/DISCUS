@@ -23,6 +23,7 @@ import org.moire.ultrasonic.discs.DiscDevice
 import org.moire.ultrasonic.discs.DiscFile
 import org.moire.ultrasonic.discs.DiscPlayer
 import org.moire.ultrasonic.discs.DiscShelf
+import org.moire.ultrasonic.discs.PlayMonths
 import org.moire.ultrasonic.discs.DiscSides
 import org.moire.ultrasonic.discs.PosterSite
 import org.moire.ultrasonic.discs.Posters
@@ -176,6 +177,13 @@ val localLibraryModule = module {
                 }
             }
         )
+    }
+    single {
+        PlayMonths {
+            HistorySharing.folder.takeIf { it.isNotEmpty() }?.let {
+                DocumentHistoryFolder(androidContext(), it.toUri(), DiscFile.OWNED.folder)
+            }
+        }
     }
     single { TruckStore(File(androidContext().filesDir, "truck.json")) }
     single {

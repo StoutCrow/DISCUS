@@ -12,6 +12,7 @@ import android.view.MenuItem
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.documentfile.provider.DocumentFile
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -94,6 +95,7 @@ class HistoryFragment : MultiListFragment<Identifiable>() {
     private fun onSectionAction(section: SectionBinder.Section) {
         when (section.action) {
             R.string.history_play -> play(listModel.topSongs, 0)
+            R.string.year_open -> StatsFragment.openYear(this)
             R.string.history_clear -> askToClear()
             R.string.history_share -> askForFolder()
             R.string.history_sharing -> changeSharing()
@@ -161,17 +163,7 @@ class HistoryFragment : MultiListFragment<Identifiable>() {
             val songs = listModel.topSongs
             return play(songs, songs.indexOfFirst { it.id == row.track.id })
         }
-        val id = row.track.artistId ?: return
-        findNavController().navigate(
-            NavigationGraphDirections.toAlbumList(
-                type = AlbumListType.SORTED_BY_NAME,
-                byArtist = true,
-                id = id,
-                title = row.name,
-                size = ALL_ALBUMS,
-                offset = 0
-            )
-        )
+        openArtist(row.track.artistId, row.name)
     }
 
     override fun onContextMenuItemSelected(menuItem: MenuItem, item: Identifiable): Boolean {
@@ -184,21 +176,39 @@ class HistoryFragment : MultiListFragment<Identifiable>() {
         play(songs, songs.indexOfFirst { it.id == item.id })
     }
 
-    /** Nothing happens for a song that can't be played here, such as one of another server. */
-    private fun play(tracks: List<Track>, from: Int) {
-        if (from !in tracks.indices) return
-        viewLifecycleOwner.lifecycleScope.launch {
-            playbackQueue.add(
-                tracks = tracks,
-                autoPlay = true,
-                insertionMode = QueueInsertionMode.CLEAR,
-                startIndex = from
-            )
-        }
-    }
+    private fun play(tracks: List<Track>, from: Int) = playbackQueue.playIn(this, tracks, from)
 
     private companion object {
-        const val ALL_ALBUMS = 1000
         const val HISTORY = "history"
+    }
+}
+
+private const val ALL_ALBUMS = 1000
+
+/** The albums of an artist from the history; nothing for one who is only on another device. */
+internal fun Fragment.openArtist(id: String?, name: String) {
+    if (id == null) return
+    findNavController().navigate(
+        NavigationGraphDirections.toAlbumList(
+            type = AlbumListType.SORTED_BY_NAME,
+            byArtist = true,
+            id = id,
+            title = name,
+            size = ALL_ALBUMS,
+            offset = 0
+        )
+    )
+}
+
+/** Nothing happens for a song that can't be played here, such as one of another server. */
+internal fun PlaybackQueueActions.playIn(page: Fragment, tracks: List<Track>, from: Int) {
+    if (from !in tracks.indices) return
+    page.viewLifecycleOwner.lifecycleScope.launch {
+        add(
+            tracks = tracks,
+            autoPlay = true,
+            insertionMode = QueueInsertionMode.CLEAR,
+            startIndex = from
+        )
     }
 }

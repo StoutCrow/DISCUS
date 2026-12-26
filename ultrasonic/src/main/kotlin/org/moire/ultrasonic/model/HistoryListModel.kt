@@ -95,9 +95,12 @@ class HistoryListModel(
             topSongs = tracksOf(stats.topSongs.take(MOST_PLAYED).map { it.play })
             recent = tracksOf(stats.recent.take(MOST_RECENT))
             add(Section(R.string.history_listened, summary(stats), null))
+            add(Section(R.string.year_title, text(R.string.year_about), R.string.year_open))
             if (stats.songs > 0) addAll(played(stats))
             add(sharing(state))
         }
+
+    private fun text(@StringRes id: Int) = applicationContext.getString(id)
 
     private fun sharing(state: SharedHistory.State): Section {
         val details = when {
