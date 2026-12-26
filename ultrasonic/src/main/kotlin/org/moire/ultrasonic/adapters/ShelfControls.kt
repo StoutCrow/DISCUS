@@ -115,6 +115,8 @@ class ShelfControlsBinder(private val onPick: (ShelfChoice) -> Unit) :
         val now = chip.context.getString(menu.options[menu.now].first)
         chip.text = now
         chip.contentDescription = "${chip.context.getString(menu.title)}: $now"
+        // A part of the chip here, not a way to take it off.
+        chip.closeIconContentDescription = ""
         chip.setOnClickListener { open(chip, menu) }
         chip.setOnCloseIconClickListener { open(chip, menu) }
         parent.addView(chip)

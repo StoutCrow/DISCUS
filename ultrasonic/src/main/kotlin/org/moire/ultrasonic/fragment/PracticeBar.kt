@@ -13,6 +13,7 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.slider.Slider
+import java.text.NumberFormat
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.combine
@@ -109,7 +110,9 @@ class PracticeBar(
         combine(Practice.state, Practice.sides, speeds) { state, sides, speed ->
             Triple(state, sides, speed)
         }.collect { (state, sides, speed) ->
-            speedText.text = PlaybackSpeedDialog.label(bar.context, speed)
+            // There is no room for the word that the dialog has for it.
+            speedText.text = bar.context
+                .getString(R.string.speed_times, NumberFormat.getInstance().format(speed))
             show(state, sides)
         }
     }
@@ -121,7 +124,7 @@ class PracticeBar(
         if (!state.on) startMs = null
         if (vocals.value.roundToInt() != state.vocals) vocals.value = state.vocals.toFloat()
         keyText.text = when {
-            state.key == 0 -> bar.context.getString(R.string.speed_normal)
+            state.key == 0 -> "0"
             state.key > 0 -> "+${state.key}"
             else -> "\u2212${-state.key}"
         }

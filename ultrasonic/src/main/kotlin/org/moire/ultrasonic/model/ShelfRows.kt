@@ -201,7 +201,7 @@ class ShelfRows(private val resources: Resources, private val isShared: () -> Bo
     }
 
     private fun movies(movies: Int, shows: Int) = SongText.line(
-        count(R.plurals.n_movies, movies).takeIf { movies > 0 },
+        count(R.plurals.n_only_movies, movies).takeIf { movies > 0 },
         count(R.plurals.n_shows, shows).takeIf { shows > 0 }
     ).ifEmpty { text(R.string.title_no_movies) }
 
