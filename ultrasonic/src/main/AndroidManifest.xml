@@ -85,6 +85,11 @@
             android:launchMode="singleTop"
             android:theme="@style/UltrasonicTheme.Black.Bare" />
 
+        <activity android:name=".activity.LockPlayerActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/UltrasonicTheme.Black.Bare" />
+
         <!-- Opened by the home screen, which may be any app. -->
         <activity android:name=".activity.WidgetSettingsActivity"
             android:excludeFromRecents="true"

@@ -3,6 +3,11 @@
     <string name="lock.group">Lock screen and notification</string>
     <string name="lock.left">Left button</string>
     <string name="lock.right">Right button</string>
+    <string name="lock.view_cover">Cover</string>
+    <string name="lock.sleep_song">Song end</string>
+    <string name="lock.unlock">Unlock and open Discus</string>
+    <string name="lock.player">Player over the lock screen</string>
+    <string name="lock.player_summary">When the player is open and music plays as the screen turns off, it is there when the screen turns on. Shows the cover, the Analog machine or large lyrics, with a sleep timer. The library and settings stay locked.</string>
     <string-array name="lockButtonNames">
         <item>@string/widget.heart</item>
         <item>Like</item>

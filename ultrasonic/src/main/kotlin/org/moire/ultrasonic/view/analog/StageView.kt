@@ -39,9 +39,15 @@ import org.moire.ultrasonic.view.DiscSpin
 
 /**
  * What is to be shown: the machine of [look], or the cover without one. [full]: over the whole
- * screen. [brief]: in the car, only the time and the song.
+ * screen. [brief]: in the car, only the time and the song. [bare]: a cover whose keys are
+ * elsewhere.
  */
-data class StageWish(val look: AnalogLook?, val full: Boolean, val brief: Boolean = false)
+data class StageWish(
+    val look: AnalogLook?,
+    val full: Boolean,
+    val brief: Boolean = false,
+    val bare: Boolean = false
+)
 
 /** The room for it in units of the drawing, and how many pixels each unit has. */
 class StageRoom(val size: Place, val unit: Double)
@@ -187,7 +193,11 @@ class StageView(
         if (press == null) {
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         } else {
-            if (machine == null) coverKeys() else machineKeys(machine)
+            if (machine != null) {
+                machineKeys(machine)
+            } else if (!wish.bare) {
+                coverKeys()
+            }
         }
     }
 
@@ -230,10 +240,11 @@ class StageView(
             }
         put(disc, place)
         if (round) turn(disc)
+        val foot = if (wish.bare) 8 else 72
         return if (upright) {
-            Place(20.0, wide + 34, size.width - 40, size.height - wide - 34 - 72)
+            Place(20.0, wide + 34, size.width - 40, size.height - wide - 34 - foot)
         } else {
-            Place(wide + 48, 16.0, size.width - wide - 48 - 24, size.height - 16 - 66)
+            Place(wide + 48, 16.0, size.width - wide - 48 - 24, size.height - 10 - foot)
         }
     }
 

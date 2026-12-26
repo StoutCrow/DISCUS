@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:id="@+id/lock_page"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
+    a:background="@android:color/black">
+
+    <org.moire.ultrasonic.view.PageBackdrop
+        a:id="@+id/lock_backdrop"
+        a:layout_width="match_parent"
+        a:layout_height="420dp" />
+
+    <LinearLayout
+        a:id="@+id/lock_content"
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:orientation="vertical">
+
+        <FrameLayout
+            a:layout_width="match_parent"
+            a:layout_height="0dp"
+            a:layout_weight="1">
+
+            <org.moire.ultrasonic.view.analog.StageHost
+                a:id="@+id/lock_stage"
+                a:layout_width="match_parent"
+                a:layout_height="match_parent" />
+
+            <LinearLayout
+                a:id="@+id/lock_words"
+                a:layout_width="match_parent"
+                a:layout_height="match_parent"
+                a:orientation="vertical"
+                a:visibility="gone">
+
+                <TextClock
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:gravity="center"
+                    a:paddingTop="20dp"
+                    a:textColor="@android:color/white"
+                    a:textSize="34sp" />
+
+                <androidx.fragment.app.FragmentContainerView
+                    a:id="@+id/lock_lyrics"
+                    a:layout_width="match_parent"
+                    a:layout_height="0dp"
+                    a:layout_weight="1" />
+
+                <TextView
+                    a:id="@+id/lock_next"
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:ellipsize="end"
+                    a:gravity="center"
+                    a:maxLines="1"
+                    a:paddingHorizontal="24dp"
+                    a:paddingTop="8dp"
+                    a:textColor="#B3FFFFFF"
+                    a:textSize="13sp" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <LinearLayout
+            a:id="@+id/lock_keys"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:orientation="horizontal"
+            a:paddingHorizontal="12dp">
+
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/lock_heart"
+            style="@style/Widget.Material3.Button.IconButton"
+            a:layout_width="0dp"
+            a:layout_height="64dp"
+            a:layout_weight="1"
+            a:contentDescription="@string/download.menu_star"
+            app:icon="@drawable/player_heart"
+            app:iconSize="24dp"
+            app:iconTint="@android:color/white" />
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/lock_previous"
+            style="@style/Widget.Material3.Button.IconButton"
+            a:layout_width="0dp"
+            a:layout_height="64dp"
+            a:layout_weight="1"
+            a:contentDescription="@string/buttons.previous"
+            app:icon="@drawable/player_skip_previous"
+            app:iconSize="28dp"
+            app:iconTint="@android:color/white" />
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/lock_play"
+            style="@style/Widget.Material3.Button.IconButton"
+            a:layout_width="0dp"
+            a:layout_height="64dp"
+            a:layout_weight="1"
+            a:contentDescription="@string/buttons.play"
+            app:icon="@drawable/media_start"
+            app:iconSize="40dp"
+            app:iconTint="@android:color/white" />
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/lock_next_song"
+            style="@style/Widget.Material3.Button.IconButton"
+            a:layout_width="0dp"
+            a:layout_height="64dp"
+            a:layout_weight="1"
+            a:contentDescription="@string/buttons.next"
+            app:icon="@drawable/player_skip_next"
+            app:iconSize="28dp"
+            app:iconTint="@android:color/white" />
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/lock_unlock"
+            style="@style/Widget.Material3.Button.IconButton"
+            a:layout_width="0dp"
+            a:layout_height="64dp"
+            a:layout_weight="1"
+            a:contentDescription="@string/lock.unlock"
+            app:icon="@drawable/ic_unlock"
+            app:iconSize="24dp"
+            app:iconTint="@android:color/white" />
+        </LinearLayout>
+
+        <LinearLayout
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:gravity="center_vertical"
+            a:orientation="horizontal"
+            a:paddingHorizontal="16dp"
+            a:paddingBottom="12dp">
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                a:id="@+id/lock_view"
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/lock_view_cover"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                a:minWidth="0dp"
+                a:minHeight="48dp"
+                a:paddingHorizontal="14dp"
+                a:text="@string/lock.view_cover" />
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/lock_view_analog"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                a:minWidth="0dp"
+                a:minHeight="48dp"
+                a:paddingHorizontal="14dp"
+                a:text="@string/stage.analog" />
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/lock_view_lyrics"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                a:minWidth="0dp"
+                a:minHeight="48dp"
+                a:paddingHorizontal="14dp"
+                a:text="@string/download.menu_lyrics" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <Space
+                a:layout_width="0dp"
+                a:layout_height="0dp"
+                a:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/lock_sleep"
+                style="@style/Widget.Material3.Button.TextButton.Icon"
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                a:contentDescription="@string/sleep.title"
+                a:minWidth="48dp"
+                a:minHeight="48dp"
+                a:textColor="@android:color/white"
+                app:icon="@drawable/ic_moon"
+                app:iconTint="@android:color/white" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

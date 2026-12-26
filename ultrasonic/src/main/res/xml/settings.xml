@@ -208,6 +208,12 @@
                 a:title="@string/lock.right"
                 app:iconSpaceReserved="false"
                 app:useSimpleSummaryProvider="true"/>
+            <SwitchPreferenceCompat
+                a:defaultValue="false"
+                a:key="lock_player"
+                a:summary="@string/lock.player_summary"
+                a:title="@string/lock.player"
+                app:iconSpaceReserved="false"/>
         </PreferenceCategory>
         <PreferenceCategory
             a:title="@string/car.group"

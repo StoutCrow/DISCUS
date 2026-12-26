@@ -26,6 +26,7 @@ import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
+import androidx.core.os.bundleOf
 import androidx.core.view.children
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
@@ -134,13 +135,16 @@ class LyricsFragment :
     private var loadJob: Job? = null
     private var lastUserScroll = 0L
 
+    /** Over the lock screen: black behind it, and nothing to search or set. */
+    private val overLock get() = arguments?.getBoolean(OVER_LOCK) == true
+
     /** Complex mode's look; the lyrics are built again after the mode was changed. */
     private val large = UiModes.current == UiMode.COMPLEX
     private var blurs = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        applyTheme(requireContext())
+        if (!overLock) applyTheme(requireContext())
     }
 
     /** Inside the player, in the player's own dark look. */
@@ -212,6 +216,12 @@ class LyricsFragment :
         super.onDestroyView()
     }
 
+    companion object {
+        private const val OVER_LOCK = "over_lock"
+
+        fun overLock() = LyricsFragment().apply { arguments = bundleOf(OVER_LOCK to true) }
+    }
+
     private suspend fun followTrack() {
         playerViewModel.uiState
             .distinctUntilChangedBy { it.currentMediaItem?.mediaId }
@@ -232,7 +242,7 @@ class LyricsFragment :
                     show(found)
                     findButton?.setOnClickListener { askToSearch(track, found) }
                     betterButton?.setOnClickListener { askToSearch(track, found) }
-                    betterButton?.isVisible = loader.shouldOffer(track, found)
+                    betterButton?.isVisible = !overLock && loader.shouldOffer(track, found)
                     if (loader.shouldSearch(track, found)) search(track, found, quiet = true)
                 }
             }
@@ -245,7 +255,8 @@ class LyricsFragment :
         betterButton?.isVisible = false
         if (newDoc.isEmpty) {
             showMessage(getString(R.string.lyrics_empty))
-            findButton?.isVisible = playerViewModel.uiState.value.currentMediaItem != null &&
+            findButton?.isVisible = !overLock &&
+                playerViewModel.uiState.value.currentMediaItem != null &&
                 OnlineLyricsSettings.mode != OnlineLyricsSettings.OFF
         } else {
             messageView?.visibility = View.GONE
