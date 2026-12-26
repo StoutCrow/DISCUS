@@ -137,6 +137,7 @@ class WidgetPainter(private val context: Context, private val state: WidgetState
             views.setViewVisibility(it.id, if (it in shown) VISIBLE else GONE)
             views.setInt(it.id, "setColorFilter", colours.text)
         }
+        views.setInt(R.id.control_shuffle, "setImageAlpha", if (state.shuffled) OPAQUE else FAINT)
         if (state.shuffled) views.setInt(R.id.control_shuffle, "setColorFilter", colours.accent)
         if (!state.hearted) return
         views.setImageViewResource(R.id.control_heart, R.drawable.widget_ic_heart_full)
@@ -193,6 +194,7 @@ class WidgetPainter(private val context: Context, private val state: WidgetState
         private const val LUMINANCE_SPLIT = 0.5
         private const val OPAQUE = 255
         private const val PERCENT = 100
+        private const val FAINT = 140
 
         // Black over a cover, so that white text is readable even where the cover is white:
         // that then looks like DIMMED_WHITE.
