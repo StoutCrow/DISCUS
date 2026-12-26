@@ -73,7 +73,7 @@ enum class ShelfSort {
     }
 }
 
-/** Everything the user picks on the Discs page. */
+/** Everything the user picks for one shelf of the Collection. */
 data class ShelfChoice(
     val kind: TitleKind? = null,
     /** Null for each disc in the format it is owned in. */
@@ -94,22 +94,31 @@ data class ShelfChoice(
     val seen get() = look.takeIf { it in looks } ?: ShelfLook.FRONTS
 
     /** What is kept for the next time; marking is over when the page is left. */
-    fun encode() =
-        listOf(kind?.name, format?.name, look.name, sort.name, show.name).joinToString(",")
+    fun encode() = listOfNotNull(name(kind), format?.name, look.name, sort.name, show.name)
+        .joinToString(",")
 
     companion object {
         private var saved by StringSetting("shelf_choice", "")
 
-        fun load() = decode(saved)
+        /** Each shelf has its own, on a line that starts with its [name]. */
+        private fun name(kind: TitleKind?) = kind?.name ?: "MUSIC"
+
+        fun load(kind: TitleKind?) = decode(kind, saved)
 
         fun save(choice: ShelfChoice) {
-            saved = choice.encode()
+            saved = with(saved, choice)
         }
 
-        fun decode(text: String): ShelfChoice {
-            val words = text.split(',').toSet()
+        fun with(text: String, choice: ShelfChoice) =
+            (text.lines().filter { !isOf(choice.kind, it) } + choice.encode())
+                .filter { it.isNotEmpty() }.joinToString("\n")
+
+        private fun isOf(kind: TitleKind?, line: String) = line.startsWith(name(kind) + ",")
+
+        fun decode(kind: TitleKind?, text: String): ShelfChoice {
+            val words = text.lines().find { isOf(kind, it) }.orEmpty().split(',')
             return ShelfChoice(
-                TitleKind.entries.find { it.name in words },
+                kind,
                 DiscFormat.entries.find { it.name in words },
                 ShelfLook.entries.find { it.name in words } ?: ShelfLook.FRONTS,
                 ShelfSort.entries.find { it.name in words } ?: ShelfSort.NAME,

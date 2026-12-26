@@ -12,20 +12,22 @@ import androidx.annotation.StringRes
 import org.moire.ultrasonic.R
 
 /**
- * The lists of music. The [main] ones stand side by side in the Library, in this order; the
- * others open from "More" on Home, and some of those depend on what the server offers.
+ * All the lists. Those of the Library and of the Collection stand side by side there, in this
+ * order; the others open from "More" on Home, and some of those depend on what the server offers.
  */
 enum class LibraryTab(
     @StringRes val title: Int,
     @DrawableRes val icon: Int,
-    val main: Boolean = false
+    val place: Place = Place.MORE
 ) {
-    SONGS(R.string.main_songs_title, R.drawable.ic_library, main = true),
-    ALBUMS(R.string.main_albums_title, R.drawable.ic_library_album, main = true),
-    ARTISTS(R.string.main_artists_title, R.drawable.ic_artist, main = true),
-    GENRES(R.string.main_genres_title, R.drawable.ic_library_genre, main = true),
-    PLAYLISTS(R.string.playlist_label, R.drawable.ic_menu_playlists, main = true),
-    DISCS(R.string.disc_title, R.drawable.logo_record, main = true),
+    SONGS(R.string.main_songs_title, R.drawable.ic_library, Place.LIBRARY),
+    ALBUMS(R.string.main_albums_title, R.drawable.ic_library_album, Place.LIBRARY),
+    ARTISTS(R.string.main_artists_title, R.drawable.ic_artist, Place.LIBRARY),
+    GENRES(R.string.main_genres_title, R.drawable.ic_library_genre, Place.LIBRARY),
+    PLAYLISTS(R.string.playlist_label, R.drawable.ic_menu_playlists, Place.LIBRARY),
+    DISCS(R.string.disc_title, R.drawable.logo_record, Place.COLLECTION),
+    MOVIES(R.string.title_movies, R.drawable.ic_baseline_videos, Place.COLLECTION),
+    GAMES(R.string.title_games, R.drawable.ic_shelf_games, Place.COLLECTION),
     STARRED(R.string.main_songs_starred, R.drawable.rating_star_hollow),
     RANDOM(R.string.main_songs_random, R.drawable.media_shuffle),
     PODCASTS(R.string.podcasts_label, R.drawable.ic_menu_podcasts),
@@ -36,16 +38,18 @@ enum class LibraryTab(
     CHAT(R.string.button_bar_chat, R.drawable.ic_menu_chat),
     VIDEOS(R.string.main_videos, R.drawable.ic_baseline_videos);
 
+    enum class Place { LIBRARY, COLLECTION, MORE }
+
     companion object {
         /**
          * Every row in the user's saved [order] (names, comma separated). Rows the saved text
-         * doesn't name, such as ones added by an update, follow in their default place. The
-         * [main] rows always come before the others.
+         * doesn't name, such as ones added by an update, follow in their default place. Those
+         * of one [place] stay together.
          */
         fun ordered(order: String): List<LibraryTab> {
             val saved = order.split(',').mapNotNull { name -> entries.find { it.name == name } }
                 .distinct()
-            return (saved + entries.filter { it !in saved }).sortedBy { !it.main }
+            return (saved + entries.filter { it !in saved }).sortedBy { it.place }
         }
 
         /** The rows to show: the user's order, less what they or the server hide. */

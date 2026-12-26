@@ -11,6 +11,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
+import androidx.core.os.bundleOf
 import androidx.lifecycle.LiveData
 import androidx.recyclerview.widget.GridLayoutManager
 import kotlin.math.max
@@ -33,13 +34,14 @@ import org.moire.ultrasonic.adapters.ShelfThing
 import org.moire.ultrasonic.adapters.TitleRow
 import org.moire.ultrasonic.adapters.TitleRowBinder
 import org.moire.ultrasonic.discs.ShelfSort
+import org.moire.ultrasonic.discs.TitleKind
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.model.DiscListModel
 import org.moire.ultrasonic.util.ContextMenuUtil
 import org.moire.ultrasonic.view.ShelfCase
 import org.moire.ultrasonic.view.ShelfPlanks
 
-/** The user's albums as records, CDs and tapes on shelves; or their movies, or games. */
+/** One shelf of the Collection: records, CDs and tapes; or movies, or games. */
 class DiscsFragment : MultiListFragment<Identifiable>() {
     override val listModel: DiscListModel by viewModel()
     internal val contextMenuUtil: ContextMenuUtil by inject()
@@ -56,6 +58,7 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
         listModel.page
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        listModel.start(TitleKind.entries.find { it.name == arguments?.getString(KIND) })
         super.onViewCreated(view, savedInstanceState)
         register()
         viewManager = GridLayoutManager(requireContext(), 1).apply {
@@ -153,11 +156,17 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
         }
     }
 
-    private companion object {
-        const val SPINE_DP = 38
-        const val DISC_DP = 168
-        const val DISCS = 2
-        const val BOX_DP = 120
-        const val BOXES = 3
+    companion object {
+        /** The shelf of [kind], or of music. */
+        fun of(kind: TitleKind?) = DiscsFragment().apply {
+            arguments = bundleOf(KIND to kind?.name)
+        }
+
+        private const val KIND = "kind"
+        private const val SPINE_DP = 38
+        private const val DISC_DP = 168
+        private const val DISCS = 2
+        private const val BOX_DP = 120
+        private const val BOXES = 3
     }
 }

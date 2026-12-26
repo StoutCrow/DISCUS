@@ -38,6 +38,10 @@
         android:id="@+id/libraryFragment"
         android:name="org.moire.ultrasonic.fragment.LibraryFragment"
         android:label="@string/bottom_nav.library" />
+    <fragment
+        android:id="@+id/collectionFragment"
+        android:name="org.moire.ultrasonic.fragment.CollectionFragment"
+        android:label="@string/bottom_nav.collection" />
 
     <fragment
         android:id="@+id/mediaLibraryFragment"

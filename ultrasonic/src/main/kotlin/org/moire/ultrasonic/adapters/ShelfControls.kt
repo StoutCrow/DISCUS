@@ -11,11 +11,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
-import androidx.annotation.IdRes
 import androidx.annotation.StringRes
 import androidx.recyclerview.widget.RecyclerView
 import com.drakeet.multitype.ItemViewBinder
-import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.Chip
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.discs.DiscFormat
@@ -23,10 +21,9 @@ import org.moire.ultrasonic.discs.ShelfChoice
 import org.moire.ultrasonic.discs.ShelfPart
 import org.moire.ultrasonic.discs.ShelfShow
 import org.moire.ultrasonic.discs.ShelfSort
-import org.moire.ultrasonic.discs.TitleKind
 import org.moire.ultrasonic.domain.Identifiable
 
-/** The top of the Discs page: which shelf it is, and all that can be picked for it. */
+/** The top of a shelf: all that can be picked for it. */
 data class ShelfControls(
     val choice: ShelfChoice,
     /** Whether it has both movies and shows, or both discs and Steam games. */
@@ -90,7 +87,6 @@ private class ShelfMenu(
 class ShelfControlsBinder(private val onPick: (ShelfChoice) -> Unit) :
     ItemViewBinder<ShelfControls, ShelfControlsBinder.Holder>() {
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
-        val group: MaterialButtonToggleGroup = view.findViewById(R.id.shelves)
         val menus: ViewGroup = view.findViewById(R.id.shelf_menus)
         val marking: Chip = view.findViewById(R.id.shelf_marking)
         var shown: ShelfControls? = null
@@ -98,13 +94,6 @@ class ShelfControlsBinder(private val onPick: (ShelfChoice) -> Unit) :
 
     override fun onCreateViewHolder(inflater: LayoutInflater, parent: ViewGroup): Holder {
         val holder = Holder(inflater.inflate(R.layout.list_item_shelves, parent, false))
-        holder.group.addOnButtonCheckedListener { _, id, on ->
-            val now = holder.shown?.choice ?: return@addOnButtonCheckedListener
-            val kind = kindOf(id)
-            if (on && kind != now.kind) {
-                onPick(now.copy(kind = kind, part = ShelfPart.ALL, isMarking = false))
-            }
-        }
         holder.marking.setOnClickListener {
             holder.shown?.choice?.let { onPick(it.copy(isMarking = !it.isMarking)) }
         }
@@ -114,13 +103,6 @@ class ShelfControlsBinder(private val onPick: (ShelfChoice) -> Unit) :
     override fun onBindViewHolder(holder: Holder, item: ShelfControls) {
         if (holder.shown == item) return
         holder.shown = item
-        holder.group.check(
-            when (item.choice.kind) {
-                null -> R.id.shelf_music
-                TitleKind.MOVIE -> R.id.shelf_movies
-                TitleKind.GAME -> R.id.shelf_games
-            }
-        )
         holder.marking.visibility = if (item.choice.kind == null) View.VISIBLE else View.GONE
         holder.marking.isChecked = item.choice.isMarking
         holder.menus.removeAllViews()
@@ -148,11 +130,5 @@ class ShelfControlsBinder(private val onPick: (ShelfChoice) -> Unit) :
         this.menu.setGroupCheckable(1, true, true)
         this.menu.getItem(menu.now).isChecked = true
         show()
-    }
-
-    private fun kindOf(@IdRes button: Int) = when (button) {
-        R.id.shelf_movies -> TitleKind.MOVIE
-        R.id.shelf_games -> TitleKind.GAME
-        else -> null
     }
 }

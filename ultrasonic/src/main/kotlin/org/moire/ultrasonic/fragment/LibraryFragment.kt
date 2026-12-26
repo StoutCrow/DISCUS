@@ -35,7 +35,12 @@ import org.moire.ultrasonic.view.PageMotion
  * behind the others: building it anew took up to a sixth of a second, in which nothing moved.
  * A list in alphabetical order has its letters beside it.
  */
-class LibraryFragment : ScopeFragment() {
+open class LibraryFragment : ScopeFragment() {
+    protected open val place = LibraryTab.Place.LIBRARY
+
+    /** The name of the list that was shown last. */
+    protected open var open by LibraryLayout::open
+
     private var tabs: List<LibraryTab> = emptyList()
     private var bar: TabLayout? = null
     private var letters: LetterBar? = null
@@ -93,8 +98,10 @@ class LibraryFragment : ScopeFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         tabs = LibraryTab.arranged(LibraryLayout.order, LibraryLayout.hidden, emptySet())
-            .filter { it.main }.ifEmpty { listOf(LibraryTab.ALBUMS) }
-        val current = tabs.find { it.name == LibraryLayout.open } ?: tabs.first()
+            .filter { it.place == place }
+            // With all of them turned off there is still something to see.
+            .ifEmpty { listOf(LibraryTab.entries.first { it.place == place }) }
+        val current = tabs.find { it.name == open } ?: tabs.first()
         // Back from another page: only the list that shows is built again at once.
         childFragmentManager.commitNow {
             childFragmentManager.fragments.filter { it.tag != current.name }.forEach(::detach)
@@ -126,7 +133,7 @@ class LibraryFragment : ScopeFragment() {
     }
 
     private fun show(tab: LibraryTab) {
-        LibraryLayout.open = tab.name
+        open = tab.name
         val lists = childFragmentManager
         val there = lists.findFragmentByTag(tab.name)
         if (there != null && there.isShown) return
@@ -186,4 +193,10 @@ class LibraryFragment : ScopeFragment() {
         val manager = shownList()?.listView?.layoutManager as? LinearLayoutManager
         manager?.scrollToPositionWithOffset(place.position, 0)
     }
+}
+
+/** The Collection tab: what the user has on their shelves, one list for each kind of thing. */
+class CollectionFragment : LibraryFragment() {
+    override val place = LibraryTab.Place.COLLECTION
+    override var open by LibraryLayout::openShelf
 }

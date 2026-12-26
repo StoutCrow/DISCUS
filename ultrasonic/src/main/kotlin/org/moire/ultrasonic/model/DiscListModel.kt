@@ -43,7 +43,7 @@ class DiscSources(
     val posters: Posters
 )
 
-/** The Discs page: the user's albums as discs, or their movies, or games. */
+/** One shelf of the Collection: the user's albums as discs, or their movies, or games. */
 class DiscListModel(
     applicationContext: Context,
     activeServerProvider: ActiveServerProvider,
@@ -59,7 +59,7 @@ class DiscListModel(
     private val rows =
         ShelfRows(applicationContext.resources) { HistorySharing.folder.isNotEmpty() }
     private val library = MutableStateFlow<LibraryAlbums.All?>(null)
-    private val choices = MutableStateFlow(ShelfChoice.load())
+    private val choices = MutableStateFlow(ShelfChoice())
 
     val albums get() = library.value?.albums.orEmpty()
     val choice get() = choices.value
@@ -74,11 +74,18 @@ class DiscListModel(
         }.flowOn(Dispatchers.Default).asLiveData()
     }
 
-    init {
+    private var isStarted = false
+
+    /** Says which shelf it is; the first time, that is loaded. */
+    fun start(kind: TitleKind?) {
+        if (isStarted) return
+        isStarted = true
+        choices.value = ShelfChoice.load(kind)
         viewModelScope.launch {
             withContext(Dispatchers.IO) { refreshAll() }
-            library.value = sources.albums.all()
+            if (kind == null) library.value = sources.albums.all()
         }
+        if (kind != TitleKind.MOVIE) return
         viewModelScope.launch {
             sources.titles.state.map { it.titles }.distinctUntilChanged()
                 .collectLatest(sources.posters::fill)
@@ -106,7 +113,9 @@ class DiscListModel(
         refresh: Boolean
     ) {
         refreshAll()
-        viewModelScope.launch { library.value = sources.albums.all() }
+        if (choice.kind == null) {
+            viewModelScope.launch { library.value = sources.albums.all() }
+        }
     }
 
     private fun refreshAll() {

@@ -14,6 +14,7 @@ import androidx.navigation.NavDirections
 import org.moire.ultrasonic.NavigationGraphDirections
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.api.subsonic.models.AlbumListType
+import org.moire.ultrasonic.discs.TitleKind
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.view.SortOrder
 
@@ -31,7 +32,7 @@ object LibraryNavigation {
         NavigationGraphDirections.toAlbumList(AlbumListType.NEWEST, title = title, size = size)
             .arguments.apply { putString(AlbumListFragment.ARG_ORDER_TYPE, order) }
 
-    /** One of the main lists, for the Library. */
+    /** One of the lists of the Library or the Collection. */
     fun listOf(tab: LibraryTab): Fragment = when (tab) {
         LibraryTab.ALBUMS -> AlbumListFragment().apply {
             val order = Settings.lastAlbumSortOrder.ifEmpty { SortOrder.BY_NAME.name }
@@ -50,7 +51,11 @@ object LibraryNavigation {
 
         LibraryTab.GENRES -> SelectGenreFragment()
 
-        LibraryTab.DISCS -> DiscsFragment()
+        LibraryTab.DISCS -> DiscsFragment.of(null)
+
+        LibraryTab.MOVIES -> DiscsFragment.of(TitleKind.MOVIE)
+
+        LibraryTab.GAMES -> DiscsFragment.of(TitleKind.GAME)
 
         else -> error("$tab is not in the Library")
     }

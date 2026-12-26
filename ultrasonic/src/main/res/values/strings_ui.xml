@@ -11,6 +11,7 @@
     <string name="sheet.select">Select</string>
     <string name="bottom_nav.home">Home</string>
     <string name="bottom_nav.library">Library</string>
+    <string name="bottom_nav.collection">Collection</string>
     <string name="library.sort">Sort</string>
     <string name="album.none">No album</string>
     <string name="album.none_page">Songs without an album</string>

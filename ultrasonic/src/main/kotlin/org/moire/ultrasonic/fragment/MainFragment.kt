@@ -220,7 +220,7 @@ class MainFragment : ScopeFragment() {
         val more = view.findViewById<LinearLayout>(R.id.library_more_rows)
         val rows = LibraryTab
             .arranged(LibraryLayout.order, LibraryLayout.hidden, hiddenRows(server))
-            .filterNot { it.main }
+            .filter { it.place == LibraryTab.Place.MORE }
         LibraryTile.arrange(more, rows.map { tabTile(more, it) }, LibraryTile.columns(resources))
     }
 

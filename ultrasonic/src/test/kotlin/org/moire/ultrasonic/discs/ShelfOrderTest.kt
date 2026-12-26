@@ -53,9 +53,12 @@ class ShelfOrderTest {
             ShelfSort.PLAYED,
             ShelfShow.WISHES
         )
-        assertEquals(choice, ShelfChoice.decode(choice.encode()))
-        assertEquals(ShelfChoice(), ShelfChoice.decode(""))
-        assertEquals(ShelfChoice(), ShelfChoice.decode("BOARD_GAME,HOLOGRAM"))
+        val movies = ShelfChoice(TitleKind.MOVIE, sort = ShelfSort.YEAR)
+        val saved = ShelfChoice.with(ShelfChoice.with("", choice), movies)
+        assertEquals(choice, ShelfChoice.decode(TitleKind.GAME, saved))
+        assertEquals(movies, ShelfChoice.decode(TitleKind.MOVIE, saved))
+        assertEquals(ShelfChoice(), ShelfChoice.decode(null, saved))
+        assertEquals(ShelfChoice(), ShelfChoice.decode(null, "MUSIC,HOLOGRAM"))
         // Kept for games, but the shelf of music has no play time.
         assertEquals(ShelfSort.NAME, choice.copy(kind = null).order)
         assertEquals(ShelfLook.FRONTS, choice.seen)

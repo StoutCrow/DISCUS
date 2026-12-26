@@ -10,6 +10,10 @@
         a:icon="@drawable/ic_library"
         a:title="@string/bottom_nav.library" />
     <item
+        a:id="@+id/collectionFragment"
+        a:icon="@drawable/logo_record"
+        a:title="@string/bottom_nav.collection" />
+    <item
         a:id="@+id/searchFragment"
         a:icon="@drawable/ic_menu_search"
         a:title="@string/search.title" />

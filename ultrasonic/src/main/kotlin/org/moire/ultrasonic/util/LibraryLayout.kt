@@ -17,6 +17,9 @@ object LibraryLayout {
     /** The name of the list the Library showed last. */
     var open by StringSetting("library_open_list", "")
 
+    /** The same for the Collection. */
+    var openShelf by StringSetting("collection_open_list", "")
+
     /** Whether albums are shown as covers or as rows, wherever they are. */
     var albumLook: LayoutType
         get() = LayoutType.from(look)

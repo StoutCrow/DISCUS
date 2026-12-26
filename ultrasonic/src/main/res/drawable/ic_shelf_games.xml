@@ -1,0 +1,12 @@
+<!-- A cartridge. -->
+<vector xmlns:a="http://schemas.android.com/apk/res/android"
+    a:width="24dp"
+    a:height="24dp"
+    a:tint="?attr/colorControlNormal"
+    a:viewportWidth="24"
+    a:viewportHeight="24">
+    <path
+        a:fillColor="#FFFFFFFF"
+        a:fillType="evenOdd"
+        a:pathData="M6,3h12a2,2 0,0 1,2 2v14l-2,2H6l-2,-2V5a2,2 0,0 1,2 -2zM6,5v13.2l0.8,0.8h10.4l0.8,-0.8V5zM8,7h8v6H8zM9,15h1.5v3H9zM11.2,15h1.6v3h-1.6zM13.5,15H15v3h-1.5z" />
+</vector>

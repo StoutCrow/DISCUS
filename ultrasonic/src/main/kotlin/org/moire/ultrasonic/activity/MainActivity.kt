@@ -250,13 +250,14 @@ class MainActivity : ScopeActivity() {
         val navController = host!!.navController
         host!!.childFragmentManager.registerFragmentLifecycleCallbacks(pageMotion, false)
 
-        // The three bottom tabs are the top level; every other screen gets a back arrow. The
+        // The bottom tabs are the top level; every other screen gets a back arrow. The
         // side drawer is gone from view: its pages live on Home and in Settings.
         drawerLayout?.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
         appBarConfiguration = AppBarConfiguration(
             setOf(
                 R.id.mainFragment,
                 R.id.libraryFragment,
+                R.id.collectionFragment,
                 R.id.searchFragment
             )
         )

@@ -13,7 +13,7 @@ import org.junit.Test
 class LibraryNavigationTest {
     @Test
     fun `every row under More opens a page`() {
-        LibraryTab.entries.filterNot { it.main }.forEach {
+        LibraryTab.entries.filter { it.place == LibraryTab.Place.MORE }.forEach {
             assertNotEquals(0, LibraryNavigation.pageOf(it).actionId)
         }
     }
