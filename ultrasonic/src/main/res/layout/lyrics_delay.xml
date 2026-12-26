@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- How late the lyrics come on the speaker in use. -->
 <LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     a:layout_width="match_parent"
     a:layout_height="wrap_content"
     a:orientation="vertical"
@@ -10,8 +11,9 @@
         a:layout_width="match_parent"
         a:layout_height="wrap_content"
         a:paddingStart="20dp"
-        a:paddingTop="8dp"
+        a:paddingTop="16dp"
         a:paddingEnd="20dp"
+        a:paddingBottom="8dp"
         a:text="@string/lyrics.delay_title"
         a:textAppearance="?attr/textAppearanceTitleLarge" />
 
@@ -47,7 +49,8 @@
         a:layout_height="wrap_content"
         a:layout_marginStart="8dp"
         a:layout_marginEnd="8dp"
-        a:contentDescription="@string/lyrics.delay_title" />
+        a:contentDescription="@string/lyrics.delay_title"
+        app:tickVisible="false" />
 
     <LinearLayout
         a:layout_width="match_parent"

@@ -30,6 +30,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONException
 import org.koin.core.context.GlobalContext
 import org.moire.ultrasonic.R
+import org.moire.ultrasonic.discs.TitleText
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.metadata.ArtistAlbums
 import org.moire.ultrasonic.metadata.LinerLookup
@@ -87,7 +88,8 @@ internal class LinerNotesSheet(private val fragment: Fragment) {
         fun fact(id: Int, what: String) {
             if (what.isNotEmpty()) text(context.getString(id, what))
         }
-        fact(R.string.liner_first, notes.firstReleased)
+        val first = TitleText.day(notes.firstReleased)?.let(TitleText::day)
+        fact(R.string.liner_first, first ?: notes.firstReleased)
         fact(R.string.liner_edition, notes.edition)
         fact(R.string.liner_label, notes.labels.joinToString())
         notes.images.forEach { image ->
