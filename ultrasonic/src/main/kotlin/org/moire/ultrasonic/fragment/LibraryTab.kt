@@ -31,6 +31,7 @@ enum class LibraryTab(
     STARRED(R.string.main_songs_starred, R.drawable.rating_star_hollow),
     RANDOM(R.string.main_songs_random, R.drawable.media_shuffle),
     PODCASTS(R.string.podcasts_label, R.drawable.ic_menu_podcasts),
+    AIR(R.string.air_title, R.drawable.ic_air),
     DOWNLOADS(R.string.menu_downloads, R.drawable.ic_menu_download),
     HISTORY(R.string.history_title, R.drawable.ic_history),
     BOOKMARKS(R.string.button_bar_bookmarks, R.drawable.ic_menu_bookmark),

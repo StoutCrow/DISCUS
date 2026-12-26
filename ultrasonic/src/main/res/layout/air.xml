@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Radio and podcasts, with what plays now at the bottom. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
+    a:orientation="vertical">
+
+    <com.google.android.material.tabs.TabLayout
+        a:id="@+id/air_tabs"
+        a:layout_width="match_parent"
+        a:layout_height="48dp"
+        a:background="@android:color/transparent"
+        app:tabContentStart="6dp"
+        app:tabMinWidth="0dp"
+        app:tabMode="scrollable"
+        app:tabPaddingEnd="10dp"
+        app:tabPaddingStart="10dp"
+        app:tabTextAppearance="?attr/textAppearanceTitleSmall" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        a:id="@+id/air_find"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginStart="16dp"
+        a:layout_marginEnd="16dp"
+        app:endIconDrawable="@drawable/ic_menu_search"
+        app:endIconMode="custom">
+
+        <com.google.android.material.textfield.TextInputEditText
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:imeOptions="actionSearch"
+            a:importantForAutofill="no"
+            a:inputType="text"
+            a:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:gravity="center_vertical"
+        a:paddingStart="16dp"
+        a:paddingTop="4dp"
+        a:paddingEnd="8dp">
+
+        <LinearLayout
+            a:layout_width="0dp"
+            a:layout_height="wrap_content"
+            a:layout_weight="1"
+            a:orientation="vertical">
+
+            <TextView
+                a:id="@+id/air_heading"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:accessibilityHeading="true"
+                a:ellipsize="end"
+                a:maxLines="2"
+                a:textAppearance="?attr/textAppearanceTitleMedium" />
+
+            <TextView
+                a:id="@+id/air_status"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:accessibilityLiveRegion="polite"
+                a:textAppearance="?attr/textAppearanceBodyMedium"
+                a:textColor="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/air_do"
+            style="@style/Widget.Material3.Button.TextButton"
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        a:id="@+id/air_list"
+        a:layout_width="match_parent"
+        a:layout_height="0dp"
+        a:layout_weight="1" />
+
+    <LinearLayout
+        a:id="@+id/air_bar"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:background="?attr/colorSurfaceContainerHigh"
+        a:orientation="vertical"
+        a:paddingStart="16dp"
+        a:paddingTop="8dp"
+        a:paddingEnd="4dp"
+        a:paddingBottom="4dp"
+        a:visibility="gone">
+
+        <TextView
+            a:id="@+id/air_now"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:maxLines="1"
+            a:textAppearance="?attr/textAppearanceBodyLarge" />
+
+        <TextView
+            a:id="@+id/air_now_details"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:maxLines="1"
+            a:textAppearance="?attr/textAppearanceBodyMedium"
+            a:textColor="?attr/colorOnSurfaceVariant" />
+
+        <SeekBar
+            a:id="@+id/air_place"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginStart="-16dp"
+            a:paddingTop="8dp"
+            a:paddingBottom="8dp" />
+
+        <LinearLayout
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:gravity="center_vertical">
+
+            <ImageButton
+                a:id="@+id/air_play"
+                a:layout_width="48dp"
+                a:layout_height="48dp"
+                a:background="?attr/selectableItemBackgroundBorderless"
+                a:contentDescription="@string/air.play"
+                a:src="@drawable/media_start"
+                app:tint="?attr/colorOnSurface" />
+            <ImageButton
+                a:id="@+id/air_back"
+                a:layout_width="48dp"
+                a:layout_height="48dp"
+                a:background="?attr/selectableItemBackgroundBorderless"
+                a:contentDescription="@string/air.back"
+                a:src="@drawable/ic_air_back"
+                app:tint="?attr/colorOnSurface" />
+            <ImageButton
+                a:id="@+id/air_on"
+                a:layout_width="48dp"
+                a:layout_height="48dp"
+                a:background="?attr/selectableItemBackgroundBorderless"
+                a:contentDescription="@string/air.on"
+                a:src="@drawable/ic_air_on"
+                app:tint="?attr/colorOnSurface" />
+
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/air_speed"
+                style="@style/Widget.Material3.Button.TextButton"
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content" />
+
+            <Space
+                a:layout_width="0dp"
+                a:layout_height="1dp"
+                a:layout_weight="1" />
+
+            <ImageButton
+                a:id="@+id/air_close"
+                a:layout_width="48dp"
+                a:layout_height="48dp"
+                a:background="?attr/selectableItemBackgroundBorderless"
+                a:contentDescription="@string/air.close"
+                a:src="@drawable/ic_menu_close"
+                app:tint="?attr/colorOnSurface" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

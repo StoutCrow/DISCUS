@@ -8,8 +8,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import org.moire.ultrasonic.BuildConfig
+import org.moire.ultrasonic.air.AirPlayer
+import org.moire.ultrasonic.air.AirStore
+import org.moire.ultrasonic.air.Airwaves
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.LocalPlaylists
 import org.moire.ultrasonic.data.LocalStars
@@ -185,6 +189,11 @@ val localLibraryModule = module {
             }
         }
     }
+    val airAgent = named("air")
+    single(airAgent) { "Discus/${Util.getVersionName(androidContext())}" }
+    single { AirStore(File(androidContext().filesDir, "air")) }
+    single { Airwaves(get(), get(airAgent)) }
+    single { AirPlayer(androidContext(), get(), get(airAgent), get()) }
     single { TruckStore(File(androidContext().filesDir, "truck.json")) }
     single {
         TruckList(
