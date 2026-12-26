@@ -20,31 +20,32 @@ import org.junit.runner.RunWith
 import org.moire.ultrasonic.service.HistoryFolder
 import org.robolectric.RobolectricTestRunner
 
+/** A folder that the devices of a test share. */
+internal class Folder : HistoryFolder {
+    val texts = HashMap<String, String>()
+    var away = false
+    private var changes = 0L
+    private val times = HashMap<String, Long>()
+    override val name = "Discus"
+
+    override fun files() = if (away) {
+        throw IOException()
+    } else {
+        texts.map { HistoryFolder.Entry(it.key, it.value.length.toLong(), times[it.key] ?: 0) }
+    }
+
+    override fun read(file: String) = texts.getValue(file)
+
+    override fun write(file: String, text: String, append: Boolean) {
+        texts[file] = text
+        times[file] = ++changes
+    }
+}
+
 @RunWith(RobolectricTestRunner::class)
 class DiscShelfTest {
     @get:Rule
     val temporary = TemporaryFolder()
-
-    private class Folder : HistoryFolder {
-        val texts = HashMap<String, String>()
-        var away = false
-        private var changes = 0L
-        private val times = HashMap<String, Long>()
-        override val name = "Discus"
-
-        override fun files() = if (away) {
-            throw IOException()
-        } else {
-            texts.map { HistoryFolder.Entry(it.key, it.value.length.toLong(), times[it.key] ?: 0) }
-        }
-
-        override fun read(file: String) = texts.getValue(file)
-
-        override fun write(file: String, text: String, append: Boolean) {
-            texts[file] = text
-            times[file] = ++changes
-        }
-    }
 
     private val folders = DiscFile.entries.map { it.folder }.distinct().associateWith { Folder() }
     private var time = 1000L

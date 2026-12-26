@@ -60,6 +60,7 @@ class BackupFile(val about: JSONObject, private val texts: Map<String, String>) 
         const val PLAYLISTS = "playlists.json"
         const val DISCS = "discs.jsonl"
         const val WISHES = "wishes.jsonl"
+        const val TITLES = "titles.jsonl"
         const val HISTORY = "history.jsonl"
         const val PHONE = "discus.json"
         private const val ABOUT = "backup.json"
@@ -67,7 +68,8 @@ class BackupFile(val about: JSONObject, private val texts: Map<String, String>) 
         private const val VERSION = 1
 
         /** What this app can put back. The rest is for the desktop app. */
-        private val KNOWN = setOf(ABOUT, LIKES, PLAYLISTS, DISCS, WISHES, HISTORY, PHONE)
+        private val KNOWN =
+            setOf(ABOUT, LIKES, PLAYLISTS, DISCS, WISHES, TITLES, HISTORY, PHONE)
 
         private const val MOST_ENTRIES = 20_000
         private const val MEGABYTE = 1024L * 1024

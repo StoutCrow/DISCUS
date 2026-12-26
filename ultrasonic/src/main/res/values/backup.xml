@@ -15,7 +15,7 @@
     <string name="backup.likes">Hearts, likes and dislikes</string>
     <string name="backup.ratings">Star ratings</string>
     <string name="backup.playlists">Playlists on the server</string>
-    <string name="backup.discs">Your discs and wish list</string>
+    <string name="backup.discs">Your discs, movies, games and wish list</string>
     <string name="backup.plays">Listening history</string>
     <string name="backup.settings">Look, sound and settings</string>
 

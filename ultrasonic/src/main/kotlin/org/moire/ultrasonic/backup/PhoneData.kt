@@ -17,6 +17,9 @@ import org.moire.ultrasonic.data.toTrack
 import org.moire.ultrasonic.discs.DiscDevice
 import org.moire.ultrasonic.discs.DiscFile
 import org.moire.ultrasonic.discs.DiscShelf
+import org.moire.ultrasonic.discs.Title
+import org.moire.ultrasonic.discs.TitleFile
+import org.moire.ultrasonic.discs.TitleShelf
 import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.service.HistoryFile
@@ -45,12 +48,18 @@ class PhoneData(
     val overlay: OverlayDao,
     private val sd: SdCardLibraryDao,
     val shelf: DiscShelf,
+    val titles: TitleShelf,
     val taste: Taste,
     private val stars: LocalStars
 ) {
     fun discs(): DiscShelf.State {
         shelf.refresh() // until then it shows nothing
         return shelf.state.value
+    }
+
+    fun titles(): List<Title> {
+        titles.refresh()
+        return titles.state.value.titles
     }
 
     /** The songs on the phone, with their hearts and ratings. */
@@ -92,6 +101,7 @@ class BackupMaker(
         val (owned, wanted) = phone.discs()
         texts[BackupFile.DISCS] = DiscFile.OWNED.text(device.id(), device.name, owned)
         texts[BackupFile.WISHES] = DiscFile.WISHES.text(device.id(), device.name, wanted)
+        texts[BackupFile.TITLES] = TitleFile.text(device, phone.titles())
         texts[BackupFile.HISTORY] = HistoryFile.header(device.id(), device.name) +
             phone.overlay.allPlays().joinToString("", transform = HistoryFile::line)
         texts[BackupFile.PHONE] = JSONObject()

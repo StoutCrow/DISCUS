@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A movie or game that is owned on a disc. -->
+<ScrollView xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content">
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:orientation="vertical"
+        a:paddingHorizontal="24dp"
+        a:paddingTop="4dp">
+        <com.google.android.material.textfield.TextInputLayout
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp"
+            a:hint="@string/title.name">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/title_name"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="textCapWords"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/title_format_box"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp">
+
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                a:id="@+id/title_format"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="textCapWords"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp"
+            a:hint="@string/disc.year">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/title_year"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="number"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp"
+            a:hint="@string/disc.barcode">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/title_barcode"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="number"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+    </LinearLayout>
+</ScrollView>

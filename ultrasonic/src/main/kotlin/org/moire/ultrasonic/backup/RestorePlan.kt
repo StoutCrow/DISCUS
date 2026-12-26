@@ -14,6 +14,8 @@ import org.moire.ultrasonic.data.overlay.PlayRow
 import org.moire.ultrasonic.data.sortKey
 import org.moire.ultrasonic.discs.Disc
 import org.moire.ultrasonic.discs.DiscFile
+import org.moire.ultrasonic.discs.Title
+import org.moire.ultrasonic.discs.TitleFile
 import org.moire.ultrasonic.domain.SearchCriteria
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.service.HistoryFile
@@ -72,6 +74,10 @@ sealed interface Change {
     }
 
     data class AddDisc(val disc: Disc, val isWish: Boolean) : Change {
+        override val kind = RestoreKind.DISCS
+    }
+
+    data class AddTitle(val title: Title) : Change {
         override val kind = RestoreKind.DISCS
     }
 
@@ -266,6 +272,10 @@ class RestorePlanner(
         backup.text(BackupFile.WISHES)?.let(DiscFile.WISHES::discs).orEmpty()
             .filter { !it.removed && it.key !in had && wished.add(it.key) }
             .forEach { changes += Change.AddDisc(it, isWish = true) }
+        val titles = phone.titles().mapTo(HashSet()) { it.key }
+        backup.text(BackupFile.TITLES)?.let(TitleFile::read)?.titles.orEmpty()
+            .filter { !it.removed && titles.add(it.key) }
+            .forEach { changes += Change.AddTitle(it) }
     }
 
     private fun plays(backup: BackupFile) {

@@ -20,11 +20,15 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.adapters.DiscRowBinder.Row
 import org.moire.ultrasonic.adapters.PageHeader
 import org.moire.ultrasonic.adapters.SectionBinder.Section
+import org.moire.ultrasonic.adapters.Shelves
+import org.moire.ultrasonic.adapters.TitleRow
 import org.moire.ultrasonic.api.subsonic.models.AlbumListType
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.discs.Disc
 import org.moire.ultrasonic.discs.DiscFormat
 import org.moire.ultrasonic.discs.DiscShelf
+import org.moire.ultrasonic.discs.TitleKind
+import org.moire.ultrasonic.discs.TitleShelf
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.service.HistorySharing
@@ -34,9 +38,9 @@ import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.util.CommunicationError
 
 /** What the discs need besides what every list does. */
-class DiscSources(val shelf: DiscShelf, val albums: LibraryAlbums)
+class DiscSources(val shelf: DiscShelf, val titles: TitleShelf, val albums: LibraryAlbums)
 
-/** The Discs page: what is owned, then what is wanted. */
+/** The Discs page: the music that is owned, then what is wanted; or the movies, or the games. */
 class DiscListModel(
     private val applicationContext: Context,
     activeServerProvider: ActiveServerProvider,
@@ -52,13 +56,23 @@ class DiscListModel(
     // shortcut: a disc of an album after the first 500 by name shows no cover and opens its menu
     val albums = MutableStateFlow<List<Album>>(emptyList())
 
+    /** Which shelf is shown; music without one. */
+    val shown = MutableStateFlow<TitleKind?>(null)
+
     val page: LiveData<List<Identifiable>> by lazy {
-        sources.shelf.state.combine(albums, ::rows).asLiveData()
+        val music = sources.shelf.state.combine(albums, ::rows)
+        combine(shown, music, sources.titles.state) { kind, discs, titles ->
+            listOf(Shelves(kind)) + if (kind == null) discs else rows(kind, titles)
+        }.asLiveData()
     }
+
+    /** The machine or format that was added last: the next one is often on the same. */
+    fun formatOf(kind: TitleKind): String = sources.titles.state.value.titles
+        .filter { it.kind == kind }.maxByOrNull { it.addedAt }?.format ?: kind.formats.keys.first()
 
     init {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { sources.shelf.refresh() }
+            withContext(Dispatchers.IO) { refreshAll() }
             albums.value = sources.albums.load(AlbumListType.SORTED_BY_NAME, ALBUMS)
         }
     }
@@ -68,7 +82,19 @@ class DiscListModel(
         useId3Tags: Boolean,
         musicService: MusicService,
         refresh: Boolean
-    ) = sources.shelf.refresh()
+    ) = refreshAll()
+
+    private fun refreshAll() {
+        sources.shelf.refresh()
+        sources.titles.refresh()
+    }
+
+    /** What the other devices changed meanwhile. */
+    fun look() = launchWithErrorHandler { withContext(Dispatchers.IO) { refreshAll() } }
+
+    fun changeTitles(block: TitleShelf.() -> Unit) = launchWithErrorHandler {
+        withContext(Dispatchers.IO) { sources.titles.block() }
+    }
 
     fun change(block: DiscShelf.() -> Unit) = launchWithErrorHandler {
         withContext(Dispatchers.IO) { sources.shelf.block() }
@@ -88,6 +114,30 @@ class DiscListModel(
             rows(state.owned, wanted = false) +
             Section(R.string.disc_wanted_title, wanted, null) +
             rows(state.wanted, wanted = true)
+    }
+
+    private fun rows(kind: TitleKind, state: TitleShelf.State): List<Identifiable> {
+        val titles = state.titles.filter { it.kind == kind }
+        val isMovie = kind == TitleKind.MOVIE
+        val resources = applicationContext.resources
+        val count = if (isMovie) R.plurals.n_movies else R.plurals.n_games
+        val none = if (isMovie) R.string.title_no_movies else R.string.title_no_games
+        val details = listOfNotNull(
+            if (titles.isEmpty()) {
+                applicationContext.getString(none)
+            } else {
+                resources.getQuantityString(count, titles.size, titles.size)
+            },
+            applicationContext.getString(R.string.disc_not_shared)
+                .takeIf { HistorySharing.folder.isEmpty() }
+        ).joinToString("\n")
+        val owned = listOf(Section(R.string.disc_owned_title, details, R.string.title_add)) +
+            titles.map { TitleRow.Owned(it) }
+        val steam = state.steam
+        if (isMovie || steam.isEmpty()) return owned
+        val games = resources.getQuantityString(R.plurals.n_games, steam.size, steam.size)
+        return owned + Section(R.string.title_steam, games, null) +
+            steam.map { TitleRow.Steam(it) }
     }
 
     /** Such as "12 records" and "30 CDs" beside each other; null for none. */

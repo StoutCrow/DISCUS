@@ -20,7 +20,9 @@ import org.moire.ultrasonic.data.UnifiedLibraryRepository
 import org.moire.ultrasonic.data.offlineCopy
 import org.moire.ultrasonic.data.overlay.OverlayDao
 import org.moire.ultrasonic.discs.DiscDevice
+import org.moire.ultrasonic.discs.DiscFile
 import org.moire.ultrasonic.discs.DiscShelf
+import org.moire.ultrasonic.discs.TitleShelf
 import org.moire.ultrasonic.link.DeviceLink
 import org.moire.ultrasonic.link.HandoffTracks
 import org.moire.ultrasonic.link.HomeNetwork
@@ -146,7 +148,19 @@ val localLibraryModule = module {
             }
         )
     }
-    single { DiscSources(get(), get()) }
+    single {
+        TitleShelf(
+            File(androidContext().filesDir, "discs"),
+            DiscDevice(HistorySharing::device, Build.MODEL.orEmpty()),
+            shared = {
+                HistorySharing.folder.takeIf { it.isNotEmpty() }?.let {
+                    val name = DiscFile.OWNED.folder
+                    DocumentHistoryFolder(androidContext(), it.toUri(), name, writes = true)
+                }
+            }
+        )
+    }
+    single { DiscSources(get(), get(), get()) }
     single { SmartLists(get(), get(), get(), get()) }
     single {
         MadeLists(

@@ -17,6 +17,7 @@ import org.moire.ultrasonic.data.RatingUpdate
 import org.moire.ultrasonic.data.overlay.PlayRow
 import org.moire.ultrasonic.discs.Disc
 import org.moire.ultrasonic.discs.DiscFormat
+import org.moire.ultrasonic.discs.TitleFile
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.service.HistoryFile
 import org.moire.ultrasonic.service.Mark
@@ -49,8 +50,11 @@ class Restore(
         }
         val discs = changes.filterIsInstance<Change.AddDisc>()
         discs.forEach { note(noteOf(it)) }
-        val failed = if (attempt { bring(discs) }) 0 else discs.size
-        return failed + changes.filter { it !is Change.AddPlay && it !is Change.AddDisc }
+        val titles = changes.filterIsInstance<Change.AddTitle>()
+        titles.forEach { note(noteOf(it)) }
+        val failed = (if (attempt { bring(discs) }) 0 else discs.size) +
+            if (attempt { bringTitles(titles) }) 0 else titles.size
+        return failed + changes.filterNot(::isTogether)
             .count { change ->
                 note(noteOf(change))
                 !attempt { make(change) }
@@ -75,6 +79,14 @@ class Restore(
         return true
     }
 
+    private fun bringTitles(titles: List<Change.AddTitle>): Boolean {
+        if (titles.isNotEmpty()) phone.titles.bring(titles.map { it.title })
+        return true
+    }
+
+    private fun isTogether(change: Change) =
+        change is Change.AddPlay || change is Change.AddDisc || change is Change.AddTitle
+
     private fun make(change: Change): Boolean {
         when (change) {
             is Change.Heart -> return heart(change.track, true)
@@ -86,7 +98,7 @@ class Restore(
             is Change.LongerList -> return lengthen(change)
             is Change.ChangeSetting -> settings.set(change.key, change.value)
             is Change.SetWidgets -> settings.widgets.set(change.widget, change.choices)
-            is Change.AddDisc, is Change.AddPlay -> Unit
+            is Change.AddDisc, is Change.AddTitle, is Change.AddPlay -> Unit
         }
         return true
     }
@@ -108,6 +120,8 @@ class Restore(
     private fun noteOf(change: Change): JSONObject {
         val note = JSONObject().put("server", server.id() ?: 0)
         return when (change) {
+            is Change.AddPlay -> note
+
             is Change.Heart -> note.put(DO, "heart").put("track", json(change.track))
 
             is Change.HeartAlbum -> note.put(DO, "album").put("id", change.id)
@@ -126,9 +140,7 @@ class Restore(
             is Change.LongerList -> note.put(DO, "songs").put("id", change.id)
                 .put("songs", ids(change.songs))
 
-            is Change.AddDisc -> note.put(DO, "disc").put("wish", change.isWish)
-                .put("format", change.disc.format.word).put("artist", change.disc.artist)
-                .put("album", change.disc.album)
+            is Change.AddDisc, is Change.AddTitle -> shelfNote(note, change)
 
             is Change.ChangeSetting -> note.put(DO, "setting").put("key", change.key)
                 .putOpt("before", settings.now(change.key))
@@ -136,9 +148,18 @@ class Restore(
             is Change.SetWidgets -> note.put(DO, "widgets").put("kind", change.widget)
                 .put("before", JSONArray(settings.widgets.now()[change.widget].orEmpty()))
                 .put("waited", JSONArray(settings.widgets.waiting(change.widget)))
-
-            is Change.AddPlay -> note
         }
+    }
+
+    private fun shelfNote(note: JSONObject, change: Change): JSONObject {
+        if (change is Change.AddDisc) {
+            note.put(DO, "disc").put("wish", change.isWish)
+                .put("format", change.disc.format.word).put("artist", change.disc.artist)
+                .put("album", change.disc.album)
+        } else if (change is Change.AddTitle) {
+            note.put(DO, "title").put("line", TitleFile.written(change.title))
+        }
+        return note
     }
 
     private fun ids(songs: List<Track>) = JSONArray(songs.map { it.id })
@@ -190,6 +211,8 @@ class Restore(
             "plays" -> removePlays(note.getJSONArray("at"))
 
             "disc" -> removeDisc(note)
+
+            "title" -> TitleFile.title(note.getString("line"))?.let(phone.titles::disown)
 
             "setting" -> settings.set(note.getString("key"), note.opt("before"))
 

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Which shelf of the Discs page is shown. -->
+<com.google.android.material.button.MaterialButtonToggleGroup
+    xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:id="@+id/shelves"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:layout_marginHorizontal="16dp"
+    a:layout_marginVertical="8dp"
+    app:selectionRequired="true"
+    app:singleSelection="true">
+    <com.google.android.material.button.MaterialButton
+        a:id="@+id/shelf_music"
+        style="?attr/materialButtonOutlinedStyle"
+        a:layout_width="0dp"
+        a:layout_height="48dp"
+        a:layout_weight="1"
+        a:paddingHorizontal="4dp"
+        a:text="@string/title.music"
+        a:textColor="@color/segment_text"
+        app:backgroundTint="@color/segment_fill" />
+
+    <com.google.android.material.button.MaterialButton
+        a:id="@+id/shelf_movies"
+        style="?attr/materialButtonOutlinedStyle"
+        a:layout_width="0dp"
+        a:layout_height="48dp"
+        a:layout_weight="1"
+        a:paddingHorizontal="4dp"
+        a:text="@string/title.movies"
+        a:textColor="@color/segment_text"
+        app:backgroundTint="@color/segment_fill" />
+
+    <com.google.android.material.button.MaterialButton
+        a:id="@+id/shelf_games"
+        style="?attr/materialButtonOutlinedStyle"
+        a:layout_width="0dp"
+        a:layout_height="48dp"
+        a:layout_weight="1"
+        a:paddingHorizontal="4dp"
+        a:text="@string/title.games"
+        a:textColor="@color/segment_text"
+        app:backgroundTint="@color/segment_fill" />
+</com.google.android.material.button.MaterialButtonToggleGroup>

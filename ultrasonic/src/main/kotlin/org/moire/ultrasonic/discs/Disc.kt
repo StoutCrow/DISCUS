@@ -51,7 +51,8 @@ data class Disc(
             return plain(artist) + "|" + name.ifEmpty { album.trim() }
         }
 
-        private fun plain(text: String?) = text.orEmpty().filter(Char::isLetterOrDigit).lowercase()
+        /** Letters and digits only, by which the devices tell what is the same. */
+        fun plain(text: String?) = text.orEmpty().filter(Char::isLetterOrDigit).lowercase()
 
         /** A UPC and the same number with zeros in front are one barcode. */
         fun sameCode(code: String?) = code?.trimStart('0')?.takeIf { it.isNotEmpty() }

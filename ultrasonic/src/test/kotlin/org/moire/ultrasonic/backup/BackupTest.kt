@@ -45,6 +45,9 @@ import org.moire.ultrasonic.discs.Disc
 import org.moire.ultrasonic.discs.DiscDevice
 import org.moire.ultrasonic.discs.DiscFormat
 import org.moire.ultrasonic.discs.DiscShelf
+import org.moire.ultrasonic.discs.Title
+import org.moire.ultrasonic.discs.TitleKind
+import org.moire.ultrasonic.discs.TitleShelf
 import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.domain.SearchResult
@@ -145,6 +148,7 @@ class BackupTest {
         private val stars = context.getSharedPreferences("$name-stars", Context.MODE_PRIVATE)
         private val device = DiscDevice({ name }, "Phone $name")
         val shelf = DiscShelf(files.newFolder(name), device, shared = { null })
+        val titles = TitleShelf(files.newFolder("$name-titles"), device, shared = { null })
         private val taste = Taste(
             f.dao,
             f.outbox,
@@ -153,7 +157,7 @@ class BackupTest {
             f.clock
         )
         private val data =
-            PhoneData(f.dao, sd.sdCardLibraryDao(), shelf, taste, LocalStars { stars })
+            PhoneData(f.dao, sd.sdCardLibraryDao(), shelf, titles, taste, LocalStars { stars })
         private val remote = BackupServer({ 1 }, { "me" }, { server.service }) {
             server.tracks(server.songs)
         }
@@ -232,6 +236,7 @@ class BackupTest {
         server.lists["2"] = "Road trip" to mutableListOf("c", "a")
         shelf.own(Disc(DiscFormat.RECORD, "Band", "LP", 1980, barcode = "123"))
         shelf.wish(Disc(DiscFormat.CD, "Band", "Other"))
+        titles.own(Title(TitleKind.MOVIE, "vhs", "Tape", 1987))
         f.dao.putPlay(play(10))
         prefs.edit {
             putString("theme", "dark")
@@ -247,6 +252,7 @@ class BackupTest {
         assertTrue(server.hearted.isEmpty())
         assertTrue(server.lists.isEmpty())
         assertEquals(DiscShelf.State(), shelf.state.value)
+        assertEquals(TitleShelf.State(), titles.state.value)
         assertTrue(rows.isEmpty())
         assertNull(prefs.getString("theme", null))
     }
@@ -265,6 +271,7 @@ class BackupTest {
         assertEquals("Road trip" to listOf("c", "a"), new.server.lists.values.single())
         assertEquals("123", new.shelf.state.value.owned.single().barcode)
         assertEquals("Other", new.shelf.state.value.wanted.single().album)
+        assertEquals("Tape", new.titles.state.value.titles.single().name)
         assertEquals(listOf(10L), new.rows)
         assertEquals(HistoryFile.RESTORED, new.f.dao.allPlays().single().serverId)
         assertEquals("dark", new.prefs.getString("theme", null))

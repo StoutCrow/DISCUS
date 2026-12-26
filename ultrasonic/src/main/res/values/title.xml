@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Movies and games on a disc, and Steam games, on the Discs page. -->
+    <string name="title.music">Music</string>
+    <string name="title.movies">Movies &amp; TV</string>
+    <string name="title.games">Games</string>
+    <string name="title.steam" translatable="false">Steam</string>
+    <string name="title.add">Add</string>
+    <string name="title.add_movie">Add a movie or show</string>
+    <string name="title.add_game">Add a game</string>
+    <string name="title.edit_movie">Edit the movie or show</string>
+    <string name="title.edit_game">Edit the game</string>
+    <string name="title.name">Title</string>
+    <string name="title.format">Format</string>
+    <string name="title.machine">Console</string>
+    <string name="title.no_movies">Add the movies and shows you own on disc or tape.</string>
+    <string name="title.no_games">Add the games you own on disc or cartridge.</string>
+    <string name="title.no_store">No app can open the Steam store.</string>
+    <plurals name="n_movies">
+        <item quantity="one">%d movie or show</item>
+        <item quantity="other">%d movies and shows</item>
+    </plurals>
+    <plurals name="n_games">
+        <item quantity="one">%d game</item>
+        <item quantity="other">%d games</item>
+    </plurals>
+</resources>
