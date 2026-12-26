@@ -40,6 +40,15 @@ class SharedLyricsTest {
     }
 
     @Test
+    fun `knows the lyrics that were timed by hand`() {
+        val byHand = words.replace("[source:x]", "[source:you]")
+        assertEquals(MOST_DETAIL, with(byHand).timedByHand(song)?.detail)
+        assertEquals(MOST_DETAIL, with(byHand).find(song)?.detail)
+        assertNull(with(words).timedByHand(song))
+        assertNull(with("[00:01.000][source:you]").timedByHand(song))
+    }
+
+    @Test
     fun `looks in DiscusEdits, whichever folder was picked`() {
         fun path(picked: String) = DocumentsContract.getDocumentId(
             SharedLyrics.fileIn(DocumentsContract.buildTreeDocumentUri("a", picked), "x.lrc")

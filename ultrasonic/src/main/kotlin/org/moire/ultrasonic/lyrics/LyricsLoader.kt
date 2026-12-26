@@ -60,8 +60,12 @@ class LyricsLoader(
     private val onlineLyrics: OnlineLyrics,
     private val shared: SharedLyrics
 ) {
-    /** The song's own lyrics, or those found online by this app or on the PC when more exact. */
+    /**
+     * What the user timed by hand; else the song's own lyrics, or those found online by this app
+     * or on the PC when more exact.
+     */
     suspend fun load(track: Track): LyricsDoc = withContext(Dispatchers.IO) {
+        shared.timedByHand(track)?.let { return@withContext it }
         val own = ownLyrics(track)
         val saved = onlineLyrics.saved(track)
         val best = if (saved != null && saved.detail > own.detail) saved else own

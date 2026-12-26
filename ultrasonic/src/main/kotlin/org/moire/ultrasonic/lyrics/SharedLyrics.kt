@@ -26,20 +26,30 @@ internal fun lyricsKey(track: Track, seconds: Int? = track.duration): String {
  * This app only reads them. [read] gives the text of a file there, or null.
  */
 class SharedLyrics(private val read: (String) -> String?) {
-    fun find(track: Track): LyricsDoc? {
+    fun find(track: Track): LyricsDoc? = parse(textFor(track))
+
+    /** Only what the user timed by hand in Disctop, which wins over every other source. */
+    fun timedByHand(track: Track): LyricsDoc? =
+        parse(textFor(track)?.takeIf { it.trimStart(BOM).startsWith(BY_HAND) })
+
+    private fun textFor(track: Track): String? {
         val seconds = track.duration ?: return null
         // A server and a card can round the length of a song differently.
         return sequenceOf(seconds, seconds - 1, seconds + 1)
             .mapNotNull { read(lyricsKey(track, it).uppercase(Locale.ROOT) + ".lrc") }
             .firstOrNull()
-            // Marked when it may belong to another version of the song.
-            ?.takeUnless { UNSURE in it }
-            ?.let(LrcParser::parse)
-            ?.takeIf { it.detail == MOST_DETAIL }
     }
+
+    private fun parse(text: String?): LyricsDoc? = text
+        // Marked when it may belong to another version of the song.
+        ?.takeUnless { UNSURE in it }
+        ?.let(LrcParser::parse)
+        ?.takeIf { it.detail == MOST_DETAIL }
 
     companion object {
         private const val UNSURE = "[unsure:yes]"
+        private const val BY_HAND = "[source:you]"
+        private const val BOM = '\uFEFF'
         private const val SHARED = "DiscusEdits"
 
         /** Goes straight to the file: listing the folder takes long when it holds hundreds. */
