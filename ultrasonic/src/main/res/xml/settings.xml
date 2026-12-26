@@ -269,6 +269,10 @@
                 a:summary="@string/settings.lyrics_sweep_summary"
                 a:title="@string/settings.lyrics_sweep_title"
                 app:iconSpaceReserved="false"/>
+            <Preference
+                a:key="lyrics_delay"
+                a:title="@string/lyrics.delay_title"
+                app:iconSpaceReserved="false"/>
         </PreferenceCategory>
     </PreferenceScreen>
     <PreferenceScreen

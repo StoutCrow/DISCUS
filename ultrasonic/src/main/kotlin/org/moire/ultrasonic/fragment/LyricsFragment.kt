@@ -55,6 +55,7 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
+import org.moire.ultrasonic.lyrics.LyricsDelay
 import org.moire.ultrasonic.lyrics.LyricsDoc
 import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.lyrics.OnlineLyricsSettings
@@ -109,6 +110,9 @@ interface LyricsClock {
     val track: Flow<Track?>
     val plays: Boolean
     val speed: Float
+
+    /** How much later than [positionMs] the song is heard. */
+    val lateMs: Int get() = 0
     suspend fun positionMs(): Long
     fun seekTo(positionMs: Long)
 }
@@ -123,6 +127,7 @@ private class PlayerClock(private val player: PlayerViewModel) : LyricsClock {
         .distinctUntilChangedBy { it?.mediaId }.map { it?.toTrack() }
     override val plays get() = player.uiState.value.isPlaying
     override val speed get() = player.uiState.value.speed
+    override val lateMs get() = LyricsDelay.nowMs
     override suspend fun positionMs() = player.readProgress().currentPositionMs
     override fun seekTo(positionMs: Long) = player.seekTo(positionMs)
 }
@@ -163,6 +168,10 @@ class LyricsFragment :
     private var lingeringSyllables: List<Syllable> = emptyList()
     private var loadJob: Job? = null
     private var lastUserScroll = 0L
+
+    // A line that was tapped is not left again before a late speaker gets to it.
+    private var chosenMs = 0L
+    private var chosenUntil = 0L
 
     /** Over the lock screen: black behind it, and nothing to search or set. */
     private val overLock get() = arguments?.getBoolean(OVER_LOCK) == true
@@ -421,12 +430,15 @@ class LyricsFragment :
                     anchorAt = SystemClock.elapsedRealtime()
                     frames = PowerProfiles.resolution().profile.budget.animations
                 }
-                val position = if (smooth) {
+                val played = if (smooth) {
                     val speed = clock.speed
                     anchorPos + ((SystemClock.elapsedRealtime() - anchorAt) * speed).toLong()
                 } else {
                     anchorPos
                 }
+                val heard = played - clock.lateMs
+                val waits = SystemClock.elapsedRealtime() < chosenUntil
+                val position = if (waits) maxOf(heard, chosenMs) else heard
                 val index = doc.lineIndexAt(position)
                 moveTo(index, position)
                 // Also for the rows that came in since; it changes only what is different.
@@ -530,6 +542,9 @@ class LyricsFragment :
         if (!doc.synced) return
         val line = doc.lines.getOrNull(index) ?: return
         clock.seekTo(line.timeMs)
+        chosenMs = line.timeMs
+        val late = clock.lateMs
+        chosenUntil = if (late > 0) SystemClock.elapsedRealtime() + late + REANCHOR_MS else 0
         lastUserScroll = 0
         moveTo(index, line.timeMs)
     }

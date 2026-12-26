@@ -12,6 +12,7 @@ import androidx.core.content.edit
 import org.json.JSONArray
 import org.json.JSONObject
 import org.moire.ultrasonic.audiofx.EqualizerSound
+import org.moire.ultrasonic.lyrics.LyricsDelay
 
 /**
  * The settings that go into a backup: only those named here. Never add one that holds an address,
@@ -65,7 +66,7 @@ class PhoneSettings(val widgets: WidgetCopies, private val prefs: () -> SharedPr
     /** A value of another kind would stop the app at the place where it is read. */
     private fun isOk(key: String, value: Any?): Boolean = when (value) {
         is Boolean -> key in SWITCHES
-        is Int -> key in NUMBERS
+        is Int -> key in NUMBERS || key.startsWith(LyricsDelay.PREFIX)
         is String -> isText(key, value)
         else -> false
     }

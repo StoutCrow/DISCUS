@@ -18,6 +18,7 @@ import android.text.format.DateFormat
 import android.view.MotionEvent
 import android.view.View
 import java.util.Date
+import org.moire.ultrasonic.lyrics.LyricsDelay
 import org.moire.ultrasonic.lyrics.LyricsDoc
 import org.moire.ultrasonic.util.FormatUtil
 
@@ -185,7 +186,7 @@ class StageDisplay(
         val high = ROW * u
         val rows = ((bottom - top) / high).toInt()
         if (rows < 1 || words.isEmpty) return
-        val now = words.lineIndexAt(positionMs)
+        val now = words.lineIndexAt(LyricsDelay.heard(positionMs))
         val first = when {
             rows < 3 -> now.coerceAtLeast(0)
             rows < 6 -> (now - 1).coerceAtLeast(0)

@@ -21,6 +21,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.lyrics.LyricsDelay
 import org.moire.ultrasonic.lyrics.LyricsDoc
 import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.provider.UltrasonicAppWidgetProvider
@@ -97,7 +98,7 @@ class WidgetFeed(
         job = scope.launch(Dispatchers.Main) {
             val words = wordsOf(track)
             while (true) {
-                val position = player.currentPosition
+                val position = LyricsDelay.heard(player.currentPosition)
                 val line = words.lineIndexAt(position)
                 UltrasonicAppWidgetProvider.notifyLyric(
                     context,

@@ -36,6 +36,7 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.activity.MainActivity
 import org.moire.ultrasonic.activity.UpdateOffer
 import org.moire.ultrasonic.app.UApp
+import org.moire.ultrasonic.audiofx.SoundOutput
 import org.moire.ultrasonic.backup.Backups
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
@@ -47,6 +48,7 @@ import org.moire.ultrasonic.log.FileLoggerTree.Companion.getLogFileNumber
 import org.moire.ultrasonic.log.FileLoggerTree.Companion.getLogFileSizes
 import org.moire.ultrasonic.log.FileLoggerTree.Companion.plantToTimberForest
 import org.moire.ultrasonic.log.FileLoggerTree.Companion.uprootFromTimberForest
+import org.moire.ultrasonic.lyrics.LyricsDelay
 import org.moire.ultrasonic.provider.SearchSuggestionProvider
 import org.moire.ultrasonic.service.AppUpdates
 import org.moire.ultrasonic.service.DownloadManager
@@ -341,6 +343,19 @@ class SettingsFragment :
         findPreference<Preference>("car_dream")?.setOnPreferenceClickListener {
             openScreenSavers()
             true
+        }
+        findPreference<Preference>("lyrics_delay")?.apply {
+            fun tell() {
+                val output = SoundOutput.current(context)
+                val late = LyricsDelay.text(context, LyricsDelay.of(output))
+                summary =
+                    context.getString(R.string.lyrics_delay_summary, output.title(context), late)
+            }
+            tell()
+            setOnPreferenceClickListener {
+                LyricsDelaySheet.show(context, ::tell)
+                true
+            }
         }
         findPreference<Preference>("openAbout")?.setOnPreferenceClickListener {
             nav.navigate(R.id.aboutFragment)

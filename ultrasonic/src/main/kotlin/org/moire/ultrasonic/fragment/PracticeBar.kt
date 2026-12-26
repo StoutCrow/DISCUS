@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.moire.ultrasonic.R
+import org.moire.ultrasonic.lyrics.LyricsDelay
 import org.moire.ultrasonic.lyrics.LyricsDoc
 import org.moire.ultrasonic.model.PlayerViewModel
 import org.moire.ultrasonic.service.Practice
@@ -72,7 +73,7 @@ class PracticeBar(
 
     private fun repeatLine() = scope.launch {
         val now = player.readProgress()
-        val line = Practice.lineAt(lyrics(), now.currentPositionMs, now.durationMs)
+        val line = Practice.lineAt(lyrics(), LyricsDelay.heard(now.currentPositionMs), now.durationMs)
         if (line == null) say(R.string.practice_no_line) else start(line)
     }
 
