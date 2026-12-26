@@ -77,7 +77,6 @@ class RemoteActivity : AppCompatActivity() {
             page.updatePadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
-        text(R.id.remote_title).text = getString(R.string.remote_on, pc)
         remote.onRefused = { refusal ->
             toast(
                 getString(
@@ -167,6 +166,7 @@ class RemoteActivity : AppCompatActivity() {
         val state = view.state
         val isOpen = view.contact == PcRemote.Contact.OPEN && state != null
         findViewById<View>(R.id.remote_player).isVisible = isOpen
+        text(R.id.remote_title).text = if (isOpen) getString(R.string.remote_on, pc) else pc
         findViewById<View>(R.id.remote_queue_button).isVisible = isOpen
         findViewById<View>(R.id.remote_message).isGone = isOpen
         if (!isOpen) return showContact(view.contact)
