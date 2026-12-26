@@ -50,7 +50,7 @@ class Restore(
         }
         val discs = changes.filterIsInstance<Change.AddDisc>()
         discs.forEach { note(noteOf(it)) }
-        val titles = changes.filterIsInstance<Change.AddTitle>()
+        val titles = changes.filter { it is Change.AddTitle || it is Change.AddNote }
         titles.forEach { note(noteOf(it)) }
         val failed = (if (attempt { bring(discs) }) 0 else discs.size) +
             if (attempt { bringTitles(titles) }) 0 else titles.size
@@ -79,13 +79,17 @@ class Restore(
         return true
     }
 
-    private fun bringTitles(titles: List<Change.AddTitle>): Boolean {
-        if (titles.isNotEmpty()) phone.titles.bring(titles.map { it.title })
+    private fun bringTitles(changes: List<Change>): Boolean {
+        val titles = changes.filterIsInstance<Change.AddTitle>().map { it.title }
+        val notes = changes.filterIsInstance<Change.AddNote>().map { it.note }
+        if (changes.isNotEmpty()) phone.titles.bring(titles, notes)
         return true
     }
 
-    private fun isTogether(change: Change) =
-        change is Change.AddPlay || change is Change.AddDisc || change is Change.AddTitle
+    private fun isTogether(change: Change) = when (change) {
+        is Change.AddPlay, is Change.AddDisc, is Change.AddTitle, is Change.AddNote -> true
+        else -> false
+    }
 
     private fun make(change: Change): Boolean {
         when (change) {
@@ -98,7 +102,7 @@ class Restore(
             is Change.LongerList -> return lengthen(change)
             is Change.ChangeSetting -> settings.set(change.key, change.value)
             is Change.SetWidgets -> settings.widgets.set(change.widget, change.choices)
-            is Change.AddDisc, is Change.AddTitle, is Change.AddPlay -> Unit
+            is Change.AddDisc, is Change.AddTitle, is Change.AddNote, is Change.AddPlay -> Unit
         }
         return true
     }
@@ -140,7 +144,7 @@ class Restore(
             is Change.LongerList -> note.put(DO, "songs").put("id", change.id)
                 .put("songs", ids(change.songs))
 
-            is Change.AddDisc, is Change.AddTitle -> shelfNote(note, change)
+            is Change.AddDisc, is Change.AddTitle, is Change.AddNote -> shelfNote(note, change)
 
             is Change.ChangeSetting -> note.put(DO, "setting").put("key", change.key)
                 .putOpt("before", settings.now(change.key))
@@ -157,7 +161,9 @@ class Restore(
                 .put("format", change.disc.format.word).put("artist", change.disc.artist)
                 .put("album", change.disc.album)
         } else if (change is Change.AddTitle) {
-            note.put(DO, "title").put("line", TitleFile.written(change.title))
+            note.put(DO, "title").put("line", TitleFile.TITLES.written(change.title))
+        } else if (change is Change.AddNote) {
+            note.put(DO, "said").put("line", TitleFile.NOTES.written(change.note))
         }
         return note
     }
@@ -212,7 +218,7 @@ class Restore(
 
             "disc" -> removeDisc(note)
 
-            "title" -> TitleFile.title(note.getString("line"))?.let(phone.titles::disown)
+            "title", "said" -> removeTitle(what, note.getString("line"))
 
             "setting" -> settings.set(note.getString("key"), note.opt("before"))
 
@@ -256,6 +262,14 @@ class Restore(
 
     private fun removePlays(starts: JSONArray) = List(starts.length(), starts::getLong)
         .chunked(SQL_CHUNK).forEach { phone.overlay.deletePlays(it, HistoryFile.RESTORED) }
+
+    private fun removeTitle(what: String, line: String) {
+        if (what == "title") {
+            TitleFile.TITLES.one(line)?.let(phone.titles::disown)
+        } else {
+            TitleFile.NOTES.one(line)?.let(phone.titles::forget)
+        }
+    }
 
     private fun removeDisc(note: JSONObject) {
         val disc = Disc(

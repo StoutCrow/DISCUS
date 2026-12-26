@@ -27,6 +27,7 @@ import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.discs.Disc
 import org.moire.ultrasonic.discs.DiscFormat
 import org.moire.ultrasonic.discs.DiscShelf
+import org.moire.ultrasonic.discs.Title
 import org.moire.ultrasonic.discs.TitleKind
 import org.moire.ultrasonic.discs.TitleShelf
 import org.moire.ultrasonic.domain.Album
@@ -59,16 +60,23 @@ class DiscListModel(
     /** Which shelf is shown; music without one. */
     val shown = MutableStateFlow<TitleKind?>(null)
 
+    /** Of movies and shows: only the shows, only the movies, or both. */
+    val tv = MutableStateFlow<Boolean?>(null)
+
     val page: LiveData<List<Identifiable>> by lazy {
         val music = sources.shelf.state.combine(albums, ::rows)
-        combine(shown, music, sources.titles.state) { kind, discs, titles ->
-            listOf(Shelves(kind)) + if (kind == null) discs else rows(kind, titles)
+        combine(shown, tv, music, sources.titles.state) { kind, isTv, discs, titles ->
+            if (kind == null) listOf(Shelves(null)) + discs else rows(kind, titles, isTv)
         }.asLiveData()
     }
 
-    /** The machine or format that was added last: the next one is often on the same. */
-    fun formatOf(kind: TitleKind): String = sources.titles.state.value.titles
-        .filter { it.kind == kind }.maxByOrNull { it.addedAt }?.format ?: kind.formats.keys.first()
+    /** One to fill in, on what was added last: the next one is often on the same. */
+    fun blank(kind: TitleKind): Title {
+        val last = sources.titles.state.value.titles.filter { it.kind == kind }
+            .maxByOrNull { it.addedAt }
+        val isTv = kind == TitleKind.MOVIE && tv.value == true
+        return Title(kind, last?.format ?: kind.formats.keys.first(), "", isTv = isTv)
+    }
 
     init {
         viewModelScope.launch {
@@ -116,8 +124,11 @@ class DiscListModel(
             rows(state.wanted, wanted = true)
     }
 
-    private fun rows(kind: TitleKind, state: TitleShelf.State): List<Identifiable> {
-        val titles = state.titles.filter { it.kind == kind }
+    private fun rows(kind: TitleKind, state: TitleShelf.State, isTv: Boolean?): List<Identifiable> {
+        val all = state.titles.filter { it.kind == kind }
+        val hasBoth = all.distinctBy { it.isTv }.size > 1
+        val titles = if (hasBoth && isTv != null) all.filter { it.isTv == isTv } else all
+        val top = Shelves(kind, hasBoth, isTv)
         val isMovie = kind == TitleKind.MOVIE
         val resources = applicationContext.resources
         val count = if (isMovie) R.plurals.n_movies else R.plurals.n_games
@@ -131,13 +142,13 @@ class DiscListModel(
             applicationContext.getString(R.string.disc_not_shared)
                 .takeIf { HistorySharing.folder.isEmpty() }
         ).joinToString("\n")
-        val owned = listOf(Section(R.string.disc_owned_title, details, R.string.title_add)) +
-            titles.map { TitleRow.Owned(it) }
+        val owned = listOf(top, Section(R.string.disc_owned_title, details, R.string.title_add)) +
+            titles.map { TitleRow.Owned(it, state.book.factsOf(it.named)) }
         val steam = state.steam
         if (isMovie || steam.isEmpty()) return owned
         val games = resources.getQuantityString(R.plurals.n_games, steam.size, steam.size)
         return owned + Section(R.string.title_steam, games, null) +
-            steam.map { TitleRow.Steam(it) }
+            steam.map { TitleRow.Steam(it, state.book.factsOf(it.named)) }
     }
 
     /** Such as "12 records" and "30 CDs" beside each other; null for none. */

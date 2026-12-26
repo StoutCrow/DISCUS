@@ -13,8 +13,10 @@ import android.content.DialogInterface
 import android.text.InputType
 import android.view.LayoutInflater
 import android.view.WindowManager
+import android.widget.CheckBox
 import android.widget.EditText
 import androidx.annotation.IdRes
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
@@ -23,17 +25,11 @@ import org.moire.ultrasonic.R
 
 /** Asks for a movie or game that is owned on a disc. */
 object TitleForm {
-    /** [old] is what is corrected; without, one of [kind] is added, by default on [format]. */
+    /** Shows [before], to be corrected if it has a name and else to be filled in. */
     @SuppressLint("InflateParams") // a dialog has no parent yet
-    fun show(
-        context: Context,
-        kind: TitleKind,
-        old: Title?,
-        format: String,
-        onDone: (Title) -> Unit
-    ) {
+    fun show(context: Context, before: Title, onDone: (Title) -> Unit) {
+        val kind = before.kind
         val isMovie = kind == TitleKind.MOVIE
-        val before = old ?: Title(kind, format, "")
         val view = LayoutInflater.from(context).inflate(R.layout.title_form, null)
         fun field(@IdRes id: Int, text: String?) =
             view.findViewById<EditText>(id).apply { setText(text) }
@@ -48,6 +44,9 @@ object TitleForm {
         // Any console can be typed; movies come in these formats only.
         if (isMovie) formats.inputType = InputType.TYPE_NULL
         formats.setText(before.formatName, false)
+        val isTv = view.findViewById<CheckBox>(R.id.title_is_tv)
+        isTv.isVisible = isMovie
+        isTv.isChecked = before.isTv
 
         fun filledIn(): Title {
             val shown = formats.text.toString().trim()
@@ -56,12 +55,13 @@ object TitleForm {
                     ?: before.format.takeIf { shown == before.formatName } ?: shown,
                 name = name.text.toString().trim(),
                 year = year.text.toString().toIntOrNull()?.takeIf { it > 0 },
-                barcode = barcode.text.toString().filter { it in '0'..'9' }.ifEmpty { null }
+                barcode = barcode.text.toString().filter { it in '0'..'9' }.ifEmpty { null },
+                isTv = isTv.isChecked
             )
         }
 
         val dialog = MaterialAlertDialogBuilder(context)
-            .setTitle(titleOf(isMovie, old != null))
+            .setTitle(titleOf(isMovie, before.name.isNotEmpty()))
             .setView(view)
             .setNegativeButton(R.string.common_cancel, null)
             .setPositiveButton(R.string.common_save) { _, _ -> onDone(filledIn()) }

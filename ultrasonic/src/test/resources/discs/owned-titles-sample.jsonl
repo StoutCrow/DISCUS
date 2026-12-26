@@ -4,3 +4,4 @@
 {"kind":"movie","format":"4k","title":"Dune","year":2021,"barcode":"012345678905","addedAt":1798070402000,"changedAt":1798070402000}
 {"kind":"game","format":"PlayStation 2","title":"Ico","year":2001,"addedAt":1798070403000,"changedAt":1798070403000}
 {"kind":"game","format":"Switch","title":"Celeste","addedAt":1798070404000,"changedAt":1798156800000,"removed":true}
+{"kind":"movie","tv":true,"format":"dvd","title":"Fargo, season 1","year":2014,"addedAt":1798070405000,"changedAt":1798070405000}

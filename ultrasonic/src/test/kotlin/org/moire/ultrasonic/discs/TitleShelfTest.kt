@@ -53,9 +53,16 @@ class TitleShelfTest {
         folder.texts["titles-pc.jsonl"] = sample("owned-titles-sample.jsonl")
         folder.texts["steam-pc.jsonl"] = sample("steam-games-sample.jsonl")
         assertEquals(
-            listOf("Blade Runner Blu-ray", "Dune DVD", "Dune 4K Blu-ray", "Ico PlayStation 2"),
+            listOf(
+                "Blade Runner Blu-ray",
+                "Dune DVD",
+                "Dune 4K Blu-ray",
+                "Fargo, season 1 DVD",
+                "Ico PlayStation 2"
+            ),
             phone.names()
         )
+        assertEquals("Fargo, season 1", phone.state.value.titles.single { it.isTv }.name)
         assertEquals(listOf("Celeste", "Portal 2"), phone.state.value.steam.map { it.name })
         // Nothing of its own, so nothing to share.
         assertFalse(folder.texts.containsKey("titles-phone.jsonl"))

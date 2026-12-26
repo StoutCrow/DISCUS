@@ -7,6 +7,7 @@
 
 package org.moire.ultrasonic.adapters
 
+import android.content.res.Resources
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -18,58 +19,94 @@ import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
 import com.drakeet.multitype.ItemViewBinder
 import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.chip.ChipGroup
 import org.moire.ultrasonic.R
+import org.moire.ultrasonic.discs.Named
 import org.moire.ultrasonic.discs.SteamGame
 import org.moire.ultrasonic.discs.Title
+import org.moire.ultrasonic.discs.TitleFacts
 import org.moire.ultrasonic.discs.TitleKind
+import org.moire.ultrasonic.discs.TitleText
 import org.moire.ultrasonic.domain.Identifiable
-import org.moire.ultrasonic.util.SongText
 
-/** Which shelf of the Discs page is shown; music without a [kind]. */
-data class Shelves(val kind: TitleKind?) : Identifiable {
+/**
+ * Which shelf of the Discs page is shown; music without a [kind]. With both movies and shows on
+ * it, [tv] picks one of them.
+ */
+data class Shelves(val kind: TitleKind?, val hasBoth: Boolean = false, val tv: Boolean? = null) :
+    Identifiable {
     override val id get() = "shelves"
     override val longId get() = id.hashCode().toLong()
 }
 
-class ShelvesBinder(private val onPick: (TitleKind?) -> Unit) :
-    ItemViewBinder<Shelves, ShelvesBinder.Holder>() {
-    class Holder(val group: MaterialButtonToggleGroup) : RecyclerView.ViewHolder(group)
-
-    override fun onCreateViewHolder(inflater: LayoutInflater, parent: ViewGroup): Holder {
-        val group = inflater.inflate(R.layout.list_item_shelves, parent, false)
-            as MaterialButtonToggleGroup
-        group.addOnButtonCheckedListener { _, id, on -> if (on) onPick(kindOf(id)) }
-        return Holder(group)
+class ShelvesBinder(
+    private val onPick: (TitleKind?) -> Unit,
+    private val onFilter: (Boolean?) -> Unit
+) : ItemViewBinder<Shelves, ShelvesBinder.Holder>() {
+    class Holder(view: View) : RecyclerView.ViewHolder(view) {
+        val group: MaterialButtonToggleGroup = view.findViewById(R.id.shelves)
+        val filter: ChipGroup = view.findViewById(R.id.shelf_filter)
     }
 
-    override fun onBindViewHolder(holder: Holder, item: Shelves) = holder.group.check(
-        when (item.kind) {
-            null -> R.id.shelf_music
-            TitleKind.MOVIE -> R.id.shelf_movies
-            TitleKind.GAME -> R.id.shelf_games
+    override fun onCreateViewHolder(inflater: LayoutInflater, parent: ViewGroup): Holder {
+        val holder = Holder(inflater.inflate(R.layout.list_item_shelves, parent, false))
+        holder.group.addOnButtonCheckedListener { _, id, on -> if (on) onPick(kindOf(id)) }
+        FILTERS.forEach { (tv, id) ->
+            holder.filter.findViewById<View>(id).setOnClickListener { onFilter(tv) }
         }
-    )
+        return holder
+    }
+
+    override fun onBindViewHolder(holder: Holder, item: Shelves) {
+        holder.group.check(
+            when (item.kind) {
+                null -> R.id.shelf_music
+                TitleKind.MOVIE -> R.id.shelf_movies
+                TitleKind.GAME -> R.id.shelf_games
+            }
+        )
+        holder.filter.isVisible = item.hasBoth
+        holder.filter.check(FILTERS.getValue(item.tv))
+    }
 
     private fun kindOf(@IdRes button: Int) = when (button) {
         R.id.shelf_movies -> TitleKind.MOVIE
         R.id.shelf_games -> TitleKind.GAME
         else -> null
     }
+
+    private companion object {
+        val FILTERS =
+            mapOf(null to R.id.filter_all, false to R.id.filter_movies, true to R.id.filter_tv)
+    }
 }
 
 /** A movie or game: one that is owned on a disc, or one of a Steam account. */
 sealed interface TitleRow : Identifiable {
-    val name: String
+    val named: Named
+    val facts: TitleFacts
+    val name get() = named.name
+
+    /** What is under the name. */
+    fun line(resources: Resources): String
     override val longId get() = id.hashCode().toLong()
 
-    data class Owned(val title: Title) : TitleRow {
+    data class Owned(val title: Title, override val facts: TitleFacts) : TitleRow {
         override val id get() = "title ${title.key}"
-        override val name get() = title.name
+        override val named get() = title.named
+        override fun line(resources: Resources) = TitleText.line(
+            resources,
+            title.kind,
+            facts,
+            title.formatName,
+            title.year?.toString()
+        )
     }
 
-    data class Steam(val game: SteamGame) : TitleRow {
+    data class Steam(val game: SteamGame, override val facts: TitleFacts) : TitleRow {
         override val id get() = "steam ${game.appId}"
-        override val name get() = game.name
+        override val named get() = game.named
+        override fun line(resources: Resources) = TitleText.line(resources, TitleKind.GAME, facts)
     }
 }
 
@@ -93,11 +130,8 @@ class TitleRowBinder(private val onClick: (TitleRow) -> Unit) :
 
     override fun onBindViewHolder(holder: Holder, item: TitleRow) {
         holder.name.text = item.name
-        holder.details.isVisible = item is TitleRow.Owned
-        if (item is TitleRow.Owned) {
-            holder.details.text =
-                SongText.line(item.title.formatName, item.title.year?.toString())
-        }
+        holder.details.text = item.line(holder.itemView.resources)
+        holder.details.isVisible = holder.details.text.isNotEmpty()
         holder.itemView.setOnClickListener { onClick(item) }
         holder.itemView.setOnLongClickListener {
             onClick(item)

@@ -9,86 +9,52 @@ package org.moire.ultrasonic.discs
 
 import java.io.File
 import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.moire.ultrasonic.service.HistoryFolder
 import timber.log.Timber
 
-/** The files of one kind that other devices share; only those that changed are read again. */
-private class Theirs<T : Any>(private val prefix: String, private val parse: (String) -> T?) {
-    private val read = HashMap<String, Pair<HistoryFolder.Entry, T?>>()
-
-    val all: Map<String, T>
-        get() = read.mapNotNull { (name, file) -> file.second?.let { name to it } }.toMap()
-
-    @Throws(IOException::class)
-    fun read(shared: HistoryFolder, there: List<HistoryFolder.Entry>, mine: String? = null) {
-        val files = there.filter { it.name != mine && isOne(it.name) }
-        read.keys.retainAll(files.mapTo(HashSet()) { it.name })
-        files.filter { read[it.name]?.first != it }
-            .forEach { read[it.name] = it to parse(shared.read(it.name)) }
-    }
-
-    private fun isOne(file: String) =
-        file.startsWith("$prefix-") && file.endsWith(".jsonl") && "sync-conflict" !in file
-
-    fun forget() = read.clear()
-}
-
 /**
- * The movies and games the user owns on a disc, the same on all their devices through a folder
- * they share, and the Steam games that a PC lists there. Everything here blocks but [state].
+ * The movies and games the user owns on a disc and what they say about them, the same on all
+ * their devices through a folder they share, and the Steam games that a PC lists there.
+ * Everything here blocks but [state].
  */
 class TitleShelf(
     folder: File,
-    private val device: DiscDevice,
+    device: DiscDevice,
     private val shared: () -> HistoryFolder?,
     private val now: () -> Long = System::currentTimeMillis
 ) {
+    /** [notes] has also the facts that were taken away. */
     data class State(
         val titles: List<Title> = emptyList(),
-        val steam: List<SteamGame> = emptyList()
-    )
+        val steam: List<SteamGame> = emptyList(),
+        val notes: List<TitleNote> = emptyList()
+    ) {
+        val book by lazy { TitleBook(titles, steam, notes) }
+    }
 
-    private val own = File(folder, "titles.jsonl")
-    private val mine = LinkedHashMap<String, Title>()
-    private var odd: List<String> = emptyList()
-
-    /** Own lines that can't be read are never written over. */
-    private var unreadable = false
-
-    private val theirs = Theirs(TitleFile.TITLES) { TitleFile.read(it)?.titles }
+    private val titles = SharedLines(TitleFile.TITLES, File(folder, "titles.jsonl"), device)
+    private val notes = SharedLines(TitleFile.NOTES, File(folder, "title-notes.jsonl"), device)
     private val steam = Theirs(TitleFile.STEAM, TitleFile::games)
 
     private val mutableState = MutableStateFlow(State())
     val state: StateFlow<State> = mutableState
 
-    init {
-        try {
-            if (own.exists()) keep(TitleFile.read(own.readText()))
-        } catch (e: IOException) {
-            Timber.w(e, "The saved titles could not be read")
-            unreadable = true
-        }
-    }
-
-    private fun keep(saved: TitleFile.Content?) {
-        unreadable = saved == null
-        odd = saved?.odd.orEmpty()
-        saved?.titles.orEmpty().sortedBy { it.changedAt }.forEach { mine[it.key] = it }
-    }
-
-    private val name get() = "${TitleFile.TITLES}-${device.id()}.jsonl"
-
     /** Brings this phone and the shared folder up to date with each other. */
     @Synchronized
     fun refresh() {
         try {
-            shared()?.let(::exchange) ?: run {
-                theirs.forget()
+            val folder = shared()
+            if (folder == null) {
+                titles.forgetOthers()
+                notes.forgetOthers()
                 steam.forget()
+            } else {
+                val there = folder.files()
+                titles.exchange(folder, there)
+                notes.exchange(folder, there)
+                steam.read(folder, there)
             }
         } catch (e: IOException) {
             // Not there yet, or away: what is known stays, and is written next time.
@@ -96,60 +62,52 @@ class TitleShelf(
         } catch (e: SecurityException) {
             Timber.w(e, "The shared folder may not be used any more")
         }
-        mutableState.value = State(
-            winners().values.filter { !it.removed }
-                .sortedWith(compareBy({ it.name.lowercase() }, { it.year }, { it.format })),
-            steam.all.values.flatten().distinctBy { it.appId }.sortedBy { it.name.lowercase() }
-        )
+        mutableState.value = current()
     }
 
-    private fun exchange(folder: HistoryFolder) {
-        val there = folder.files()
-        theirs.read(folder, there, name)
-        steam.read(folder, there)
-        if (unreadable || (mine.isEmpty() && odd.isEmpty())) return
-        val text = TitleFile.text(device, mine.values, odd)
-        if (there.none { it.name == name } || folder.read(name) != text) folder.replace(name, text)
-    }
-
-    /** What counts for each title: its last change; at the same moment, the one that keeps it. */
-    private fun winners(): Map<String, Title> {
-        val all = mine.values.map { it to name } +
-            theirs.all.flatMap { (file, titles) -> titles.map { it to file } }
-        val order = compareBy<Pair<Title, String>>(
-            { it.first.changedAt },
-            { !it.first.removed },
-            { it.second }
-        )
-        return all.groupBy { it.first.key }.mapValues { (_, lines) -> lines.maxWith(order).first }
-    }
+    private fun current() = State(
+        titles.winners().values.filter { !it.removed }
+            .sortedWith(compareBy({ it.name.lowercase() }, { it.year }, { it.format })),
+        steam.all.values.flatten().groupBy { it.appId }
+            .map { (_, same) -> same[0].copy(minutes = same.maxOf { it.minutes }) }
+            .sortedBy { it.name.lowercase() },
+        notes.winners().values.toList()
+    )
 
     @Synchronized
     @Throws(IOException::class)
-    fun own(title: Title) = put(listOf(changed(winners(), title.copy(removed = false))))
+    fun own(title: Title) = put(listOf(changed(titles.winners(), title.copy(removed = false))))
 
     @Synchronized
     @Throws(IOException::class)
-    fun disown(title: Title) = put(listOf(changed(winners(), title.copy(removed = true))))
+    fun disown(title: Title) = put(listOf(changed(titles.winners(), title.copy(removed = true))))
 
-    /** Adds what a backup held, from when it was added then. */
+    /** Adds what a backup held, from when it was added then; facts that are here stay. */
     @Synchronized
     @Throws(IOException::class)
-    fun bring(added: List<Title>) {
-        val before = winners()
-        put(
+    fun bring(added: List<Title>, facts: List<TitleNote>) {
+        val before = titles.winners()
+        titles.save(
             added.map { title ->
                 val line = changed(before, title.copy(removed = false))
                 line.copy(addedAt = title.addedAt.takeIf { it > 0 } ?: line.addedAt)
             }
-        )
+        ) { title, line -> title.copy(line = line) }
+        val said = notes.winners()
+        put(facts.filter { said[it.key]?.removed != false }.map { changed(it, said[it.key]) })
     }
+
+    @Synchronized
+    @Throws(IOException::class)
+    fun forget(fact: TitleNote) =
+        put(listOf(changed(fact.copy(removed = true), notes.winners()[fact.key])))
 
     /** Puts [new] in the place of [old]: with another name, year or format it is another one. */
     @Synchronized
     @Throws(IOException::class)
     fun correct(old: Title, new: Title) {
-        val before = winners()
+        val before = titles.winners()
+        val said = current().book.notesOf(old.named)
         val same = old.name == new.name && old.year == new.year
         val line = new.copy(
             addedAt = old.addedAt,
@@ -159,28 +117,73 @@ class TitleShelf(
             line = old.line?.takeIf { same }
         )
         val gone = changed(before, old.copy(removed = true)).takeIf { old.key != new.key }
-        put(listOfNotNull(gone, line))
+        titles.save(listOfNotNull(gone, line)) { title, text -> title.copy(line = text) }
+        put(if (same) emptyList() else moved(said, old.named, new.named))
     }
+
+    /** What was said about a title goes along to its right name, unless it had its own there. */
+    private fun moved(said: List<TitleNote>, old: Named, new: Named): List<TitleNote> {
+        val after = current()
+        val there = after.book.lastOf(new).filterValues { !it.removed }
+        val year = after.book.yearOf(new)
+        val last = TitleBook(emptyList(), emptyList(), said).lastOf(old)
+        val known = notes.winners()
+        val taken = last.values.filter { !it.removed && it.fact !in there }
+            .map { it.copy(about = new.copy(year = year)) }
+            .map { changed(it, known[it.key]) }
+        val left = said.filter { !it.removed && !after.book.uses(it) }
+            .map { changed(it.copy(removed = true), it) }
+        return left.filter { gone -> taken.none { it.key == gone.key } } + taken
+    }
+
+    fun say(fact: TitleNote, isSaid: Boolean) = say(listOf(fact to isSaid))
+
+    /** Says these facts about their titles; those with false are taken away. */
+    @Synchronized
+    @Throws(IOException::class)
+    fun say(facts: List<Pair<TitleNote, Boolean>>) {
+        val book = current().book
+        put(facts.flatMap { (fact, isSaid) -> said(book, fact, isSaid) })
+    }
+
+    private fun said(book: TitleBook, fact: TitleNote, isSaid: Boolean): List<TitleNote> {
+        val before = book.notesOf(fact.about).filter { it.fact == fact.fact }
+        if (!isSaid) {
+            return before.filter { !it.removed }.map { changed(it.copy(removed = true), it) }
+        }
+        val right = fact.copy(about = fact.about.copy(year = book.yearOf(fact.about)))
+        return listOf(changed(right, before.maxByOrNull { it.changedAt }))
+    }
+
+    private fun changed(note: TitleNote, last: TitleNote?) = note.copy(
+        changedAt = maxOf(now(), (last?.changedAt ?: 0) + 1),
+        line = last?.line ?: note.line
+    )
 
     private fun changed(before: Map<String, Title>, title: Title): Title {
         val last = before[title.key]
-        val time = now()
         return title.copy(
             barcode = title.barcode ?: last?.barcode,
-            addedAt = last?.takeIf { !it.removed }?.addedAt ?: time,
-            changedAt = maxOf(time, (last?.changedAt ?: 0) + 1),
+            addedAt = last?.takeIf { !it.removed }?.addedAt ?: now(),
+            changedAt = maxOf(now(), (last?.changedAt ?: 0) + 1),
             line = last?.line ?: title.line
         )
     }
 
+    @JvmName("putTitles")
     private fun put(changed: List<Title>) {
-        if (unreadable) throw IOException("The saved titles could not be read")
-        val lines = changed.associate { it.key to it.copy(line = TitleFile.written(it)) }
-        val next = File(own.path + ".tmp")
-        own.parentFile?.mkdirs()
-        next.writeText(TitleFile.text(device, (mine + lines).values, odd))
-        Files.move(next.toPath(), own.toPath(), StandardCopyOption.REPLACE_EXISTING)
-        mine.putAll(lines)
+        titles.save(changed) { title, line -> title.copy(line = line) }
+        share()
+    }
+
+    private fun put(changed: List<TitleNote>) {
+        notes.save(changed) { note, line -> note.copy(line = line) }
+        share()
+    }
+
+    /** It is seen at once; the shared folder can take seconds. */
+    private fun share() {
+        mutableState.value = current()
         refresh()
     }
 }

@@ -25,6 +25,14 @@
                 a:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <com.google.android.material.checkbox.MaterialCheckBox
+            a:id="@+id/title_is_tv"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginStart="-8dp"
+            a:text="@string/title.is_tv"
+            a:visibility="gone" />
+
         <com.google.android.material.textfield.TextInputLayout
             a:id="@+id/title_format_box"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"

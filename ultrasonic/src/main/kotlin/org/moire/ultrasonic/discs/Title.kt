@@ -7,7 +7,6 @@
 
 package org.moire.ultrasonic.discs
 
-import org.json.JSONException
 import org.json.JSONObject
 
 /** What a [Title] is, with the [formats] it comes in: how they are written, and shown. */
@@ -45,53 +44,51 @@ data class Title(
     val year: Int? = null,
     val barcode: String? = null,
     val addedAt: Long = 0,
-    val changedAt: Long = 0,
-    val removed: Boolean = false,
-    val line: String? = null
-) {
+    /** A show, or a season of one. */
+    val isTv: Boolean = false,
+    override val changedAt: Long = 0,
+    override val removed: Boolean = false,
+    override val line: String? = null
+) : SharedLine {
     /** Remakes share a name, so the year is part of it. */
-    val key get() = listOf(kind.word, plain(format), plain(name), year ?: "").joinToString("|")
+    override val key
+        get() = listOf(kind.word, normed(format), normed(name), year ?: "").joinToString("|")
 
     /** A format of a later version is shown as it is written. */
     val formatName get() = kind.formats[format] ?: format
 
-    private fun plain(text: String) = Disc.plain(text).ifEmpty { text.trim() }
+    val named get() = Named(kind, name, year)
 }
 
-data class SteamGame(val appId: Long, val name: String)
+/** By which the devices tell whether two names are the same. */
+internal fun normed(text: String) = Disc.plain(text).ifEmpty { text.trim() }
 
-/** The files with [Title]s and Steam games (docs/owned-discs.md of Disctop). */
+/** A game of a Steam account, with the [minutes] it was played there if Steam tells. */
+data class SteamGame(val appId: Long, val name: String, val minutes: Long = 0) {
+    /** Steam gives no year. */
+    val named get() = Named(TitleKind.GAME, name, null)
+}
+
+/** A movie, show or game, whatever it is on. */
+data class Named(val kind: TitleKind, val name: String, val year: Int?) {
+    val nameKey get() = "${kind.word}|${normed(name)}"
+}
+
+/** The files with [Title]s, [TitleNote]s and Steam games (docs/owned-discs.md of Disctop). */
 object TitleFile {
-    const val TITLES = "titles"
+    val TITLES = LineFile("titles", ::title, ::written)
+    val NOTES = LineFile("title-notes", TitleNote::of, TitleNote::written)
     const val STEAM = "steam"
-    private const val VERSION = 1
 
-    /** [odd] are the lines that say nothing to this version; they are kept as they are. */
-    class Content(val titles: List<Title>, val odd: List<String>)
-
-    fun text(device: DiscDevice, titles: Collection<Title>, odd: List<String> = emptyList()) = (
-        listOf(
-            JSONObject().put("type", "discus-$TITLES").put("version", VERSION)
-                .put("device", device.id()).put("name", device.name).toString()
-        ) + titles.map { it.line ?: written(it) } + odd
-        ).joinToString("\n", postfix = "\n")
-
-    /** Null when it isn't such a file, or one of a newer version. */
-    fun read(text: String): Content? {
-        val lines = lines(text, TITLES) ?: return null
-        val (known, odd) = lines.map { it to title(it) }.partition { it.second != null }
-        return Content(known.mapNotNull { it.second }, odd.map { it.first })
-    }
-
-    fun games(text: String): List<SteamGame>? = lines(text, STEAM)?.mapNotNull { line ->
+    fun games(text: String): List<SteamGame>? = linesOf(text, STEAM)?.mapNotNull { line ->
         val json = parsed(line) ?: return@mapNotNull null
         val id = json.optLong("appId").takeIf { it > 0 } ?: return@mapNotNull null
-        json.words("title")?.let { SteamGame(id, it) }
+        json.words("title")?.let { SteamGame(id, it, json.minutes()) }
     }
 
-    /** As it goes in the file; what is unknown in the line that it had stays. */
-    fun written(title: Title): String = (title.line?.let(::parsed) ?: JSONObject())
+    private fun written(title: Title): String = (title.line?.let(::parsed) ?: JSONObject())
         .put("kind", title.kind.word)
+        .orWithout("tv", true.takeIf { title.isTv })
         .put("format", title.format)
         .put("title", title.name)
         .orWithout("year", title.year)
@@ -101,38 +98,22 @@ object TitleFile {
         .orWithout("removed", true.takeIf { title.removed })
         .toString()
 
-    private fun JSONObject.orWithout(key: String, value: Any?) =
-        apply { if (value == null) remove(key) else put(key, value) }
-
-    fun title(line: String): Title? {
+    private fun title(line: String): Title? {
         val json = parsed(line) ?: return null
+        val kind = json.titleKind() ?: return null
         return Title(
-            TitleKind.entries.find { it.word == json.words("kind") } ?: return null,
+            kind,
             json.words("format") ?: return null,
             json.words("title") ?: return null,
             json.optInt("year").takeIf { it > 0 },
             json.words("barcode"),
             json.optLong("addedAt"),
+            kind == TitleKind.MOVIE && json.optBoolean("tv"),
             json.optLong("changedAt"),
             json.optBoolean("removed"),
             line
         )
     }
-
-    private fun lines(text: String, kind: String): List<String>? {
-        val lines = text.removePrefix("\uFEFF").lines()
-        val header = parsed(lines.first()) ?: return null
-        val isOne = header.optString("type") == "discus-$kind"
-        if (!isOne || header.optInt("version") != VERSION) return null
-        return lines.drop(1).filter { it.isNotBlank() }
-    }
-
-    private fun parsed(line: String): JSONObject? = try {
-        JSONObject(line)
-    } catch (@Suppress("SwallowedException") e: JSONException) {
-        null
-    }
-
-    private fun JSONObject.words(key: String) =
-        if (isNull(key)) null else optString(key).takeIf { it.isNotBlank() }
 }
+
+internal fun JSONObject.titleKind() = TitleKind.entries.find { it.word == words("kind") }

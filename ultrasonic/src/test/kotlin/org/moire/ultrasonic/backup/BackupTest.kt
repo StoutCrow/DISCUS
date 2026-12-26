@@ -47,6 +47,7 @@ import org.moire.ultrasonic.discs.DiscFormat
 import org.moire.ultrasonic.discs.DiscShelf
 import org.moire.ultrasonic.discs.Title
 import org.moire.ultrasonic.discs.TitleKind
+import org.moire.ultrasonic.discs.TitleNote
 import org.moire.ultrasonic.discs.TitleShelf
 import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Playlist
@@ -236,7 +237,9 @@ class BackupTest {
         server.lists["2"] = "Road trip" to mutableListOf("c", "a")
         shelf.own(Disc(DiscFormat.RECORD, "Band", "LP", 1980, barcode = "123"))
         shelf.wish(Disc(DiscFormat.CD, "Band", "Other"))
-        titles.own(Title(TitleKind.MOVIE, "vhs", "Tape", 1987))
+        val tape = Title(TitleKind.MOVIE, "vhs", "Tape", 1987)
+        titles.own(tape)
+        titles.say(TitleNote(tape.named, TitleNote.What.RATING, "9"), true)
         f.dao.putPlay(play(10))
         prefs.edit {
             putString("theme", "dark")
@@ -252,7 +255,8 @@ class BackupTest {
         assertTrue(server.hearted.isEmpty())
         assertTrue(server.lists.isEmpty())
         assertEquals(DiscShelf.State(), shelf.state.value)
-        assertEquals(TitleShelf.State(), titles.state.value)
+        val said = titles.state.value
+        assertEquals(TitleShelf.State(notes = said.notes.filter { it.removed }), said)
         assertTrue(rows.isEmpty())
         assertNull(prefs.getString("theme", null))
     }
@@ -271,7 +275,8 @@ class BackupTest {
         assertEquals("Road trip" to listOf("c", "a"), new.server.lists.values.single())
         assertEquals("123", new.shelf.state.value.owned.single().barcode)
         assertEquals("Other", new.shelf.state.value.wanted.single().album)
-        assertEquals("Tape", new.titles.state.value.titles.single().name)
+        val tape = new.titles.state.value.titles.single()
+        assertEquals(9, new.titles.state.value.book.factsOf(tape.named).rating)
         assertEquals(listOf(10L), new.rows)
         assertEquals(HistoryFile.RESTORED, new.f.dao.allPlays().single().serverId)
         assertEquals("dark", new.prefs.getString("theme", null))
