@@ -17,7 +17,14 @@ sealed interface LinkMessage {
     data class Paired(val token: String) : LinkMessage
     data class PairRefused(val reason: String) : LinkMessage
     data class Hello(val device: String, val token: String) : LinkMessage
-    data class Welcome(val name: String) : LinkMessage
+
+    /** [remote] when it can be controlled from here, if its user allows it. */
+    data class Welcome(val name: String, val remote: Boolean = false) : LinkMessage
+
+    /** One of the messages of Disctop's docs/remote.md, as it is; [RemoteState] reads them. */
+    data class Remote(val json: JSONObject) : LinkMessage {
+        val type: String get() = json.optString("type")
+    }
 
     /** A queue in the order it plays, to go on with at [index] and [positionMs]. */
     data class Handoff(
@@ -62,6 +69,9 @@ sealed interface LinkMessage {
             is Hello -> json("hello").put("device", message.device).put("token", message.token)
 
             is Welcome -> json("welcome").put("name", message.name)
+                .apply { if (message.remote) put("remote", 1) }
+
+            is Remote -> message.json.put("v", VERSION)
 
             is Handoff -> json("handoff").put("id", message.id).put("index", message.index)
                 .put("positionMs", message.positionMs).put("playing", message.playing)
@@ -96,7 +106,7 @@ sealed interface LinkMessage {
 
             "hello" -> Hello(json.getString("device"), json.getString("token"))
 
-            "welcome" -> Welcome(json.optString("name"))
+            "welcome" -> Welcome(json.optString("name"), json.optInt("remote") >= 1)
 
             "handoff" -> handoff(json)
 
@@ -109,7 +119,7 @@ sealed interface LinkMessage {
 
             "handoff-cancel" -> Cancel(json.getString("id"))
 
-            else -> null
+            else -> Remote(json).takeIf { it.type.startsWith("remote-") }
         }
 
         private fun handoff(json: JSONObject): Handoff? {

@@ -16,8 +16,12 @@ import androidx.fragment.app.commitNow
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.materialswitch.MaterialSwitch
+import org.koin.core.context.GlobalContext
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.activity.CarActivity
+import org.moire.ultrasonic.activity.RemoteActivity
+import org.moire.ultrasonic.link.HomeNetwork
+import org.moire.ultrasonic.link.PairedDevices
 import org.moire.ultrasonic.util.StageSettings
 import org.moire.ultrasonic.util.UiMode
 import org.moire.ultrasonic.util.UiModes
@@ -44,6 +48,14 @@ class ViewSheet(private val context: Context, private val page: () -> Fragment?)
         root.findViewById<View>(R.id.view_car).setOnClickListener {
             dialog.dismiss()
             CarActivity.open(context)
+        }
+        val devices: PairedDevices = GlobalContext.get().get()
+        root.findViewById<View>(R.id.view_remote).apply {
+            isVisible = HomeNetwork.allowed && devices.all.value.isNotEmpty()
+            setOnClickListener {
+                dialog.dismiss()
+                RemoteActivity.open(context, devices.all.value)
+            }
         }
         dialog.setContentView(root)
         dialog.show()

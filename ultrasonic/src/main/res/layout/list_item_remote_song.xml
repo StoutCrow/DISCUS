@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A song in the queue of a PC. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="match_parent"
+    a:layout_height="64dp"
+    a:background="?attr/selectableItemBackground"
+    a:gravity="center_vertical"
+    a:orientation="vertical"
+    a:paddingHorizontal="16dp">
+
+    <TextView
+        a:id="@+id/remote_song_title"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:ellipsize="end"
+        a:maxLines="1"
+        a:textAppearance="?attr/textAppearanceBodyLarge"
+        a:textColor="@color/disc_song" />
+
+    <TextView
+        a:id="@+id/remote_song_artist"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:ellipsize="end"
+        a:maxLines="1"
+        a:textAppearance="?attr/textAppearanceBodyMedium"
+        a:textColor="?attr/colorOnSurfaceVariant" />
+</LinearLayout>

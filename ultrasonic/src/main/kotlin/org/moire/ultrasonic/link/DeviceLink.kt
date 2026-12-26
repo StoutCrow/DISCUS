@@ -20,6 +20,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -53,7 +54,13 @@ class DeviceLink(
     /** [sockets] gives null when that address is not on the network the phone is in. */
     class Home(val sockets: (host: String) -> SocketFactory?, val find: () -> Flow<FoundDevice>)
 
-    class Linked(val id: String, val name: String, internal val session: LinkSession)
+    /** [remote] when Discus Desktop there is new enough to be controlled from here. */
+    class Linked(
+        val id: String,
+        val name: String,
+        internal val session: LinkSession,
+        val remote: Boolean
+    )
 
     enum class PairResult { PAIRED, DECLINED, EXPIRED, UNREACHABLE, NOT_KEPT }
 
@@ -61,6 +68,11 @@ class DeviceLink(
 
     /** The PCs a song can go to right now. */
     val linked: StateFlow<List<Linked>> = mutableLinked
+
+    private val mutableRemote = MutableSharedFlow<Pair<String, LinkMessage.Remote>>()
+
+    /** What the PCs say about their own player, with the id of the PC. */
+    val remote: SharedFlow<Pair<String, LinkMessage.Remote>> = mutableRemote
 
     private val answers = ConcurrentHashMap<String, CompletableDeferred<LinkMessage.Result>>()
     private val seen = MutableSharedFlow<String>(extraBufferCapacity = SEEN_KEPT)
@@ -131,6 +143,10 @@ class DeviceLink(
         sessionOf(deviceId)?.send(LinkMessage.Cancel(handoffId))
     }
 
+    /** False when it is not connected. */
+    fun sendRemote(deviceId: String, message: LinkMessage.Remote): Boolean =
+        sessionOf(deviceId)?.send(message) == true
+
     private fun sessionOf(id: String) = linked.value.find { it.id == id }?.session
 
     private suspend fun follow() = home.find().collect { found ->
@@ -155,13 +171,21 @@ class DeviceLink(
         val session = LinkSession.open(device.host, device.port, device.fingerprint, sockets)
         try {
             session.send(LinkMessage.Hello(me.id(), device.token))
-            if (session.next(WELCOME_MS) !is LinkMessage.Welcome) {
+            val welcome = session.next(WELCOME_MS) as? LinkMessage.Welcome
+            if (welcome == null) {
                 if (session.unpaired) devices.remove(device.id)
                 return false
             }
-            mutableLinked.update { it + Linked(device.id, device.name, session) }
+            mutableLinked.update { it + Linked(device.id, device.name, session, welcome.remote) }
             coroutineScope {
-                for (message in session.incoming) hear(message, session, device)
+                for (message in session.incoming) {
+                    if (message is LinkMessage.Remote) {
+                        // In their order: each one says what is true from then on.
+                        mutableRemote.emit(device.id to message)
+                    } else {
+                        hear(message, session, device)
+                    }
+                }
             }
             return true
         } finally {

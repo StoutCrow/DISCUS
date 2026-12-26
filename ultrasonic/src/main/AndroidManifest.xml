@@ -105,6 +105,11 @@
             android:theme="@style/UltrasonicTheme.DayNight.Bare"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
 
+        <activity android:name=".activity.RemoteActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/UltrasonicTheme.DayNight.Bare" />
+
         <activity android:name=".activity.DiscActivity"
             android:exported="false"
             android:launchMode="singleTop"

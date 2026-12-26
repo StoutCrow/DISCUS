@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The phone as a remote for Discus Desktop. -->
+    <string name="remote.title">Control the PC</string>
+    <string name="remote.on">Plays on %s</string>
+    <string name="remote.close">Close</string>
+    <string name="remote.queue">Queue</string>
+    <string name="remote.looking">Looking for %s. It has to be on, with Discus Desktop open and on the same Wi-Fi.</string>
+    <string name="remote.too_old">Discus Desktop on %s is too old for this. Update it there.</string>
+    <string name="remote.not_allowed">%s doesn\'t allow this yet. On the PC, open Settings, Phone, and turn on "Let a paired phone control what plays here".</string>
+    <string name="remote.again">Try again</string>
+    <string name="remote.nothing">Nothing is playing</string>
+    <string name="remote.problem">It could not be played. The PC says why.</string>
+    <string name="remote.queue_changed">The queue changed meanwhile. Try again.</string>
+    <string name="remote.no">That isn\'t possible now.</string>
+    <string name="remote.volume">Volume of the PC</string>
+    <string name="remote.place">Place in the song</string>
+    <string name="remote.shuffle">Shuffle</string>
+    <string name="remote.repeat_off">Repeat: off</string>
+    <string name="remote.repeat_all">Repeat: all</string>
+    <string name="remote.repeat_one">Repeat: this song</string>
+    <string name="remote.play_next">Play next</string>
+    <string name="remote.remove">Take out of the queue</string>
+</resources>

@@ -140,4 +140,15 @@
         a:paddingEnd="20dp"
         a:text="@string/car.title"
         a:textAppearance="?attr/textAppearanceBodyLarge" />
+
+    <TextView
+        a:id="@+id/view_remote"
+        a:layout_width="match_parent"
+        a:layout_height="56dp"
+        a:background="?attr/selectableItemBackground"
+        a:gravity="center_vertical"
+        a:paddingStart="20dp"
+        a:paddingEnd="20dp"
+        a:text="@string/remote.title"
+        a:textAppearance="?attr/textAppearanceBodyLarge" />
 </LinearLayout>
