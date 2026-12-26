@@ -91,7 +91,8 @@ class ArtistRowBinder(
                 key = FileUtil.getArtistArtKey(item.name, false),
                 large = false,
                 size = 0,
-                defaultResourceId = R.drawable.ic_contact_picture
+                defaultResourceId = R.drawable.ic_contact_picture,
+                decodeCap = holder.coverArt.layoutParams.height
             )
         } else {
             holder.coverArt.visibility = View.GONE

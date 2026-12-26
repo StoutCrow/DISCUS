@@ -75,6 +75,11 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
     override fun getLiveData(refresh: Boolean, append: Boolean): LiveData<List<Playlist>> =
         listModel.getItems(refresh)
 
+    // A song can be added to a playlist in the lists beside this one.
+    override fun look() {
+        listModel.getItems(false)
+    }
+
     private val navArgs: PlaylistsFragmentArgs by navArgs()
 
     override val defaultObserver: (List<Playlist>) -> Unit = {

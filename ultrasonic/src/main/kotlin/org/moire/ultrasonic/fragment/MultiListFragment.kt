@@ -121,6 +121,9 @@ abstract class MultiListFragment<T : Identifiable> :
         viewAdapter.submitList(it)
     }
 
+    /** Shown again in the Library: a list that the other ones there can change looks for that. */
+    internal open fun look() = Unit
+
     private var emptyWaits = false
 
     /** Says so when the list is [empty], but not before it has loaded. */

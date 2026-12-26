@@ -15,6 +15,8 @@ import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
+import androidx.fragment.app.commitNow
+import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.tabs.TabLayout
@@ -29,8 +31,9 @@ import org.moire.ultrasonic.view.PageBackdrop
 import org.moire.ultrasonic.view.PageMotion
 
 /**
- * The Library tab: the main lists, one tap or one swipe apart. Each keeps its place while
- * another is shown, but not its views. A list in alphabetical order has its letters beside it.
+ * The Library tab: the main lists, one tap or one swipe apart. One that was shown stays there
+ * behind the others: building it anew took up to a sixth of a second, in which nothing moved.
+ * A list in alphabetical order has its letters beside it.
  */
 class LibraryFragment : ScopeFragment() {
     private var tabs: List<LibraryTab> = emptyList()
@@ -52,7 +55,12 @@ class LibraryFragment : ScopeFragment() {
         ) {
             side?.let { PageMotion.enter(v, it) }
             side = null
-            val list = f as? MultiListFragment<*> ?: return
+            (f as? MultiListFragment<*>)?.let(::watch)
+        }
+
+        /** The letters follow [list], and no other. */
+        fun watch(list: MultiListFragment<*>) {
+            watched?.let { (adapter, changes) -> adapter.unregisterAdapterDataObserver(changes) }
             val changes = object : RecyclerView.AdapterDataObserver() {
                 override fun onChanged() = showLetters(list)
                 override fun onItemRangeInserted(start: Int, count: Int) = showLetters(list)
@@ -87,6 +95,10 @@ class LibraryFragment : ScopeFragment() {
         tabs = LibraryTab.arranged(LibraryLayout.order, LibraryLayout.hidden, emptySet())
             .filter { it.main }.ifEmpty { listOf(LibraryTab.ALBUMS) }
         val current = tabs.find { it.name == LibraryLayout.open } ?: tabs.first()
+        // Back from another page: only the list that shows is built again at once.
+        childFragmentManager.commitNow {
+            childFragmentManager.fragments.filter { it.tag != current.name }.forEach(::detach)
+        }
         letters = view.findViewById<LetterBar>(R.id.library_letters).apply { onLetter = ::goTo }
         bar = view.findViewById<TabLayout>(R.id.library_tabs).apply {
             offer(tabs.map { it.title }, tabs.indexOf(current), { show(tabs[it]) }, ::showTop)
@@ -117,7 +129,7 @@ class LibraryFragment : ScopeFragment() {
         LibraryLayout.open = tab.name
         val lists = childFragmentManager
         val there = lists.findFragmentByTag(tab.name)
-        if (there != null && !there.isDetached) return
+        if (there != null && there.isShown) return
         val now = tabs.indexOfFirst { it.name == shownList()?.tag }
         if (now >= 0) side = PageMotion.side(now, tabs.indexOf(tab))
         places = emptyList()
@@ -125,17 +137,34 @@ class LibraryFragment : ScopeFragment() {
         requireActivity().findViewById<PageBackdrop>(R.id.page_backdrop)?.leave()
         lists.commit {
             setReorderingAllowed(true)
-            lists.fragments.forEach(::detach)
+            lists.fragments.filter { it.isShown }.forEach {
+                hide(it)
+                setMaxLifecycle(it, Lifecycle.State.STARTED)
+            }
             if (there == null) {
                 add(R.id.library_list, LibraryNavigation.listOf(tab), tab.name)
             } else {
-                attach(there)
+                if (there.isDetached) attach(there)
+                show(there)
+                setMaxLifecycle(there, Lifecycle.State.RESUMED)
+                runOnCommit { shownAgain(there) }
             }
         }
     }
 
+    private fun shownAgain(page: Fragment) {
+        val view = page.view ?: return
+        side?.let { PageMotion.enter(view, it) }
+        side = null
+        val list = page as? MultiListFragment<*> ?: return
+        listCallbacks.watch(list)
+        list.look()
+    }
+
     private fun shownList() = childFragmentManager.fragments
-        .firstOrNull { !it.isDetached } as? MultiListFragment<*>
+        .firstOrNull { it.isShown } as? MultiListFragment<*>
+
+    private val Fragment.isShown get() = !isHidden && !isDetached
 
     private fun showLetters(list: MultiListFragment<*>) {
         val letterBar = letters ?: return

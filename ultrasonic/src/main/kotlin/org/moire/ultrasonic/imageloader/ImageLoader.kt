@@ -84,15 +84,25 @@ class ImageLoader(
                     onError = { _, _ -> report(false) }
                 )
             }
+            val small = request.size != config.largeSize
+            val context = request.imageView.context
             val old = request.imageView.drawable?.takeIf { request.keepOld }
             if (old != null) {
                 // Not the fade itself: they would pile up inside each other.
                 placeholder((old as? CrossfadeDrawable)?.end ?: old)
             } else if (request.placeHolderDrawableRes != null) {
-                placeholder(request.placeHolderDrawableRes)
+                val drawn = request.placeHolderDrawableRes.takeIf { small }
+                    ?.let { Placeholders.small(context, it) }
+                if (drawn == null) {
+                    placeholder(request.placeHolderDrawableRes)
+                } else {
+                    placeholder(drawn)
+                }
             }
             if (request.errorDrawableRes != null) {
-                error(request.errorDrawableRes)
+                val drawn = request.errorDrawableRes.takeIf { small }
+                    ?.let { Placeholders.small(context, it) }
+                if (drawn == null) error(request.errorDrawableRes) else error(drawn)
             }
         }
     }

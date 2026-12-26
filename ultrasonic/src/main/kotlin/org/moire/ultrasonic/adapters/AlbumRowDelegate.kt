@@ -31,6 +31,7 @@ import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.util.LayoutType
 import org.moire.ultrasonic.util.LibraryLayout
 import org.moire.ultrasonic.util.SongText
+import org.moire.ultrasonic.util.ViewSettings
 import org.moire.ultrasonic.view.CoverView
 
 /**
@@ -89,8 +90,17 @@ open class AlbumRowDelegate(
             item,
             false,
             0,
-            R.drawable.unknown_album
+            R.drawable.unknown_album,
+            decodeCap = coverPx(holder.coverArt)
         )
+    }
+
+    /** A larger picture would have to be made smaller again in each frame of a scroll. */
+    private fun coverPx(cover: ImageView): Int = if (layoutType == LayoutType.COVER) {
+        val screen = cover.resources
+        screen.displayMetrics.widthPixels / ViewSettings.albumColumns(screen.configuration)
+    } else {
+        cover.layoutParams.height
     }
 
     /**
@@ -143,6 +153,7 @@ open class AlbumRowDelegate(
             holder.artist.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 marginEnd = if (starred) star.layoutParams.width else 0
             }
+            if (!starred) return
         }
         star.setImageResource(if (starred) starDrawable else starHollowDrawable)
         star.tintStar(starred)
