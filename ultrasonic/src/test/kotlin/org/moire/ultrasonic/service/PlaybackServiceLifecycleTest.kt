@@ -39,6 +39,7 @@ import org.moire.ultrasonic.data.LibraryAccessState
 import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.data.ServerSetting
 import org.moire.ultrasonic.data.overlay.OverlayDao
+import org.moire.ultrasonic.discs.DiscPlayer
 import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.robolectric.Robolectric
@@ -87,6 +88,8 @@ class PlaybackServiceLifecycleTest {
                     single { SharedQueue({ 1 }, { mock() }, { _, _ -> null }, { it }) }
                     single { FromDisctop { null } }
                     single { PlayHistory(mock(), { 1 }, SharedHistory(mock(), { null })) }
+                    single { Scrobbler(get(), get()) }
+                    single { mock<DiscPlayer>() }
                     single { taste() }
                     single { mock<LyricsLoader>() }
                 }

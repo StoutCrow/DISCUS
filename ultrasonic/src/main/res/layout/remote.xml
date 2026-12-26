@@ -215,6 +215,7 @@
             a:contentDescription="@string/remote.volume"
             a:stepSize="1"
             a:valueFrom="0"
-            a:valueTo="100" />
+            a:valueTo="100"
+            app:tickVisible="false" />
     </LinearLayout>
 </LinearLayout>

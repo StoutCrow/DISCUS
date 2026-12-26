@@ -230,6 +230,7 @@ class RemoteActivity : AppCompatActivity() {
         } else {
             cover.setImageBitmap(bitmap)
         }
+        cover.alpha = if (bitmap == null) FAINT else 1f
     }
 
     private fun showPlace(view: PcRemote.View) {
