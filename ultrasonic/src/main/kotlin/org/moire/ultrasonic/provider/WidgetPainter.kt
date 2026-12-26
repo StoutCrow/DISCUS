@@ -34,18 +34,24 @@ data class WidgetState(
     val shuffled: Boolean = false,
     val coverColor: Int? = null,
     val lyric: String? = null,
+    val before: String? = null,
+    val after: String? = null,
+    val upNext: List<UpNext> = emptyList(),
+    val positionMs: Long = 0,
+    val durationMs: Long = 0,
     val syncing: String? = null
 )
 
-/** Draws a widget. */
+data class WidgetColours(
+    val background: Int,
+    val text: Int,
+    val soft: Int,
+    val accent: Int,
+    val onAccent: Int
+)
+
+/** Draws the player's widget, and what the others have in common with it. */
 class WidgetPainter(private val context: Context, private val state: WidgetState) {
-    private class Colours(
-        val background: Int,
-        val text: Int,
-        val soft: Int,
-        val accent: Int,
-        val onAccent: Int
-    )
 
     /** For both ways to hold the phone: a home screen that turns picks the other one itself. */
     fun paint(choices: WidgetChoices, options: Bundle): RemoteViews {
@@ -72,7 +78,7 @@ class WidgetPainter(private val context: Context, private val state: WidgetState
         views: RemoteViews,
         shape: WidgetShape,
         choices: WidgetChoices,
-        colours: Colours
+        colours: WidgetColours
     ) {
         val solid = OPAQUE * (PERCENT - choices.clear) / PERCENT
         val overCover = choices.background == WidgetBackground.COVER
@@ -84,8 +90,15 @@ class WidgetPainter(private val context: Context, private val state: WidgetState
             return
         }
         setCover(views, R.id.appwidget_coverart)
+        paintGround(views, choices, colours)
+    }
+
+    /** Behind all that is on the widget. */
+    fun paintGround(views: RemoteViews, choices: WidgetChoices, colours: WidgetColours) {
+        val solid = OPAQUE * (PERCENT - choices.clear) / PERCENT
+        views.setInt(R.id.widget_bg, "setColorFilter", colours.background)
         views.setInt(R.id.widget_bg, "setImageAlpha", solid)
-        val behind = overCover && state.track?.coverArt != null
+        val behind = choices.background == WidgetBackground.COVER && state.track?.coverArt != null
         views.setViewVisibility(R.id.widget_cover, if (behind) VISIBLE else GONE)
         views.setViewVisibility(R.id.widget_shade, if (behind) VISIBLE else GONE)
         if (!behind) return
@@ -107,7 +120,7 @@ class WidgetPainter(private val context: Context, private val state: WidgetState
     private fun paintText(
         views: RemoteViews,
         choices: WidgetChoices,
-        colours: Colours,
+        colours: WidgetColours,
         thirdLine: Boolean
     ) {
         val track = state.track
@@ -126,7 +139,16 @@ class WidgetPainter(private val context: Context, private val state: WidgetState
         views.setTextColor(R.id.widget_line, colours.text)
     }
 
-    private fun paintButtons(views: RemoteViews, shown: Set<WidgetButton>, colours: Colours) {
+    /** The song's name with one more line; nothing is said about lyrics or syncing. */
+    fun paintSong(views: RemoteViews, colours: WidgetColours, details: String?) {
+        val title = state.track?.title ?: context.getText(R.string.widget_nothing_playing)
+        views.setTextViewText(R.id.title, title)
+        views.setTextColor(R.id.title, colours.text)
+        views.setTextViewText(R.id.artist, details)
+        views.setTextColor(R.id.artist, colours.soft)
+    }
+
+    fun paintButtons(views: RemoteViews, shown: Set<WidgetButton>, colours: WidgetColours) {
         views.setImageViewResource(
             R.id.control_play,
             if (state.playing) R.drawable.widget_ic_pause else R.drawable.widget_ic_play
@@ -149,12 +171,12 @@ class WidgetPainter(private val context: Context, private val state: WidgetState
      * on the darkened cover. Every colour is set, the text too: a colour left to the layout is
      * picked by the home screen, whose light or dark mode can differ from the background's.
      */
-    private fun coloursOf(background: WidgetBackground): Colours {
+    fun coloursOf(background: WidgetBackground): WidgetColours {
         val cover = state.coverColor
         if (background == WidgetBackground.COVER) {
             val accent = CoverColor.accent(DIMMED_WHITE, Color.WHITE, cover ?: Color.WHITE)
             val soft = ColorUtils.blendARGB(DIMMED_WHITE, Color.WHITE, SOFTER)
-            return Colours(Color.BLACK, Color.WHITE, soft, accent, on(accent))
+            return WidgetColours(Color.BLACK, Color.WHITE, soft, accent, on(accent))
         }
         // Not the user's style here: setting the same one again below would do nothing.
         val themed = ContextThemeWrapper(context, R.style.UltrasonicTheme_Base)
@@ -164,7 +186,7 @@ class WidgetPainter(private val context: Context, private val state: WidgetState
         val text = colour(MaterialR.attr.colorOnSurface)
         val plain = colour(MaterialR.attr.colorSurfaceContainer)
         if (cover == null || background == WidgetBackground.THEME) {
-            return Colours(
+            return WidgetColours(
                 plain,
                 text,
                 ColorUtils.blendARGB(plain, text, SOFTER),
@@ -174,7 +196,7 @@ class WidgetPainter(private val context: Context, private val state: WidgetState
         }
         val tinted = tinted(plain, cover, text)
         val accent = CoverColor.accent(tinted, text, cover)
-        return Colours(
+        return WidgetColours(
             tinted,
             text,
             ColorUtils.blendARGB(tinted, text, SOFTER),

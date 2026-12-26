@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="250dp"
+    android:height="110dp"
+    android:viewportWidth="250"
+    android:viewportHeight="110">
+    <path
+        android:fillColor="#1B1A18"
+        android:pathData="M16,0h218a16,16 0 0 1 16,16v78a16,16 0 0 1 -16,16h-218a16,16 0 0 1 -16,-16v-78a16,16 0 0 1 16,-16z" />
+    <path
+        android:fillColor="#34322E"
+        android:pathData="M12,12h110v40h-110z" />
+    <path
+        android:fillColor="#E3A06B"
+        android:pathData="M24,25h14v14h-14z" />
+    <path
+        android:fillColor="#EDEBE6"
+        android:pathData="M48,29h56v6h-56z" />
+    <path
+        android:fillColor="#34322E"
+        android:pathData="M128,12h110v40h-110z" />
+    <path
+        android:fillColor="#E3A06B"
+        android:pathData="M140,25h14v14h-14z" />
+    <path
+        android:fillColor="#EDEBE6"
+        android:pathData="M164,29h56v6h-56z" />
+    <path
+        android:fillColor="#34322E"
+        android:pathData="M12,57h110v40h-110z" />
+    <path
+        android:fillColor="#E3A06B"
+        android:pathData="M24,70h14v14h-14z" />
+    <path
+        android:fillColor="#EDEBE6"
+        android:pathData="M48,74h56v6h-56z" />
+    <path
+        android:fillColor="#34322E"
+        android:pathData="M128,57h110v40h-110z" />
+    <path
+        android:fillColor="#E3A06B"
+        android:pathData="M140,70h14v14h-14z" />
+    <path
+        android:fillColor="#EDEBE6"
+        android:pathData="M164,74h56v6h-56z" />
+</vector>

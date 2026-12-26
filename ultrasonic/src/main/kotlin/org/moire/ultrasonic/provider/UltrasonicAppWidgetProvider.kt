@@ -18,6 +18,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.update
 import org.moire.ultrasonic.R
@@ -72,9 +73,16 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
         // Decoding a cover is heavy: only once the player has glided to the song.
         private const val COLOUR_MS = 900L
         private const val SYNC_MS = 2_000L
+        private const val SECOND_MS = 1_000L
+
+        /** How many songs the Up next widget lists. */
+        const val QUEUE_SHOWN = 20
 
         /** What the widgets show now, for a preview of one. */
         val now: WidgetState get() = state.value
+
+        /** For what follows it, as the pull-down buttons do. */
+        val states: StateFlow<WidgetState> = state
 
         /** Repaints the widgets soon, off the main thread and once for all changes until then. */
         private fun repaintSoon(context: Context, wait: Long = REPAINT_MS) {
@@ -86,6 +94,7 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
                 } catch (all: Exception) {
                     Timber.w(all, "Widget: could not repaint")
                 }
+                WidgetPages.repaint(context)
             }, wait, TimeUnit.MILLISECONDS)
         }
 
@@ -95,13 +104,19 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
         fun notifyTrackChange(context: Context, currentSong: Track?) {
             trackKnown = true
             val hasCover = currentSong?.coverArt != null
+            val before = state.value.track
+            if (before?.album != currentSong?.album) WidgetShelves.playedOn()
             state.update {
                 it.copy(
                     track = currentSong,
                     hearted = currentSong?.starred == true,
                     // The last cover's colour stays until this one's is read.
                     coverColor = it.coverColor.takeIf { hasCover },
-                    lyric = null
+                    lyric = null,
+                    before = null,
+                    after = null,
+                    positionMs = 0,
+                    durationMs = (currentSong?.duration ?: 0) * SECOND_MS
                 )
             }
             // The widget won't update correctly if only the track or the state is updated
@@ -121,9 +136,18 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
         fun notifyShuffle(context: Context, shuffled: Boolean) =
             change(context) { it.copy(shuffled = shuffled) }
 
-        /** The line being sung; at once, or it would come late. */
-        fun notifyLyric(context: Context, line: String?) =
-            change(context, wait = 0) { it.copy(lyric = line) }
+        /** The line being sung and its neighbours; at once, or it would come late. */
+        fun notifyLyric(context: Context, line: String?, before: String?, after: String?) =
+            change(context, wait = 0) { it.copy(lyric = line, before = before, after = after) }
+
+        fun notifyQueue(context: Context, songs: List<UpNext>) =
+            change(context) { it.copy(upNext = songs) }
+
+        /** Where the song is; only the Analog widget shows it. */
+        fun notifyPosition(context: Context, positionMs: Long, durationMs: Long) {
+            state.update { it.copy(positionMs = positionMs, durationMs = durationMs) }
+            WidgetPages.repaint(context, setOf(WidgetKind.ANALOG))
+        }
 
         private fun change(
             context: Context,
@@ -165,7 +189,7 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
          * After a restart the player has not reported a song yet: shows the one from the saved
          * queue, which is also the one the play button resumes.
          */
-        private fun restoreTrack(context: Context) {
+        fun restoreTrack(context: Context) {
             if (trackKnown) return
             worker.execute {
                 val saved = try {
@@ -174,8 +198,14 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
                     Timber.w(all, "Widget: could not read the saved queue")
                     null
                 }
-                val song = saved?.songs?.getOrNull(saved.currentPlayingIndex) ?: return@execute
-                if (!trackKnown) notifyTrackChange(context, song)
+                val index = saved?.currentPlayingIndex ?: return@execute
+                val song = saved.songs.getOrNull(index) ?: return@execute
+                if (trackKnown) return@execute
+                val rest = saved.songs.withIndex().drop(index).take(QUEUE_SHOWN)
+                state.update { now ->
+                    now.copy(upNext = rest.map { UpNext(it.index, it.value) })
+                }
+                notifyTrackChange(context, song)
             }
         }
 
@@ -193,13 +223,15 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
                     if (state.value.track === song) {
                         state.update { it.copy(coverColor = colour) }
                         paint(context)
+                        WidgetPages.repaint(context)
                     }
                 }
             }, COLOUR_MS, TimeUnit.MILLISECONDS)
         }
 
-        private fun coloursUsed(context: Context) =
-            WidgetStore.any(context) { it.background != WidgetBackground.THEME }
+        private fun coloursUsed(context: Context) = WidgetKind.all(context).any { (_, id) ->
+            WidgetStore.of(context, id).background != WidgetBackground.THEME
+        }
 
         private fun readCoverColor(context: Context, song: Track): Int? {
             val uri = AlbumArtContentProvider.mapArtworkToContentProviderUri(song) ?: return null
@@ -223,6 +255,7 @@ open class UltrasonicAppWidgetProvider : AppWidgetProvider() {
         /** Repaints the widgets after a change of theme, accent, cover colours or their choices. */
         fun refresh(context: Context) {
             paint(context)
+            WidgetPages.repaint(context, anew = true)
             val now = state.value
             if (now.track != null && now.coverColor == null) loadCoverColor(context, now.track)
         }

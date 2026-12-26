@@ -1,6 +1,6 @@
 /*
  * ShortcutUtil.kt
- * Copyright (C) 2009-2023 Ultrasonic developers
+ * Copyright (C) 2009-2026 Ultrasonic developers
  *
  * Distributed under terms of the GNU GPLv3 license.
  */
@@ -13,22 +13,32 @@ import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import org.moire.ultrasonic.R
-import org.moire.ultrasonic.activity.MainActivity
+import org.moire.ultrasonic.activity.QuickActivity
+import org.moire.ultrasonic.service.QuickAction
 
+/** What holding the app's icon offers. */
 object ShortcutUtil {
+    private val ACTIONS = listOf(
+        QuickAction.SHUFFLE_ALL to R.drawable.media_shuffle,
+        QuickAction.FAVOURITES to R.drawable.shortcut_star,
+        QuickAction.ON_REPEAT to R.drawable.media_repeat_all,
+        QuickAction.FROM_PC to R.drawable.shortcut_pc
+    )
+
     fun registerShortcuts(activity: Activity) {
-        val shortcutIntent = Intent(activity, MainActivity::class.java).apply {
-            action = Constants.INTENT_PLAY_RANDOM_SONGS
+        val shortcuts = ACTIONS.map { (action, icon) ->
+            val name = activity.getString(action.title)
+            ShortcutInfo.Builder(activity, "quick_${action.name}")
+                .setShortLabel(name)
+                .setLongLabel(name)
+                .setIcon(Icon.createWithResource(activity, icon))
+                .setIntent(
+                    Intent(activity, QuickActivity::class.java)
+                        .setAction(Intent.ACTION_VIEW)
+                        .putExtra(QuickActivity.ACTION, action.name)
+                )
+                .build()
         }
-
-        val shortcut = ShortcutInfo.Builder(activity, "shortcut_play_random_songs")
-            .setShortLabel(activity.getString(R.string.shortcut_play_random_songs_short))
-            .setLongLabel(activity.getString(R.string.shortcut_play_random_songs_long))
-            .setIcon(Icon.createWithResource(activity, R.drawable.media_shuffle))
-            .setIntent(shortcutIntent)
-            .build()
-
-        val shortcutManager = activity.getSystemService(ShortcutManager::class.java)
-        shortcutManager?.dynamicShortcuts = listOf(shortcut)
+        activity.getSystemService(ShortcutManager::class.java)?.dynamicShortcuts = shortcuts
     }
 }

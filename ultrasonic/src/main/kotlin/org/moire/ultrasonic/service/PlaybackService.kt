@@ -139,8 +139,8 @@ class PlaybackService :
         player = { player.takeIf { isStarted && actualBackend == PlaybackBackend.LOCAL } },
         save = { sharedQueue.save(it) }
     )
-    private val widgetLyrics by lazy {
-        WidgetLyrics(this, this, get()) { player.takeIf { isStarted } }
+    private val widgetFeed by lazy {
+        WidgetFeed(this, this, get()) { player.takeIf { isStarted } }
     }
 
     // Held here: the settings keep only a weak hold on it.
@@ -198,7 +198,7 @@ class PlaybackService :
         setListener(MediaSessionServiceListener())
         setMediaNotificationProvider(LockButtonNotification(this))
         followLockButtons()
-        widgetLyrics.start()
+        widgetFeed.start()
         // Send scrobbles that an earlier offline session left in the queue.
         scrobbler.retryQueued()
         disctop.refresh()
@@ -260,7 +260,7 @@ class PlaybackService :
         stopPeriodicBookmarkSave()
         playHistory.onTrackChanged(null, playing = false)
         queueSharer.close()
-        widgetLyrics.stop()
+        widgetFeed.stop()
         lockButtonChoice?.let(Settings.preferences::unregisterOnSharedPreferenceChangeListener)
         fadeJob?.cancel()
         sleepWatch?.cancel()
@@ -849,6 +849,7 @@ class PlaybackService :
             cacheNextSongs()
             librarySessionCallback.updateCustomShuffleButton(mediaLibrarySession)
             UltrasonicAppWidgetProvider.notifyShuffle(applicationContext, shuffleModeEnabled)
+            widgetFeed.queueChanged()
             playbackStateStore.persist(player)
             queueSharer.onChanged()
         }
@@ -856,6 +857,7 @@ class PlaybackService :
         override fun onTimelineChanged(timeline: Timeline, reason: Int) {
             // Handles playlist changes, e.g. when tracks are reordered or deleted
             cacheNextSongs()
+            widgetFeed.queueChanged()
             playbackStateStore.persist(player)
             queueSharer.onChanged()
         }
@@ -909,7 +911,7 @@ class PlaybackService :
                 updateCustomHeartButton(track.starred)
             }
             updateWidgetTrack(track)
-            widgetLyrics.changed()
+            widgetFeed.changed()
             cacheNextSongs()
             playbackStateStore.persist(player)
             queueSharer.onChanged()
@@ -922,7 +924,7 @@ class PlaybackService :
         ) {
             if (reason != Player.DISCONTINUITY_REASON_SEEK) return
             queueSharer.onChanged()
-            widgetLyrics.changed()
+            widgetFeed.changed()
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -930,7 +932,7 @@ class PlaybackService :
             startupLogger.onIsPlayingChanged(isPlaying, player)
             if (isPlaying) failureTracker.onPlaybackRecovered()
             updateWidgetPlayerState(isPlaying)
-            widgetLyrics.changed()
+            widgetFeed.changed()
             cacheNextSongs()
             scrobbler.onPlayingChanged(isPlaying)
             playHistory.onPlayingChanged(isPlaying)

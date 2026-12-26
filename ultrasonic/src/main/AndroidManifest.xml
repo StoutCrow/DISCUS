@@ -90,6 +90,14 @@
             android:launchMode="singleTop"
             android:theme="@style/UltrasonicTheme.Black.Bare" />
 
+        <!-- One tap on a shortcut of the icon; nothing is shown. -->
+        <activity android:name=".activity.QuickActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <!-- Opened by the home screen, which may be any app. -->
         <activity android:name=".activity.WidgetSettingsActivity"
             android:excludeFromRecents="true"
@@ -269,6 +277,123 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/appwidget_info"/>
         </receiver>
+        <receiver
+            android:name=".provider.AlbumsWidget"
+            android:label="@string/widget_kind_albums"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_albums_info"/>
+        </receiver>
+        <receiver
+            android:name=".provider.QueueWidget"
+            android:label="@string/widget_kind_queue"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_queue_info"/>
+        </receiver>
+        <receiver
+            android:name=".provider.AnalogWidget"
+            android:label="@string/stage.analog"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_analog_info"/>
+        </receiver>
+        <receiver
+            android:name=".provider.ButtonsWidget"
+            android:label="@string/widget_kind_buttons"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick_info"/>
+        </receiver>
+        <receiver
+            android:name=".provider.LyricsWidget"
+            android:label="@string/download.menu_lyrics"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_lyrics_info"/>
+        </receiver>
+        <receiver
+            android:name=".provider.ListeningWidget"
+            android:label="@string/widget_kind_listening"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_listening_info"/>
+        </receiver>
+        <receiver
+            android:name=".provider.WidgetTaps"
+            android:exported="false" />
+
+        <!-- Buttons for the panel that is pulled down from the top. -->
+        <service
+            android:name=".service.PlayTile"
+            android:exported="true"
+            android:icon="@drawable/widget_ic_play"
+            android:label="@string/quick_play"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".service.HeartTile"
+            android:exported="true"
+            android:icon="@drawable/widget_ic_heart"
+            android:label="@string/widget.heart"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".service.MixTile"
+            android:exported="true"
+            android:icon="@drawable/widget_ic_shuffle"
+            android:label="@string/quick_mix"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".service.SleepTile"
+            android:exported="true"
+            android:icon="@drawable/quick_moon"
+            android:label="@string/sleep.title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
         <provider
             android:name=".provider.SearchSuggestionProvider"
             android:authorities="${applicationId}.provider.SearchSuggestionProvider"

@@ -7,8 +7,6 @@
 
 package org.moire.ultrasonic.provider
 
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.DrawableRes
@@ -84,29 +82,45 @@ data class WidgetChoices(
     val clear: Int = 0,
     val buttons: Set<WidgetButton> = setOf(WidgetButton.PREVIOUS, WidgetButton.NEXT),
     val syncing: Boolean = true,
-    val lyrics: Boolean = false
+    val lyrics: Boolean = false,
+    /** What is picked for each [WidgetOption] of the other widgets, by its key. */
+    val more: Map<String, List<String>> = emptyMap()
 ) {
-    fun encode(): String =
-        listOf(background.name, clear, buttons.joinToString(",") { it.name }, syncing, lyrics)
-            .joinToString("|")
+    fun encode(): String = listOf(
+        background.name,
+        clear,
+        buttons.joinToString(",") { it.name },
+        syncing,
+        lyrics,
+        more.entries.joinToString(";") { (key, picked) -> key + "=" + picked.joinToString(",") }
+    ).joinToString("|")
 
     companion object {
+        private const val BEFORE_LINES = 3
+
         /** More than this and nothing can be read on a bright home screen. */
         const val MOST_CLEAR = 80
-        private const val PARTS = 5
+
+        // The last one is new: a widget of an older version has one part less.
+        private const val PARTS = 6
 
         fun parse(text: String?, default: WidgetChoices = WidgetChoices()): WidgetChoices {
-            val parts = text?.split('|')?.takeIf { it.size == PARTS } ?: return default
+            val parts = text?.split('|')?.takeIf { it.size in PARTS - 1..PARTS } ?: return default
             val (background, clear, buttons) = parts
-            val (syncing, lyrics) = parts.takeLast(2).map(String::toBoolean)
+            val (syncing, lyrics) = parts.drop(BEFORE_LINES).map(String::toBoolean)
             return WidgetChoices(
                 WidgetBackground.entries.find { it.name == background } ?: default.background,
                 (clear.toIntOrNull() ?: 0).coerceIn(0, MOST_CLEAR),
                 WidgetButton.entries.filter { it.name in buttons.split(',') }.toSet(),
                 syncing,
-                lyrics
+                lyrics,
+                picked(parts.getOrNull(PARTS - 1))
             )
         }
+
+        private fun picked(text: String?): Map<String, List<String>> = text.orEmpty().split(';')
+            .filter { '=' in it }
+            .associate { it.substringBefore('=') to it.substringAfter('=').split(',') }
     }
 }
 
@@ -142,10 +156,13 @@ object WidgetStore {
         count.update { it + 1 }
     }
 
-    fun ids(context: Context): IntArray = AppWidgetManager.getInstance(context)
-        ?.getAppWidgetIds(ComponentName(context, UltrasonicAppWidgetProvider::class.java))
-        ?: IntArray(0)
+    /** Another widget is there: who follows the changes has to look again. */
+    fun touch() = count.update { it + 1 }
 
+    /** Those that show the player. */
+    fun ids(context: Context): IntArray = WidgetKind.PLAYER.ids(context)
+
+    /** Whether one of the widgets that show the player is like this. */
     fun any(context: Context, test: (WidgetChoices) -> Boolean) =
         ids(context).any { test(of(context, it)) }
 }

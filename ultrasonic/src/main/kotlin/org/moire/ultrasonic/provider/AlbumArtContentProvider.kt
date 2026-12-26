@@ -19,7 +19,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.context.GlobalContext
 import org.moire.ultrasonic.app.UApp
-import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.util.FileUtil
 import timber.log.Timber
@@ -31,7 +31,7 @@ class AlbumArtContentProvider :
     private val imageLoaderProvider: ImageLoaderProvider by inject()
 
     companion object {
-        fun mapArtworkToContentProviderUri(track: Track?): Uri? {
+        fun mapArtworkToContentProviderUri(track: MusicDirectory.Child?): Uri? {
             if (track?.coverArt.isNullOrBlank()) return null
             val domain = UApp.applicationContext().packageName + ".provider.AlbumArtContentProvider"
             return Uri.Builder()

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    a:configure="org.moire.ultrasonic.activity.WidgetSettingsActivity"
+    a:description="@string/widget_listening_description"
+    a:initialLayout="@layout/widget_listening"
+    a:minWidth="110dp"
+    a:minHeight="110dp"
+    a:minResizeWidth="110dp"
+    a:minResizeHeight="110dp"
+    a:previewImage="@drawable/widget_preview_listening"
+    a:resizeMode="horizontal|vertical"
+    a:targetCellHeight="2"
+    a:targetCellWidth="2"
+    a:updatePeriodMillis="3600000"
+    a:widgetCategory="home_screen"
+    a:widgetFeatures="reconfigurable"
+    tools:ignore="UnusedAttribute" />

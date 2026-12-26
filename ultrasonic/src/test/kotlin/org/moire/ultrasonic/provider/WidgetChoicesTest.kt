@@ -19,7 +19,7 @@ import org.moire.ultrasonic.provider.WidgetButton.HEART
 import org.moire.ultrasonic.provider.WidgetButton.NEXT
 import org.moire.ultrasonic.provider.WidgetButton.PREVIOUS
 import org.moire.ultrasonic.provider.WidgetButton.SHUFFLE
-import org.moire.ultrasonic.service.WidgetLyrics
+import org.moire.ultrasonic.service.WidgetFeed
 
 class WidgetChoicesTest {
     @Test
@@ -73,8 +73,33 @@ class WidgetChoicesTest {
     @Test
     fun `an empty line is a note, and before the first there is nothing`() {
         val words = LyricsDoc(listOf(LyricLine(1000, "One"), LyricLine(2000, "")), synced = true)
-        assertNull(WidgetLyrics.textAt(words, -1))
-        assertEquals("One", WidgetLyrics.textAt(words, 0))
-        assertEquals("\u266A", WidgetLyrics.textAt(words, 1))
+        assertNull(WidgetFeed.textAt(words, -1))
+        assertEquals("One", WidgetFeed.textAt(words, 0))
+        assertEquals("\u266A", WidgetFeed.textAt(words, 1))
+    }
+
+    @Test
+    fun `picks of the other widgets survive, and older widgets have none`() {
+        val picks = mapOf("source" to listOf("RECENT", "RANDOM"), "tap" to listOf("OPEN"))
+        val choices = WidgetChoices(more = picks)
+        assertEquals(choices, WidgetChoices.parse(choices.encode()))
+        assertEquals(WidgetChoices(), WidgetChoices.parse(WidgetChoices().encode()))
+        val old = WidgetChoices.parse("THEME|20|NEXT|false|true")
+        assertEquals(20, old.clear)
+        assertEquals(true, old.lyrics)
+        assertEquals(emptyMap<String, List<String>>(), old.more)
+    }
+
+    @Test
+    fun `one always stays picked, and the newest pick wins when there are too many`() {
+        val source = WidgetOptions.source
+        assertEquals(listOf("RECENT", "STARRED"), source.picked(emptyMap()))
+        assertEquals(listOf("RECENT"), source.with(listOf("RECENT"), "RECENT", on = false))
+        assertEquals(
+            listOf("STARRED", "NEWEST", "RANDOM"),
+            source.with(listOf("RECENT", "STARRED", "NEWEST"), "RANDOM", on = true)
+        )
+        assertEquals(listOf("OPEN"), WidgetOptions.tap.with(listOf("PLAY"), "OPEN", on = true))
+        assertEquals(listOf("PLAY"), WidgetOptions.tap.picked(mapOf("tap" to listOf("GONE"))))
     }
 }

@@ -16,6 +16,7 @@
         a:paddingEnd="4dp">
 
         <TextView
+            a:id="@+id/widget_name"
             a:layout_width="0dp"
             a:layout_height="wrap_content"
             a:layout_weight="1"
@@ -136,57 +137,77 @@
                 app:labelBehavior="gone"
                 app:tickVisible="false" />
 
-            <TextView
+            <LinearLayout
+                a:id="@+id/widget_options"
                 a:layout_width="match_parent"
                 a:layout_height="wrap_content"
-                a:accessibilityHeading="true"
-                a:layout_marginTop="24dp"
-                a:text="@string/widget.buttons"
-                a:textAppearance="?attr/textAppearanceTitleMedium" />
+                a:orientation="vertical" />
 
-            <TextView
+            <LinearLayout
+                a:id="@+id/widget_button_group"
                 a:layout_width="match_parent"
                 a:layout_height="wrap_content"
-                a:text="@string/widget.buttons_hint"
-                a:textAppearance="?attr/textAppearanceBodyMedium"
-                a:textColor="?attr/colorOnSurfaceVariant" />
+                a:orientation="vertical">
 
-            <com.google.android.material.chip.ChipGroup
-                a:id="@+id/widget_buttons"
-                a:layout_width="match_parent"
-                a:layout_height="wrap_content"
-                a:layout_marginTop="8dp" />
+                <TextView
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:accessibilityHeading="true"
+                    a:layout_marginTop="24dp"
+                    a:text="@string/widget.buttons"
+                    a:textAppearance="?attr/textAppearanceTitleMedium" />
 
-            <TextView
-                a:layout_width="match_parent"
-                a:layout_height="wrap_content"
-                a:accessibilityHeading="true"
-                a:layout_marginTop="24dp"
-                a:text="@string/widget.lines"
-                a:textAppearance="?attr/textAppearanceTitleMedium" />
+                <TextView
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:text="@string/widget.buttons_hint"
+                    a:textAppearance="?attr/textAppearanceBodyMedium"
+                    a:textColor="?attr/colorOnSurfaceVariant" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                a:id="@+id/widget_syncing"
-                a:layout_width="match_parent"
-                a:layout_height="wrap_content"
-                a:minHeight="56dp"
-                a:text="@string/widget.syncing"
-                a:textAppearance="?attr/textAppearanceBodyLarge" />
+                <com.google.android.material.chip.ChipGroup
+                    a:id="@+id/widget_buttons"
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:layout_marginTop="8dp" />
+            </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                a:id="@+id/widget_lyrics"
+            <LinearLayout
+                a:id="@+id/widget_line_group"
                 a:layout_width="match_parent"
                 a:layout_height="wrap_content"
-                a:minHeight="56dp"
-                a:text="@string/widget.lyrics"
-                a:textAppearance="?attr/textAppearanceBodyLarge" />
+                a:orientation="vertical">
 
-            <TextView
-                a:layout_width="match_parent"
-                a:layout_height="wrap_content"
-                a:text="@string/widget.lyrics_hint"
-                a:textAppearance="?attr/textAppearanceBodyMedium"
-                a:textColor="?attr/colorOnSurfaceVariant" />
+                <TextView
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:accessibilityHeading="true"
+                    a:layout_marginTop="24dp"
+                    a:text="@string/widget.lines"
+                    a:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    a:id="@+id/widget_syncing"
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:minHeight="56dp"
+                    a:text="@string/widget.syncing"
+                    a:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    a:id="@+id/widget_lyrics"
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:minHeight="56dp"
+                    a:text="@string/widget.lyrics"
+                    a:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                <TextView
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:text="@string/widget.lyrics_hint"
+                    a:textAppearance="?attr/textAppearanceBodyMedium"
+                    a:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

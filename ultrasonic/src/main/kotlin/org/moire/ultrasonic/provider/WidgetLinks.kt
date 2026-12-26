@@ -11,6 +11,8 @@ import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.view.KeyEvent
 import android.widget.RemoteViews
 import org.moire.ultrasonic.R
@@ -25,11 +27,50 @@ class WidgetLinks(private val context: Context) {
         val open = opensApp(playerActive)
         listOf(R.id.appwidget_coverart, R.id.appwidget_top, R.id.widget_cover)
             .forEach { views.setOnClickPendingIntent(it, open) }
+        setButtons(views)
+    }
+
+    fun setButtons(views: RemoteViews) {
         KEYS.forEach { (id, key) -> views.setOnClickPendingIntent(id, presses(key)) }
         views.setOnClickPendingIntent(R.id.control_shuffle, shuffles())
     }
 
-    private fun opensApp(playerActive: Boolean): PendingIntent {
+    /** [tap] is done by [WidgetTaps], or by the app if it [opens] a page there. */
+    fun tap(tap: Intent, opens: Boolean = false): PendingIntent {
+        // Two intents that differ in their extras alone would be taken for the same.
+        val facts = listOf(WidgetTaps.ID, WidgetTaps.NAME).map { tap.getStringExtra(it) }
+        val one = Uri.fromParts(
+            "widget",
+            "${tap.action}/$facts",
+            "${tap.extras?.getInt(WidgetTaps.INDEX)}"
+        )
+        val intent = target(opens).putExtras(tap).setData(one)
+        if (!opens) intent.action = tap.action
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        return pending(intent, opens, flags)
+    }
+
+    /** For all rows of a list, which only add what differs. */
+    fun template(opens: Boolean): PendingIntent {
+        val intent = target(opens).setData(Uri.fromParts("widget", "list", null))
+        return pending(intent, opens, PendingIntent.FLAG_UPDATE_CURRENT or MUTABLE)
+    }
+
+    private fun target(opens: Boolean) = if (opens) {
+        Intent(context, MainActivity::class.java)
+            .setAction(Constants.INTENT_OPEN_PAGE)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    } else {
+        Intent(context, WidgetTaps::class.java)
+    }
+
+    private fun pending(intent: Intent, opens: Boolean, flags: Int) = if (opens) {
+        PendingIntent.getActivity(context, REQUEST_PAGE, intent, flags)
+    } else {
+        PendingIntent.getBroadcast(context, REQUEST_PAGE, intent, flags)
+    }
+
+    fun opensApp(playerActive: Boolean): PendingIntent {
         val intent = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         if (playerActive) intent.putExtra(Constants.INTENT_SHOW_PLAYER, true)
@@ -62,6 +103,11 @@ class WidgetLinks(private val context: Context) {
         // Below and above all key codes used here.
         const val REQUEST_OPEN = 10
         const val REQUEST_SHUFFLE = 1000
+        const val REQUEST_PAGE = 1001
+
+        // Needed for lists since Android 12, before that everything was.
+        val MUTABLE =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
 
         val KEYS = mapOf(
             R.id.control_play to KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,

@@ -15,20 +15,16 @@ import androidx.preference.PreferenceFragmentCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.activity.WidgetSettingsActivity
-import org.moire.ultrasonic.provider.UltrasonicAppWidgetProvider
-import org.moire.ultrasonic.provider.WidgetPainter
-import org.moire.ultrasonic.provider.WidgetShape
-import org.moire.ultrasonic.provider.WidgetStore
+import org.moire.ultrasonic.provider.WidgetKind
 
-/** The settings row that opens the settings of a widget, or helps to place the first one. */
+/** The settings row that lists the widgets on the home screen, and helps to place more. */
 class WidgetRow(private val page: PreferenceFragmentCompat) {
     fun setUp() {
         val row = page.findPreference<Preference>("widgets") ?: return
         val context = page.requireContext()
-        val count = WidgetStore.ids(context).size
+        val count = WidgetKind.all(context).size
         row.summary = when (count) {
             0 -> context.getString(R.string.widget_row_none)
-            1 -> context.getString(R.string.widget_row_one)
             else -> context.getString(R.string.widget_row_some, count)
         }
         row.setOnPreferenceClickListener {
@@ -38,17 +34,33 @@ class WidgetRow(private val page: PreferenceFragmentCompat) {
     }
 
     private fun open(context: Context) {
-        val ids = WidgetStore.ids(context)
-        when (ids.size) {
-            0 -> place(context)
-            1 -> WidgetSettingsActivity.open(context, ids.single())
-            else -> pick(context, ids)
+        val placed = WidgetKind.all(context)
+        if (placed.isEmpty()) return add(context)
+        val names = placed.mapIndexed { index, (kind, _) ->
+            context.getString(R.string.widget_numbered, index + 1, context.getString(kind.title))
         }
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.widget_row)
+            .setItems(names.toTypedArray()) { _, which ->
+                WidgetSettingsActivity.open(context, placed[which].second)
+            }
+            .setNeutralButton(R.string.widget_add) { _, _ -> add(context) }
+            .show()
     }
 
-    private fun place(context: Context) {
+    private fun add(context: Context) {
+        val names = WidgetKind.entries.map { context.getString(it.title) }
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.widget_add)
+            .setItems(names.toTypedArray()) { _, which ->
+                place(context, WidgetKind.entries[which])
+            }
+            .show()
+    }
+
+    private fun place(context: Context, kind: WidgetKind) {
         val manager = AppWidgetManager.getInstance(context)
-        val widget = ComponentName(context, UltrasonicAppWidgetProvider::class.java)
+        val widget = ComponentName(context, kind.provider)
         if (manager.isRequestPinAppWidgetSupported &&
             manager.requestPinAppWidget(widget, null, null)
         ) {
@@ -58,25 +70,6 @@ class WidgetRow(private val page: PreferenceFragmentCompat) {
             .setTitle(R.string.widget_row)
             .setMessage(R.string.widget_pin_none)
             .setPositiveButton(R.string.common_ok, null)
-            .show()
-    }
-
-    private fun pick(context: Context, ids: IntArray) {
-        val manager = AppWidgetManager.getInstance(context)
-        val names = ids.mapIndexed { index, id ->
-            val size = WidgetPainter.sizesOf(manager.getAppWidgetOptions(id)).first
-            val shape = when (WidgetShape.of(size.width, size.height)) {
-                WidgetShape.ROW -> R.string.widget_shape_row
-                WidgetShape.CARD -> R.string.widget_shape_card
-                WidgetShape.SQUARE -> R.string.widget_shape_square
-            }
-            context.getString(R.string.widget_numbered, index + 1, context.getString(shape))
-        }
-        MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.widget_row)
-            .setItems(names.toTypedArray()) { _, which ->
-                WidgetSettingsActivity.open(context, ids[which])
-            }
             .show()
     }
 }

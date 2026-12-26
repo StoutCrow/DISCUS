@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:id="@+id/widget_content"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
+    a:background="@drawable/widget_outline"
+    a:clipToOutline="true">
+
+    <include layout="@layout/widget_ground" />
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:gravity="center_horizontal"
+        a:orientation="vertical"
+        a:padding="12dp">
+
+        <ImageView
+            a:id="@+id/widget_deck"
+            a:layout_width="match_parent"
+            a:layout_height="0dp"
+            a:layout_marginBottom="8dp"
+            a:layout_weight="1"
+            a:importantForAccessibility="no"
+            a:scaleType="fitCenter" />
+
+        <TextView
+            a:id="@+id/title"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:fontFamily="sans-serif-medium"
+            a:gravity="center"
+            a:maxLines="1"
+            a:text="@string/widget_preview_title"
+            a:textColor="@color/widget_text"
+            a:textSize="15sp" />
+
+        <TextView
+            a:id="@+id/artist"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:gravity="center"
+            a:maxLines="1"
+            a:textColor="@color/widget_text_secondary"
+            a:textSize="13sp" />
+
+        <include
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content"
+            layout="@layout/appwidget_buttons" />
+    </LinearLayout>
+</FrameLayout>

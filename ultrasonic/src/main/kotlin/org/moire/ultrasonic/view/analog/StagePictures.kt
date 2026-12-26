@@ -146,7 +146,7 @@ object StagePictures {
     }
 
     /** Android keeps the pixels as red, green, blue, alpha in memory, premultiplied as here. */
-    private fun bitmap(picture: ArtPicture): Bitmap {
+    fun bitmap(picture: ArtPicture): Bitmap {
         val pixels = IntArray(picture.argb.size) {
             val p = picture.argb[it]
             (p and 0xFF00FF00.toInt()) or ((p and 0xFF) shl 16) or ((p shr 16) and 0xFF)

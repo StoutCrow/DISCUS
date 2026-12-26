@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:id="@+id/widget_content"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
+    a:background="@drawable/widget_outline"
+    a:clipToOutline="true">
+
+    <include layout="@layout/widget_ground" />
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:orientation="vertical"
+        a:padding="8dp">
+
+        <LinearLayout
+            a:id="@+id/widget_tabs"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:orientation="horizontal"
+            a:visibility="gone">
+
+            <TextView
+                a:id="@+id/widget_tab_1"
+                a:layout_width="wrap_content"
+                a:layout_height="40dp"
+                a:fontFamily="sans-serif-medium"
+                a:gravity="center_vertical"
+                a:maxLines="1"
+                a:paddingHorizontal="8dp"
+                a:textColor="@color/widget_text"
+                a:textSize="14sp" />
+
+            <TextView
+                a:id="@+id/widget_tab_2"
+                a:layout_width="wrap_content"
+                a:layout_height="40dp"
+                a:fontFamily="sans-serif-medium"
+                a:gravity="center_vertical"
+                a:maxLines="1"
+                a:paddingHorizontal="8dp"
+                a:textColor="@color/widget_text"
+                a:textSize="14sp" />
+
+            <TextView
+                a:id="@+id/widget_tab_3"
+                a:layout_width="wrap_content"
+                a:layout_height="40dp"
+                a:fontFamily="sans-serif-medium"
+                a:gravity="center_vertical"
+                a:maxLines="1"
+                a:paddingHorizontal="8dp"
+                a:textColor="@color/widget_text"
+                a:textSize="14sp" />
+        </LinearLayout>
+
+        <TextView
+            a:id="@+id/widget_empty"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:padding="8dp"
+            a:textColor="@color/widget_text_secondary"
+            a:textSize="14sp"
+            a:visibility="gone" />
+
+        <GridView
+            a:id="@+id/widget_scroll"
+            a:layout_width="match_parent"
+            a:layout_height="match_parent"
+            a:columnWidth="88dp"
+            a:numColumns="auto_fit"
+            a:stretchMode="columnWidth" />
+
+        <LinearLayout
+            a:id="@+id/widget_rows"
+            a:layout_width="match_parent"
+            a:layout_height="match_parent"
+            a:orientation="vertical"
+            a:visibility="gone" />
+    </LinearLayout>
+</FrameLayout>

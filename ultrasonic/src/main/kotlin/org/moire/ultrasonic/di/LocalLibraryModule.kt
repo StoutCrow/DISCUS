@@ -42,6 +42,7 @@ import org.moire.ultrasonic.service.Mixes
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlayHistory
 import org.moire.ultrasonic.service.QueueReplacer
+import org.moire.ultrasonic.service.QuickActions
 import org.moire.ultrasonic.service.RadioStarter
 import org.moire.ultrasonic.service.SharedHistory
 import org.moire.ultrasonic.service.SharedQueue
@@ -146,6 +147,7 @@ val localLibraryModule = module {
         )
     }
     single { QueueReplacer(get()) }
+    single { QuickActions(androidContext(), get(), get(), get(), get(), get()) }
     single { PairedDevices() }
     single {
         val servers = get<ActiveServerProvider>()

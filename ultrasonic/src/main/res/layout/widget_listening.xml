@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:id="@+id/widget_content"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
+    a:background="@drawable/widget_outline"
+    a:clipToOutline="true">
+
+    <include layout="@layout/widget_ground" />
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:orientation="vertical"
+        a:paddingHorizontal="16dp"
+        a:paddingVertical="12dp">
+
+        <TextView
+            a:id="@+id/widget_period"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:fontFamily="sans-serif"
+            a:maxLines="1"
+            a:textColor="@color/widget_text"
+            a:textSize="13sp" />
+
+        <TextView
+            a:id="@+id/widget_length"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:fontFamily="sans-serif-medium"
+            a:maxLines="1"
+            a:textColor="@color/widget_text"
+            a:textSize="24sp" />
+
+        <TextView
+            a:id="@+id/widget_plays"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:fontFamily="sans-serif"
+            a:maxLines="1"
+            a:textColor="@color/widget_text"
+            a:textSize="13sp" />
+
+        <LinearLayout
+            a:id="@+id/widget_rows"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="8dp"
+            a:orientation="vertical" />
+    </LinearLayout>
+</FrameLayout>

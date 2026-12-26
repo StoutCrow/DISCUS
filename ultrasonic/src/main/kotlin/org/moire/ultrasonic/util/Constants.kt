@@ -26,6 +26,7 @@ object Constants {
     const val CMD_NEXT = "org.moire.ultrasonic.CMD_NEXT"
     const val CMD_SHUFFLE = "org.moire.ultrasonic.CMD_SHUFFLE"
     const val INTENT_SHOW_PLAYER = "org.moire.ultrasonic.SHOW_PLAYER"
+    const val INTENT_OPEN_PAGE = "org.moire.ultrasonic.OPEN_PAGE"
     const val INTENT_PLAY_RANDOM_SONGS = "org.moire.ultrasonic.CMD_RANDOM_SONGS"
 
     // Legacy Preferences keys

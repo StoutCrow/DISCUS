@@ -57,6 +57,7 @@ import com.google.android.material.navigation.NavigationView
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import org.koin.android.ext.android.get
 import org.koin.android.ext.android.inject
 import org.koin.androidx.scope.ScopeActivity
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -76,11 +77,14 @@ import org.moire.ultrasonic.link.PairedDevices
 import org.moire.ultrasonic.model.ServerSettingsModel
 import org.moire.ultrasonic.provider.SearchSuggestionProvider
 import org.moire.ultrasonic.provider.UltrasonicAppWidgetProvider
+import org.moire.ultrasonic.provider.WidgetTaps
 import org.moire.ultrasonic.service.AppUpdates
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.service.QueueReplacer
+import org.moire.ultrasonic.service.QuickAction
+import org.moire.ultrasonic.service.QuickActions
 import org.moire.ultrasonic.service.SharedQueue
 import org.moire.ultrasonic.service.Taste
 import org.moire.ultrasonic.service.UltrasonicBus
@@ -674,9 +678,11 @@ class MainActivity : ScopeActivity() {
         if (devicePairing.onIntent(intent)) return
 
         when (intent.action) {
-            Constants.INTENT_PLAY_RANDOM_SONGS -> {
-                playRandomSongs()
-            }
+            // From a shortcut that was put on the home screen before there were several.
+            Constants.INTENT_PLAY_RANDOM_SONGS ->
+                get<QuickActions>().start(QuickAction.SHUFFLE_ALL)
+
+            Constants.INTENT_OPEN_PAGE -> openPage(intent)
 
             Intent.ACTION_MAIN -> {
                 if (intent.getBooleanExtra(Constants.INTENT_SHOW_PLAYER, false)) {
@@ -708,23 +714,19 @@ class MainActivity : ScopeActivity() {
         findNavController(R.id.nav_host_fragment).navigate(action)
     }
 
-    private fun playRandomSongs() {
-        val currentFragment = host?.childFragmentManager?.fragments?.last() ?: return
-        val service = musicServiceFactory.getMusicService()
-        val musicDirectory = service.getRandomSongs(Settings.maxSongs)
-
-        lifecycleScope.launch {
-            playback.setMediaItems(musicDirectory.getTracks().map { it.toMediaItem() })
-            playback.prepare()
-            playback.play()
-        }
-
-        if (Settings.shouldTransitionOnPlayback) {
-            currentFragment.findNavController().popBackStack(R.id.playerFragment, true)
-            currentFragment.findNavController().navigate(R.id.playerFragment)
-        }
-
-        return
+    /** An album or a playlist that was tapped on a widget. */
+    private fun openPage(intent: Intent) {
+        val id = intent.getStringExtra(WidgetTaps.ID) ?: return
+        val name = intent.getStringExtra(WidgetTaps.NAME)
+        val playlist = intent.getBooleanExtra(WidgetTaps.PLAYLIST, false)
+        val action = NavigationGraphDirections.toTrackCollection(
+            id = id,
+            isAlbum = !playlist,
+            name = name,
+            playlistId = id.takeIf { playlist },
+            playlistName = name.takeIf { playlist }
+        )
+        findNavController(R.id.nav_host_fragment).navigate(action)
     }
 
     /**

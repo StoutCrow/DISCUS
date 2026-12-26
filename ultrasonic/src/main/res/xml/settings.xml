@@ -216,6 +216,26 @@
                 app:iconSpaceReserved="false"/>
         </PreferenceCategory>
         <PreferenceCategory
+            a:title="@string/quick_group"
+            app:iconSpaceReserved="false">
+            <ListPreference
+                a:defaultValue="FAVOURITES"
+                a:entries="@array/quickMixNames"
+                a:entryValues="@array/quickMixValues"
+                a:key="quick_mix"
+                a:title="@string/quick_mix_title"
+                app:iconSpaceReserved="false"
+                app:useSimpleSummaryProvider="true"/>
+            <ListPreference
+                a:defaultValue="30"
+                a:entries="@array/quickSleepNames"
+                a:entryValues="@array/quickSleepValues"
+                a:key="quick_sleep"
+                a:title="@string/quick_sleep_title"
+                app:iconSpaceReserved="false"
+                app:useSimpleSummaryProvider="true"/>
+        </PreferenceCategory>
+        <PreferenceCategory
             a:title="@string/car.group"
             app:iconSpaceReserved="false">
             <ListPreference
