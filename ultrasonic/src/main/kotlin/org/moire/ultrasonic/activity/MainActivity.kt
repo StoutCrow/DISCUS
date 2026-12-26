@@ -666,7 +666,6 @@ class MainActivity : ScopeActivity() {
 
     override fun onStart() {
         super.onStart()
-        room.start()
         if (HomeNetwork.allowed) deviceLink.start()
         TruckSchedule.onOpen(applicationContext)
     }

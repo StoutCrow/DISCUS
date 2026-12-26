@@ -172,8 +172,9 @@ class RoomActivity : AppCompatActivity() {
         /** The room that was shown last: closing its page leaves it closed. */
         private var opened: String? = null
 
-        /** Shows each room once, as soon as [page] is in front. */
+        /** Listens for rooms, and shows each once, as soon as [page] is in front. */
         fun openFrom(page: AppCompatActivity, room: RoomGuest) = page.lifecycleScope.launch {
+            room.start()
             page.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 val rooms = room.view.map { it?.play?.id }
                 rooms.filterNotNull().distinctUntilChanged().collect {
