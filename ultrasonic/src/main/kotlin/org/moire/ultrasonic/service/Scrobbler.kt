@@ -96,7 +96,12 @@ class Scrobbler(
     private fun submitIfDue() {
         val track = current ?: return
         if (!enabled() || !tracker.takeDue(now())) return
-        val time = tracker.startedAtMs
+        submit(track, tracker.startedAtMs)
+    }
+
+    /** Reports [track], heard from [time] on for long enough, here or on the user's own player. */
+    fun submit(track: Track, time: Long) {
+        if (!enabled()) return
         launch {
             val entry = entryOf(track, time) ?: return@launch
             if (outbox != null && !isActive(entry.serverId)) {

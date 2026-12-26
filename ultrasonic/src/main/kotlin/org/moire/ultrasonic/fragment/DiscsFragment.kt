@@ -16,6 +16,7 @@ import androidx.navigation.fragment.findNavController
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.NavigationGraphDirections
 import org.moire.ultrasonic.R
+import org.moire.ultrasonic.activity.DiscActivity
 import org.moire.ultrasonic.activity.ScanActivity
 import org.moire.ultrasonic.adapters.ActionSheet
 import org.moire.ultrasonic.adapters.DiscRowBinder
@@ -87,6 +88,13 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
                         open(album)
                     }
                 )
+                if (!row.wanted) {
+                    add(
+                        SheetAction(getString(R.string.disc_play), R.drawable.ic_sheet_play) {
+                            DiscActivity.open(requireContext(), disc, album)
+                        }
+                    )
+                }
             }
             if (row.wanted) {
                 add(SheetAction(getString(R.string.disc_own)) { listModel.change { own(disc) } })

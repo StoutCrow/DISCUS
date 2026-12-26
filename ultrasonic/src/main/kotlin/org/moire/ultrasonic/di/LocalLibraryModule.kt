@@ -21,7 +21,9 @@ import org.moire.ultrasonic.data.offlineCopy
 import org.moire.ultrasonic.data.overlay.OverlayDao
 import org.moire.ultrasonic.discs.DiscDevice
 import org.moire.ultrasonic.discs.DiscFile
+import org.moire.ultrasonic.discs.DiscPlayer
 import org.moire.ultrasonic.discs.DiscShelf
+import org.moire.ultrasonic.discs.DiscSides
 import org.moire.ultrasonic.discs.TitleShelf
 import org.moire.ultrasonic.link.DeviceLink
 import org.moire.ultrasonic.link.HandoffTracks
@@ -47,20 +49,26 @@ import org.moire.ultrasonic.service.MadeLists
 import org.moire.ultrasonic.service.Mixes
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlayHistory
+import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.service.QueueReplacer
 import org.moire.ultrasonic.service.QuickActions
 import org.moire.ultrasonic.service.RadioStarter
+import org.moire.ultrasonic.service.ScrobbleOutbox
+import org.moire.ultrasonic.service.Scrobbler
 import org.moire.ultrasonic.service.SharedHistory
 import org.moire.ultrasonic.service.SharedQueue
 import org.moire.ultrasonic.service.SmartLists
 import org.moire.ultrasonic.service.SongMixer
 import org.moire.ultrasonic.service.Taste
+import org.moire.ultrasonic.sync.Outbox
+import org.moire.ultrasonic.sync.OutboxProcessor
 import org.moire.ultrasonic.sync.ServerConfigSource
 import org.moire.ultrasonic.sync.SyncMode
 import org.moire.ultrasonic.sync.syncModule
 import org.moire.ultrasonic.util.DocumentHistoryFolder
 import org.moire.ultrasonic.util.DocumentUpdateFolder
 import org.moire.ultrasonic.util.SdCardLibraryScanner
+import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.Util
 import org.moire.ultrasonic.util.Waveforms
 
@@ -161,6 +169,25 @@ val localLibraryModule = module {
         )
     }
     single { DiscSources(get(), get(), get()) }
+    single {
+        Scrobbler(
+            get(),
+            get(),
+            outbox = ScrobbleOutbox(inject<Outbox>(), inject<OutboxProcessor>()),
+            onServer = { path, server -> get<OverlayDao>().serverSongOf(path, "$server") }
+        )
+    }
+    single {
+        DiscPlayer(
+            DiscSides(Settings::preferences),
+            DiscPlayer.Reports(get<PlayHistory>()::record, get<Scrobbler>()::submit),
+            pauseMusic = {
+                val playback = get<PlaybackRepository>()
+                if (playback.snapshot.value.isPlaying) playback.pause()
+            },
+            CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        )
+    }
     single { SmartLists(get(), get(), get(), get()) }
     single {
         MadeLists(

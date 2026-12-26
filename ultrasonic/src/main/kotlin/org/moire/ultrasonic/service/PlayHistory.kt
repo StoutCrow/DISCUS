@@ -58,11 +58,14 @@ class PlayHistory(
     fun onSpeedChanged(speed: Float) = tracker.setSpeed(speed, now())
 
     private fun save() {
-        val track = current ?: return
-        val played = tracker.playedMs(now())
+        record(current ?: return, tracker.startedAtMs, tracker.playedMs(now()))
+    }
+
+    /** Writes this play, or writes it again with the time it has now, if it counts. */
+    fun record(track: Track, startedAt: Long, playedMs: Long) {
         val length = track.duration?.toLong()?.let(TimeUnit.SECONDS::toMillis)
-        if (!ScrobbleRules.shouldSubmit(played, length)) return
-        val row = track.toPlay(tracker.startedAtMs, played)
+        if (!ScrobbleRules.shouldSubmit(playedMs, length)) return
+        val row = track.toPlay(startedAt, playedMs)
         launch {
             dao.putPlay(row)
             shared.onPlayed()

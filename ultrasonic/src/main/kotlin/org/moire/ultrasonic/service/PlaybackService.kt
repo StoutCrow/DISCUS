@@ -69,8 +69,8 @@ import org.moire.ultrasonic.data.CachedDataSource
 import org.moire.ultrasonic.data.LibraryAccessState
 import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.data.isSdTrackId
-import org.moire.ultrasonic.data.overlay.OverlayDao
 import org.moire.ultrasonic.data.trackKey
+import org.moire.ultrasonic.discs.DiscPlayer
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.imageloader.ArtworkBitmapLoader
 import org.moire.ultrasonic.provider.UltrasonicAppWidgetProvider
@@ -78,8 +78,6 @@ import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.RatingManager
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
-import org.moire.ultrasonic.sync.Outbox
-import org.moire.ultrasonic.sync.OutboxProcessor
 import org.moire.ultrasonic.util.Constants
 import org.moire.ultrasonic.util.CoroutinePatterns
 import org.moire.ultrasonic.util.CoverColor
@@ -121,13 +119,8 @@ class PlaybackService :
     private lateinit var librarySessionCallback: MediaLibrarySessionCallback
     private lateinit var playbackStateStore: PlaybackStateStore
     private var headsetReceiver: BroadcastReceiver? = null
-    private val overlay: OverlayDao by inject()
-    private val scrobbler = Scrobbler(
-        activeServerProvider,
-        musicServiceFactory,
-        outbox = ScrobbleOutbox(inject<Outbox>(), inject<OutboxProcessor>()),
-        onServer = { path, server -> overlay.serverSongOf(path, "$server") }
-    )
+    private val scrobbler: Scrobbler by inject()
+    private val discPlayer: DiscPlayer by inject()
     private val playHistory: PlayHistory by inject()
     private val radioStarter: RadioStarter by inject()
     private val carLibrary: CarLibrary by inject()
@@ -931,6 +924,7 @@ class PlaybackService :
             SoundLevels.setPlaying(isPlaying)
             startupLogger.onIsPlayingChanged(isPlaying, player)
             if (isPlaying) failureTracker.onPlaybackRecovered()
+            if (isPlaying) discPlayer.hold()
             updateWidgetPlayerState(isPlaying)
             widgetFeed.changed()
             cacheNextSongs()

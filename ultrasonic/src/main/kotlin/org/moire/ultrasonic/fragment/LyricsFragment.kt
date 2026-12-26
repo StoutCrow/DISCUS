@@ -45,7 +45,9 @@ import kotlin.coroutines.resume
 import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.koin.android.ext.android.inject
@@ -102,6 +104,29 @@ private const val HSL_PARTS = 3
 
 private fun hsl(colour: Int) = FloatArray(HSL_PARTS).also { ColorUtils.colorToHSL(colour, it) }
 
+/** What the lyrics follow. */
+interface LyricsClock {
+    val track: Flow<Track?>
+    val plays: Boolean
+    val speed: Float
+    suspend fun positionMs(): Long
+    fun seekTo(positionMs: Long)
+}
+
+/** An activity whose lyrics follow something else than the app's own player. */
+interface LyricsHost {
+    val lyricsClock: LyricsClock
+}
+
+private class PlayerClock(private val player: PlayerViewModel) : LyricsClock {
+    override val track = player.uiState.map { it.currentMediaItem }
+        .distinctUntilChangedBy { it?.mediaId }.map { it?.toTrack() }
+    override val plays get() = player.uiState.value.isPlaying
+    override val speed get() = player.uiState.value.speed
+    override suspend fun positionMs() = player.readProgress().currentPositionMs
+    override fun seekTo(positionMs: Long) = player.seekTo(positionMs)
+}
+
 /**
  * Shows the lyrics of the song that is playing. Synced lyrics keep the current line
  * highlighted and centred, and a tap on a line seeks to it; unsynced lyrics are plain text.
@@ -113,6 +138,10 @@ class LyricsFragment :
     RefreshableFragment {
     private val loader: LyricsLoader by inject()
     private val playerViewModel: PlayerViewModel by viewModel()
+    private val clock by lazy {
+        (activity as? LyricsHost)?.lyricsClock ?: PlayerClock(playerViewModel)
+    }
+    private var song: Track? = null
     private var artistView: TextView? = null
     private var titleView: TextView? = null
     private var messageView: TextView? = null
@@ -168,7 +197,7 @@ class LyricsFragment :
         artistView = view.findViewById(R.id.lyrics_artist)
         titleView = view.findViewById(R.id.lyrics_title)
         // Inside the player the song's title and artist are already on screen.
-        if (parentFragment is PlayerFragment) {
+        if (parentFragment is PlayerFragment || activity is LyricsHost) {
             artistView?.visibility = View.GONE
             titleView?.visibility = View.GONE
         }
@@ -223,10 +252,9 @@ class LyricsFragment :
     }
 
     private suspend fun followTrack() {
-        playerViewModel.uiState
-            .distinctUntilChangedBy { it.currentMediaItem?.mediaId }
-            .collect { state ->
-                val track = state.currentMediaItem?.toTrack()
+        clock.track
+            .collect { track ->
+                song = track
                 loadJob?.cancel()
                 currentIndex = -1
                 doc = LyricsDoc.EMPTY
@@ -256,7 +284,7 @@ class LyricsFragment :
         if (newDoc.isEmpty) {
             showMessage(getString(R.string.lyrics_empty))
             findButton?.isVisible = !overLock &&
-                playerViewModel.uiState.value.currentMediaItem != null &&
+                song != null &&
                 OnlineLyricsSettings.mode != OnlineLyricsSettings.OFF
         } else {
             messageView?.visibility = View.GONE
@@ -377,7 +405,7 @@ class LyricsFragment :
         var anchorAt = 0L
         var frames = false
         while (true) {
-            val playing = playerViewModel.uiState.value.isPlaying
+            val playing = clock.plays
             // Battery saver keeps the sweep but moves it in steps instead of on every frame.
             val smooth = frames && playing && doc.synced && ThemeSettings.lyricsWordSweep
             if (doc.synced) {
@@ -385,12 +413,12 @@ class LyricsFragment :
                 // smooth without asking the player for its position 60 times a second.
                 val now = SystemClock.elapsedRealtime()
                 if (!smooth || now - anchorAt >= REANCHOR_MS) {
-                    anchorPos = playerViewModel.readProgress().currentPositionMs
+                    anchorPos = clock.positionMs()
                     anchorAt = SystemClock.elapsedRealtime()
                     frames = PowerProfiles.resolution().profile.budget.animations
                 }
                 val position = if (smooth) {
-                    val speed = playerViewModel.uiState.value.speed
+                    val speed = clock.speed
                     anchorPos + ((SystemClock.elapsedRealtime() - anchorAt) * speed).toLong()
                 } else {
                     anchorPos
@@ -497,7 +525,7 @@ class LyricsFragment :
     private fun onLineClicked(index: Int) {
         if (!doc.synced) return
         val line = doc.lines.getOrNull(index) ?: return
-        playerViewModel.seekTo(line.timeMs)
+        clock.seekTo(line.timeMs)
         lastUserScroll = 0
         moveTo(index, line.timeMs)
     }
