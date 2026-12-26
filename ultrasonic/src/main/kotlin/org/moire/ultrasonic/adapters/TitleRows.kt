@@ -26,6 +26,7 @@ import org.moire.ultrasonic.discs.Title
 import org.moire.ultrasonic.discs.TitleFacts
 import org.moire.ultrasonic.discs.TitleKind
 import org.moire.ultrasonic.discs.TitleText
+import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.view.ShelfCase
 
 /** A movie or game: one that is owned on a disc, or one of a Steam account. */
@@ -49,7 +50,8 @@ sealed interface TitleRow : ShelfThing {
         override val facts: TitleFacts,
         val hasPosters: Boolean = false,
         /** A file, or an address. */
-        val poster: Any? = null
+        val poster: Any? = null,
+        val lentTo: String? = null
     ) : TitleRow {
         override val id get() = "title ${title.key}"
         override val named get() = title.named
@@ -62,7 +64,10 @@ sealed interface TitleRow : ShelfThing {
             title.formatName,
             title.year?.toString(),
             title.count.takeIf { it > 1 }?.let { "\u00D7$it" }
-        )
+        ).let { SongText.line(it, note(resources)) }
+
+        override fun note(resources: Resources) =
+            lentTo?.let { resources.getString(R.string.loan_to, it) }.orEmpty()
     }
 
     data class Steam(val game: SteamGame, override val facts: TitleFacts) : TitleRow {

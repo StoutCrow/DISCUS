@@ -20,6 +20,7 @@ import org.moire.ultrasonic.adapters.ShelfHeading
 import org.moire.ultrasonic.adapters.ShelfSpine
 import org.moire.ultrasonic.adapters.ShelfThing
 import org.moire.ultrasonic.adapters.TitleRow
+import org.moire.ultrasonic.discs.Belongings
 import org.moire.ultrasonic.discs.Disc
 import org.moire.ultrasonic.discs.DiscFormat
 import org.moire.ultrasonic.discs.DiscShelf
@@ -31,6 +32,7 @@ import org.moire.ultrasonic.discs.ShelfOrder
 import org.moire.ultrasonic.discs.ShelfPart
 import org.moire.ultrasonic.discs.ShelfShow
 import org.moire.ultrasonic.discs.ShelfSort
+import org.moire.ultrasonic.discs.Thing
 import org.moire.ultrasonic.discs.TitleKind
 import org.moire.ultrasonic.discs.TitleShelf
 import org.moire.ultrasonic.discs.TitleText
@@ -49,9 +51,11 @@ class ShelfRows(private val resources: Resources, private val isShared: () -> Bo
     fun music(
         state: DiscShelf.State,
         library: LibraryAlbums.All?,
-        choice: ShelfChoice
+        choice: ShelfChoice,
+        belongings: Belongings.State = Belongings.State()
     ): List<Identifiable> {
         val items = discs(state, library, choice).sortedWith(byName)
+            .map { it.copy(lentTo = belongings.loan(Thing.of(it.disc))?.who) }
         val parts = when (choice.order) {
             ShelfSort.YEAR -> byYear(items) { it.disc.year }
 
@@ -154,7 +158,8 @@ class ShelfRows(private val resources: Resources, private val isShared: () -> Bo
         kind: TitleKind,
         state: TitleShelf.State,
         posters: Posters.State,
-        choice: ShelfChoice
+        choice: ShelfChoice,
+        belongings: Belongings.State = Belongings.State()
     ): List<Identifiable> {
         val isMovie = kind == TitleKind.MOVIE
         val hasPosters = isMovie && posters.pictures != null
@@ -164,7 +169,8 @@ class ShelfRows(private val resources: Resources, private val isShared: () -> Bo
                 it,
                 state.book.factsOf(it.named),
                 hasPictures,
-                posters.of(it) ?: it.coverAddress
+                posters.of(it) ?: it.coverAddress,
+                belongings.loan(Thing.of(it))?.who
             )
         }
         val steam = state.steam.takeIf { kind == TitleKind.GAME }.orEmpty()

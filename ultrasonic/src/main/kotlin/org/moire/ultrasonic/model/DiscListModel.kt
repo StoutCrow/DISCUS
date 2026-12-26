@@ -21,11 +21,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.moire.ultrasonic.data.ActiveServerProvider
+import org.moire.ultrasonic.discs.Belongings
+import org.moire.ultrasonic.discs.Disc
 import org.moire.ultrasonic.discs.DiscShelf
 import org.moire.ultrasonic.discs.OpenLibrary
 import org.moire.ultrasonic.discs.Posters
 import org.moire.ultrasonic.discs.ShelfChoice
 import org.moire.ultrasonic.discs.ShelfPart
+import org.moire.ultrasonic.discs.Thing
 import org.moire.ultrasonic.discs.Title
 import org.moire.ultrasonic.discs.TitleKind
 import org.moire.ultrasonic.discs.TitleShelf
@@ -43,7 +46,8 @@ class DiscSources(
     val titles: TitleShelf,
     val albums: LibraryAlbums,
     val posters: Posters,
-    val books: OpenLibrary
+    val books: OpenLibrary,
+    val belongings: Belongings
 )
 
 /** One shelf of the Collection: the user's albums as discs, or their movies, or games. */
@@ -68,13 +72,19 @@ class DiscListModel(
     val choice get() = choices.value
     val posters get() = sources.posters
     val books get() = sources.books
+    val belongings get() = sources.belongings.state.value
 
     val page: LiveData<List<Identifiable>> by lazy {
         val music = sources.shelf.state.combine(library, ::Pair)
         val titles = sources.titles.state.combine(sources.posters.state, ::Pair)
-        combine(choices, music, titles) { choice, (discs, albums), (state, posters) ->
-            choice.kind?.let { rows.titles(it, state, posters, choice) }
-                ?: rows.music(discs, albums, choice)
+        combine(
+            choices,
+            music,
+            titles,
+            sources.belongings.state
+        ) { choice, (discs, albums), (state, posters), belongings ->
+            choice.kind?.let { rows.titles(it, state, posters, choice, belongings) }
+                ?: rows.music(discs, albums, choice, belongings)
         }.flowOn(Dispatchers.Default).asLiveData()
     }
 
@@ -141,6 +151,7 @@ class DiscListModel(
     private fun refreshAll() {
         sources.shelf.refresh()
         sources.titles.refresh()
+        sources.belongings.refresh()
     }
 
     /** What the other devices changed meanwhile. */
@@ -151,6 +162,37 @@ class DiscListModel(
 
     fun changeTitles(block: TitleShelf.() -> Unit) = launchWithErrorHandler {
         withContext(Dispatchers.IO) { sources.titles.block() }
+    }
+
+    fun changeBelongings(block: Belongings.() -> Unit) = launchWithErrorHandler {
+        withContext(Dispatchers.IO) { sources.belongings.block() }
+    }
+
+    /** With its loan and its price. */
+    fun correct(old: Title, new: Title) = launchWithErrorHandler {
+        withContext(Dispatchers.IO) {
+            sources.titles.correct(old, new)
+            sources.belongings.move(listOf(Thing.of(old) to Thing.of(new)))
+        }
+    }
+
+    fun correct(old: Disc, new: Disc, isWish: Boolean) = launchWithErrorHandler {
+        withContext(Dispatchers.IO) {
+            sources.shelf.correct(old, new, isWish)
+            if (!isWish) sources.belongings.move(listOf(Thing.of(old) to Thing.of(new)))
+        }
+    }
+
+    fun rename(collection: String, name: String) = launchWithErrorHandler {
+        withContext(Dispatchers.IO) {
+            val all = sources.titles.state.value.titles.filter {
+                it.kind == TitleKind.ITEM && normed(it.format) == normed(collection)
+            }
+            sources.titles.rename(collection, name)
+            sources.belongings.move(
+                all.map { Thing.of(it) to Thing.of(it.copy(format = name)) }
+            )
+        }
     }
 
     fun change(block: DiscShelf.() -> Unit) = launchWithErrorHandler {

@@ -35,7 +35,7 @@ import org.moire.ultrasonic.util.DocumentHistoryFolder
 import org.moire.ultrasonic.util.Settings
 
 val backupModule = module {
-    single { PhoneData(get(), get(), get(), get(), get(), get()) }
+    single { PhoneData(get(), get(), get(), get(), get(), get(), get()) }
     single { PhoneSettings(WidgetCopies.OnHomeScreen(androidContext())) { Settings.preferences } }
     single {
         val servers = get<ActiveServerProvider>()

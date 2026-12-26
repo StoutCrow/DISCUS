@@ -41,10 +41,13 @@ import org.moire.ultrasonic.data.SdCardLibraryDatabase
 import org.moire.ultrasonic.data.SdCardTrackEntry
 import org.moire.ultrasonic.data.isSdTrackId
 import org.moire.ultrasonic.data.overlay.PlayRow
+import org.moire.ultrasonic.discs.Belonging
+import org.moire.ultrasonic.discs.Belongings
 import org.moire.ultrasonic.discs.Disc
 import org.moire.ultrasonic.discs.DiscDevice
 import org.moire.ultrasonic.discs.DiscFormat
 import org.moire.ultrasonic.discs.DiscShelf
+import org.moire.ultrasonic.discs.Thing
 import org.moire.ultrasonic.discs.Title
 import org.moire.ultrasonic.discs.TitleKind
 import org.moire.ultrasonic.discs.TitleNote
@@ -150,6 +153,7 @@ class BackupTest {
         private val device = DiscDevice({ name }, "Phone $name")
         val shelf = DiscShelf(files.newFolder(name), device, shared = { null })
         val titles = TitleShelf(files.newFolder("$name-titles"), device, shared = { null })
+        val belongings = Belongings(files.newFolder("$name-loans"), device, shared = { null })
         private val taste = Taste(
             f.dao,
             f.outbox,
@@ -158,7 +162,15 @@ class BackupTest {
             f.clock
         )
         private val data =
-            PhoneData(f.dao, sd.sdCardLibraryDao(), shelf, titles, taste, LocalStars { stars })
+            PhoneData(
+                f.dao,
+                sd.sdCardLibraryDao(),
+                shelf,
+                titles,
+                taste,
+                LocalStars { stars },
+                belongings
+            )
         private val remote = BackupServer({ 1 }, { "me" }, { server.service }) {
             server.tracks(server.songs)
         }
@@ -239,6 +251,9 @@ class BackupTest {
         shelf.wish(Disc(DiscFormat.CD, "Band", "Other"))
         val tape = Title(TitleKind.MOVIE, "vhs", "Tape", 1987)
         titles.own(tape)
+        belongings.note(
+            listOf(Belonging(Thing.of(tape), Belonging.What.LOAN, who = "Person A"))
+        )
         titles.say(TitleNote(tape.named, TitleNote.What.RATING, "9"), true)
         f.dao.putPlay(play(10))
         prefs.edit {
@@ -255,6 +270,7 @@ class BackupTest {
         assertTrue(server.hearted.isEmpty())
         assertTrue(server.lists.isEmpty())
         assertEquals(DiscShelf.State(), shelf.state.value)
+        assertTrue(belongings.state.value.all.isEmpty())
         val said = titles.state.value
         assertEquals(TitleShelf.State(notes = said.notes.filter { it.removed }), said)
         assertTrue(rows.isEmpty())
@@ -276,6 +292,7 @@ class BackupTest {
         assertEquals("123", new.shelf.state.value.owned.single().barcode)
         assertEquals("Other", new.shelf.state.value.wanted.single().album)
         val tape = new.titles.state.value.titles.single()
+        assertEquals("Person A", new.belongings.state.value.loan(Thing.of(tape))?.who)
         assertEquals(9, new.titles.state.value.book.factsOf(tape.named).rating)
         assertEquals(listOf(10L), new.rows)
         assertEquals(HistoryFile.RESTORED, new.f.dao.allPlays().single().serverId)

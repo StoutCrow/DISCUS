@@ -14,6 +14,8 @@ import org.moire.ultrasonic.data.SdCardLibraryDao
 import org.moire.ultrasonic.data.SdOverlayStates
 import org.moire.ultrasonic.data.overlay.OverlayDao
 import org.moire.ultrasonic.data.toTrack
+import org.moire.ultrasonic.discs.Belonging
+import org.moire.ultrasonic.discs.Belongings
 import org.moire.ultrasonic.discs.DiscDevice
 import org.moire.ultrasonic.discs.DiscFile
 import org.moire.ultrasonic.discs.DiscShelf
@@ -43,14 +45,21 @@ class BackupServer(
 }
 
 /** What the app keeps on the phone. */
+@Suppress("LongParameterList") // Koin puts them in
 class PhoneData(
     val overlay: OverlayDao,
     private val sd: SdCardLibraryDao,
     val shelf: DiscShelf,
     val titles: TitleShelf,
     val taste: Taste,
-    private val stars: LocalStars
+    private val stars: LocalStars,
+    val belongings: Belongings
 ) {
+    fun belongings(): Belongings.State {
+        belongings.refresh()
+        return belongings.state.value
+    }
+
     fun discs(): DiscShelf.State {
         shelf.refresh() // until then it shows nothing
         return shelf.state.value
@@ -103,6 +112,7 @@ class BackupMaker(
         val (titles, _, notes) = phone.titles()
         texts[BackupFile.TITLES] = TitleFile.TITLES.text(device, titles)
         texts[BackupFile.NOTES] = TitleFile.NOTES.text(device, notes.filter { !it.removed })
+        texts[BackupFile.BELONGINGS] = Belonging.FILE.text(device, phone.belongings().all.values)
         texts[BackupFile.HISTORY] = HistoryFile.header(device.id(), device.name) +
             phone.overlay.allPlays().joinToString("", transform = HistoryFile::line)
         texts[BackupFile.PHONE] = JSONObject()

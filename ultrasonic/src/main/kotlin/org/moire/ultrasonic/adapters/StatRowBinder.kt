@@ -18,7 +18,8 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.Identifiable
 
 /** A figure with what it is about, or the small [isHeading] over some of them. */
-class StatRowBinder : ItemViewBinder<StatRowBinder.Row, StatRowBinder.Holder>() {
+class StatRowBinder(private val onClick: (Any) -> Unit = {}) :
+    ItemViewBinder<StatRowBinder.Row, StatRowBinder.Holder>() {
     /** [part], from 0 to 1, draws a bar. [place] tells rows of the same name apart. */
     data class Row(
         val place: String,
@@ -26,7 +27,9 @@ class StatRowBinder : ItemViewBinder<StatRowBinder.Row, StatRowBinder.Holder>() 
         val value: String = "",
         val details: String = "",
         val part: Float? = null,
-        val isHeading: Boolean = false
+        val isHeading: Boolean = false,
+        /** What a tap is about. */
+        val thing: Any? = null
     ) : Identifiable {
         override val id get() = "stat $place $name"
         override val longId get() = id.hashCode().toLong()
@@ -49,6 +52,8 @@ class StatRowBinder : ItemViewBinder<StatRowBinder.Row, StatRowBinder.Holder>() 
         holder.value.text = item.value
         holder.details.text = item.details
         holder.details.isVisible = item.details.isNotEmpty()
+        holder.itemView.setOnClickListener { item.thing?.let(onClick) }
+        holder.itemView.isClickable = item.thing != null
         holder.bar.isVisible = item.part != null
         holder.bar.progress = ((item.part ?: 0f) * holder.bar.max).toInt()
     }

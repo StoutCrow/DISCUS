@@ -12,6 +12,7 @@ import org.json.JSONObject
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.data.overlay.PlayRow
 import org.moire.ultrasonic.data.sortKey
+import org.moire.ultrasonic.discs.Belonging
 import org.moire.ultrasonic.discs.Disc
 import org.moire.ultrasonic.discs.DiscFile
 import org.moire.ultrasonic.discs.Title
@@ -83,6 +84,10 @@ sealed interface Change {
     }
 
     data class AddNote(val note: TitleNote) : Change {
+        override val kind = RestoreKind.DISCS
+    }
+
+    data class AddBelonging(val note: Belonging) : Change {
         override val kind = RestoreKind.DISCS
     }
 
@@ -286,6 +291,10 @@ class RestorePlanner(
         backup.text(BackupFile.NOTES)?.let(TitleFile.NOTES::content)?.known.orEmpty()
             .filter { !it.removed && said.add(it.key) }
             .forEach { changes += Change.AddNote(it) }
+        val known = phone.belongings().all.keys.toHashSet()
+        backup.text(BackupFile.BELONGINGS)?.let(Belonging.FILE::content)?.known.orEmpty()
+            .filter { !it.removed && known.add(it.key) }
+            .forEach { changes += Change.AddBelonging(it) }
     }
 
     private fun plays(backup: BackupFile) {

@@ -29,6 +29,7 @@ import org.moire.ultrasonic.adapters.SheetContent
 import org.moire.ultrasonic.adapters.TitleRow
 import org.moire.ultrasonic.discs.OpenLibrary
 import org.moire.ultrasonic.discs.PlayedOn
+import org.moire.ultrasonic.discs.Thing
 import org.moire.ultrasonic.discs.Title
 import org.moire.ultrasonic.discs.TitleFactsForm
 import org.moire.ultrasonic.discs.TitleForm
@@ -44,6 +45,8 @@ import timber.log.Timber
 /** What can be done with the movies, shows and games of the Discs page. */
 class TitleSheets(private val page: DiscsFragment, private val model: DiscListModel) {
     private val context get() = page.requireContext()
+    private val belongings
+        get() = BelongingSheets(context, model::belongings, model::changeBelongings)
 
     fun add(kind: TitleKind) = TitleForm.show(context, model.blank(kind), help(kind)) { new ->
         model.changeTitles { own(new) }
@@ -101,7 +104,10 @@ class TitleSheets(private val page: DiscsFragment, private val model: DiscListMo
             more = emptyList(),
             loadDetails = {
                 it.isSingleLine = false
-                it.text = TitleText.details(context.resources, row.facts)
+                it.text = listOf(
+                    TitleText.details(context.resources, row.facts),
+                    (row as? TitleRow.Owned)?.let { own -> belongings.details(Thing.of(own.title)) }
+                ).filterNot(String?::isNullOrEmpty).joinToString("\n")
                 it.isVisible = it.text.isNotEmpty()
             }
         )
@@ -123,6 +129,7 @@ class TitleSheets(private val page: DiscsFragment, private val model: DiscListMo
 
             is TitleRow.Owned -> {
                 add(SheetAction(context.getString(R.string.disc_edit)) { edit(row.title) })
+                addAll(belongings.actions(Thing.of(row.title)))
                 if (kind == TitleKind.ITEM) {
                     add(
                         SheetAction(context.getString(R.string.kind_rename)) {
@@ -164,7 +171,7 @@ class TitleSheets(private val page: DiscsFragment, private val model: DiscListMo
             .setPositiveButton(R.string.common_save) { _, _ ->
                 val name = field.text.toString().trim()
                 if (name.isNotEmpty() && name != collection) {
-                    model.changeTitles { rename(collection, name) }
+                    model.rename(collection, name)
                 }
             }
             .show()
@@ -185,7 +192,7 @@ class TitleSheets(private val page: DiscsFragment, private val model: DiscListMo
     }
 
     private fun edit(title: Title) = TitleForm.show(context, title, help(title.kind)) { new ->
-        model.changeTitles { correct(title, new) }
+        model.correct(title, new)
     }
 
     private fun openStore(row: TitleRow.Steam) {

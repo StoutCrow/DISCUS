@@ -23,6 +23,7 @@ import org.moire.ultrasonic.data.SdCardLibraryDatabase
 import org.moire.ultrasonic.data.UnifiedLibraryRepository
 import org.moire.ultrasonic.data.offlineCopy
 import org.moire.ultrasonic.data.overlay.OverlayDao
+import org.moire.ultrasonic.discs.Belongings
 import org.moire.ultrasonic.discs.DiscDevice
 import org.moire.ultrasonic.discs.DiscFile
 import org.moire.ultrasonic.discs.DiscPlayer
@@ -216,7 +217,19 @@ val localLibraryModule = module {
         Posters(PosterSite(get(), agent), File(androidContext().noBackupFilesDir, "posters"), get())
     }
     single { OpenLibrary(get(), get(appAgent)) }
-    single { DiscSources(get(), get(), get(), get(), get()) }
+    single {
+        Belongings(
+            File(androidContext().filesDir, "discs"),
+            DiscDevice(HistorySharing::device, Build.MODEL.orEmpty()),
+            shared = {
+                HistorySharing.folder.takeIf { it.isNotEmpty() }?.let {
+                    val name = DiscFile.OWNED.folder
+                    DocumentHistoryFolder(androidContext(), it.toUri(), name, writes = true)
+                }
+            }
+        )
+    }
+    single { DiscSources(get(), get(), get(), get(), get(), get()) }
     single {
         Scrobbler(
             get(),
