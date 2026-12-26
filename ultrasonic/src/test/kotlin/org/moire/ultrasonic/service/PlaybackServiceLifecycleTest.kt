@@ -84,6 +84,7 @@ class PlaybackServiceLifecycleTest {
                     single { ratingManager }
                     single { imageLoaderProvider }
                     single { PhoneCopies(mock()) }
+                    single { SongSource(get(), get(), get()) }
                     single { CarLibrary(mock(), mock()) { emptyList() } }
                     single { SharedQueue({ 1 }, { mock() }, { _, _ -> null }, { it }) }
                     single { FromDisctop { null } }
