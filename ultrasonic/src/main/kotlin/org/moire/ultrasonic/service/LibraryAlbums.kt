@@ -44,6 +44,22 @@ class LibraryAlbums(
         if (played) server else unifiedLibrary.withSdAlbums(server, type, null, size)
     }
 
+    /** [isWhole] is false when a part of them could not be loaded. */
+    class All(val albums: List<Album>, val isWhole: Boolean)
+
+    /** Every album, by name. */
+    suspend fun all(): All = withContext(Dispatchers.IO) {
+        val found = LinkedHashMap<String, Album>()
+        var page: List<Album>?
+        do {
+            val before = found.size
+            page = fetchOrNull(AlbumListType.SORTED_BY_NAME, PAGE, null, before)
+            page?.forEach { found.putIfAbsent(it.id, it) }
+            // One that repeats itself has no more: some servers leave out where to start.
+        } while (page?.size == PAGE && found.size > before)
+        All(unifiedLibrary.withSdAlbums(found.values.toList()), page != null)
+    }
+
     /** The same ones for an hour: an album seen on Home is still there on the way back. */
     private suspend fun random(size: Int): List<Album> {
         val hour = TimeUnit.MILLISECONDS.toHours(System.currentTimeMillis())
@@ -62,13 +78,21 @@ class LibraryAlbums(
             .firstOrNull()?.also { genreCovers[key] = it }
     }
 
+    private fun fetch(type: AlbumListType, size: Int, genre: String?) =
+        fetchOrNull(type, size, genre).orEmpty()
+
     @Suppress("TooGenericExceptionCaught") // the phone's albums still show without the server
-    private fun fetch(type: AlbumListType, size: Int, genre: String?): List<Album> = try {
+    private fun fetchOrNull(
+        type: AlbumListType,
+        size: Int,
+        genre: String?,
+        offset: Int = 0
+    ): List<Album>? = try {
         val service = musicServiceFactory.getMusicService()
         if (activeServerProvider.shouldUseId3Tags() || activeServerProvider.isOffline()) {
-            service.getAlbumList2(type, size, 0, genre, null)
+            service.getAlbumList2(type, size, offset, genre, null)
         } else if (genre == null) {
-            service.getAlbumList(type, size, 0, null)
+            service.getAlbumList(type, size, offset, null)
         } else {
             emptyList()
         }
@@ -76,6 +100,11 @@ class LibraryAlbums(
         throw cancelled
     } catch (e: Exception) {
         Timber.w(e, "Could not load the %s albums", type)
-        emptyList()
+        null
+    }
+
+    private companion object {
+        /** As many as a server gives at once. */
+        const val PAGE = 500
     }
 }

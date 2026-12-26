@@ -12,135 +12,152 @@ import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
 import androidx.lifecycle.LiveData
-import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.GridLayoutManager
+import kotlin.math.max
+import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
-import org.moire.ultrasonic.NavigationGraphDirections
-import org.moire.ultrasonic.R
-import org.moire.ultrasonic.activity.DiscActivity
 import org.moire.ultrasonic.activity.ScanActivity
-import org.moire.ultrasonic.adapters.ActionSheet
+import org.moire.ultrasonic.adapters.DiscItem
 import org.moire.ultrasonic.adapters.DiscRowBinder
 import org.moire.ultrasonic.adapters.PosterRowBinder
 import org.moire.ultrasonic.adapters.SectionBinder
-import org.moire.ultrasonic.adapters.SheetAction
-import org.moire.ultrasonic.adapters.SheetContent
-import org.moire.ultrasonic.adapters.ShelvesBinder
+import org.moire.ultrasonic.adapters.ShelfControlsBinder
+import org.moire.ultrasonic.adapters.ShelfFront
+import org.moire.ultrasonic.adapters.ShelfFrontBinder
+import org.moire.ultrasonic.adapters.ShelfHeadingBinder
+import org.moire.ultrasonic.adapters.ShelfPictures
+import org.moire.ultrasonic.adapters.ShelfSpine
+import org.moire.ultrasonic.adapters.ShelfSpineBinder
+import org.moire.ultrasonic.adapters.ShelfTaps
+import org.moire.ultrasonic.adapters.ShelfThing
 import org.moire.ultrasonic.adapters.TitleRow
 import org.moire.ultrasonic.adapters.TitleRowBinder
-import org.moire.ultrasonic.discs.DiscForm
-import org.moire.ultrasonic.domain.Album
+import org.moire.ultrasonic.discs.ShelfSort
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.model.DiscListModel
-import org.moire.ultrasonic.util.SongText
+import org.moire.ultrasonic.util.ContextMenuUtil
+import org.moire.ultrasonic.view.ShelfCase
+import org.moire.ultrasonic.view.ShelfPlanks
 
-/** The records, CDs and tapes the user owns, then those they want; or their movies, or games. */
+/** The user's albums as records, CDs and tapes on shelves; or their movies, or games. */
 class DiscsFragment : MultiListFragment<Identifiable>() {
     override val listModel: DiscListModel by viewModel()
+    internal val contextMenuUtil: ContextMenuUtil by inject()
     private val titles by lazy { TitleSheets(this, listModel) }
+    private val discs by lazy { DiscSheets(this, listModel) }
+
+    override val defaultObserver: (List<Identifiable>) -> Unit = { rows ->
+        showEmpty(rows.isEmpty())
+        fit(rows)
+        viewAdapter.submitList(rows)
+    }
 
     override fun getLiveData(refresh: Boolean, append: Boolean): LiveData<List<Identifiable>> =
         listModel.page
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewAdapter.register(
-            ShelvesBinder({
-                listModel.shown.value = it
-            }, { listModel.tv.value = it })
-        )
+        register()
+        viewManager = GridLayoutManager(requireContext(), 1).apply {
+            spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                override fun getSpanSize(position: Int) =
+                    when (viewAdapter.getCurrentList().getOrNull(position)) {
+                        is ShelfFront, is ShelfSpine -> 1
+                        else -> spanCount
+                    }
+            }
+        }
+        listView?.apply {
+            layoutManager = viewManager
+            // The whole shelf moves when it is put in another order.
+            itemAnimator = null
+            addItemDecoration(ShelfPlanks(resources.displayMetrics.density))
+            addOnLayoutChangeListener { list, left, _, right, _, oldLeft, _, oldRight, _ ->
+                if (right - left != oldRight - oldLeft) {
+                    list.post { fit(viewAdapter.getCurrentList()) }
+                }
+            }
+        }
+    }
+
+    private fun register() {
+        val taps = ShelfTaps(::tap, ::hold)
+        val pictures = ShelfPictures(imageLoaderProvider)
+        viewAdapter.register(ShelfControlsBinder(listModel::pick))
         viewAdapter.register(
             SectionBinder {
-                listModel.shown.value?.let(titles::add)
+                listModel.choice.kind?.let(titles::add)
                     ?: startActivity(Intent(requireContext(), ScanActivity::class.java))
             }
         )
-        viewAdapter.register(TitleRow::class.java, TitleRowBinder(::onItemClick))
         viewAdapter.register(
             PosterRowBinder { row ->
                 PosterDialog(this, listModel.posters).show(row.isOn) { listModel.look() }
             }
         )
-        viewAdapter.register(DiscRowBinder(imageLoaderProvider, ::onItemClick, ::showSheet))
+        viewAdapter.register(ShelfHeadingBinder())
+        viewAdapter.register(ShelfFrontBinder(pictures, taps))
+        viewAdapter.register(ShelfSpineBinder(pictures, taps))
+        viewAdapter.register(DiscRowBinder(imageLoaderProvider, taps))
+        viewAdapter.register(TitleRow::class.java, TitleRowBinder(taps))
     }
+
+    /** As many beside each other as there is room for. */
+    private fun fit(rows: List<Identifiable>) {
+        val grid = viewManager as? GridLayoutManager ?: return
+        val width = (listView?.width ?: 0) / resources.displayMetrics.density
+        if (width == 0f) return
+        val first = rows.firstOrNull { it is ShelfFront || it is ShelfSpine }
+        val columns = when {
+            first is ShelfSpine -> (width / SPINE_DP).toInt()
+            first is ShelfFront && first.thing.case == ShelfCase.BOX -> max(BOXES, width / BOX_DP)
+            first is ShelfFront -> max(DISCS, width / DISC_DP)
+            else -> 1
+        }
+        if (grid.spanCount != columns) grid.spanCount = columns
+    }
+
+    private fun max(least: Int, fitting: Float) = max(least, fitting.toInt())
 
     override fun look() {
         listModel.look()
     }
 
+    override fun letterName(item: Identifiable): String? {
+        if (listModel.choice.order != ShelfSort.NAME) return null
+        val thing = when (item) {
+            is ShelfFront -> item.thing
+            is ShelfSpine -> item.thing
+            else -> item as? ShelfThing
+        }
+        return thing?.name
+    }
+
     override fun onContextMenuItemSelected(menuItem: MenuItem, item: Identifiable) = false
 
     override fun onItemClick(item: Identifiable) {
-        when (item) {
-            is DiscRowBinder.Row -> item.album?.let(::open) ?: showSheet(item)
-            is TitleRow -> titles.show(item)
+        (item as? ShelfThing)?.let(::tap)
+    }
+
+    private fun tap(thing: ShelfThing) {
+        when (thing) {
+            is DiscItem -> discs.tap(thing)
+            is TitleRow -> titles.show(thing)
         }
     }
 
-    private fun open(album: Album) = findNavController().navigate(
-        NavigationGraphDirections.toTrackCollection(
-            id = album.id,
-            isAlbum = album.isDirectory,
-            name = album.title,
-            parentId = album.parent
-        )
-    )
-
-    private fun showSheet(row: DiscRowBinder.Row) {
-        val disc = row.disc
-        val actions = buildList {
-            row.album?.let { album ->
-                add(
-                    SheetAction(getString(R.string.disc_open), R.drawable.ic_sheet_album) {
-                        open(album)
-                    }
-                )
-                if (!row.wanted) {
-                    add(
-                        SheetAction(getString(R.string.disc_play), R.drawable.ic_sheet_play) {
-                            DiscActivity.open(requireContext(), disc, album)
-                        }
-                    )
-                }
-            }
-            if (row.wanted) {
-                add(SheetAction(getString(R.string.disc_own)) { listModel.change { own(disc) } })
-            }
-            add(SheetAction(getString(R.string.disc_edit)) { edit(row) })
-            if (row.wanted) {
-                add(
-                    SheetAction(getString(R.string.disc_remove_wanted)) {
-                        listModel.change { wish(disc, wanted = false) }
-                    }
-                )
-            } else {
-                add(
-                    SheetAction(getString(R.string.disc_remove_owned)) {
-                        listModel.change { disown(disc) }
-                    }
-                )
-            }
+    private fun hold(thing: ShelfThing) {
+        when (thing) {
+            is DiscItem -> discs.show(thing)
+            is TitleRow -> titles.show(thing)
         }
-        ActionSheet.show(
-            requireContext(),
-            SheetContent(
-                title = disc.album,
-                subtitle = SongText.line(
-                    getString(disc.format.title),
-                    SongText.artists(disc.artist)
-                ),
-                loadCover = { cover ->
-                    imageLoaderProvider.getImageLoader().loadImage(cover, row.album, false, 0)
-                },
-                primary = actions,
-                more = emptyList()
-            )
-        )
     }
 
-    private fun edit(row: DiscRowBinder.Row) = DiscForm.show(
-        requireContext(),
-        row.disc,
-        listModel.albums.value,
-        R.string.common_save
-    ) { new -> listModel.change { correct(row.disc, new, wish = row.wanted) } }
+    private companion object {
+        const val SPINE_DP = 38
+        const val DISC_DP = 168
+        const val DISCS = 2
+        const val BOX_DP = 120
+        const val BOXES = 3
+    }
 }

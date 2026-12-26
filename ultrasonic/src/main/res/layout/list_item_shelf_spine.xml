@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:paddingTop="8dp"
+    a:paddingBottom="20dp">
+
+    <org.moire.ultrasonic.view.ShelfPicture
+        a:id="@+id/shelf_picture"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:importantForAccessibility="no" />
+</FrameLayout>

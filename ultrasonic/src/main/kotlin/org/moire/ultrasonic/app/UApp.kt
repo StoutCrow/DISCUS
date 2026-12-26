@@ -13,6 +13,7 @@ import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.memory.MemoryCache
 import coil3.request.crossfade
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
@@ -31,6 +32,8 @@ import org.moire.ultrasonic.imageloader.AvatarFetcher
 import org.moire.ultrasonic.imageloader.AvatarKeyer
 import org.moire.ultrasonic.imageloader.CoverArtFetcher
 import org.moire.ultrasonic.imageloader.CoverArtKeyer
+import org.moire.ultrasonic.imageloader.SteamPictureFetcher
+import org.moire.ultrasonic.imageloader.SteamPictureKeyer
 import org.moire.ultrasonic.log.FileLoggerTree
 import org.moire.ultrasonic.log.TimberKoinLogger
 import org.moire.ultrasonic.provider.UltrasonicAppWidgetProvider
@@ -143,6 +146,8 @@ class UApp :
             add(CoverArtKeyer())
             add(AvatarFetcher.Factory { get<MusicServiceFactory>().apiClient() })
             add(AvatarKeyer())
+            add(SteamPictureFetcher.Factory({ get() }) { File(cacheDir, "steam") })
+            add(SteamPictureKeyer())
         }
         .memoryCache(
             MemoryCache.Builder().maxSizeBytes(

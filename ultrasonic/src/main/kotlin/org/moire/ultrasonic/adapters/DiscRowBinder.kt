@@ -15,24 +15,14 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.drakeet.multitype.ItemViewBinder
 import org.moire.ultrasonic.R
-import org.moire.ultrasonic.discs.Disc
-import org.moire.ultrasonic.domain.Album
-import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.util.SongText
 
-/** A record, CD or tape, with the cover of its album if that is in the library. */
+/** A record, CD or tape as a line of text, with the cover of its album if that is there. */
 class DiscRowBinder(
     private val imageLoaderProvider: ImageLoaderProvider,
-    private val onClick: (Row) -> Unit,
-    private val onHold: (Row) -> Unit
-) : ItemViewBinder<DiscRowBinder.Row, DiscRowBinder.Holder>() {
-
-    data class Row(val disc: Disc, val wanted: Boolean, val album: Album?) : Identifiable {
-        override val id get() = "disc $wanted ${disc.key}"
-        override val longId get() = id.hashCode().toLong()
-    }
-
+    private val taps: ShelfTaps
+) : ItemViewBinder<DiscItem, DiscRowBinder.Holder>() {
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
         val cover: ImageView = view.findViewById(R.id.playlist_cover)
         val name: TextView = view.findViewById(R.id.playlist_name)
@@ -42,19 +32,12 @@ class DiscRowBinder(
     override fun onCreateViewHolder(inflater: LayoutInflater, parent: ViewGroup) =
         Holder(inflater.inflate(R.layout.list_item_playlist, parent, false))
 
-    override fun onBindViewHolder(holder: Holder, item: Row) {
+    override fun onBindViewHolder(holder: Holder, item: DiscItem) {
         val resources = holder.itemView.resources
-        holder.name.text = item.disc.album
-        holder.details.text = SongText.line(
-            resources.getString(item.disc.format.title),
-            SongText.artists(item.disc.artist),
-            item.disc.year?.toString()
-        )
-        holder.itemView.setOnClickListener { onClick(item) }
-        holder.itemView.setOnLongClickListener {
-            onHold(item)
-            true
-        }
+        holder.name.text = item.name
+        // What is had of it goes first: the end of a long line is cut off.
+        holder.details.text = SongText.line(item.note(resources), item.below(resources))
+        taps.attach(holder.itemView, item)
         imageLoaderProvider.getImageLoader().loadImage(
             holder.cover,
             item.album,
