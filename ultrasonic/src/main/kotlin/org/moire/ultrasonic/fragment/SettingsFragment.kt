@@ -27,6 +27,7 @@ import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceScreen
+import androidx.preference.SwitchPreferenceCompat
 import androidx.preference.TwoStatePreference
 import java.io.File
 import kotlin.math.ceil
@@ -142,6 +143,7 @@ class SettingsFragment :
             }
 
         setupDrawerRows()
+        setupLyricsAndLookups()
         IconColourRow(this).setUp()
         backupRows.setUp()
         SmartDownloadRows(this, smartDownloads, activeServerProvider).setUp(downloadManager)
@@ -302,6 +304,42 @@ class SettingsFragment :
         }
     }
 
+    private fun setupLyricsAndLookups() {
+        findPreference<Preference>("lookup_contact")?.apply {
+            fun tell() {
+                summary = LookupContact.address
+                    .ifEmpty { context.getString(R.string.lookup_contact_none) }
+            }
+            tell()
+            setOnPreferenceClickListener {
+                LookupContactDialog.ask(context, ::tell)
+                true
+            }
+            findPreference<SwitchPreferenceCompat>(ArtistLookupSettings.KEY)
+                ?.setOnPreferenceChangeListener { switch, on ->
+                    if (on != true || LookupContact.isSet) return@setOnPreferenceChangeListener true
+                    LookupContactDialog.need(context) {
+                        (switch as SwitchPreferenceCompat).isChecked = true
+                        tell()
+                    }
+                    false
+                }
+        }
+        findPreference<Preference>("lyrics_delay")?.apply {
+            fun tell() {
+                val output = SoundOutput.current(context)
+                val late = LyricsDelay.text(context, LyricsDelay.of(output))
+                summary =
+                    context.getString(R.string.lyrics_delay_summary, output.title(context), late)
+            }
+            tell()
+            setOnPreferenceClickListener {
+                LyricsDelaySheet.show(context, ::tell)
+                true
+            }
+        }
+    }
+
     /** Servers, About and Exit: the rows that used to live in the side drawer. */
     private fun setupDrawerRows() {
         val nav = findNavController()
@@ -345,39 +383,6 @@ class SettingsFragment :
         findPreference<Preference>("car_dream")?.setOnPreferenceClickListener {
             openScreenSavers()
             true
-        }
-        findPreference<Preference>("lookup_contact")?.apply {
-            fun tell() {
-                summary = LookupContact.address
-                    .ifEmpty { context.getString(R.string.lookup_contact_none) }
-            }
-            tell()
-            setOnPreferenceClickListener {
-                LookupContactDialog.ask(context, ::tell)
-                true
-            }
-            findPreference<SwitchPreferenceCompat>(ArtistLookupSettings.KEY)
-                ?.setOnPreferenceChangeListener { switch, on ->
-                    if (on != true || LookupContact.isSet) return@setOnPreferenceChangeListener true
-                    LookupContactDialog.need(context) {
-                        (switch as SwitchPreferenceCompat).isChecked = true
-                        tell()
-                    }
-                    false
-                }
-        }
-        findPreference<Preference>("lyrics_delay")?.apply {
-            fun tell() {
-                val output = SoundOutput.current(context)
-                val late = LyricsDelay.text(context, LyricsDelay.of(output))
-                summary =
-                    context.getString(R.string.lyrics_delay_summary, output.title(context), late)
-            }
-            tell()
-            setOnPreferenceClickListener {
-                LyricsDelaySheet.show(context, ::tell)
-                true
-            }
         }
         findPreference<Preference>("openAbout")?.setOnPreferenceClickListener {
             nav.navigate(R.id.aboutFragment)

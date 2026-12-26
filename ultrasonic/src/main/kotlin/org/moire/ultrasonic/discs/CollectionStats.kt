@@ -35,7 +35,11 @@ class CollectionStats(val titles: List<StatTitle>) {
     /** Newest month first; null, last, holds those without a day. */
     val finished: List<Pair<YearMonth?, List<StatTitle>>> = titles
         .filter { it.facts.status == TitleStatus.FINISHED.word }
-        .sortedWith(compareByDescending<StatTitle, LocalDate?>(nullsFirst()) { it.day }.then(BY_NAME))
+        .sortedWith(
+            compareByDescending<StatTitle, LocalDate?>(nullsFirst()) {
+                it.day
+            }.then(BY_NAME)
+        )
         .groupBy { title -> title.day?.let { YearMonth.from(it) } }.toList()
 
     companion object {
@@ -50,8 +54,7 @@ class CollectionStats(val titles: List<StatTitle>) {
             val years = HashMap<Named, Int?>()
 
             /** Copies without a year belong to the only year there is of the name. */
-            fun key(one: Named) =
-                one.nameKey to years.getOrPut(one) { book.yearOf(one) }
+            fun key(one: Named) = one.nameKey to years.getOrPut(one) { book.yearOf(one) }
             val copies = state.titles.groupBy { key(it.named) }
             val steam = state.steam.groupBy { key(it.named) }
             return CollectionStats(

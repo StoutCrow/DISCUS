@@ -41,7 +41,12 @@ data class RawCredit(val role: String, val name: String, val track: Int)
 
 object LinerCredits {
     private val ORDER = listOf(
-        "Written by", "Lyrics", "Arranged by", "Produced by", "Recorded by", "Mixed by",
+        "Written by",
+        "Lyrics",
+        "Arranged by",
+        "Produced by",
+        "Recorded by",
+        "Mixed by",
         "Mastered by"
     )
     private val SLEEVE =
@@ -73,12 +78,23 @@ object LinerCredits {
                 parts += track..track
             }
         }
-        return parts.joinToString { if (it.first == it.last) "${it.first}" else "${it.first}-${it.last}" }
+        return parts.joinToString {
+            if (it.first ==
+                it.last
+            ) {
+                "${it.first}"
+            } else {
+                "${it.first}-${it.last}"
+            }
+        }
     }
 }
 
 /** Looked-up notes, a file for each album with its pictures beside it. */
-class LinerStore(private val folder: File, private val now: () -> Long = System::currentTimeMillis) {
+class LinerStore(
+    private val folder: File,
+    private val now: () -> Long = System::currentTimeMillis
+) {
     fun nameOf(artist: String, album: String): String {
         val key = ArtistAlbums.key(artist) + "|" + ArtistAlbums.titleKey(album)
         return MessageDigest.getInstance("SHA-256").digest(key.toByteArray())
@@ -115,7 +131,12 @@ class LinerStore(private val folder: File, private val now: () -> Long = System:
         val whole = notes.copy(images = images, asked = now())
         val part = File(folder, "$name.part")
         part.writeText(encode(whole).toString())
-        if (!part.renameTo(File(folder, "$name.json"))) throw IOException("Could not keep the notes")
+        if (!part.renameTo(
+                File(folder, "$name.json")
+            )
+        ) {
+            throw IOException("Could not keep the notes")
+        }
         return whole
     }
 

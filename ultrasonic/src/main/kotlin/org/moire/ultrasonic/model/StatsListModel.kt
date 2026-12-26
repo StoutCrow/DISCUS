@@ -45,6 +45,7 @@ import org.moire.ultrasonic.util.CommunicationError
 import org.moire.ultrasonic.util.SongText
 
 /** Year in music, and the stats of the movies, shows and games on the shelves. */
+@Suppress("LongParameterList") // Koin puts them in
 class StatsListModel(
     private val context: Context,
     activeServerProvider: ActiveServerProvider,

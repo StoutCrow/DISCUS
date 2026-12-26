@@ -26,6 +26,7 @@ import org.moire.ultrasonic.metadata.ArtistAlbums
 import org.moire.ultrasonic.metadata.ArtistBio
 import org.moire.ultrasonic.metadata.ArtistDetails
 import org.moire.ultrasonic.metadata.ArtistLookup
+import org.moire.ultrasonic.metadata.LookupContact
 import org.moire.ultrasonic.util.BooleanSetting
 import timber.log.Timber
 

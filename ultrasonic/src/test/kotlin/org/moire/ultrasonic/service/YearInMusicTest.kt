@@ -47,7 +47,13 @@ class YearInMusicTest {
         )
         assertEquals(3, year.plays)
         assertEquals(2, year.songs)
-        assertEquals(listOf("song " to 2, "Song" to 1), year.topSongs.map { it.play.title to it.plays })
+        assertEquals(
+            listOf("song " to 2, "Song" to 1),
+            year.topSongs.map {
+                it.play.title to
+                    it.plays
+            }
+        )
         assertEquals(180_000, year.playedMs)
         assertEquals(2, year.days)
         assertFalse(year.startedLate)

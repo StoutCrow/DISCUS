@@ -53,8 +53,12 @@ class CollectionStatsTest {
             TitleShelf.State(
                 listOf(a, b, show),
                 notes = listOf(
-                    b.rated(9), a.rated(9), show.rated(10),
-                    a.finished("2026-11-02"), b.finished("2026-12-03"), show.finished("soon")
+                    b.rated(9),
+                    a.rated(9),
+                    show.rated(10),
+                    a.finished("2026-11-02"),
+                    b.finished("2026-12-03"),
+                    show.finished("soon")
                 )
             )
         )

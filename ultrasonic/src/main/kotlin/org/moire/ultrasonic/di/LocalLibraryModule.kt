@@ -23,8 +23,8 @@ import org.moire.ultrasonic.discs.DiscDevice
 import org.moire.ultrasonic.discs.DiscFile
 import org.moire.ultrasonic.discs.DiscPlayer
 import org.moire.ultrasonic.discs.DiscShelf
-import org.moire.ultrasonic.discs.PlayMonths
 import org.moire.ultrasonic.discs.DiscSides
+import org.moire.ultrasonic.discs.PlayMonths
 import org.moire.ultrasonic.discs.PosterSite
 import org.moire.ultrasonic.discs.Posters
 import org.moire.ultrasonic.discs.TitleShelf
@@ -98,7 +98,7 @@ val localLibraryModule = module {
         OnlineLyrics(File(androidContext().filesDir, "lyrics"), LrcLib(get(), agent))
     }
     single {
-        val version = Util.getVersionName(androidContext())
+        val version = Util.getVersionName(androidContext()).orEmpty()
         ArtistLookup(get(), { host -> LookupContact.agent(version, host) })
     }
     single { LinerLookup(get(), LinerStore(File(androidContext().filesDir, "liner"))) }

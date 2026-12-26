@@ -16,7 +16,8 @@ import org.moire.ultrasonic.app.UApp
  */
 object LookupContact {
     private const val MOST = 200
-    private val OK = Regex("""[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+|https://[!-'*-~]+""")
+    private val OK =
+        Regex("""[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+|https://[!-'*-~]+""")
     private val WANTED_BY = listOf("musicbrainz.org", "wikipedia.org", "wikidata.org")
 
     private val file get() = File(UApp.applicationContext().noBackupFilesDir, "lookup-contact")
@@ -36,6 +37,12 @@ object LookupContact {
     /** The name the app gives itself at [host]; the address goes only to sites that ask for it. */
     fun agent(version: String, host: String, address: String = this.address): String {
         val asks = WANTED_BY.any { host == it || host.endsWith(".$it") }
-        return if (asks && address.isNotEmpty()) "Discus/$version ( $address )" else "Discus/$version"
+        return if (asks &&
+            address.isNotEmpty()
+        ) {
+            "Discus/$version ( $address )"
+        } else {
+            "Discus/$version"
+        }
     }
 }

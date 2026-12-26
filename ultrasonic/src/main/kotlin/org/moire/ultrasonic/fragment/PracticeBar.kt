@@ -73,7 +73,11 @@ class PracticeBar(
 
     private fun repeatLine() = scope.launch {
         val now = player.readProgress()
-        val line = Practice.lineAt(lyrics(), LyricsDelay.heard(now.currentPositionMs), now.durationMs)
+        val line = Practice.lineAt(
+            lyrics(),
+            LyricsDelay.heard(now.currentPositionMs),
+            now.durationMs
+        )
         if (line == null) say(R.string.practice_no_line) else start(line)
     }
 

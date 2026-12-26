@@ -39,6 +39,7 @@ import org.moire.ultrasonic.model.PodcastListModel
 import org.moire.ultrasonic.model.SearchListModel
 import org.moire.ultrasonic.model.ServerSettingsModel
 import org.moire.ultrasonic.model.ShareListModel
+import org.moire.ultrasonic.model.StatsListModel
 import org.moire.ultrasonic.model.TrackCollectionModel
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.util.CommunicationError

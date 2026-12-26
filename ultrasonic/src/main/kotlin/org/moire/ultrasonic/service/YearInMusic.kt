@@ -72,7 +72,7 @@ data class YearInMusic(
             val began = dayOf(all.minBy { it.startedAt }, zone)
             val startedLate = began >= first.plusDays(LATE_DAYS)
             val from = if (startedLate) began else first
-            val end = minOf(today, LocalDate.of(year, 12, 31))
+            val end = minOf(today, first.plusYears(1).minusDays(1))
             // The clock of another device can be ahead.
             val to = maxOf(end, dayOf(plays.last(), zone))
             val byDay = ChronoUnit.DAYS.between(from, to) < MOST_DAYS

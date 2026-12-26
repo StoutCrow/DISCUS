@@ -74,15 +74,27 @@ class LinerLookup(private val sites: ArtistLookup, val store: LinerStore) {
         return sites.musicBrainz(url)?.optJSONArray("releases").items().filter { release ->
             val credit = release.optJSONArray("artist-credit").items()
             val whole = credit.joinToString("") {
-                it.text("name").orEmpty() + (if (it.isNull("joinphrase")) "" else it.optString("joinphrase"))
+                it.text("name").orEmpty() +
+                    (if (it.isNull("joinphrase")) "" else it.optString("joinphrase"))
             }
             release.text("id") != null &&
                 ArtistAlbums.titleKey(release.text("title").orEmpty()) == title &&
-                (credit.mapNotNull { it.text("name") } + whole).any { ArtistAlbums.key(it) in names }
+                (
+                    credit.mapNotNull {
+                        it.text("name")
+                    } + whole
+                    ).any { ArtistAlbums.key(it) in names }
         }.minWithOrNull(
             compareBy<JSONObject>(
                 { it.optJSONObject("release-group")?.text("primary-type") != "Album" },
-                { (it.optJSONObject("release-group")?.optJSONArray("secondary-types")?.length() ?: 0) > 0 },
+                {
+                    (
+                        it.optJSONObject(
+                            "release-group"
+                        )?.optJSONArray("secondary-types")?.length() ?: 0
+                        ) >
+                        0
+                },
                 { it.text("status") != "Official" },
                 { it.optInt("track-count") < songs },
                 { abs(it.optInt("track-count") - songs) },
@@ -101,11 +113,12 @@ class LinerLookup(private val sites: ArtistLookup, val store: LinerStore) {
     /** Everyone on the release, its recordings and their works. */
     private fun creditsOf(release: JSONObject): List<RawCredit> {
         val all = ArrayList<RawCredit>()
-        fun add(of: JSONObject?, track: Int) = of?.optJSONArray("relations").items().forEach { rel ->
-            val name = rel.optJSONObject("artist")?.text("name")
-            val role = roleOf(rel)
-            if (name != null && role != null) all += RawCredit(role, name, track)
-        }
+        fun add(of: JSONObject?, track: Int) =
+            of?.optJSONArray("relations").items().forEach { rel ->
+                val name = rel.optJSONObject("artist")?.text("name")
+                val role = roleOf(rel)
+                if (name != null && role != null) all += RawCredit(role, name, track)
+            }
         add(release, 0)
         tracksOf(release).forEachIndexed { index, track ->
             val recording = track.optJSONObject("recording")
@@ -126,17 +139,17 @@ class LinerLookup(private val sites: ArtistLookup, val store: LinerStore) {
 
     /** The back and the inside of this release, or else the back of another edition. */
     private fun images(id: String, release: JSONObject, groupId: String?): List<LinerImage> {
-        fun JSONObject.has(what: String) =
+        fun JSONObject.hasArt(what: String) =
             optJSONObject("cover-art-archive")?.optBoolean(what) == true
-        val other = if (release.has("back") || groupId == null) {
+        val other = if (release.hasArt("back") || groupId == null) {
             null
         } else {
             val url = musicBrainz("release").addQueryParameter("release-group", groupId)
                 .addQueryParameter("status", "official").addQueryParameter("limit", "100").build()
             sites.musicBrainz(url)?.optJSONArray("releases").items()
-                .filter { it.has("back") }.minByOrNull { it.text("date") ?: LATE }
+                .filter { it.hasArt("back") }.minByOrNull { it.text("date") ?: LATE }
         }
-        if (other == null && !release.has("artwork")) return emptyList()
+        if (other == null && !release.hasArt("artwork")) return emptyList()
         val from = other?.text("id") ?: id
         val art = sites.get("https://coverartarchive.org/release/$from".toHttpUrl())
             ?.let(::JSONObject)?.optJSONArray("images").items()
@@ -182,7 +195,13 @@ class LinerLookup(private val sites: ArtistLookup, val store: LinerStore) {
         private const val PART = 3
         private val INSIDE = mapOf("Booklet" to "Booklet", "Medium" to "Disc")
         private val TELLING = listOf(
-            "background", "recording", "production", "composition", "artwork", "packaging", "title"
+            "background",
+            "recording",
+            "production",
+            "composition",
+            "artwork",
+            "packaging",
+            "title"
         )
         private val ROLES = mapOf(
             "composer" to "Written by", "writer" to "Written by", "lyricist" to "Lyrics",
