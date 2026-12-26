@@ -48,4 +48,9 @@ class LaterKindsTest {
 
     @Test
     fun `facts about them are kept as they are`() = check(TitleFile.NOTES, notes)
+
+    @Test
+    fun `a movie kept as a file has a name for its format`() {
+        assertEquals("Digital", TitleKind.MOVIE.formats["digital"])
+    }
 }

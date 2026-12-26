@@ -118,6 +118,11 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
             else -> 1
         }
         if (grid.spanCount != columns) grid.spanCount = columns
+        if (first is ShelfSpine) {
+            // A row is more than the few views that are kept otherwise.
+            val type = viewAdapter.getItemViewType(rows.indexOf(first))
+            listView?.recycledViewPool?.setMaxRecycledViews(type, columns * ROWS_KEPT)
+        }
     }
 
     private fun max(least: Int, fitting: Float) = max(least, fitting.toInt())
@@ -164,6 +169,7 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
 
         private const val KIND = "kind"
         private const val SPINE_DP = 38
+        private const val ROWS_KEPT = 3
         private const val DISC_DP = 168
         private const val DISCS = 2
         private const val BOX_DP = 120

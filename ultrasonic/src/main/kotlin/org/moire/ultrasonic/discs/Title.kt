@@ -18,7 +18,8 @@ enum class TitleKind(val word: String, val formats: Map<String, String>) {
             "bluray" to "Blu-ray",
             "4k" to "4K Blu-ray",
             "vhs" to "VHS",
-            "laserdisc" to "LaserDisc"
+            "laserdisc" to "LaserDisc",
+            "digital" to "Digital"
         )
     ),
     GAME(

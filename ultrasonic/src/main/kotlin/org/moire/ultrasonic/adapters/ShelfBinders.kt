@@ -100,7 +100,10 @@ class ShelfSpineBinder(private val pictures: ShelfPictures, private val taps: Sh
     }
 
     override fun onCreateViewHolder(inflater: LayoutInflater, parent: ViewGroup) =
-        Holder(inflater.inflate(R.layout.list_item_shelf_spine, parent, false))
+        Holder(inflater.inflate(R.layout.list_item_shelf_spine, parent, false)).also {
+            // Some fifty are on the screen at once: each is drawn once and then only moved.
+            it.picture.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        }
 
     override fun onBindViewHolder(holder: Holder, item: ShelfSpine) {
         val resources = holder.itemView.resources
