@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.button.MaterialButtonToggleGroup
+    xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:id="@+id/disc_formats"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    app:selectionRequired="true"
+    app:singleSelection="true">
+
+    <com.google.android.material.button.MaterialButton
+        a:id="@+id/disc_record"
+        style="?attr/materialButtonOutlinedStyle"
+        a:layout_width="0dp"
+        a:layout_height="48dp"
+        a:layout_weight="1"
+        a:paddingHorizontal="4dp"
+        a:text="@string/disc.record"
+        a:textColor="@color/segment_text"
+        app:backgroundTint="@color/segment_fill" />
+
+    <com.google.android.material.button.MaterialButton
+        a:id="@+id/disc_cd"
+        style="?attr/materialButtonOutlinedStyle"
+        a:layout_width="0dp"
+        a:layout_height="48dp"
+        a:layout_weight="1"
+        a:paddingHorizontal="4dp"
+        a:text="@string/disc.cd"
+        a:textColor="@color/segment_text"
+        app:backgroundTint="@color/segment_fill" />
+
+    <com.google.android.material.button.MaterialButton
+        a:id="@+id/disc_tape"
+        style="?attr/materialButtonOutlinedStyle"
+        a:layout_width="0dp"
+        a:layout_height="48dp"
+        a:layout_weight="1"
+        a:paddingHorizontal="4dp"
+        a:text="@string/disc.tape"
+        a:textColor="@color/segment_text"
+        app:backgroundTint="@color/segment_fill" />
+</com.google.android.material.button.MaterialButtonToggleGroup>

@@ -20,11 +20,12 @@ enum class LibraryTab(
     @DrawableRes val icon: Int,
     val main: Boolean = false
 ) {
+    SONGS(R.string.main_songs_title, R.drawable.ic_library, main = true),
     ALBUMS(R.string.main_albums_title, R.drawable.ic_library_album, main = true),
     ARTISTS(R.string.main_artists_title, R.drawable.ic_artist, main = true),
-    SONGS(R.string.main_songs_title, R.drawable.ic_library, main = true),
-    PLAYLISTS(R.string.playlist_label, R.drawable.ic_menu_playlists, main = true),
     GENRES(R.string.main_genres_title, R.drawable.ic_library_genre, main = true),
+    PLAYLISTS(R.string.playlist_label, R.drawable.ic_menu_playlists, main = true),
+    DISCS(R.string.disc_title, R.drawable.logo_record, main = true),
     STARRED(R.string.main_songs_starred, R.drawable.rating_star_hollow),
     RANDOM(R.string.main_songs_random, R.drawable.media_shuffle),
     PODCASTS(R.string.podcasts_label, R.drawable.ic_menu_podcasts),

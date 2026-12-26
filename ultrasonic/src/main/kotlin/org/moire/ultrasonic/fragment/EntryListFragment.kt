@@ -102,7 +102,7 @@ abstract class EntryListFragment<T : GenericEntry> : MultiListFragment<T>() {
      * What to do when the list has changed
      */
     override val defaultObserver: (List<T>) -> Unit = {
-        emptyView.isVisible = it.isEmpty() && !(swipeRefresh?.isRefreshing ?: false)
+        showEmpty(it.isEmpty())
 
         if (showFolderHeader()) {
             val list = mutableListOf<Identifiable>(folderHeader)

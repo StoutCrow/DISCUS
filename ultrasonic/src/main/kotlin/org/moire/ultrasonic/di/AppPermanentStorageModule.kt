@@ -24,10 +24,12 @@ import org.moire.ultrasonic.data.MIGRATION_6_7
 import org.moire.ultrasonic.data.PasswordCipher
 import org.moire.ultrasonic.data.ServerSettingDao
 import org.moire.ultrasonic.data.UnifiedLibraryRepository
+import org.moire.ultrasonic.model.AlbumExtrasModel
 import org.moire.ultrasonic.model.AlbumListModel
 import org.moire.ultrasonic.model.ArtistAboutModel
 import org.moire.ultrasonic.model.ArtistListModel
 import org.moire.ultrasonic.model.ChatViewModel
+import org.moire.ultrasonic.model.DiscListModel
 import org.moire.ultrasonic.model.DownloadListModel
 import org.moire.ultrasonic.model.EditServerModel
 import org.moire.ultrasonic.model.GenreListModel
@@ -112,5 +114,7 @@ val appPermanentStorage = module {
         TrackCollectionModel(get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
     viewModel { HistoryListModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { AlbumExtrasModel(get(), get(), get()) }
+    viewModel { DiscListModel(get(), get(), get(), get(), get()) }
     viewModel { DownloadListModel(get(), get(), get(), get(), get()) }
 }

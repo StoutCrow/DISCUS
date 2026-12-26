@@ -9,6 +9,7 @@ package org.moire.ultrasonic.adapters
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.text.HtmlCompat
 import androidx.core.view.isGone
 import com.drakeet.multitype.ItemViewBinder
 import org.moire.ultrasonic.R
@@ -23,7 +24,10 @@ class PodcastChannelRowBinder(
 
     override fun onBindViewHolder(holder: AlbumRowDelegate.ListViewHolder, item: PodcastsChannel) {
         holder.album.text = item.title
-        holder.artist.text = item.url
+        // Some podcasts send theirs as a web page.
+        val about = item.description.orEmpty()
+        holder.artist.text =
+            HtmlCompat.fromHtml(about, HtmlCompat.FROM_HTML_MODE_COMPACT).toString().trim()
         holder.star.isGone = true
         holder.details.setOnClickListener { onItemClick(item) }
         holder.coverArt.setOnClickListener { onItemClick(item) }

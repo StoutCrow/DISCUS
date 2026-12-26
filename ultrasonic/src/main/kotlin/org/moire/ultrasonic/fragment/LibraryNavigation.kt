@@ -50,6 +50,8 @@ object LibraryNavigation {
 
         LibraryTab.GENRES -> SelectGenreFragment()
 
+        LibraryTab.DISCS -> DiscsFragment()
+
         else -> error("$tab is not in the Library")
     }
 

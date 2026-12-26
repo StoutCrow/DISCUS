@@ -61,6 +61,8 @@
         <item name="colorSurfaceContainerLow">@color/light_page</item>
         <item name="colorSurfaceContainer">@color/light_hover</item>
         <item name="colorSurfaceContainerHigh">@color/light_button</item>
+        <!-- The choices in Settings. -->
+        <item name="colorBackgroundFloating">@color/light_button</item>
         <item name="colorSurfaceContainerHighest">@color/light_selected</item>
         <!-- Field strokes need 3:1; hairline dividers are decorative. -->
         <item name="colorOutline">@color/light_disabled</item>
@@ -111,6 +113,7 @@
         <item name="colorSurfaceContainerLow">@color/dark_page</item>
         <item name="colorSurfaceContainer">@color/dark_hover</item>
         <item name="colorSurfaceContainerHigh">@color/dark_button</item>
+        <item name="colorBackgroundFloating">@color/dark_button</item>
         <item name="colorSurfaceContainerHighest">@color/dark_selected</item>
         <!-- Field strokes need 3:1; hairline dividers are decorative. -->
         <item name="colorOutline">@color/dark_disabled</item>

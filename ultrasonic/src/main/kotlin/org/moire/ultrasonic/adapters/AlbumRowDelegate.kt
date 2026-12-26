@@ -29,7 +29,9 @@ import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.util.LayoutType
+import org.moire.ultrasonic.util.LibraryLayout
 import org.moire.ultrasonic.util.SongText
+import org.moire.ultrasonic.view.CoverView
 
 /**
  * Creates a Row in a RecyclerView which contains the details of an Album
@@ -75,6 +77,9 @@ open class AlbumRowDelegate(
         holder.coverArtId = item.coverArt
         showStar(holder, item.starred)
         holder.star.setOnClickListener { onStarClick(item, holder) }
+
+        (holder.coverArt as? CoverView)?.disc =
+            LibraryLayout.albumLook.takeIf { layoutType == LayoutType.COVER && it.isDisc }
 
         // Bind the load request synchronously: Coil keys its requests per view and
         // retargets them when the holder is rebound, so a background dispatcher hop is
@@ -165,7 +170,7 @@ open class AlbumRowDelegate(
                 LayoutInflater.from(context)
             )
 
-            LayoutType.COVER -> CoverViewHolder(
+            else -> CoverViewHolder(
                 parent,
                 LayoutInflater.from(context)
             )

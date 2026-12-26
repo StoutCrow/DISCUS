@@ -39,6 +39,10 @@ interface HistoryFolder {
     /** Makes the file if there is none; [append] adds to its end, else it is replaced. */
     @Throws(IOException::class)
     fun write(file: String, text: String, append: Boolean)
+
+    /** Puts [text] in the file's place, so that no device gets half of it where that can be. */
+    @Throws(IOException::class)
+    fun replace(file: String, text: String) = write(file, text, append = false)
 }
 
 /** Which folder it is, and by what name the other devices know this one. */

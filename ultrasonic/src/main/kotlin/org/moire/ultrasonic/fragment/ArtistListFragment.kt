@@ -64,7 +64,11 @@ class ArtistListFragment : EntryListFragment<ArtistOrIndex>() {
         val pictures = Settings.shouldShowArtistPicture && activeServerProvider.shouldUseId3Tags()
         if (pictures) {
             (requireActivity() as MenuHost).addMenuProvider(
-                ListLookMenu(look = LibraryLayout::artistLook, onLook = ::lookLike),
+                ListLookMenu(
+                    look = LibraryLayout::artistLook,
+                    looks = listOf(LayoutType.COVER, LayoutType.LIST),
+                    onLook = ::lookLike
+                ),
                 viewLifecycleOwner,
                 Lifecycle.State.RESUMED
             )

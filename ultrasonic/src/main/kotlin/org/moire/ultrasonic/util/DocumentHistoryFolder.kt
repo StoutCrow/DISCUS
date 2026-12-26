@@ -18,12 +18,13 @@ import org.moire.ultrasonic.service.HistoryFolder
  * The folder DiscusEdits/history inside a folder the user picked with Android's own picker, which
  * needs no permission for all files. If DiscusEdits itself was picked, that is the one. Discus
  * Desktop goes by the same rule. Such a folder can't replace a file in one step, only write into it.
- * [wanted] can name another folder in DiscusEdits, which this app only reads and so never makes.
+ * [wanted] can name another folder in DiscusEdits, which is made only if this app [writes] there.
  */
 class DocumentHistoryFolder(
     private val context: Context,
     tree: Uri,
-    private val wanted: String = FOLDER
+    private val wanted: String = FOLDER,
+    private val writes: Boolean = wanted == FOLDER
 ) : HistoryFolder {
     private val root = DocumentFile.fromTreeUri(context, tree)
 
@@ -40,7 +41,7 @@ class DocumentHistoryFolder(
 
     private fun DocumentFile.inside(name: String): DocumentFile {
         findFile(name)?.takeIf { it.isDirectory }?.let { return it }
-        if (wanted != FOLDER) throw FileNotFoundException("No folder $name yet")
+        if (!writes) throw FileNotFoundException("No folder $name yet")
         return createDirectory(name) ?: throw IOException("No folder $name")
     }
 
@@ -63,6 +64,18 @@ class DocumentHistoryFolder(
             context.contentResolver.openOutputStream(it.uri, if (append) "wa" else "wt")
         } ?: throw IOException("Can't write $file")
         stream.use { it.write(text.encodeToByteArray()) }
+    }
+
+    /** Written beside it under a name that Syncthing passes over, then put in its place. */
+    override fun replace(file: String, text: String) {
+        val next = "~syncthing~" + file.substringBeforeLast('.') + ".tmp"
+        write(next, text, append = false)
+        val folder = folder()
+        val written = folder.findFile(next)
+        folder.findFile(file)?.delete()
+        if (written?.renameTo(file) == true) return
+        write(file, text, append = false)
+        written?.delete()
     }
 
     companion object {

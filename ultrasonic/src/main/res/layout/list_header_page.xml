@@ -54,7 +54,7 @@
         a:layout_width="match_parent"
         a:layout_height="wrap_content"
         a:gravity="center_horizontal"
-        a:maxLines="2"
+        a:maxLines="3"
         a:paddingStart="24dp"
         a:paddingEnd="24dp"
         a:textAppearance="?attr/textAppearanceBodyMedium"

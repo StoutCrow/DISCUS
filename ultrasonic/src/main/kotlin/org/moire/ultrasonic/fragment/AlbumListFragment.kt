@@ -144,10 +144,10 @@ class AlbumListFragment :
         if (navArgs.byArtist) {
             edges?.let(listView!!::removeItemDecoration)
             edges = TileGrid(columns, resources.displayMetrics.density, GRID_EDGE_DP)
-                .takeIf { newType == LayoutType.COVER }?.also(listView!!::addItemDecoration)
+                .takeIf { newType != LayoutType.LIST }?.also(listView!!::addItemDecoration)
             return
         }
-        listView!!.sidePadding(if (layoutType == LayoutType.COVER) GRID_EDGE_DP else 0)
+        listView!!.sidePadding(if (layoutType != LayoutType.LIST) GRID_EDGE_DP else 0)
 
         // Attach our onScrollListener
         val scrollListener = object : EndlessScrollListener(viewManager, ALBUM_VISIBLE_THRESHOLD) {
@@ -259,7 +259,13 @@ class AlbumListFragment :
         if (!inLibrary) setTitle(if (navArgs.byArtist) "" else navArgs.title)
         val orders = if (navArgs.byArtist) ARTIST_ORDERS else viewCapabilities.supportedSortOrders
         (requireActivity() as MenuHost).addMenuProvider(
-            ListLookMenu(::shownOrder, orders, { layoutType }, ::sortBy, ::lookLike),
+            ListLookMenu(
+                ::shownOrder,
+                orders,
+                { layoutType },
+                onOrder = ::sortBy,
+                onLook = ::lookLike
+            ),
             viewLifecycleOwner,
             Lifecycle.State.RESUMED
         )
@@ -287,8 +293,8 @@ class AlbumListFragment :
             )
         ).withKotlinClassLinker { _, _ ->
             when (layoutType) {
-                LayoutType.COVER -> AlbumGridDelegate::class
                 LayoutType.LIST -> AlbumRowDelegate::class
+                else -> AlbumGridDelegate::class
             }
         }
 

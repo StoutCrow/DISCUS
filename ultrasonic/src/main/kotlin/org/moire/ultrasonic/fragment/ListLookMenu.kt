@@ -15,11 +15,12 @@ import org.moire.ultrasonic.util.LayoutType
 import org.moire.ultrasonic.view.SortOrder
 import org.moire.ultrasonic.view.title
 
-/** A list's toolbar button for its order, where it has more than one, and for rows or covers. */
+/** A list's toolbar button for its order, where it has more than one, and for how it looks. */
 class ListLookMenu(
     private val order: () -> SortOrder? = { null },
     private val orders: List<SortOrder> = emptyList(),
     private val look: () -> LayoutType,
+    private val looks: List<LayoutType> = LayoutType.entries,
     private val onOrder: (SortOrder) -> Unit = {},
     private val onLook: (LayoutType) -> Unit
 ) : MenuProvider {
@@ -33,9 +34,8 @@ class ListLookMenu(
                 .setChecked(sort == order())
         }
         choices.setGroupCheckable(ORDERS, true, true)
-        LayoutType.entries.forEach { type ->
-            val title = if (type == LayoutType.COVER) R.string.grid_view else R.string.list_view
-            choices.add(LOOKS, type.ordinal, Menu.NONE, title).setChecked(type == look())
+        looks.forEach { type ->
+            choices.add(LOOKS, type.ordinal, Menu.NONE, type.title).setChecked(type == look())
         }
         choices.setGroupCheckable(LOOKS, true, true)
         choices.setGroupDividerEnabled(true)

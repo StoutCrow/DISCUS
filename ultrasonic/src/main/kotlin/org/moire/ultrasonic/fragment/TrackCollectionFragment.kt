@@ -36,6 +36,7 @@ import org.moire.ultrasonic.NavigationGraphDirections
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.adapters.AlbumHeader
 import org.moire.ultrasonic.adapters.AlbumRowDelegate
+import org.moire.ultrasonic.adapters.DividerBinder
 import org.moire.ultrasonic.adapters.HeaderViewBinder
 import org.moire.ultrasonic.adapters.PopupMenuFactory
 import org.moire.ultrasonic.adapters.SwipeQueueDecor
@@ -52,6 +53,7 @@ import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
+import org.moire.ultrasonic.model.AlbumExtrasModel
 import org.moire.ultrasonic.model.TrackCollectionModel
 import org.moire.ultrasonic.service.AllSongs
 import org.moire.ultrasonic.service.CachedMusicService
@@ -131,10 +133,12 @@ open class TrackCollectionFragment :
     private val lastPlayed: LastPlayed by inject()
 
     override val listModel: TrackCollectionModel by viewModel()
+    private val extrasModel: AlbumExtrasModel by viewModel()
 
     private var sortOrder: SortOrder? = null
     private var pageTop: PageTop? = null
     private var pageTitle: String? = null
+    private var albumDiscs: AlbumDiscs? = null
     private var undoBar: Snackbar? = null
 
     /**
@@ -230,6 +234,8 @@ open class TrackCollectionFragment :
         trackBinder = binder
         viewAdapter.register(binder)
 
+        viewAdapter.register(DividerBinder())
+        if (navArgs.isAlbum) albumDiscs = AlbumDiscs(this, extrasModel, viewAdapter)
         viewAdapter.register(
             AlbumRowDelegate(
                 { entry -> onItemClick(entry) },
@@ -562,6 +568,7 @@ open class TrackCollectionFragment :
         undoBar?.dismiss()
         undoBar = null
         pageTop = null
+        albumDiscs = null
         super.onDestroyView()
     }
 
@@ -738,9 +745,8 @@ open class TrackCollectionFragment :
             val header = AlbumHeader(it, pageTitle ?: navArgs.name)
                 .toPage(resources, navArgs.isAlbum)
             pageTop?.show(header)
-            val mixedList: MutableList<Identifiable> = mutableListOf(header)
-            mixedList.addAll(entryList)
-            viewAdapter.submitList(mixedList)
+            val page = listOf(header) + entryList
+            albumDiscs?.show(navArgs.id, page) ?: viewAdapter.submitList(page)
         } else {
             viewAdapter.submitList(entryList)
         }
@@ -760,10 +766,8 @@ open class TrackCollectionFragment :
         viewAdapter.getCurrentList().filterIsInstance<Track>()
             .filter { viewAdapter.isSelected(it.longId) }
 
-    @Suppress("UNCHECKED_CAST")
-    private fun getAllTracks(): List<Track> = viewAdapter.getCurrentList().filter {
-        it is Track && !it.isDirectory
-    } as List<Track>
+    private fun getAllTracks(): List<Track> =
+        viewAdapter.getCurrentList().filterIsInstance<Track>().filter { !it.isDirectory }
 
     fun getSelectedOrAllTracks(): List<Track> = getSelectedTracks().ifEmpty {
         getAllTracks()

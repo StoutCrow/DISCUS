@@ -117,8 +117,17 @@ abstract class MultiListFragment<T : Identifiable> :
      * What to do when the list has changed
      */
     internal open val defaultObserver: ((List<T>) -> Unit) = {
-        emptyView.isVisible = it.isEmpty() && !(swipeRefresh?.isRefreshing ?: false)
+        showEmpty(it.isEmpty())
         viewAdapter.submitList(it)
+    }
+
+    private var emptyWaits = false
+
+    /** Says so when the list is [empty], but not before it has loaded. */
+    internal fun showEmpty(empty: Boolean) {
+        val loading = swipeRefresh?.isRefreshing == true
+        emptyWaits = empty && loading
+        emptyView.isVisible = empty && !loading
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -136,6 +145,7 @@ abstract class MultiListFragment<T : Identifiable> :
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 listModel.isRefreshing.collect { refreshing ->
                     swipeRefresh?.isRefreshing = refreshing
+                    if (!refreshing && emptyWaits) showEmpty(true)
                 }
             }
         }

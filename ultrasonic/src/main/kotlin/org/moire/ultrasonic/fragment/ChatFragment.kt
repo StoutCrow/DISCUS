@@ -24,13 +24,13 @@ import android.widget.TextView
 import android.widget.TextView.OnEditorActionListener
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.button.MaterialButton
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -92,16 +92,7 @@ class ChatFragment :
         chatListView = view.findViewById(R.id.chat_entries_list)
         chatListView.transcriptMode = ListView.TRANSCRIPT_MODE_ALWAYS_SCROLL
         chatListView.isStackFromBottom = true
-        val serverName = activeServerProvider.getActiveServer().name
-        val userName = activeServerProvider.getActiveServer().userName
-        val title = String.format(
-            Locale.ROOT,
-            "%s [%s@%s]",
-            resources.getString(R.string.button_bar_chat),
-            userName,
-            serverName
-        )
-        setTitle(this, title)
+        setTitle(this, R.string.button_bar_chat)
         messageEditText.imeOptions = EditorInfo.IME_ACTION_SEND
         messageEditText.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(charSequence: CharSequence, i: Int, i1: Int, i2: Int) {}
@@ -201,6 +192,8 @@ class ChatFragment :
                 musicService.getChatMessages(chatViewModel.lastChatMessageTime)?.filterNotNull()
             }
             swipeRefresh?.isRefreshing = false
+            view?.findViewById<View>(R.id.chat_empty)?.isVisible =
+                result.isNullOrEmpty() && chatViewModel.lastChatMessageTime == 0L
             if (!result.isNullOrEmpty()) {
                 for (message in result) {
                     if (message.time > chatViewModel.lastChatMessageTime) {

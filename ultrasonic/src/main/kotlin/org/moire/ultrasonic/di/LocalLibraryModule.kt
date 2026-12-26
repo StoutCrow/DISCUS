@@ -19,6 +19,8 @@ import org.moire.ultrasonic.data.SdCardLibraryDatabase
 import org.moire.ultrasonic.data.UnifiedLibraryRepository
 import org.moire.ultrasonic.data.offlineCopy
 import org.moire.ultrasonic.data.overlay.OverlayDao
+import org.moire.ultrasonic.discs.DiscDevice
+import org.moire.ultrasonic.discs.DiscShelf
 import org.moire.ultrasonic.link.DeviceLink
 import org.moire.ultrasonic.link.HandoffTracks
 import org.moire.ultrasonic.link.HomeNetwork
@@ -30,6 +32,7 @@ import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.lyrics.OnlineLyrics
 import org.moire.ultrasonic.lyrics.SharedLyrics
 import org.moire.ultrasonic.metadata.ArtistLookup
+import org.moire.ultrasonic.model.DiscSources
 import org.moire.ultrasonic.model.HistoryTracks
 import org.moire.ultrasonic.service.AllSongs
 import org.moire.ultrasonic.service.AppUpdates
@@ -131,6 +134,18 @@ val localLibraryModule = module {
             }
         }
     }
+    single {
+        DiscShelf(
+            File(androidContext().filesDir, "discs"),
+            DiscDevice(HistorySharing::device, Build.MODEL.orEmpty()),
+            shared = { file ->
+                HistorySharing.folder.takeIf { it.isNotEmpty() }?.let {
+                    DocumentHistoryFolder(androidContext(), it.toUri(), file.folder, writes = true)
+                }
+            }
+        )
+    }
+    single { DiscSources(get(), get()) }
     single { SmartLists(get(), get(), get(), get()) }
     single { PlayHistory(get<OverlayDao>(), get<ActiveServerProvider>(), get()) }
     single { HistoryTracks(get(), get(), get()) }

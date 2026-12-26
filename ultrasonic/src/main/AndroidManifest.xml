@@ -19,6 +19,15 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 
+    <!-- For the barcode on a record, CD or tape; asked for when the scanner opens. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.autofocus"
+        android:required="false" />
+
     <uses-sdk tools:overrideLibrary="androidx.car.app" />
 
     <supports-screens
@@ -89,6 +98,12 @@
             android:exported="false"
             android:launchMode="singleTop"
             android:theme="@style/UltrasonicTheme.Black.Bare" />
+
+        <activity android:name=".activity.ScanActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/UltrasonicTheme.DayNight.Bare"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
 
         <!-- One tap on a shortcut of the icon; nothing is shown. -->
         <activity android:name=".activity.QuickActivity"

@@ -78,7 +78,7 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
     private val navArgs: PlaylistsFragmentArgs by navArgs()
 
     override val defaultObserver: (List<Playlist>) -> Unit = {
-        emptyView.isVisible = it.isEmpty() && swipeRefresh?.isRefreshing != true
+        showEmpty(it.isEmpty())
         viewAdapter.submitList(
             if (navArgs.genres) it.filter(GenreLists::isOne) else GenreLists.fold(it)
         )

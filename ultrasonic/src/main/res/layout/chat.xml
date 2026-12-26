@@ -4,6 +4,16 @@
     a:layout_width="fill_parent"
     a:layout_height="fill_parent"
     a:orientation="vertical" >
+    <TextView
+        a:id="@+id/chat_empty"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:gravity="center"
+        a:padding="32dp"
+        a:text="@string/chat.empty"
+        a:textAppearance="?attr/textAppearanceBodyLarge"
+        a:textColor="?attr/colorOnSurfaceVariant"
+        a:visibility="gone" />
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         a:id="@+id/chat_refresh"
         a:layout_width="fill_parent"

@@ -62,6 +62,8 @@ class PageMotion : FragmentManager.FragmentLifecycleCallbacks() {
                     .setDuration(if (slides) SLIDE_MS else FADE_MS)
                     .setInterpolator(DecelerateInterpolator())
                     .withLayer()
+                    // The A11 can leave the old toolbar on the screen until something else moves.
+                    .withEndAction { page.rootView.invalidate() }
             }
         }
     }
