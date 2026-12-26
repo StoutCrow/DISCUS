@@ -8,6 +8,7 @@
 package org.moire.ultrasonic.backup
 
 import java.io.ByteArrayOutputStream
+import java.io.EOFException
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -15,6 +16,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.zip.ZipEntry
+import java.util.zip.ZipException
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import org.json.JSONArray
@@ -82,7 +84,18 @@ class BackupFile(val about: JSONObject, private val texts: Map<String, String>) 
 
         /** It can come from anywhere, so nothing in it is trusted, its size least of all. */
         @Throws(IOException::class)
-        fun read(source: InputStream): BackupFile {
+        fun read(source: InputStream): BackupFile = check(
+            try {
+                unpack(source)
+            } catch (@Suppress("SwallowedException") e: ZipException) {
+                throw NotABackup(isNewer = false)
+            } catch (@Suppress("SwallowedException") e: EOFException) {
+                // It was cut off, while it was copied for one.
+                throw NotABackup(isNewer = false)
+            }
+        )
+
+        private fun unpack(source: InputStream): Map<String, String> {
             val texts = HashMap<String, String>()
             var total = 0L
             var count = 0
@@ -94,7 +107,7 @@ class BackupFile(val about: JSONObject, private val texts: Map<String, String>) 
                     if (into != null) texts[entry.name] = into.toString("UTF-8")
                 }
             }
-            return check(texts)
+            return texts
         }
 
         private fun copy(from: InputStream, into: OutputStream?, most: Long): Long {

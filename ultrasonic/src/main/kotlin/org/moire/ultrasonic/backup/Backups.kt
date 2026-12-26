@@ -34,18 +34,14 @@ class Backups(
     private val planner: RestorePlanner,
     private val restore: Restore,
     /** After a restore, for what shows it. */
-    private val onChanged: () -> Unit
+    private val onChanged: (settings: Boolean) -> Unit
 ) : CoroutineScope by CoroutinePatterns.loggingScope(Dispatchers.IO.limitedParallelism(1)) {
     sealed interface State {
         data object Idle : State
 
         data class Working(val text: String) : State
 
-        /**
-         * Something to tell. With a [newLook] the page is built anew, which has to wait until
-         * this was read: a dialog that opens meanwhile would take the page's place for good.
-         */
-        data class Told(val text: String, val newLook: Boolean = false) : State
+        data class Told(val text: String) : State
 
         /** Those in the shared folder, the newest first. */
         class Choice(val files: List<String>) : State
@@ -59,9 +55,9 @@ class Backups(
     val canUndo get() = restore.canUndo
     val hasFolder get() = folder() != null
 
-    /** The page showed what there was to see. */
-    fun seen() {
-        if (mutableState.value !is State.Working) mutableState.value = State.Idle
+    /** The user is done with [state]. Until then a page that is built anew shows it again. */
+    fun seen(state: State) {
+        mutableState.compareAndSet(state, State.Idle)
     }
 
     private fun work(text: Int, block: () -> State) {
@@ -137,28 +133,27 @@ class Backups(
 
     fun restore(changes: List<Change>) = work(R.string.backup_restoring) {
         val failed = restore.apply(changes)
-        onChanged()
+        onChanged(changes.any { it is Change.ChangeSetting })
         val done = changes.size - failed
-        val newLook = changes.any { it is Change.ChangeSetting }
         val text = context.resources.getQuantityString(R.plurals.backup_restored, done, done)
+        val widgets = context.getString(R.string.backup_widgets)
+            .takeIf { changes.any { it is Change.SetWidgets && it.isMissing } }
         val again = context.getString(R.string.backup_again)
         val not = context.resources.getQuantityString(R.plurals.backup_not_done, failed, failed)
         State.Told(
-            listOfNotNull(text, not.takeIf { failed > 0 }, again).joinToString("\n\n"),
-            newLook
+            listOfNotNull(text, not.takeIf { failed > 0 }, widgets, again).joinToString("\n\n")
         )
     }
 
     fun undo() = work(R.string.backup_undoing) {
         val left = restore.undo()
-        onChanged()
+        onChanged(true)
         State.Told(
             if (left == 0) {
                 context.getString(R.string.backup_undone)
             } else {
                 context.resources.getQuantityString(R.plurals.backup_undo_left, left, left)
-            },
-            newLook = true
+            }
         )
     }
 }

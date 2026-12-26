@@ -9,6 +9,7 @@ package org.moire.ultrasonic.backup
 
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import org.json.JSONArray
 import org.json.JSONObject
 import org.moire.ultrasonic.audiofx.EqualizerSound
 
@@ -16,7 +17,22 @@ import org.moire.ultrasonic.audiofx.EqualizerSound
  * The settings that go into a backup: only those named here. Never add one that holds an address,
  * the name of a network, a key or a folder, or that lets the app ask somebody on the internet.
  */
-class PhoneSettings(private val prefs: () -> SharedPreferences) {
+class PhoneSettings(val widgets: WidgetCopies, private val prefs: () -> SharedPreferences) {
+    fun saveWidgets() = JSONObject(widgets.now().mapValues { JSONArray(it.value) })
+
+    /** For each kind of widget that is not as [saved], what to set. */
+    fun widgetChanges(saved: JSONObject): List<Change.SetWidgets> {
+        val here = widgets.now()
+        return saved.keys().asSequence().mapNotNull { kind ->
+            val wanted = widgets.checked(kind, saved.strings(kind)) ?: return@mapNotNull null
+            val now = here[kind].orEmpty()
+            val isSame = now.zip(wanted).all { it.first == it.second }
+            val missing = wanted.size > now.size
+            Change.SetWidgets(kind, wanted, missing)
+                .takeUnless { isSame && (!missing || widgets.waiting(kind) == wanted) }
+        }.toList()
+    }
+
     fun save(): JSONObject {
         val all = prefs().all
         return JSONObject().apply {

@@ -122,6 +122,20 @@ class BackupTest {
         }
     }
 
+    private class Widgets : WidgetCopies {
+        val placed = HashMap<String, List<String>>()
+        val waits = HashMap<String, List<String>>()
+
+        override fun now() = placed
+        override fun waiting(kind: String) = waits[kind].orEmpty()
+        override fun checked(kind: String, choices: List<String>) = choices
+
+        override fun set(kind: String, choices: List<String>, waiting: List<String>) {
+            placed[kind]?.let { placed[kind] = choices.take(it.size) }
+            waits[kind] = waiting
+        }
+    }
+
     private inner class Phone(val server: Server, name: String, music: String) {
         val f = OverlayFixture()
         private val context = ApplicationProvider.getApplicationContext<Context>()
@@ -143,7 +157,8 @@ class BackupTest {
         private val remote = BackupServer({ 1 }, { "me" }, { server.service }) {
             server.tracks(server.songs)
         }
-        private val settings = PhoneSettings { prefs }
+        val widgets = Widgets()
+        private val settings = PhoneSettings(widgets) { prefs }
         private val restore = Restore(data, remote, settings, ::rate, files.newFile("$name.undo"))
         val planner = RestorePlanner(data, remote, settings) { emptyList() }
         val songs get() = data.songs().associateBy { it.title.orEmpty() }
@@ -261,6 +276,25 @@ class BackupTest {
     }
 
     @Test
+    fun `widgets get their settings back, and those to come find theirs waiting`() {
+        val old = oldPhone()
+        old.widgets.placed["ALBUMS"] = listOf("one", "two")
+        old.prefs.edit { putString("sound_for_PHONE|", "true;-1;300,0,-200") }
+        val backup = old.save()
+        val new = Phone(Server(), "newer", "/storage/emulated/0/Music")
+        new.widgets.placed["ALBUMS"] = listOf("plain")
+        assertTrue(new.plan(backup).changes.any { it is Change.SetWidgets && it.isMissing })
+        new.restore(backup)
+        assertEquals(listOf("one"), new.widgets.placed["ALBUMS"])
+        assertEquals(listOf("one", "two"), new.widgets.waiting("ALBUMS"))
+        assertEquals("true;-1;300,0,-200", new.prefs.getString("sound_for_PHONE|", null))
+        assertEquals(emptyList<Change>(), new.plan(backup).changes)
+        new.undo()
+        assertEquals(listOf("plain"), new.widgets.placed["ALBUMS"])
+        assertEquals(emptyList<String>(), new.widgets.waiting("ALBUMS"))
+    }
+
+    @Test
     fun `what is here stays unless the backup's version is wanted`() {
         val backup = oldPhone().save()
         val new = Phone(Server(), "newer", "/storage/emulated/0/Music")
@@ -320,6 +354,10 @@ class BackupTest {
     @Test
     fun `only backups are read, and of them only what is known`() {
         assertThrows(NotABackup::class.java) { BackupFile.read(ByteArrayInputStream(ByteArray(9))) }
+        val file = oldPhone().save()
+        assertThrows(NotABackup::class.java) {
+            BackupFile.read(ByteArrayInputStream(file.copyOf(file.size / 3)))
+        }
         val newer = """{"type":"discus-backup","version":2}"""
         val error = assertThrows(NotABackup::class.java) {
             BackupFile.read(ByteArrayInputStream(zip("backup.json" to newer)))

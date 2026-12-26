@@ -34,6 +34,7 @@
     <string name="backup.nothing">Everything in this backup is already here.</string>
     <string name="backup.server_away">The likes and playlists for the server have to wait: it can\'t be reached now. Restore this backup once more when it can.</string>
     <string name="backup.from_desktop">This backup was made by Disctop. Its mixtapes, transitions, smart playlists and own settings can only be put back there.</string>
+    <string name="backup.widgets">Android lets no app put widgets on the home screen. Add yours again: they come up the way they were set.</string>
     <string name="backup.again">You can undo this on the same page.</string>
     <string name="backup.undone">The last restore is undone.</string>
     <string name="backup.not_one">That file is not a backup.</string>

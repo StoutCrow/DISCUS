@@ -85,6 +85,7 @@ class Restore(
             is Change.NewList -> server.service().createPlaylist(null, change.name, change.songs)
             is Change.LongerList -> return lengthen(change)
             is Change.ChangeSetting -> settings.set(change.key, change.value)
+            is Change.SetWidgets -> settings.widgets.set(change.widget, change.choices)
             is Change.AddDisc, is Change.AddPlay -> Unit
         }
         return true
@@ -131,6 +132,10 @@ class Restore(
 
             is Change.ChangeSetting -> note.put(DO, "setting").put("key", change.key)
                 .putOpt("before", settings.now(change.key))
+
+            is Change.SetWidgets -> note.put(DO, "widgets").put("kind", change.widget)
+                .put("before", JSONArray(settings.widgets.now()[change.widget].orEmpty()))
+                .put("waited", JSONArray(settings.widgets.waiting(change.widget)))
 
             is Change.AddPlay -> note
         }
@@ -183,12 +188,25 @@ class Restore(
         if (what in ON_SERVER && note.optInt("server") != (server.id() ?: 0)) return false
         when (what) {
             "plays" -> removePlays(note.getJSONArray("at"))
+
             "disc" -> removeDisc(note)
+
             "setting" -> settings.set(note.getString("key"), note.opt("before"))
+
+            "widgets" -> settings.widgets.set(
+                note.getString("kind"),
+                note.strings("before"),
+                note.strings("waited")
+            )
+
             "album" -> server.service().unstar(null, albumId = note.getString("id"))
+
             "artist" -> server.service().unstar(null, artistId = note.getString("id"))
+
             "list" -> removeList(note)
+
             "songs" -> removeSongs(note)
+
             else -> return takeBackOf(track(note.getJSONObject("track")), what, note)
         }
         return true

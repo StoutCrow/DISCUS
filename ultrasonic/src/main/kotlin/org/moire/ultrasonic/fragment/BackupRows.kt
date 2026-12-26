@@ -8,7 +8,10 @@
 package org.moire.ultrasonic.fragment
 
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.Preference
@@ -20,7 +23,6 @@ import org.moire.ultrasonic.backup.BackupFile
 import org.moire.ultrasonic.backup.Backups
 import org.moire.ultrasonic.backup.RestoreKind
 import org.moire.ultrasonic.backup.RestorePlan
-import org.moire.ultrasonic.service.UltrasonicBus
 
 /** The settings page that makes a backup and puts one back. Create it with the page. */
 class BackupRows(private val page: PreferenceFragmentCompat, private val backups: () -> Backups) {
@@ -31,6 +33,9 @@ class BackupRows(private val page: PreferenceFragmentCompat, private val backups
     private val oldFile = page.registerForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { file -> if (file != null) backups().open(file) }
+
+    private val open = mutableListOf<AlertDialog>()
+    private var shown: Backups.State? = null
 
     private val save get() = page.findPreference<Preference>("backup_save")
     private val restore get() = page.findPreference<Preference>("backup_restore")
@@ -55,6 +60,9 @@ class BackupRows(private val page: PreferenceFragmentCompat, private val backups
             true
         }
         val owner = page.viewLifecycleOwner
+        owner.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onDestroy(owner: LifecycleOwner) = closeAll()
+        })
         owner.lifecycleScope.launch {
             owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 backups().state.collect(::show)
@@ -69,59 +77,74 @@ class BackupRows(private val page: PreferenceFragmentCompat, private val backups
         save?.summary = working?.text ?: page.getString(
             if (backups().hasFolder) R.string.backup_save_shared else R.string.backup_save_file
         )
+        if (state === shown) return // the user was in another app meanwhile
+        shown = state
         when (state) {
-            is Backups.State.Told -> tell(state.text) {
-                if (state.newLook) UltrasonicBus.publishThemeChanged()
+            is Backups.State.Told -> tell(state.text).endsWith(state)
+
+            is Backups.State.Choice -> if (state.files.isEmpty()) {
+                backups().seen(state)
+                oldFile.launch(ANY)
+            } else {
+                choose(state.files).endsWith(state)
             }
 
-            is Backups.State.Choice -> choose(state.files)
+            is Backups.State.Ready -> preview(state.plan).endsWith(state)
 
-            is Backups.State.Ready -> preview(state.plan)
-
-            else -> return
+            else -> Unit
         }
-        backups().seen()
     }
 
-    private fun tell(text: String, onRead: () -> Unit = {}) {
-        MaterialAlertDialogBuilder(page.requireContext())
-            .setMessage(text)
-            .setPositiveButton(R.string.common_ok, null)
-            .setOnDismissListener { onRead() }
-            .show()
+    private fun AlertDialog.endsWith(state: Backups.State) {
+        setOnDismissListener { backups().seen(state) }
     }
 
-    private fun choose(files: List<String>) {
-        if (files.isEmpty()) {
-            oldFile.launch(ANY)
-            return
+    /**
+     * New colours or a turned phone build the page anew. A dialog that is left behind keeps the
+     * new page from getting any taps, so they go too, unanswered: the new page shows them again.
+     */
+    private fun closeAll() {
+        open.forEach {
+            it.setOnDismissListener(null)
+            it.dismiss()
         }
+        open.clear()
+        shown = null
+    }
+
+    private fun MaterialAlertDialogBuilder.open(): AlertDialog = show().also { open += it }
+
+    private fun tell(text: String) = MaterialAlertDialogBuilder(page.requireContext())
+        .setMessage(text)
+        .setPositiveButton(R.string.common_ok, null)
+        .open()
+
+    private fun choose(files: List<String>): AlertDialog {
         val names = files.map { it.removeSuffix(BackupFile.ENDING) } +
             page.getString(R.string.backup_other_file)
-        MaterialAlertDialogBuilder(page.requireContext())
+        return MaterialAlertDialogBuilder(page.requireContext())
             .setTitle(R.string.backup_restore)
             .setItems(names.toTypedArray()) { _, which ->
                 files.getOrNull(which)?.let { backups().open(it) } ?: oldFile.launch(ANY)
             }
             .setNegativeButton(R.string.common_cancel, null)
-            .show()
+            .open()
     }
 
     /** Shows what would change before anything does. */
-    private fun preview(plan: RestorePlan) {
+    private fun preview(plan: RestorePlan): AlertDialog {
         val kinds = RestoreKind.entries.filter { kind -> plan.changes.any { it.kind == kind } }
         if (kinds.isEmpty()) {
-            tell(
+            return tell(
                 (listOf(page.getString(R.string.backup_nothing)) + notes(plan)).joinToString("\n\n")
             )
-            return
         }
         val hasOther = plan.changes.any { it.differs }
         val rows = kinds.map { "${page.getString(it.title)}\n${counts(plan, it)}" } +
             listOfNotNull(page.getString(R.string.backup_replace).takeIf { hasOther })
         // Everything but the last: what is here stays unless the user says otherwise.
         val ticked = BooleanArray(rows.size) { it < kinds.size }
-        MaterialAlertDialogBuilder(page.requireContext())
+        val dialog = MaterialAlertDialogBuilder(page.requireContext())
             .setTitle(R.string.backup_preview)
             .setMultiChoiceItems(rows.toTypedArray(), ticked) { _, which, on -> ticked[which] = on }
             .setNegativeButton(R.string.common_cancel, null)
@@ -132,9 +155,10 @@ class BackupRows(private val page: PreferenceFragmentCompat, private val backups
                     plan.changes.filter { it.kind in wanted && (replace || !it.differs) }
                 )
             }
-            .show()
+            .open()
         val notes = notes(plan)
         if (notes.isNotEmpty()) tell(notes.joinToString("\n\n"))
+        return dialog
     }
 
     private fun notes(plan: RestorePlan) = listOfNotNull(
@@ -164,7 +188,7 @@ class BackupRows(private val page: PreferenceFragmentCompat, private val backups
             .setMessage(R.string.backup_undo_question)
             .setNegativeButton(R.string.common_cancel, null)
             .setPositiveButton(R.string.backup_undo) { _, _ -> backups().undo() }
-            .show()
+            .open()
     }
 
     private companion object {

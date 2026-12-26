@@ -140,10 +140,30 @@ object WidgetStore {
         } else {
             WidgetBackground.THEME
         }
-        return WidgetChoices.parse(
-            saved(context).getString("$id", null),
-            WidgetChoices(background = plain)
-        )
+        val own = saved(context).getString("$id", null) ?: fromBackup(context, id)
+        return WidgetChoices.parse(own, WidgetChoices(background = plain))
+    }
+
+    /** A widget that is put on the home screen after a restore looks as it did in the backup. */
+    private fun fromBackup(context: Context, id: Int): String? {
+        val kind = WidgetKind.of(context, id) ?: return null
+        val kept = kept(context, kind)
+        return kept.getOrNull(kind.ids(context).indexOf(id)) ?: kept.lastOrNull()
+    }
+
+    /** What a restored backup held for the widgets of this [kind], one by one. */
+    fun kept(context: Context, kind: WidgetKind): List<String> =
+        saved(context).getString("kind:$kind", null)?.lines().orEmpty()
+
+    fun keep(context: Context, kind: WidgetKind, choices: List<String>) {
+        saved(context).edit {
+            if (choices.isEmpty()) {
+                remove("kind:$kind")
+            } else {
+                putString("kind:$kind", choices.joinToString("\n"))
+            }
+        }
+        count.update { it + 1 }
     }
 
     fun set(context: Context, id: Int, choices: WidgetChoices) {

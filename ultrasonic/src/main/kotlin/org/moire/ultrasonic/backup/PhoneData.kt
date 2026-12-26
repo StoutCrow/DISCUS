@@ -94,7 +94,8 @@ class BackupMaker(
         texts[BackupFile.WISHES] = DiscFile.WISHES.text(device.id(), device.name, wanted)
         texts[BackupFile.HISTORY] = HistoryFile.header(device.id(), device.name) +
             phone.overlay.allPlays().joinToString("", transform = HistoryFile::line)
-        texts[BackupFile.PHONE] = JSONObject().put("settings", settings.save()).toString()
+        texts[BackupFile.PHONE] = JSONObject()
+            .put("settings", settings.save()).put("widgets", settings.saveWidgets()).toString()
 
         val notSaved = listOfNotNull(noServer.takeIf { fromServer == null })
         return BackupFile(BackupFile.about(device.id(), device.name, time, notSaved), texts)

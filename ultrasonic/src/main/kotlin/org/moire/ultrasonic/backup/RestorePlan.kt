@@ -79,6 +79,12 @@ sealed interface Change {
         override val kind = RestoreKind.PLAYS
     }
 
+    /** [isMissing]: the backup has more of this [widget] than the home screen. */
+    data class SetWidgets(val widget: String, val choices: List<String>, val isMissing: Boolean) :
+        Change {
+        override val kind = RestoreKind.SETTINGS
+    }
+
     data class ChangeSetting(val key: String, val value: Any) : Change {
         override val kind = RestoreKind.SETTINGS
     }
@@ -113,9 +119,11 @@ class RestorePlanner(
         val noServer = (serverLikes != null || lists != null) && !onServer(serverLikes, lists)
         discs(backup)
         plays(backup)
-        backup.json(BackupFile.PHONE)?.optJSONObject("settings")?.let { saved ->
+        val own = backup.json(BackupFile.PHONE)
+        own?.optJSONObject("settings")?.let { saved ->
             changes += settings.changes(saved).map { Change.ChangeSetting(it.key, it.value) }
         }
+        own?.optJSONObject("widgets")?.let { changes += settings.widgetChanges(it) }
         return RestorePlan(changes.toList(), missing.toMap(), noServer, backup.isFromDesktop)
     }
 
