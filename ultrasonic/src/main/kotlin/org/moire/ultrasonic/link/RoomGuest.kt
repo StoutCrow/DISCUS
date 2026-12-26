@@ -124,7 +124,8 @@ class RoomGuest(
         if (here != null && here.play.id == play.id && here.device == device) {
             here.hearPlay(play)
         } else {
-            here?.end()
+            // Another PC takes over: the first one has to know.
+            if (here?.device == device) here.end() else leave()
             if (own.open()) {
                 room = Room(device, play).also {
                     it.begin()

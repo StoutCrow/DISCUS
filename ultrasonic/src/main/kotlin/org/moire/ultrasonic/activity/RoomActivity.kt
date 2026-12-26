@@ -7,6 +7,7 @@
 
 package org.moire.ultrasonic.activity
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
@@ -25,6 +26,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.slider.Slider
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.moire.ultrasonic.R
@@ -161,8 +165,23 @@ class RoomActivity : AppCompatActivity() {
 
     private fun text(id: Int) = findViewById<TextView>(id)
 
-    private companion object {
-        const val PLACE_MS = 500L
-        const val SECOND_MS = 1_000L
+    companion object {
+        private const val PLACE_MS = 500L
+        private const val SECOND_MS = 1_000L
+
+        /** The room that was shown last: closing its page leaves it closed. */
+        private var opened: String? = null
+
+        /** Shows each room once, as soon as [page] is in front. */
+        fun openFrom(page: AppCompatActivity, room: RoomGuest) = page.lifecycleScope.launch {
+            page.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                val rooms = room.view.map { it?.play?.id }
+                rooms.filterNotNull().distinctUntilChanged().collect {
+                    if (it == opened) return@collect
+                    opened = it
+                    page.startActivity(Intent(page, RoomActivity::class.java))
+                }
+            }
+        }
     }
 }

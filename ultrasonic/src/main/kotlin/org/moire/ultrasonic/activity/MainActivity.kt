@@ -215,6 +215,7 @@ class MainActivity : ScopeActivity() {
         UiUtil.applyTheme(this)
 
         super.onCreate(savedInstanceState)
+        RoomActivity.openFrom(this, room)
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
