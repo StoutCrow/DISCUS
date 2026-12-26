@@ -28,6 +28,7 @@ import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.lyrics.LyricsDelay
 import org.moire.ultrasonic.lyrics.LyricsDoc
 import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.service.PlaybackRepository
@@ -127,7 +128,7 @@ class StageFeed(
                 while (true) {
                     val now = playback.readProgress()
                     stage.at(now.currentPositionMs, now.durationMs, speed)
-                    delay(untilNextLine(stage, now.currentPositionMs))
+                    delay(untilNextLine(stage, LyricsDelay.heard(now.currentPositionMs)))
                 }
             }
     }

@@ -876,6 +876,12 @@ class PlayerFragment :
                 return true
             }
 
+            R.id.menu_lyrics_delay -> {
+                if (!lyricsShown() || playlistFlipper.displayedChild == 1) toggleLyrics()
+                LyricsDelaySheet.show(requireContext())
+                return true
+            }
+
             R.id.menu_queue_save -> {
                 showSavePlaylistDialog()
                 return true

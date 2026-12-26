@@ -22,15 +22,24 @@ import kotlinx.coroutines.withContext
 import org.moire.ultrasonic.BuildConfig
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.fragment.LookupContactDialog
 
 /**
  * The "Info" dialog of a song. It asks MusicBrainz only after the user taps Look up, shows
  * the answer and saves nothing. Lookups are cached in memory by [client].
  */
 object SongInfoDialog {
-    private val client by lazy { MusicBrainzClient(BuildConfig.VERSION_NAME) }
+    private var client = MusicBrainzClient(BuildConfig.VERSION_NAME)
+    private var contact = ""
 
-    fun show(fragment: Fragment, track: Track) {
+    fun show(fragment: Fragment, track: Track) =
+        LookupContactDialog.need(fragment.requireContext()) { open(fragment, track) }
+
+    private fun open(fragment: Fragment, track: Track) {
+        if (contact != LookupContact.address) {
+            contact = LookupContact.address
+            client = MusicBrainzClient(BuildConfig.VERSION_NAME, contact)
+        }
         val context = fragment.requireContext()
         val body = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -46,11 +55,6 @@ object SongInfoDialog {
         dialog.show()
         val lookupButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
 
-        if (!client.isContactSet) {
-            lookupButton.isEnabled = false
-            setMessage(body, context.getString(R.string.song_info_not_ready))
-            return
-        }
         setMessage(body, context.getString(R.string.song_info_intro))
         lookupButton.setOnClickListener {
             lookupButton.isEnabled = false

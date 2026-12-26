@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Year in music, and what stands out in the collection -->
+    <string name="year.title">Year in music</string>
+    <string name="year.open">Open</string>
+    <string name="year.about">What you played in a year, on all your devices</string>
+    <string name="year.none">Nothing played yet</string>
+    <string name="year.from">Your history starts on %s</string>
+    <plurals name="year.days">
+        <item quantity="one">%d day with music</item>
+        <item quantity="other">%d days with music</item>
+    </plurals>
+    <plurals name="year.songs">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <plurals name="year.artists">
+        <item quantity="one">%d artist</item>
+        <item quantity="other">%d artists</item>
+    </plurals>
+    <string name="year.albums">Top albums</string>
+    <string name="year.various">Various artists</string>
+    <string name="year.by_day">Day by day</string>
+    <string name="year.by_month">Month by month</string>
+    <string name="year.games">Games</string>
+    <string name="year.games_since">Play time is counted from %s</string>
+
+    <string name="stats.title">Collection stats</string>
+    <string name="stats.none">Rate, finish or play something on your shelves, and it shows here.</string>
+    <string name="stats.played">Most played games</string>
+    <string name="stats.rated">Best rated movies</string>
+    <string name="stats.finished">Finished, by month</string>
+    <string name="stats.no_date">No date</string>
+    <string name="stats.tv">TV show</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lyrics that wait for a late speaker -->
+    <string name="lyrics.delay_title">Lyrics timing</string>
+    <string name="lyrics.delay_about">Bluetooth speakers sound a little late. Move this until the words light up as you hear them. Each speaker and pair of headphones keeps its own.</string>
+    <string name="lyrics.delay_later">%s s later</string>
+    <string name="lyrics.delay_earlier">%s s earlier</string>
+    <string name="lyrics.delay_none">On time</string>
+    <string name="lyrics.delay_minus">A little earlier</string>
+    <string name="lyrics.delay_plus">A little later</string>
+    <string name="lyrics.delay_summary">%1$s: %2$s</string>
+</resources>

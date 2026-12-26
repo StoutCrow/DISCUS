@@ -109,7 +109,9 @@ class MusicBrainzClient(
             "MusicBrainz contact not set; live requests refused"
         }
         if (throttle) limiter.acquire()
-        val request = Request.Builder().url(url).header("User-Agent", userAgent).build()
+        // The pictures are on other sites, which don't ask who is there.
+        val agent = if ("$url".startsWith(baseUrl)) userAgent else "Discus/$versionName"
+        val request = Request.Builder().url(url).header("User-Agent", agent).build()
         http.newCall(request).execute().use { response ->
             if (response.code == HTTP_NOT_FOUND) return null
             if (!response.isSuccessful) throw IOException("Server answered ${response.code}")
@@ -119,7 +121,7 @@ class MusicBrainzClient(
     private fun escape(value: String) = value.replace("\\", "\\\\").replace("\"", "\\\"")
 
     companion object {
-        /** Oliver must replace this with a real contact before any live use. */
+        /** Stands for "none": see [LookupContact]. */
         const val CONTACT_PLACEHOLDER = "contact-placeholder"
         const val MAX_CANDIDATES = 5
         private const val HTTP_NOT_FOUND = 404

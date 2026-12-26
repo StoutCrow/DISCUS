@@ -26,6 +26,7 @@ import org.moire.ultrasonic.discs.DiscFile
 import org.moire.ultrasonic.discs.DiscPlayer
 import org.moire.ultrasonic.discs.DiscShelf
 import org.moire.ultrasonic.discs.DiscSides
+import org.moire.ultrasonic.discs.PlayMonths
 import org.moire.ultrasonic.discs.PosterSite
 import org.moire.ultrasonic.discs.Posters
 import org.moire.ultrasonic.discs.TitleShelf
@@ -42,6 +43,9 @@ import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.lyrics.OnlineLyrics
 import org.moire.ultrasonic.lyrics.SharedLyrics
 import org.moire.ultrasonic.metadata.ArtistLookup
+import org.moire.ultrasonic.metadata.LinerLookup
+import org.moire.ultrasonic.metadata.LinerStore
+import org.moire.ultrasonic.metadata.LookupContact
 import org.moire.ultrasonic.model.DiscSources
 import org.moire.ultrasonic.model.HistoryTracks
 import org.moire.ultrasonic.service.AllSongs
@@ -101,10 +105,10 @@ val localLibraryModule = module {
         OnlineLyrics(File(androidContext().filesDir, "lyrics"), LrcLib(get(), agent))
     }
     single {
-        // Wikimedia also wants a contact address here, and refuses the app (403) without one.
-        val agent = "Discus/${Util.getVersionName(androidContext())} (music player for Android)"
-        ArtistLookup(get(), agent)
+        val version = Util.getVersionName(androidContext()).orEmpty()
+        ArtistLookup(get(), { host -> LookupContact.agent(version, host) })
     }
+    single { LinerLookup(get(), LinerStore(File(androidContext().filesDir, "liner"))) }
     single {
         SharedLyrics { file ->
             HistorySharing.folder.takeIf { it.isNotEmpty() }
@@ -180,6 +184,13 @@ val localLibraryModule = module {
                 }
             }
         )
+    }
+    single {
+        PlayMonths {
+            HistorySharing.folder.takeIf { it.isNotEmpty() }?.let {
+                DocumentHistoryFolder(androidContext(), it.toUri(), DiscFile.OWNED.folder)
+            }
+        }
     }
     single { TruckStore(File(androidContext().filesDir, "truck.json")) }
     single {

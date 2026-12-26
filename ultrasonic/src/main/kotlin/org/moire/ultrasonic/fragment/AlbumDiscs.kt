@@ -32,6 +32,7 @@ internal class AlbumDiscs(
     private val list: BaseAdapter<Identifiable>
 ) : MenuProvider {
     private var item: MenuItem? = null
+    private var liner: MenuItem? = null
     private var page: List<Identifiable> = emptyList()
 
     init {
@@ -42,10 +43,16 @@ internal class AlbumDiscs(
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        liner = menu.add(R.string.liner_title)
         item = menu.add(R.string.disc_add_album)
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        if (menuItem === liner) {
+            val name = (page.firstOrNull() as? PageHeader)?.title ?: return true
+            LinerNotesSheet(fragment).show(name, page.filterIsInstance<Track>())
+            return true
+        }
         if (menuItem !== item) return false
         model.album?.let {
             DiscForm.show(fragment.requireContext(), it, emptyList(), R.string.disc_own, model::own)

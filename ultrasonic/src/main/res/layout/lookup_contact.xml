@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:paddingStart="24dp"
+    a:paddingTop="8dp"
+    a:paddingEnd="24dp">
+
+    <com.google.android.material.textfield.TextInputLayout
+        a:id="@+id/lookup_contact_box"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:hint="@string/lookup.contact_hint">
+
+        <com.google.android.material.textfield.TextInputEditText
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:importantForAutofill="no"
+            a:inputType="textEmailAddress"
+            a:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+</FrameLayout>

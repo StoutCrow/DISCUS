@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A line of figures: what it is about, the figure, and perhaps a bar of its size. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:orientation="vertical"
+    a:paddingStart="16dp"
+    a:paddingTop="6dp"
+    a:paddingEnd="16dp"
+    a:paddingBottom="6dp">
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:orientation="horizontal">
+
+        <TextView
+            a:id="@+id/stat_name"
+            a:layout_width="0dp"
+            a:layout_height="wrap_content"
+            a:layout_weight="1"
+            a:textAppearance="?attr/textAppearanceBodyLarge" />
+
+        <TextView
+            a:id="@+id/stat_value"
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content"
+            a:layout_marginStart="12dp"
+            a:textAppearance="?attr/textAppearanceBodyMedium"
+            a:textColor="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
+    <TextView
+        a:id="@+id/stat_details"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:textAppearance="?attr/textAppearanceBodyMedium"
+        a:textColor="?attr/colorOnSurfaceVariant" />
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        a:id="@+id/stat_bar"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginTop="4dp"
+        a:importantForAccessibility="no"
+        a:max="1000"
+        app:trackCornerRadius="2dp" />
+</LinearLayout>

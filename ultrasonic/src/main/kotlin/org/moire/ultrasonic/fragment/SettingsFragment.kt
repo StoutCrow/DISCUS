@@ -27,6 +27,7 @@ import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceScreen
+import androidx.preference.SwitchPreferenceCompat
 import androidx.preference.TwoStatePreference
 import java.io.File
 import kotlin.math.ceil
@@ -36,6 +37,7 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.activity.MainActivity
 import org.moire.ultrasonic.activity.UpdateOffer
 import org.moire.ultrasonic.app.UApp
+import org.moire.ultrasonic.audiofx.SoundOutput
 import org.moire.ultrasonic.backup.Backups
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
@@ -47,6 +49,9 @@ import org.moire.ultrasonic.log.FileLoggerTree.Companion.getLogFileNumber
 import org.moire.ultrasonic.log.FileLoggerTree.Companion.getLogFileSizes
 import org.moire.ultrasonic.log.FileLoggerTree.Companion.plantToTimberForest
 import org.moire.ultrasonic.log.FileLoggerTree.Companion.uprootFromTimberForest
+import org.moire.ultrasonic.lyrics.LyricsDelay
+import org.moire.ultrasonic.metadata.LookupContact
+import org.moire.ultrasonic.model.ArtistLookupSettings
 import org.moire.ultrasonic.provider.SearchSuggestionProvider
 import org.moire.ultrasonic.service.AppUpdates
 import org.moire.ultrasonic.service.DownloadManager
@@ -138,6 +143,7 @@ class SettingsFragment :
             }
 
         setupDrawerRows()
+        setupLyricsAndLookups()
         IconColourRow(this).setUp()
         backupRows.setUp()
         SmartDownloadRows(this, smartDownloads, activeServerProvider).setUp(downloadManager)
@@ -295,6 +301,42 @@ class SettingsFragment :
         } catch (ignored: Exception) {
             // If we have updated a ListPreferences possible values, and the user has now an
             // impossible value, getEntry() will throw an Exception.
+        }
+    }
+
+    private fun setupLyricsAndLookups() {
+        findPreference<Preference>("lookup_contact")?.apply {
+            fun tell() {
+                summary = LookupContact.address
+                    .ifEmpty { context.getString(R.string.lookup_contact_none) }
+            }
+            tell()
+            setOnPreferenceClickListener {
+                LookupContactDialog.ask(context, ::tell)
+                true
+            }
+            findPreference<SwitchPreferenceCompat>(ArtistLookupSettings.KEY)
+                ?.setOnPreferenceChangeListener { switch, on ->
+                    if (on != true || LookupContact.isSet) return@setOnPreferenceChangeListener true
+                    LookupContactDialog.need(context) {
+                        (switch as SwitchPreferenceCompat).isChecked = true
+                        tell()
+                    }
+                    false
+                }
+        }
+        findPreference<Preference>("lyrics_delay")?.apply {
+            fun tell() {
+                val output = SoundOutput.current(context)
+                val late = LyricsDelay.text(context, LyricsDelay.of(output))
+                summary =
+                    context.getString(R.string.lyrics_delay_summary, output.title(context), late)
+            }
+            tell()
+            setOnPreferenceClickListener {
+                LyricsDelaySheet.show(context, ::tell)
+                true
+            }
         }
     }
 

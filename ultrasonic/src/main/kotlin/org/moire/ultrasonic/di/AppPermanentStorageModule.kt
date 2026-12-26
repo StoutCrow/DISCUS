@@ -39,6 +39,7 @@ import org.moire.ultrasonic.model.PodcastListModel
 import org.moire.ultrasonic.model.SearchListModel
 import org.moire.ultrasonic.model.ServerSettingsModel
 import org.moire.ultrasonic.model.ShareListModel
+import org.moire.ultrasonic.model.StatsListModel
 import org.moire.ultrasonic.model.TrackCollectionModel
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.util.CommunicationError
@@ -114,6 +115,7 @@ val appPermanentStorage = module {
         TrackCollectionModel(get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
     viewModel { HistoryListModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { StatsListModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { AlbumExtrasModel(get(), get(), get()) }
     viewModel { DiscListModel(get(), get(), get(), get(), get()) }
     viewModel { DownloadListModel(get(), get(), get(), get(), get()) }

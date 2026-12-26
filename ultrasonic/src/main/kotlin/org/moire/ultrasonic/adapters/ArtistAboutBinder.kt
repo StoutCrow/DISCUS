@@ -24,6 +24,7 @@ import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.ArtistOrIndex
+import org.moire.ultrasonic.fragment.LookupContactDialog
 import org.moire.ultrasonic.metadata.ArtistAlbum
 import org.moire.ultrasonic.model.ArtistAbout
 import org.moire.ultrasonic.util.SongText
@@ -106,7 +107,9 @@ class ArtistAboutBinder(
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.artist_offer)
             .setMessage(R.string.artist_offer_text)
-            .setPositiveButton(R.string.artist_turn_on) { _, _ -> onTurnOn() }
+            .setPositiveButton(R.string.artist_turn_on) { _, _ ->
+                LookupContactDialog.need(context, onTurnOn)
+            }
             .setNegativeButton(R.string.common_cancel, null)
             .show()
     }

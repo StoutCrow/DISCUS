@@ -26,12 +26,21 @@ import org.moire.ultrasonic.metadata.ArtistAlbums
 import org.moire.ultrasonic.metadata.ArtistBio
 import org.moire.ultrasonic.metadata.ArtistDetails
 import org.moire.ultrasonic.metadata.ArtistLookup
+import org.moire.ultrasonic.metadata.LookupContact
 import org.moire.ultrasonic.util.BooleanSetting
 import timber.log.Timber
 
 /** Settings > Library: whether artists are looked up online. Off until the listener wants it. */
 object ArtistLookupSettings {
-    var isOn by BooleanSetting("artist_lookup", false)
+    const val KEY = "artist_lookup"
+    private var wanted by BooleanSetting(KEY, false)
+
+    /** Also needs an address to look things up with. */
+    var isOn: Boolean
+        get() = wanted && LookupContact.isSet
+        set(value) {
+            wanted = value
+        }
 }
 
 /** What an artist's page says about them, as a part of its list. */

@@ -269,6 +269,10 @@
                 a:summary="@string/settings.lyrics_sweep_summary"
                 a:title="@string/settings.lyrics_sweep_title"
                 app:iconSpaceReserved="false"/>
+            <Preference
+                a:key="lyrics_delay"
+                a:title="@string/lyrics.delay_title"
+                app:iconSpaceReserved="false"/>
         </PreferenceCategory>
     </PreferenceScreen>
     <PreferenceScreen
@@ -402,6 +406,10 @@
             a:key="artist_lookup"
             a:summary="@string/artist.setting_summary"
             a:title="@string/artist.offer"
+            app:iconSpaceReserved="false"/>
+        <Preference
+            a:key="lookup_contact"
+            a:title="@string/lookup.contact_title"
             app:iconSpaceReserved="false"/>
         <PreferenceCategory
             a:title="@string/settings.group_browsing"

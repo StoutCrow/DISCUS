@@ -34,6 +34,12 @@ data class ArtistBio(val text: String, val url: String)
 
 data class ArtistDetails(val artist: ArtistMatch, val albums: List<ArtistAlbum>)
 
+internal fun JSONObject.text(key: String): String? =
+    if (isNull(key)) null else optString(key).ifBlank { null }
+
+internal fun JSONArray?.items(): List<JSONObject> =
+    if (this == null) emptyList() else (0 until length()).mapNotNull(::optJSONObject)
+
 /**
  * Looks artists up the way Discus Desktop does: MusicBrainz (who it is, albums), Wikipedia by way
  * of Wikidata (bio) and ListenBrainz (similar artists). Only the artist's name goes out, then the
@@ -41,7 +47,8 @@ data class ArtistDetails(val artist: ArtistMatch, val albums: List<ArtistAlbum>)
  */
 class ArtistLookup(
     private val client: OkHttpClient,
-    private val userAgent: String,
+    /** The name the app gives itself at a host. */
+    private val userAgent: (String) -> String,
     private val limiter: RequestLimiter = RequestLimiter(),
     private val pause: (Long) -> Unit = { Thread.sleep(it) }
 ) {
@@ -76,18 +83,27 @@ class ArtistLookup(
     @Throws(IOException::class)
     fun bio(artistId: String): ArtistBio? {
         bios[artistId]?.let { return it }
-        val title = articleOf(artistId) ?: return null
+        val article = articleOn(wikidataOf(artistId), introOnly = true) ?: return null
+        val start = article.text.lines().map(String::trim).filter(String::isNotEmpty)
+            .take(PARAGRAPHS)
+        return ArtistBio(start.joinToString("\n\n"), article.url).also { bios[artistId] = it }
+    }
+
+    /** The English Wikipedia article of what [wikidata], a link, is about. */
+    internal fun articleOn(wikidata: String?, introOnly: Boolean): ArtistBio? {
+        val title = titleOf(wikidata) ?: return null
         val url = "https://en.wikipedia.org/w/api.php".toHttpUrl().newBuilder()
             .addQueryParameter("action", "query").addQueryParameter("prop", "extracts")
-            .addQueryParameter("exintro", "1").addQueryParameter("explaintext", "1")
+            .addQueryParameter("explaintext", "1")
             .addQueryParameter("redirects", "1").addQueryParameter("titles", title)
-            .addQueryParameter("format", "json").addQueryParameter("formatversion", "2").build()
-        val pages = get(url)?.let(::JSONObject)?.optJSONObject("query")?.optJSONArray("pages")
+            .addQueryParameter("format", "json").addQueryParameter("formatversion", "2")
+        if (introOnly) url.addQueryParameter("exintro", "1")
+        val pages = get(url.build())?.let(::JSONObject)?.optJSONObject("query")
+            ?.optJSONArray("pages")
         val text = pages.items().firstNotNullOfOrNull { it.text("extract") } ?: return null
-        val start = text.lines().map(String::trim).filter(String::isNotEmpty).take(PARAGRAPHS)
         val page = "https://en.wikipedia.org/wiki/".toHttpUrl().newBuilder()
             .addPathSegment(title.replace(' ', '_')).build()
-        return ArtistBio(start.joinToString("\n\n"), page.toString()).also { bios[artistId] = it }
+        return ArtistBio(text, page.toString())
     }
 
     /** Artists played by the same people, closest first. */
@@ -101,11 +117,14 @@ class ArtistLookup(
     }
 
     /** ListenBrainz passes on MusicBrainz's links, and is not busy half the time. */
-    private fun articleOf(artistId: String): String? {
+    private fun wikidataOf(artistId: String): String? {
         val links = "https://api.listenbrainz.org/1/metadata/artist/".toHttpUrl().newBuilder()
             .addQueryParameter("artist_mbids", artistId).build()
-        val wikidata = get(links)?.let(::JSONArray).items().firstOrNull()
+        return get(links)?.let(::JSONArray).items().firstOrNull()
             ?.optJSONObject("rels")?.text("wikidata")
+    }
+
+    private fun titleOf(wikidata: String?): String? {
         val id = WIKIDATA_ID.find(wikidata.orEmpty())?.value ?: return null
         val url = "https://www.wikidata.org/w/api.php".toHttpUrl().newBuilder()
             .addQueryParameter("action", "wbgetentities").addQueryParameter("ids", id)
@@ -170,7 +189,7 @@ class ArtistLookup(
     }
 
     /** It often says that it is busy: ask again, and wait longer each time. */
-    private fun musicBrainz(url: HttpUrl): JSONObject? {
+    internal fun musicBrainz(url: HttpUrl): JSONObject? {
         var wait = FIRST_WAIT_MS
         repeat(ATTEMPTS - 1) {
             limiter.acquire()
@@ -186,11 +205,15 @@ class ArtistLookup(
     }
 
     /** Null for "not found". */
-    private fun get(url: HttpUrl): String? {
-        val request = Request.Builder().url(url).header("User-Agent", userAgent).build()
+    internal fun get(url: HttpUrl): String? = bytes(url.toString())?.decodeToString()
+
+    /** Null for "not found". */
+    internal fun bytes(from: String): ByteArray? {
+        val url = from.toHttpUrl()
+        val request = Request.Builder().url(url).header("User-Agent", userAgent(url.host)).build()
         return client.newCall(request).execute().use { answer ->
             when {
-                answer.isSuccessful -> answer.body.string()
+                answer.isSuccessful -> answer.body.bytes()
                 answer.code == HTTP_NOT_FOUND -> null
                 else -> throw failure(url.host, answer.code)
             }
@@ -202,12 +225,6 @@ class ArtistLookup(
         HTTP_FORBIDDEN -> RefusedException("$host refused")
         else -> IOException("$host answered $code")
     }
-
-    private fun JSONObject.text(key: String): String? =
-        if (isNull(key)) null else optString(key).ifBlank { null }
-
-    private fun JSONArray?.items(): List<JSONObject> =
-        if (this == null) emptyList() else (0 until length()).mapNotNull(::optJSONObject)
 
     /** The site does not serve this app: asking again changes nothing. */
     class RefusedException(message: String) : IOException(message)
