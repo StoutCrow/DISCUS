@@ -38,6 +38,9 @@ import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.lyrics.OnlineLyrics
 import org.moire.ultrasonic.lyrics.SharedLyrics
 import org.moire.ultrasonic.metadata.ArtistLookup
+import org.moire.ultrasonic.metadata.LinerLookup
+import org.moire.ultrasonic.metadata.LinerStore
+import org.moire.ultrasonic.metadata.LookupContact
 import org.moire.ultrasonic.model.DiscSources
 import org.moire.ultrasonic.model.HistoryTracks
 import org.moire.ultrasonic.service.AllSongs
@@ -94,10 +97,10 @@ val localLibraryModule = module {
         OnlineLyrics(File(androidContext().filesDir, "lyrics"), LrcLib(get(), agent))
     }
     single {
-        // Wikimedia also wants a contact address here, and refuses the app (403) without one.
-        val agent = "Discus/${Util.getVersionName(androidContext())} (music player for Android)"
-        ArtistLookup(get(), agent)
+        val version = Util.getVersionName(androidContext())
+        ArtistLookup(get(), { host -> LookupContact.agent(version, host) })
     }
+    single { LinerLookup(get(), LinerStore(File(androidContext().filesDir, "liner"))) }
     single {
         SharedLyrics { file ->
             HistorySharing.folder.takeIf { it.isNotEmpty() }

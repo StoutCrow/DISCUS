@@ -33,7 +33,7 @@ class ArtistLookupTest {
             .body(body.orEmpty().toResponseBody()).build()
     }.build()
     private val lookup =
-        ArtistLookup(client, "Test/1", RequestLimiter(0, { 0 }, {}), pause = { waits += it })
+        ArtistLookup(client, { "Test/1" }, RequestLimiter(0, { 0 }, {}), pause = { waits += it })
 
     private fun answer(url: HttpUrl): String = when {
         url.encodedPath.endsWith("/artist") && url.host == "musicbrainz.org" ->

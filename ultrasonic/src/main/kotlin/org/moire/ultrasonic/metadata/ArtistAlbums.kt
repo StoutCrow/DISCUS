@@ -26,7 +26,10 @@ object ArtistAlbums {
             .filter(Char::isLetterOrDigit).ifEmpty { text.trim() }
 
     /** "Discovery (Deluxe Edition)" is Discovery; "Human After All (Remixes)" is another album. */
-    fun titleKey(title: String): String = key(EDITION.replace(title, "").ifBlank { title })
+    fun titleKey(title: String): String = key(bareTitle(title))
+
+    /** The title without what tells its editions apart. */
+    fun bareTitle(title: String): String = EDITION.replace(title, "").ifBlank { title }
 
     /** "A; B" and "A feat. B" are A. */
     fun firstArtist(artist: String): String =

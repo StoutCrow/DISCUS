@@ -49,6 +49,8 @@ import org.moire.ultrasonic.log.FileLoggerTree.Companion.getLogFileSizes
 import org.moire.ultrasonic.log.FileLoggerTree.Companion.plantToTimberForest
 import org.moire.ultrasonic.log.FileLoggerTree.Companion.uprootFromTimberForest
 import org.moire.ultrasonic.lyrics.LyricsDelay
+import org.moire.ultrasonic.metadata.LookupContact
+import org.moire.ultrasonic.model.ArtistLookupSettings
 import org.moire.ultrasonic.provider.SearchSuggestionProvider
 import org.moire.ultrasonic.service.AppUpdates
 import org.moire.ultrasonic.service.DownloadManager
@@ -343,6 +345,26 @@ class SettingsFragment :
         findPreference<Preference>("car_dream")?.setOnPreferenceClickListener {
             openScreenSavers()
             true
+        }
+        findPreference<Preference>("lookup_contact")?.apply {
+            fun tell() {
+                summary = LookupContact.address
+                    .ifEmpty { context.getString(R.string.lookup_contact_none) }
+            }
+            tell()
+            setOnPreferenceClickListener {
+                LookupContactDialog.ask(context, ::tell)
+                true
+            }
+            findPreference<SwitchPreferenceCompat>(ArtistLookupSettings.KEY)
+                ?.setOnPreferenceChangeListener { switch, on ->
+                    if (on != true || LookupContact.isSet) return@setOnPreferenceChangeListener true
+                    LookupContactDialog.need(context) {
+                        (switch as SwitchPreferenceCompat).isChecked = true
+                        tell()
+                    }
+                    false
+                }
         }
         findPreference<Preference>("lyrics_delay")?.apply {
             fun tell() {
