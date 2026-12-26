@@ -50,6 +50,8 @@ object Util {
         return (!wifiRequired || isUnmetered)
     }
 
+    fun hasNetwork(): Boolean = connectivityManager.activeNetwork != null
+
     fun isNetworkRestricted(): Boolean = isNetworkMetered() || isNetworkCellular()
 
     private fun isNetworkMetered(): Boolean {

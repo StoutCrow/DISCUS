@@ -32,6 +32,7 @@ import org.moire.ultrasonic.service.DownloadState
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.tags.FileTagSync
 import org.moire.ultrasonic.tags.MediaTagReader
+import org.moire.ultrasonic.truck.TruckStore
 import org.moire.ultrasonic.util.FeatureId
 import org.moire.ultrasonic.util.PowerProfiles
 import org.moire.ultrasonic.util.SdCardLibraryScanner
@@ -222,6 +223,7 @@ class AutoDownloadWorker(context: Context, params: WorkerParameters) :
     private val planner: AutoDownload by inject()
     private val keep: KeepList by inject()
     private val ledger: SmartLedger by inject()
+    private val truck: TruckStore by inject()
     private val downloads: DownloadManager by inject()
     private val servers: ActiveServerProvider by inject()
     private val factory: MusicServiceFactory by inject()
@@ -240,13 +242,15 @@ class AutoDownloadWorker(context: Context, params: WorkerParameters) :
             } else {
                 emptyList()
             }
-            val fetched = ledger.held()
+            val fetched = ledger.held() +
+                truck.held().filter { truck.server == serverId }.map { TrackRef(serverId, it) }
             val plan = planner.plan(serverId, starred) {
                 downloads.getDownloadState(it) == DownloadState.PINNED &&
                     TrackRef(serverId, it.id) !in fetched
             }
             // What smart downloads fetched and is kept for good now is no longer theirs to delete.
             ledger.release(plan.claimed.map { TrackRef(serverId, it) })
+            if (truck.server == serverId) truck.release(plan.claimed)
             // shortcut: Android 12+ refuses to start the download service from the background;
             // DownloadManager logs that and the queue runs when the app is next in front.
             if (plan.pin.isNotEmpty()) {

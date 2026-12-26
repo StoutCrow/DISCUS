@@ -65,6 +65,10 @@ import org.moire.ultrasonic.sync.OutboxProcessor
 import org.moire.ultrasonic.sync.ServerConfigSource
 import org.moire.ultrasonic.sync.SyncMode
 import org.moire.ultrasonic.sync.syncModule
+import org.moire.ultrasonic.truck.DiscusTruckPhone
+import org.moire.ultrasonic.truck.MusicTruckServer
+import org.moire.ultrasonic.truck.TruckList
+import org.moire.ultrasonic.truck.TruckStore
 import org.moire.ultrasonic.util.DocumentHistoryFolder
 import org.moire.ultrasonic.util.DocumentUpdateFolder
 import org.moire.ultrasonic.util.SdCardLibraryScanner
@@ -166,6 +170,21 @@ val localLibraryModule = module {
                     DocumentHistoryFolder(androidContext(), it.toUri(), name, writes = true)
                 }
             }
+        )
+    }
+    single { TruckStore(File(androidContext().filesDir, "truck.json")) }
+    single {
+        TruckList(
+            get(),
+            MusicTruckServer(get()),
+            DiscusTruckPhone(get(), get(), get()) { get() },
+            // The PC makes the folder with the first pick.
+            folder = {
+                HistorySharing.folder.takeIf { it.isNotEmpty() }?.let {
+                    DocumentHistoryFolder(androidContext(), it.toUri(), DocumentHistoryFolder.TRUCK)
+                }
+            },
+            DiscDevice(HistorySharing::device, Build.MODEL.orEmpty())
         )
     }
     single { DiscSources(get(), get(), get()) }

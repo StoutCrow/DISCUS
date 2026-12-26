@@ -575,6 +575,21 @@
                 app:isPreferenceVisible="false"/>
         </PreferenceCategory>
         <PreferenceCategory
+            a:title="@string/truck.title"
+            app:iconSpaceReserved="false">
+            <SwitchPreferenceCompat
+                a:defaultValue="true"
+                a:key="truckList"
+                a:summary="@string/truck.on_summary"
+                a:title="@string/truck.on"
+                app:iconSpaceReserved="false"/>
+            <Preference
+                a:key="truckListRow"
+                a:title="@string/truck.held_title"
+                app:iconSpaceReserved="false"
+                app:isPreferenceVisible="false"/>
+        </PreferenceCategory>
+        <PreferenceCategory
             a:title="@string/settings.group_quality"
             app:iconSpaceReserved="false">
             <ListPreference

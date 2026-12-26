@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="truck.title">Truck list</string>
+    <string name="truck.on">Download what I pick on the PC</string>
+    <string name="truck.on_summary">Playlists and albums picked in Discus Desktop, on Wi-Fi only. Stops before less than 1 GB is free, and never deletes my own downloads</string>
+    <string name="truck.held_title">On this phone</string>
+    <string name="truck.none">Nothing picked yet</string>
+    <string name="truck.no_folder">Needs the folder you share with the PC. Choose it in History, under Share</string>
+    <string name="truck.ready">%1$d of %2$d songs ready, %3$s</string>
+    <string name="truck.item">%1$s: %2$d of %3$d ready</string>
+    <string name="truck.not_found">%1$s: not on this server</string>
+    <string name="truck.off_title">Turn off the truck list</string>
+    <string name="truck.off_question">Its songs take %s. Keep them as your own downloads, or remove them from this phone?</string>
+</resources>

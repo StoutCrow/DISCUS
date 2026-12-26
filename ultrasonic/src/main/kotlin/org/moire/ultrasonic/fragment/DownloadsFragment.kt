@@ -28,6 +28,7 @@ import org.moire.ultrasonic.service.PlaybackQueueActions
 import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.service.QueueInsertionMode
 import org.moire.ultrasonic.sync.SmartDownloads
+import org.moire.ultrasonic.truck.TruckList
 import org.moire.ultrasonic.util.ContextMenuUtil
 
 /**
@@ -42,6 +43,7 @@ class DownloadsFragment : MultiListFragment<Identifiable>() {
     private val popupMenuFactory: PopupMenuFactory by inject()
     private val contextMenuUtil: ContextMenuUtil by inject()
     private val smart: SmartDownloads by inject()
+    private val truck: TruckList by inject()
 
     override val listModel: DownloadListModel by viewModel()
 
@@ -107,6 +109,7 @@ class DownloadsFragment : MultiListFragment<Identifiable>() {
 
             R.id.downloads_menu_delete -> {
                 smart.onDeletedByHand(listOf(track))
+                truck.onDeletedByHand(listOf(track))
                 downloadManager.delete(listOf(track))
             }
 

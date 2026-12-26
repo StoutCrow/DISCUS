@@ -114,7 +114,7 @@ class PhoneSettings(val widgets: WidgetCopies, private val prefs: () -> SharedPr
             "lyrics_word_sweep", "visualizer", "song_covers", "power_auto", "stage_analog",
             "car_clock", "stage_details", "stage_lyrics", "stage_quality", "stage_up_next",
             "stage_awake", "swipe_mini_player", "swipe_cover", "swipe_tabs", "phone_first",
-            "keep_playing", "smartDownloads", "lock_player"
+            "keep_playing", "smartDownloads", "lock_player", "truckList"
         )
     }
 }

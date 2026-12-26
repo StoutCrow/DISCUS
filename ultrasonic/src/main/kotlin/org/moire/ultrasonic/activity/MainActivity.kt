@@ -88,6 +88,7 @@ import org.moire.ultrasonic.service.QuickActions
 import org.moire.ultrasonic.service.SharedQueue
 import org.moire.ultrasonic.service.Taste
 import org.moire.ultrasonic.service.UltrasonicBus
+import org.moire.ultrasonic.truck.TruckSchedule
 import org.moire.ultrasonic.util.CacheCleaner
 import org.moire.ultrasonic.util.Constants
 import org.moire.ultrasonic.util.GestureSettings
@@ -662,6 +663,7 @@ class MainActivity : ScopeActivity() {
     override fun onStart() {
         super.onStart()
         if (HomeNetwork.allowed) deviceLink.start()
+        TruckSchedule.onOpen(applicationContext)
     }
 
     override fun onStop() {

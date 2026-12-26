@@ -95,6 +95,7 @@ class DocumentHistoryFolder(
         private const val FOLDER = "history"
         const val MADE = "made"
         const val TAPES = "tapes"
+        const val TRUCK = "truck"
         const val BACKUPS = "backups"
     }
 }

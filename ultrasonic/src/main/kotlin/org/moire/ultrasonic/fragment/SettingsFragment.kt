@@ -52,6 +52,7 @@ import org.moire.ultrasonic.service.AppUpdates
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.sync.SmartDownloads
+import org.moire.ultrasonic.truck.TruckList
 import org.moire.ultrasonic.util.ConfirmationDialog
 import org.moire.ultrasonic.util.Constants
 import org.moire.ultrasonic.util.ErrorDialog
@@ -91,6 +92,7 @@ class SettingsFragment :
     private val pairedDevices: PairedDevices by inject()
     private val appUpdates: AppUpdates by inject()
     private val smartDownloads: SmartDownloads by inject()
+    private val truck: TruckList by inject()
     private val activeServerProvider: ActiveServerProvider by inject()
     private val savedCopies: Backups by inject()
     private val backupRows = BackupRows(this) { savedCopies }
@@ -139,6 +141,7 @@ class SettingsFragment :
         IconColourRow(this).setUp()
         backupRows.setUp()
         SmartDownloadRows(this, smartDownloads, activeServerProvider).setUp(downloadManager)
+        TruckRows(this, truck).setUp(downloadManager)
 
         findPreference<Preference>("syncOpen")?.setOnPreferenceClickListener {
             findNavController()
