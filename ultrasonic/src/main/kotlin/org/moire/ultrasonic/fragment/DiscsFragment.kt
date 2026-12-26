@@ -13,6 +13,7 @@ import android.view.MenuItem
 import android.view.View
 import androidx.core.os.bundleOf
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import kotlin.math.max
 import org.koin.android.ext.android.inject
@@ -31,6 +32,7 @@ import org.moire.ultrasonic.adapters.ShelfSpine
 import org.moire.ultrasonic.adapters.ShelfSpineBinder
 import org.moire.ultrasonic.adapters.ShelfTaps
 import org.moire.ultrasonic.adapters.ShelfThing
+import org.moire.ultrasonic.adapters.SpineMaker
 import org.moire.ultrasonic.adapters.TitleRow
 import org.moire.ultrasonic.adapters.TitleRowBinder
 import org.moire.ultrasonic.discs.ShelfSort
@@ -100,7 +102,12 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
         )
         viewAdapter.register(ShelfHeadingBinder())
         viewAdapter.register(ShelfFrontBinder(pictures, taps))
-        viewAdapter.register(ShelfSpineBinder(pictures, taps))
+        viewAdapter.register(
+            ShelfSpineBinder(
+                SpineMaker(imageLoaderProvider, viewLifecycleOwner.lifecycleScope),
+                taps
+            )
+        )
         viewAdapter.register(DiscRowBinder(imageLoaderProvider, taps))
         viewAdapter.register(TitleRow::class.java, TitleRowBinder(taps))
     }

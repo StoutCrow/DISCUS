@@ -127,16 +127,20 @@ class ImageLoader(
         }
     }
 
-    /** The cover of [track] as a Bitmap no larger than about [decodeCap]. */
-    fun getImage(track: Track, large: Boolean, decodeCap: Int): ListenableFuture<Bitmap> = future {
-        val key = withContext(Dispatchers.IO) { FileUtil.getAlbumArtKey(track, large) }
-        val id = track.coverArt ?: throw IOException("No cover")
+    /** The cover of [entry] as a Bitmap no larger than about [decodeCap]. */
+    fun getImage(
+        entry: MusicDirectory.Child,
+        large: Boolean,
+        decodeCap: Int
+    ): ListenableFuture<Bitmap> = future {
+        val key = withContext(Dispatchers.IO) { FileUtil.getAlbumArtKey(entry, large) }
+        val id = entry.coverArt ?: throw IOException("No cover")
         val request = CoverArtRequest(
             id,
             key!!,
             resolveSize(0, large),
             decodeCap,
-            phoneKey = phoneKeyOf(track)
+            phoneKey = phoneKeyOf(entry)
         )
         getCoverArt(request).await()
     }

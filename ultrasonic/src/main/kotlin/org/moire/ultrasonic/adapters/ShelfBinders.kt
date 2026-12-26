@@ -47,9 +47,6 @@ class ShelfPictures(private val covers: ImageLoaderProvider) {
 
     companion object {
         const val FRONT_DP = 168
-
-        /** Only its colors are seen. */
-        const val SPINE_DP = 32
     }
 }
 
@@ -93,27 +90,24 @@ class ShelfFrontBinder(private val pictures: ShelfPictures, private val taps: Sh
     }
 }
 
-class ShelfSpineBinder(private val pictures: ShelfPictures, private val taps: ShelfTaps) :
+class ShelfSpineBinder(private val spines: SpineMaker, private val taps: ShelfTaps) :
     ItemViewBinder<ShelfSpine, ShelfSpineBinder.Holder>() {
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
         val picture: ShelfPicture = view.findViewById(R.id.shelf_picture)
     }
 
     override fun onCreateViewHolder(inflater: LayoutInflater, parent: ViewGroup) =
-        Holder(inflater.inflate(R.layout.list_item_shelf_spine, parent, false)).also {
-            // Some fifty are on the screen at once: each is drawn once and then only moved.
-            it.picture.setLayerType(View.LAYER_TYPE_HARDWARE, null)
-        }
+        Holder(inflater.inflate(R.layout.list_item_shelf_spine, parent, false))
 
     override fun onBindViewHolder(holder: Holder, item: ShelfSpine) {
         val resources = holder.itemView.resources
         val thing = item.thing
-        val disc = thing as? DiscItem
-        val text = SongText.line(thing.name, disc?.let { SongText.artists(it.disc.artist) })
-        holder.picture.showEdge(thing.case, text, disc?.isOwned == true)
         holder.itemView.contentDescription =
             SongText.line(thing.name, thing.below(resources), thing.note(resources))
-        pictures.load(holder.picture, thing, ShelfPictures.SPINE_DP)
+        if (thing is DiscItem) {
+            val text = SongText.line(thing.name, SongText.artists(thing.disc.artist))
+            spines.show(holder.picture, thing, text)
+        }
         taps.attach(holder.itemView, thing)
     }
 }
