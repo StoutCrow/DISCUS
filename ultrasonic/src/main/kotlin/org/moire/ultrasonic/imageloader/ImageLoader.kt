@@ -164,18 +164,13 @@ class ImageLoader(
     ): Job {
         // A rebound row must not get the cover of its previous item when that load finishes late.
         (view?.getTag(R.id.cover_load_job) as? Job)?.cancel()
-        val job = launch {
-            val id = entry?.coverArt
-            val key: String?
-
-            withContext(Dispatchers.IO) {
-                key = FileUtil.getAlbumArtKey(entry, large)
-            }
-
+        // At once when called on the main thread: a cover that is in memory is then there in the
+        // first frame, with no placeholder and no second drawing of the row.
+        val job = launch(Dispatchers.Main.immediate) {
             loadImage(
                 view,
-                id,
-                key,
+                entry?.coverArt,
+                FileUtil.getAlbumArtKey(entry, large),
                 large,
                 size,
                 defaultResourceId,

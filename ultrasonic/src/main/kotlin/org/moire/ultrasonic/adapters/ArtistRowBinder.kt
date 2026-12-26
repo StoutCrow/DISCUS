@@ -52,8 +52,10 @@ class ArtistRowBinder(
             holder.albums.text = holder.itemView.resources
                 .getQuantityString(R.plurals.n_albums, albums, albums)
         }
-        holder.section.text = getSectionForDisplay(item)
         holder.section.isVisible = enableSections
+        if (enableSections) {
+            holder.section.text = getSectionForDisplay(item, holder.bindingAdapterPosition)
+        }
         holder.layout.setOnClickListener { onItemClick(item) }
         holder.layout.setOnLongClickListener {
             popupMenuFactory.showCollectionSheet(
@@ -103,9 +105,8 @@ class ArtistRowBinder(
         return getSectionFromName(item.name ?: "")
     }
 
-    private fun getSectionForDisplay(item: ArtistOrIndex): String {
-        val index = adapter.items.indexOf(item)
-
+    /** By its [index]: looking for the item goes through the whole list for each row. */
+    private fun getSectionForDisplay(item: ArtistOrIndex, index: Int): String {
         if (index == -1) return " "
 
         if (index == 0) return getSectionFromName(item.name ?: " ")

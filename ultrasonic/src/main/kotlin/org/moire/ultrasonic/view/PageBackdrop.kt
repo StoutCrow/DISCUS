@@ -78,6 +78,8 @@ class PageBackdrop(context: Context, attrs: AttributeSet?) : View(context, attrs
     private fun paint(colour: Int) {
         shown = colour
         gradient.colors = intArrayOf(colour, ColorUtils.setAlphaComponent(colour, 0))
+        // Half a screen of nothing still takes a slow GPU a third of each frame.
+        visibility = if (Color.alpha(colour) == 0) INVISIBLE else VISIBLE
     }
 
     private companion object {
