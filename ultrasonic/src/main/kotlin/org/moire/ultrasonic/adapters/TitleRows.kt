@@ -63,7 +63,10 @@ sealed interface TitleRow : ShelfThing {
             title.by,
             title.formatName,
             title.year?.toString(),
-            title.count.takeIf { it > 1 }?.let { "\u00D7$it" }
+            title.count.takeIf { it > 1 }?.let { "\u00D7$it" },
+            title.storage,
+            title.battery?.let { resources.getString(R.string.kind_battery_is, it) },
+            title.condition
         ).let { SongText.line(it, note(resources)) }
 
         override fun note(resources: Resources) =

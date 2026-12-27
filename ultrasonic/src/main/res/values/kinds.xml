@@ -5,6 +5,7 @@
     <string name="kind.comics">Comics</string>
     <string name="kind.board_games">Board games</string>
     <string name="kind.consoles">Consoles</string>
+    <string name="kind.tech">Technology</string>
     <string name="kind.cards">Trading cards</string>
     <string name="kind.collections">Collections</string>
     <string name="kind.add_book">Add a book or comic</string>
@@ -16,6 +17,14 @@
     <string name="kind.add_console">Add a console</string>
     <string name="kind.edit_console">Edit the console</string>
     <string name="kind.no_consoles">Add the consoles and handhelds you own.</string>
+    <string name="kind.add_tech">Add a device</string>
+    <string name="kind.edit_tech">Edit the device</string>
+    <string name="kind.no_tech">Add the phones, computers and players you own.</string>
+    <string name="kind.model">Model</string>
+    <string name="kind.storage">Storage</string>
+    <string name="kind.battery">Battery</string>
+    <string name="kind.battery_is">Battery %s</string>
+    <string name="kind.condition">Condition</string>
     <string name="kind.add_card">Add a card</string>
     <string name="kind.edit_card">Edit the card</string>
     <string name="kind.no_cards">Add the trading cards you own.</string>
@@ -65,6 +74,10 @@
     <plurals name="n_consoles">
         <item quantity="one">%d console</item>
         <item quantity="other">%d consoles</item>
+    </plurals>
+    <plurals name="n_tech">
+        <item quantity="one">%d device</item>
+        <item quantity="other">%d devices</item>
     </plurals>
     <plurals name="n_cards">
         <item quantity="one">%d card</item>

@@ -30,6 +30,7 @@ class LaterKindsTest {
 {"kind":"boardgame","format":"game","title":"Catan","by":"Kosmos","year":1995,"addedAt":1798070403000,"changedAt":1798070403000}
 {"kind":"console","format":"handheld","title":"Game Boy Color","by":"Nintendo","year":1998,"count":2,"addedAt":1798070404000,"changedAt":1798070404000}
 {"kind":"card","format":"Pokémon","title":"Charizard, Base Set 4/102","year":1999,"addedAt":1798070405000,"changedAt":1798070405000}
+{"kind":"tech","format":"phone","title":"Model T5","by":"Example","year":2009,"storage":"8 GB","battery":"83%","condition":"Scratched back","addedAt":1798070408000,"changedAt":1798070408000}
 {"kind":"item","format":"Stamps","title":"1990","addedAt":1798070406000,"changedAt":1798070406000}
 {"kind":"item","format":"Coins","title":"1990","addedAt":1798070407000,"changedAt":1798070407000}
     """.trim()
@@ -102,6 +103,20 @@ class LaterKindsTest {
         assertEquals("Old stamps", now.format)
         assertEquals(8, shelf.state.value.book.factsOf(now.named).rating)
         assertEquals(null, shelf.state.value.book.factsOf(stamp.named).rating)
+    }
+
+    @Test
+    fun `what is known of a device is kept, and can be cleared`() {
+        val shelf = TitleShelf(folder.root, DiscDevice({ "device" }, "Phone"), { null })
+        val player = Title(TitleKind.TECH, "player", "Model P1", 2006)
+        shelf.own(player.copy(storage = "30 GB", battery = "holds an hour"))
+        shelf.own(player.copy(condition = "Like new"))
+        val kept = shelf.state.value.titles.single()
+        assertEquals("30 GB" to "holds an hour", kept.storage to kept.battery)
+        assertEquals("Like new", kept.condition)
+        shelf.correct(kept, kept.copy(battery = null))
+        val now = shelf.state.value.titles.single()
+        assertEquals("30 GB" to null, now.storage to now.battery)
     }
 
     @Test

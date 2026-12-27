@@ -31,6 +31,7 @@ enum class LibraryTab(
     BOOKS(R.string.kind_books, R.drawable.ic_shelf_books, Place.COLLECTION),
     BOARD_GAMES(R.string.kind_board_games, R.drawable.ic_shelf_board_games, Place.COLLECTION),
     CONSOLES(R.string.kind_consoles, R.drawable.ic_shelf_consoles, Place.COLLECTION),
+    TECH(R.string.kind_tech, R.drawable.ic_shelf_tech, Place.COLLECTION),
     CARDS(R.string.kind_cards, R.drawable.ic_shelf_cards, Place.COLLECTION),
     COLLECTIONS(R.string.kind_collections, R.drawable.ic_shelf_items, Place.COLLECTION),
     CONCERTS(R.string.diary_title, R.drawable.ic_ticket, Place.COLLECTION),

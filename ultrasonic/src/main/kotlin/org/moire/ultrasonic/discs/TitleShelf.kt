@@ -201,6 +201,9 @@ class TitleShelf(
             pages = title.pages ?: last?.pages,
             cover = title.cover ?: last?.cover,
             count = if (title.count > 1) title.count else last?.count ?: 1,
+            storage = title.storage ?: last?.storage,
+            battery = title.battery ?: last?.battery,
+            condition = title.condition ?: last?.condition,
             addedAt = last?.takeIf { !it.removed }?.addedAt ?: now(),
             changedAt = maxOf(now(), (last?.changedAt ?: 0) + 1),
             line = last?.line ?: title.line
