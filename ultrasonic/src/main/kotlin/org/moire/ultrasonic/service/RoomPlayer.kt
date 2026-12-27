@@ -31,6 +31,8 @@ class RoomPlayer(context: Context, source: SongSource, private val onTaken: () -
             true
         )
         .setHandleAudioBecomingNoisy(true)
+        // With it the player says where it is only a few times a second, up to 300 ms late.
+        .experimentalSetDynamicSchedulingEnabled(false)
         .setWakeMode(C.WAKE_MODE_NETWORK)
         .build()
         .also {
