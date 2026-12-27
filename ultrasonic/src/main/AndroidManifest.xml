@@ -140,6 +140,10 @@
         </activity>
 
         <!-- The standby screen as Android's screen saver. -->
+        <service
+            android:name=".air.AirService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <service android:name=".service.StandbyDream"
             android:exported="true"
             android:label="@string/common.appname"

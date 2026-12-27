@@ -6,11 +6,13 @@
  */
 package org.moire.ultrasonic.fragment
 
+import android.net.Uri
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.os.bundleOf
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
@@ -18,18 +20,28 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.map
 import androidx.navigation.fragment.findNavController
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayout
+import java.io.IOException
+import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.adapters.SectionBinder
 import org.moire.ultrasonic.adapters.StatRowBinder
 import org.moire.ultrasonic.adapters.TopRowBinder
+import org.moire.ultrasonic.discs.Belonging
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.model.StatsListModel
 import org.moire.ultrasonic.service.PlaybackQueueActions
+import org.moire.ultrasonic.util.UiUtil.toast
+import timber.log.Timber
 
 /** Year in music, with a tab for each year, or the stats of the collection. */
 class StatsFragment : MultiListFragment<Identifiable>() {
@@ -55,9 +67,43 @@ class StatsFragment : MultiListFragment<Identifiable>() {
         val tabs = view.findViewById<TabLayout>(R.id.list_tabs)
         tabs.isVisible = isYear
         if (isYear) listModel.year.observe(viewLifecycleOwner) { offer(tabs, it) }
-        viewAdapter.register(SectionBinder { playbackQueue.playIn(this, listModel.topSongs, 0) })
-        viewAdapter.register(StatRowBinder())
+        viewAdapter.register(
+            SectionBinder {
+                if (isYear) {
+                    playbackQueue.playIn(this, listModel.topSongs, 0)
+                } else {
+                    val name = getString(R.string.loan_list)
+                    saveList.launch("$name ${LocalDate.now()}.html")
+                }
+            }
+        )
+        viewAdapter.register(StatRowBinder { (it as? Belonging)?.let(::askBack) })
         viewAdapter.register(TopRowBinder(imageLoaderProvider, ::onTopClick))
+    }
+
+    private fun askBack(loan: Belonging) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setMessage(getString(R.string.loan_is_back, loan.thing.title))
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.loan_back) { _, _ -> listModel.isBack(loan) }
+            .show()
+    }
+
+    private val saveList =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("text/html")) { place ->
+            if (place == null) return@registerForActivityResult
+            viewLifecycleOwner.lifecycleScope.launch {
+                val isSaved = withContext(Dispatchers.IO) { write(place) }
+                toast(if (isSaved) R.string.loan_list_saved else R.string.loan_list_failed)
+            }
+        }
+
+    private fun write(place: Uri): Boolean = try {
+        requireContext().contentResolver.openOutputStream(place, "wt")
+            ?.use { it.write(listModel.insurance().toByteArray()) } != null
+    } catch (e: IOException) {
+        Timber.w(e, "The insurance list could not be saved")
+        false
     }
 
     private fun offer(tabs: TabLayout, page: StatsListModel.YearPage) {

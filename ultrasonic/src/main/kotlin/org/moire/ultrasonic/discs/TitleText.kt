@@ -8,6 +8,7 @@
 package org.moire.ultrasonic.discs
 
 import android.content.res.Resources
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import java.text.NumberFormat
 import java.time.LocalDate
@@ -21,21 +22,117 @@ import org.moire.ultrasonic.util.SongText
 enum class TitleStatus(
     val word: String,
     @param:StringRes private val movie: Int,
-    @param:StringRes private val game: Int
+    @param:StringRes private val game: Int,
+    @param:StringRes private val book: Int,
+    @param:StringRes private val boardGame: Int = game
 ) {
-    PLANNED("planned", R.string.title_want_to_watch, R.string.title_want_to_play),
-    STARTED("started", R.string.title_watching, R.string.title_playing),
-    FINISHED("finished", R.string.title_watched, R.string.title_finished),
-    STOPPED("stopped", R.string.title_stopped, R.string.title_stopped);
+    PLANNED(
+        "planned",
+        R.string.title_want_to_watch,
+        R.string.title_want_to_play,
+        R.string.kind_want_to_read
+    ),
+    STARTED("started", R.string.title_watching, R.string.title_playing, R.string.kind_reading),
+    FINISHED(
+        "finished",
+        R.string.title_watched,
+        R.string.title_finished,
+        R.string.kind_read,
+        R.string.kind_played
+    ),
+    STOPPED("stopped", R.string.title_stopped, R.string.title_stopped, R.string.title_stopped);
 
     @StringRes
-    fun titleFor(kind: TitleKind) = if (kind == TitleKind.MOVIE) movie else game
+    fun titleFor(kind: TitleKind) = when (kind) {
+        TitleKind.MOVIE -> movie
+        TitleKind.BOOK -> book
+        TitleKind.BOARDGAME -> boardGame
+        else -> game
+    }
+}
+
+/** How the app speaks of the things of a kind. */
+data class KindText(
+    @param:StringRes val shelf: Int,
+    @param:StringRes val add: Int,
+    @param:StringRes val edit: Int,
+    @param:StringRes val format: Int,
+    @param:StringRes val none: Int,
+    @param:PluralsRes val count: Int
+) {
+    companion object {
+        fun of(kind: TitleKind) = when (kind) {
+            TitleKind.MOVIE -> KindText(
+                R.string.title_movies,
+                R.string.title_add_movie,
+                R.string.title_edit_movie,
+                R.string.title_format,
+                R.string.title_no_movies,
+                R.plurals.n_only_movies
+            )
+
+            TitleKind.GAME -> KindText(
+                R.string.title_games,
+                R.string.title_add_game,
+                R.string.title_edit_game,
+                R.string.title_machine,
+                R.string.title_no_games,
+                R.plurals.n_games
+            )
+
+            TitleKind.BOOK -> KindText(
+                R.string.kind_books,
+                R.string.kind_add_book,
+                R.string.kind_edit_book,
+                R.string.title_format,
+                R.string.kind_no_books,
+                R.plurals.n_books
+            )
+
+            TitleKind.BOARDGAME -> KindText(
+                R.string.kind_board_games,
+                R.string.kind_add_board_game,
+                R.string.kind_edit_board_game,
+                R.string.title_format,
+                R.string.kind_no_board_games,
+                R.plurals.n_board_games
+            )
+
+            TitleKind.CONSOLE -> KindText(
+                R.string.kind_consoles,
+                R.string.kind_add_console,
+                R.string.kind_edit_console,
+                R.string.title_format,
+                R.string.kind_no_consoles,
+                R.plurals.n_consoles
+            )
+
+            TitleKind.CARD -> KindText(
+                R.string.kind_cards,
+                R.string.kind_add_card,
+                R.string.kind_edit_card,
+                R.string.kind_card_game,
+                R.string.kind_no_cards,
+                R.plurals.n_cards
+            )
+
+            TitleKind.ITEM -> KindText(
+                R.string.kind_collections,
+                R.string.kind_add_item,
+                R.string.kind_edit_item,
+                R.string.kind_collection,
+                R.string.kind_no_items,
+                R.plurals.n_items
+            )
+        }
+    }
 }
 
 /** How what is known about a title is written. */
 object TitleText {
     private const val MINUTE_S = 60
     private const val STAR = 2.0
+    private const val PERCENT = 100.0
 
     fun length(resources: Resources, minutes: Long) = SongText.length(resources, minutes * MINUTE_S)
 
@@ -67,8 +164,29 @@ object TitleText {
             SongText.line(facts = facts),
             stars,
             status,
+            about.place?.takeIf { about.status != TitleStatus.FINISHED.word }
+                ?.let { place(resources, it) },
             length(resources, about.minutes)
         )
+    }
+
+    /** Such as "Page 120 of 535", "40%" or "2 h of 21 h". */
+    fun place(resources: Resources, place: TitleNote): String? {
+        val at = place.value?.toIntOrNull() ?: return null
+        val end = place.of
+        return when {
+            place.what == TitleNote.What.LISTENED -> resources.getString(
+                R.string.kind_time_of,
+                SongText.length(resources, at.toLong()) ?: "0",
+                SongText.length(resources, end?.toLong() ?: 0).orEmpty()
+            )
+
+            place.isPercent -> NumberFormat.getPercentInstance().format(at / PERCENT)
+
+            end == null -> resources.getString(R.string.kind_page_at, at)
+
+            else -> resources.getString(R.string.kind_page_of, at, end)
+        }
     }
 
     /** The day of the status, and each place it was played with the time there. */
@@ -88,6 +206,7 @@ object TitleText {
             }
             where + ": " + length(resources, time.minutes)
         }
-        return (listOfNotNull(day(about.date)?.let(::day)) + times).joinToString("\n")
+        val place = about.place?.let { place(resources, it) }
+        return (listOfNotNull(day(about.date)?.let(::day), place) + times).joinToString("\n")
     }
 }

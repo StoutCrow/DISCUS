@@ -4,7 +4,6 @@
  *
  * Distributed under terms of the GNU GPLv3 license.
  */
-
 package org.moire.ultrasonic.discs
 
 import android.annotation.SuppressLint
@@ -12,6 +11,7 @@ import android.content.Context
 import android.content.DialogInterface
 import android.text.InputType
 import android.view.LayoutInflater
+import android.view.View
 import android.view.WindowManager
 import android.widget.CheckBox
 import android.widget.EditText
@@ -23,30 +23,105 @@ import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputLayout
 import org.moire.ultrasonic.R
 
-/** Asks for a movie or game that is owned on a disc. */
+/** The dialog in which something on a shelf that isn't music is typed or corrected. */
 object TitleForm {
+    /** What the page does for it. [formats] are the ones to choose from, as they are shown. */
+    class Help(
+        val formats: List<String>,
+        val scan: ((String) -> Unit) -> Unit,
+        val lookUp: (String, (OpenLibrary.Book) -> Unit) -> Unit
+    )
+
     /** Shows [before], to be corrected if it has a name and else to be filled in. */
     @SuppressLint("InflateParams") // a dialog has no parent yet
-    fun show(context: Context, before: Title, onDone: (Title) -> Unit) {
-        val kind = before.kind
-        val isMovie = kind == TitleKind.MOVIE
+    fun show(context: Context, before: Title, help: Help, onDone: (Title) -> Unit) {
         val view = LayoutInflater.from(context).inflate(R.layout.title_form, null)
-        fun field(@IdRes id: Int, text: String?) =
+        val fields = Fields(view, before, help)
+        val words = KindText.of(before.kind)
+        val dialog = MaterialAlertDialogBuilder(context)
+            .setTitle(if (before.name.isEmpty()) words.add else words.edit)
+            .setView(view)
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ -> onDone(fields.filledIn()) }
+            .create()
+        @Suppress("DEPRECATION") // what replaces it needs Android 11
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        dialog.show()
+        val done = dialog.getButton(DialogInterface.BUTTON_POSITIVE)
+        fun check() {
+            done.isEnabled = fields.isWhole
+        }
+        fields.name.doAfterTextChanged { check() }
+        fields.formats.doAfterTextChanged { check() }
+        check()
+    }
+
+    private class Fields(private val view: View, private val before: Title, help: Help) {
+        private val kind = before.kind
+        val name = field(R.id.title_name, before.name)
+        private val year = field(R.id.title_year, before.year?.toString())
+        private val barcode = field(R.id.title_barcode, before.barcode)
+        private val by = field(R.id.title_by, before.by)
+        private val pages = field(R.id.title_pages, before.pages?.toString())
+        private val count = field(R.id.title_count, before.count.toString())
+        val formats: MaterialAutoCompleteTextView = view.findViewById(R.id.title_format)
+        private val mark: CheckBox = view.findViewById(R.id.title_is_tv)
+        private var cover = before.cover
+
+        val isWhole get() = name.text.isNotBlank() && formats.text.isNotBlank()
+
+        init {
+            box(R.id.title_format_box).hint = view.context.getString(KindText.of(kind).format)
+            formats.setSimpleItems(help.formats.toTypedArray())
+            if (!kind.isOpen) formats.inputType = InputType.TYPE_NULL
+            formats.setText(before.formatName, false)
+            mark.isVisible = kind == TitleKind.MOVIE || kind == TitleKind.BOOK
+            mark.isChecked = before.isTv || before.isComic
+            if (kind == TitleKind.BOOK) mark.setText(R.string.kind_is_comic)
+            box(R.id.title_by_box).isVisible = kind.hasMaker
+            if (kind == TitleKind.BOOK) {
+                box(R.id.title_by_box).hint = view.context.getString(R.string.kind_author)
+            }
+            box(R.id.title_pages_box).isVisible = kind == TitleKind.BOOK
+            box(R.id.title_count_box).isVisible = kind != TitleKind.MOVIE && kind != TitleKind.GAME
+            box(R.id.title_barcode_box).setEndIconOnClickListener {
+                help.scan { code ->
+                    barcode.setText(code)
+                    if (kind == TitleKind.BOOK && Isbn.isBook(code)) help.lookUp(code, ::fill)
+                }
+            }
+            view.findViewById<View>(R.id.title_look_up).apply {
+                isVisible = kind == TitleKind.BOOK
+                setOnClickListener {
+                    val isbn = code()?.takeIf(Isbn::isBook)
+                    val query = isbn ?: name.text.toString().trim()
+                    if (query.isNotEmpty()) help.lookUp(query, ::fill)
+                }
+            }
+        }
+
+        private fun field(@IdRes id: Int, text: String?) =
             view.findViewById<EditText>(id).apply { setText(text) }
 
-        val name = field(R.id.title_name, before.name)
-        val year = field(R.id.title_year, before.year?.toString())
-        val barcode = field(R.id.title_barcode, before.barcode)
-        view.findViewById<TextInputLayout>(R.id.title_format_box).hint =
-            context.getString(if (isMovie) R.string.title_format else R.string.title_machine)
-        val formats = view.findViewById<MaterialAutoCompleteTextView>(R.id.title_format)
-        formats.setSimpleItems(kind.formats.values.toTypedArray())
-        // Any console can be typed; movies come in these formats only.
-        if (isMovie) formats.inputType = InputType.TYPE_NULL
-        formats.setText(before.formatName, false)
-        val isTv = view.findViewById<CheckBox>(R.id.title_is_tv)
-        isTv.isVisible = isMovie
-        isTv.isChecked = before.isTv
+        private fun box(@IdRes id: Int) = view.findViewById<TextInputLayout>(id)
+
+        private fun fill(book: OpenLibrary.Book) {
+            name.setText(book.title)
+            by.setText(book.by)
+            year.setText(book.year?.toString())
+            pages.setText(book.pages?.toString())
+            cover = book.cover
+        }
+
+        private fun code(): String? = barcode.text.toString().let { typed ->
+            if (kind == TitleKind.BOOK) {
+                Isbn.cleaned(typed)
+            } else {
+                typed.filter { it in '0'..'9' }.ifEmpty { null }
+            }
+        }
+
+        private fun number(field: EditText) = field.text.toString().toIntOrNull()?.takeIf { it > 0 }
 
         fun filledIn(): Title {
             val shown = formats.text.toString().trim()
@@ -54,34 +129,15 @@ object TitleForm {
                 format = kind.formats.entries.find { it.value == shown }?.key
                     ?: before.format.takeIf { shown == before.formatName } ?: shown,
                 name = name.text.toString().trim(),
-                year = year.text.toString().toIntOrNull()?.takeIf { it > 0 },
-                barcode = barcode.text.toString().filter { it in '0'..'9' }.ifEmpty { null },
-                isTv = isTv.isChecked
+                year = number(year),
+                barcode = code(),
+                isTv = kind == TitleKind.MOVIE && mark.isChecked,
+                isComic = kind == TitleKind.BOOK && mark.isChecked,
+                by = by.text.toString().trim().ifEmpty { null },
+                pages = number(pages),
+                cover = cover,
+                count = number(count) ?: 1
             )
         }
-
-        val dialog = MaterialAlertDialogBuilder(context)
-            .setTitle(titleOf(isMovie, before.name.isNotEmpty()))
-            .setView(view)
-            .setNegativeButton(R.string.common_cancel, null)
-            .setPositiveButton(R.string.common_save) { _, _ -> onDone(filledIn()) }
-            .create()
-        @Suppress("DEPRECATION") // what replaces it needs Android 11
-        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        dialog.show()
-        val done = dialog.getButton(DialogInterface.BUTTON_POSITIVE)
-        fun check() {
-            done.isEnabled = name.text.isNotBlank() && formats.text.isNotBlank()
-        }
-        name.doAfterTextChanged { check() }
-        formats.doAfterTextChanged { check() }
-        check()
-    }
-
-    private fun titleOf(isMovie: Boolean, isOld: Boolean) = when {
-        isMovie && isOld -> R.string.title_edit_movie
-        isMovie -> R.string.title_add_movie
-        isOld -> R.string.title_edit_game
-        else -> R.string.title_add_game
     }
 }

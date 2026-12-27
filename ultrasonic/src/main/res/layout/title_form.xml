@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A movie or game that is owned on a disc. -->
+<!-- Something on a shelf that is not music. -->
 <ScrollView xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     a:layout_width="match_parent"
     a:layout_height="wrap_content">
 
@@ -18,6 +19,22 @@
 
             <com.google.android.material.textfield.TextInputEditText
                 a:id="@+id/title_name"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="textCapWords"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/title_by_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp"
+            a:hint="@string/kind.maker">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/title_by"
                 a:layout_width="match_parent"
                 a:layout_height="wrap_content"
                 a:importantForAutofill="no"
@@ -65,13 +82,56 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/title_barcode_box"
             a:layout_width="match_parent"
             a:layout_height="wrap_content"
             a:layout_marginTop="12dp"
-            a:hint="@string/disc.barcode">
+            a:hint="@string/disc.barcode"
+            app:endIconContentDescription="@string/scan.title"
+            app:endIconDrawable="@drawable/ic_barcode"
+            app:endIconMode="custom">
 
             <com.google.android.material.textfield.TextInputEditText
                 a:id="@+id/title_barcode"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="number"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/title_look_up"
+            style="@style/Widget.Material3.Button.TextButton"
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content"
+            a:text="@string/kind.look_up" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/title_pages_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp"
+            a:hint="@string/kind.pages">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/title_pages"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="number"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/title_count_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp"
+            a:hint="@string/kind.count">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/title_count"
                 a:layout_width="match_parent"
                 a:layout_height="wrap_content"
                 a:importantForAutofill="no"

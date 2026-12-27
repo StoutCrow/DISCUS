@@ -8,6 +8,8 @@
 package org.moire.ultrasonic.activity
 
 import android.Manifest
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
@@ -15,6 +17,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
@@ -59,6 +62,7 @@ class ScanActivity : AppCompatActivity() {
     private lateinit var text: TextView
     private lateinit var results: ViewGroup
     private lateinit var next: View
+    private val isOnlyCode get() = intent.getBooleanExtra(ScanCode.ONLY, false)
 
     /** The format in the last disc's place: a pile is mostly of one kind. */
     private var format = DiscFormat.CD
@@ -91,7 +95,10 @@ class ScanActivity : AppCompatActivity() {
             addOnCheckedChangeListener { _, on -> camera.torch = on }
         }
         findViewById<View>(R.id.scan_type).setOnClickListener { askForNumber() }
-        findViewById<View>(R.id.scan_name).setOnClickListener { askForName(null) }
+        findViewById<View>(R.id.scan_name).apply {
+            isVisible = !isOnlyCode
+            setOnClickListener { askForName(null) }
+        }
         next.setOnClickListener { scanOn() }
         scanOn()
         lifecycleScope.launch {
@@ -125,6 +132,11 @@ class ScanActivity : AppCompatActivity() {
 
     private fun onCode(code: String) {
         text.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+        if (isOnlyCode) {
+            setResult(RESULT_OK, Intent().putExtra(ScanCode.CODE, code))
+            finish()
+            return
+        }
         lifecycleScope.launch {
             val found = withContext(Dispatchers.IO) { shelf.find(code) }
             results.removeAllViews()
@@ -223,5 +235,18 @@ class ScanActivity : AppCompatActivity() {
 
     private companion object {
         const val ALBUMS = 500
+    }
+}
+
+/** Only reads a barcode; null when that was given up. */
+class ScanCode : ActivityResultContract<Unit, String?>() {
+    override fun createIntent(context: Context, input: Unit) =
+        Intent(context, ScanActivity::class.java).putExtra(ONLY, true)
+
+    override fun parseResult(resultCode: Int, intent: Intent?) = intent?.getStringExtra(CODE)
+
+    internal companion object {
+        const val ONLY = "only_code"
+        const val CODE = "code"
     }
 }

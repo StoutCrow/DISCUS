@@ -28,14 +28,19 @@ enum class ShelfShow(@param:StringRes val title: Int) {
 /** What a shelf of movies or games has on it: all, or one of its two sorts. */
 enum class ShelfPart(
     @param:StringRes private val movie: Int,
-    @param:StringRes private val game: Int
+    @param:StringRes private val game: Int,
+    @param:StringRes private val book: Int
 ) {
-    ALL(R.string.title_all, R.string.title_all),
-    FIRST(R.string.title_only_movies, R.string.shelf_on_disc),
-    SECOND(R.string.title_only_tv, R.string.title_steam);
+    ALL(R.string.title_all, R.string.title_all, R.string.title_all),
+    FIRST(R.string.title_only_movies, R.string.shelf_on_disc, R.string.kind_books),
+    SECOND(R.string.title_only_tv, R.string.title_steam, R.string.kind_comics);
 
     @StringRes
-    fun titleFor(kind: TitleKind) = if (kind == TitleKind.MOVIE) movie else game
+    fun titleFor(kind: TitleKind) = when (kind) {
+        TitleKind.MOVIE -> movie
+        TitleKind.BOOK -> book
+        else -> game
+    }
 }
 
 enum class ShelfSort {
@@ -45,30 +50,29 @@ enum class ShelfSort {
     /** By genre, format or console. */
     GROUP,
     RATING,
-    PLAYED;
+    PLAYED,
+
+    /** By author. */
+    MAKER;
 
     @StringRes
     fun titleFor(kind: TitleKind?) = when (this) {
         NAME -> R.string.shelf_by_name
-
         YEAR -> R.string.disc_year
-
-        GROUP -> when (kind) {
-            null -> R.string.shelf_genre
-            TitleKind.MOVIE -> R.string.title_format
-            TitleKind.GAME -> R.string.title_machine
-        }
-
+        GROUP -> kind?.let { KindText.of(it).format } ?: R.string.shelf_genre
         RATING -> R.string.shelf_rating
-
         PLAYED -> R.string.title_play_time
+        MAKER -> R.string.kind_author
     }
 
     companion object {
         fun of(kind: TitleKind?) = when (kind) {
             null -> listOf(NAME, YEAR, GROUP)
             TitleKind.MOVIE -> listOf(NAME, YEAR, GROUP, RATING)
-            TitleKind.GAME -> entries
+            TitleKind.GAME -> listOf(NAME, YEAR, GROUP, RATING, PLAYED)
+            TitleKind.BOOK -> listOf(NAME, MAKER, YEAR, GROUP, RATING)
+            TitleKind.ITEM -> listOf(GROUP, NAME, YEAR, RATING)
+            else -> listOf(NAME, YEAR, GROUP, RATING)
         }
     }
 }
@@ -86,7 +90,7 @@ data class ShelfChoice(
     val isMarking: Boolean = false
 ) {
     /** The orders of another shelf don't count for this one. */
-    val order get() = sort.takeIf { it in ShelfSort.of(kind) } ?: ShelfSort.NAME
+    val order get() = ShelfSort.of(kind).let { all -> sort.takeIf { it in all } ?: all[0] }
 
     val looks
         get() = if (kind == null) ShelfLook.entries else ShelfLook.entries - ShelfLook.SPINES
@@ -121,7 +125,7 @@ data class ShelfChoice(
                 kind,
                 DiscFormat.entries.find { it.name in words },
                 ShelfLook.entries.find { it.name in words } ?: ShelfLook.FRONTS,
-                ShelfSort.entries.find { it.name in words } ?: ShelfSort.NAME,
+                ShelfSort.entries.find { it.name in words } ?: ShelfSort.of(kind)[0],
                 ShelfShow.entries.find { it.name in words } ?: ShelfShow.ALL
             )
         }

@@ -19,6 +19,7 @@ import kotlin.math.max
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.activity.ScanActivity
+import org.moire.ultrasonic.activity.ScanCode
 import org.moire.ultrasonic.adapters.DiscItem
 import org.moire.ultrasonic.adapters.DiscRowBinder
 import org.moire.ultrasonic.adapters.PosterRowBinder
@@ -49,9 +50,21 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
     internal val contextMenuUtil: ContextMenuUtil by inject()
     private val titles by lazy { TitleSheets(this, listModel) }
     private val discs by lazy { DiscSheets(this, listModel) }
+    private var onCode: (String) -> Unit = {}
+
+    /** The adapter has them only a moment later, and the page can get its width before that. */
+    private var latest: List<Identifiable> = emptyList()
+    private val scanner = registerForActivityResult(ScanCode()) { code -> code?.let(onCode) }
+
+    /** Gives [onCode] the barcode that is read. */
+    internal fun scan(onCode: (String) -> Unit) {
+        this.onCode = onCode
+        scanner.launch(Unit)
+    }
 
     override val defaultObserver: (List<Identifiable>) -> Unit = { rows ->
         showEmpty(rows.isEmpty())
+        latest = rows
         fit(rows)
         viewAdapter.submitList(rows)
     }
@@ -62,7 +75,7 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         listModel.start(TitleKind.entries.find { it.name == arguments?.getString(KIND) })
         super.onViewCreated(view, savedInstanceState)
-        if (listModel.choice.kind != null) StatsFragment.offer(this)
+        StatsFragment.offer(this)
         register()
         viewManager = GridLayoutManager(requireContext(), 1).apply {
             spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
@@ -80,7 +93,7 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
             addItemDecoration(ShelfPlanks(resources.displayMetrics.density))
             addOnLayoutChangeListener { list, left, _, right, _, oldLeft, _, oldRight, _ ->
                 if (right - left != oldRight - oldLeft) {
-                    list.post { fit(viewAdapter.getCurrentList()) }
+                    list.post { fit(latest) }
                 }
             }
         }

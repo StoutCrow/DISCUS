@@ -20,13 +20,18 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.adapters.SectionBinder.Section
 import org.moire.ultrasonic.adapters.StatRowBinder.Row
 import org.moire.ultrasonic.adapters.TopRowBinder
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.overlay.PlayRow
+import org.moire.ultrasonic.discs.Belonging
+import org.moire.ultrasonic.discs.Belongings
 import org.moire.ultrasonic.discs.CollectionStats
+import org.moire.ultrasonic.discs.DiscShelf
+import org.moire.ultrasonic.discs.InsuranceList
 import org.moire.ultrasonic.discs.PlayMonths
 import org.moire.ultrasonic.discs.StatTitle
 import org.moire.ultrasonic.discs.TitleFacts
@@ -34,6 +39,7 @@ import org.moire.ultrasonic.discs.TitleShelf
 import org.moire.ultrasonic.discs.TitleText
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.fragment.BelongingSheets
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PlayHistory
 import org.moire.ultrasonic.service.YearGame
@@ -54,7 +60,9 @@ class StatsListModel(
     private val history: PlayHistory,
     private val tracks: HistoryTracks,
     private val shelf: TitleShelf,
-    private val months: PlayMonths
+    private val months: PlayMonths,
+    private val discs: DiscShelf,
+    private val belongings: Belongings
 ) : GenericListModel(context, activeServerProvider, musicServiceFactory, communicationError) {
     /** A page of the year [chosen], which is null when there is nothing to show at all. */
     data class YearPage(val years: List<Int>, val chosen: Int?, val rows: List<Identifiable>)
@@ -74,7 +82,11 @@ class StatsListModel(
     }
 
     val collection: LiveData<List<Identifiable>> by lazy {
-        combine(shelf.state, monthsRead) { state, _ -> rows(CollectionStats.of(state)) }
+        combine(shelf.state, belongings.state, discs.state, monthsRead) { titles, notes, owned, _ ->
+            loans(notes) +
+                value(InsuranceList(context.resources, owned.owned, titles.titles, notes)) +
+                rows(CollectionStats.of(titles))
+        }
             .flowOn(Dispatchers.IO).asLiveData()
     }
 
@@ -82,9 +94,36 @@ class StatsListModel(
         history.shared.refresh()
         viewModelScope.launch(Dispatchers.IO) {
             shelf.refresh()
+            discs.refresh()
+            belongings.refresh()
             months.refresh()
             monthsRead.value++
         }
+    }
+
+    private fun loans(notes: Belongings.State): List<Identifiable> {
+        if (notes.loans.isEmpty()) return emptyList()
+        val sheets = BelongingSheets(context, { notes }, {})
+        return listOf(Section(R.string.loan_lent, "", null)) + notes.loans.map {
+            Row("loan ${it.key}", it.thing.title, details = sheets.said(it), thing = it)
+        }
+    }
+
+    private fun value(list: InsuranceList): List<Identifiable> {
+        val about = list.total ?: context.getString(R.string.loan_value_hint)
+        return listOf(Section(R.string.loan_value, about, R.string.loan_save_list))
+    }
+
+    /** The insurance list, as a page. */
+    fun insurance(): String = InsuranceList(
+        context.resources,
+        discs.state.value.owned,
+        shelf.state.value.titles,
+        belongings.state.value
+    ).html(LocalDate.now())
+
+    fun isBack(loan: Belonging) = launchWithErrorHandler {
+        withContext(Dispatchers.IO) { belongings.takeAway(loan) }
     }
 
     fun choose(year: Int) {

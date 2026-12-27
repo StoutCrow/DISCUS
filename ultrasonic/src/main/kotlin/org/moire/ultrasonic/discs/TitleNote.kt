@@ -14,16 +14,29 @@ import org.json.JSONObject
 data class TitleNote(
     val about: Named,
     val what: What,
-    /** The rating, or the word of the status. */
+    /** The rating, the word of the status, or the page, percentage or second. */
     val value: String? = null,
     /** The day a status is about, as yyyy-MM-dd. */
     val date: String? = null,
     val time: PlayedOn? = null,
+    /** The last page, or how many seconds the whole audiobook has. */
+    val of: Int? = null,
+    val isPercent: Boolean = false,
     override val changedAt: Long = 0,
     override val removed: Boolean = false,
     override val line: String? = null
 ) : SharedLine {
-    enum class What(val word: String) { RATING("rating"), STATUS("status"), TIME("time") }
+    enum class What(val word: String) {
+        RATING("rating"),
+        STATUS("status"),
+        TIME("time"),
+
+        /** The page of a book that was reached. */
+        PROGRESS("progress"),
+
+        /** The second of an audiobook that was reached. */
+        LISTENED("listened")
+    }
 
     /** Which of the facts about one title it is. */
     val fact get() = what.word + time?.let { "|" + normed(it.source) }.orEmpty()
@@ -31,15 +44,13 @@ data class TitleNote(
 
     companion object {
         const val BEST = 10
+        private const val WHOLE = 100
+        private const val PERCENT = "percent"
 
         fun of(line: String): TitleNote? {
             val json = parsed(line) ?: return null
             val what = What.entries.find { it.word == json.words("what") } ?: return null
-            val about = Named(
-                json.titleKind() ?: return null,
-                json.words("title") ?: return null,
-                json.optInt("year").takeIf { it > 0 }
-            )
+            val about = aboutOf(json) ?: return null
             val source = json.words("source")
             val time = source?.takeIf { what == What.TIME }
                 ?.let { PlayedOn(it, json.minutes(), json.optJSONArray("includes").names()) }
@@ -49,11 +60,23 @@ data class TitleNote(
                 json.words("value"),
                 json.words("date"),
                 time,
+                json.number("of"),
+                json.words("unit") == PERCENT,
                 json.optLong("changedAt"),
                 json.optBoolean("removed"),
                 line
             )
             return note.takeIf { it.makesSense() }
+        }
+
+        /** An item is one of a collection. */
+        private fun aboutOf(json: JSONObject): Named? {
+            val kind = json.titleKind()
+            val name = json.words("title")
+            val collection = json.words("format").takeIf { kind == TitleKind.ITEM }
+            if (kind == null || name == null) return null
+            return Named(kind, name, json.number("year"), collection)
+                .takeIf { kind != TitleKind.ITEM || collection != null }
         }
 
         private fun JSONArray?.names() =
@@ -62,16 +85,26 @@ data class TitleNote(
         /** What is taken away needs no value any more. */
         private fun TitleNote.makesSense() = when (what) {
             What.RATING -> removed || value?.toIntOrNull() in 1..BEST
+
             What.STATUS -> removed || value != null
+
             What.TIME -> time != null && (removed || time.minutes > 0)
+
+            What.PROGRESS ->
+                removed || value?.toIntOrNull() in 1..(if (isPercent) WHOLE else Int.MAX_VALUE)
+
+            What.LISTENED -> removed || (value?.toIntOrNull() in 0..Int.MAX_VALUE && of != null)
         }
 
         fun written(note: TitleNote): String = (note.line?.let(::parsed) ?: JSONObject())
             .put("kind", note.about.kind.word)
             .put("title", note.about.name)
+            .orWithout("format", note.about.collection)
             .orWithout("year", note.about.year)
             .put("what", note.what.word)
-            .orWithout("value", if (note.what == What.RATING) note.value?.toInt() else note.value)
+            .orWithout("value", if (note.what == What.STATUS) note.value else note.value?.toInt())
+            .orWithout("of", note.of)
+            .orWithout("unit", PERCENT.takeIf { note.isPercent })
             .orWithout("date", note.date)
             .orWithout("source", note.time?.source)
             .orWithout("minutes", note.time?.minutes?.takeIf { it > 0 })
@@ -134,7 +167,9 @@ data class TitleFacts(
     val rating: Int? = null,
     val status: String? = null,
     val date: String? = null,
-    val times: List<PlayedOn> = emptyList()
+    val times: List<PlayedOn> = emptyList(),
+    /** How far a book is: the page or the second, whichever was reached last. */
+    val place: TitleNote? = null
 ) {
     val minutes get() = PlayedOn.total(times)
 }
@@ -188,7 +223,10 @@ class TitleBook(titles: List<Title>, steam: List<SteamGame>, notes: Collection<T
             facts.find { it.what == TitleNote.What.RATING }?.value?.toIntOrNull(),
             status?.value,
             status?.date,
-            steam + times
+            steam + times,
+            facts.filter {
+                it.what == TitleNote.What.PROGRESS || it.what == TitleNote.What.LISTENED
+            }.maxByOrNull { it.changedAt }
         )
     }
 }

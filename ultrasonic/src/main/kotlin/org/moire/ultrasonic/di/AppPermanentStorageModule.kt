@@ -24,11 +24,13 @@ import org.moire.ultrasonic.data.MIGRATION_6_7
 import org.moire.ultrasonic.data.PasswordCipher
 import org.moire.ultrasonic.data.ServerSettingDao
 import org.moire.ultrasonic.data.UnifiedLibraryRepository
+import org.moire.ultrasonic.model.AirModel
 import org.moire.ultrasonic.model.AlbumExtrasModel
 import org.moire.ultrasonic.model.AlbumListModel
 import org.moire.ultrasonic.model.ArtistAboutModel
 import org.moire.ultrasonic.model.ArtistListModel
 import org.moire.ultrasonic.model.ChatViewModel
+import org.moire.ultrasonic.model.DiaryModel
 import org.moire.ultrasonic.model.DiscListModel
 import org.moire.ultrasonic.model.DownloadListModel
 import org.moire.ultrasonic.model.EditServerModel
@@ -115,7 +117,11 @@ val appPermanentStorage = module {
         TrackCollectionModel(get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
     viewModel { HistoryListModel(get(), get(), get(), get(), get(), get()) }
-    viewModel { StatsListModel(get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { DiaryModel(androidContext(), get(), get()) }
+    viewModel { AirModel(androidContext(), get(), get(), get()) }
+    viewModel {
+        StatsListModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
+    }
     viewModel { AlbumExtrasModel(get(), get(), get()) }
     viewModel { DiscListModel(get(), get(), get(), get(), get()) }
     viewModel { DownloadListModel(get(), get(), get(), get(), get()) }

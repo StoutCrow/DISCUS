@@ -14,6 +14,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.RatingBar
 import androidx.core.view.isVisible
@@ -28,6 +29,7 @@ import org.moire.ultrasonic.R
 object TitleFactsForm {
     private const val HOUR = 60L
     private const val HALVES = 2
+    private const val WHOLE = 100
 
     /** Gives back each fact that changed; false with one that is to go. */
     @SuppressLint("InflateParams") // a dialog has no parent yet
@@ -81,6 +83,7 @@ object TitleFactsForm {
 
         init {
             val group = view.findViewById<ChipGroup>(R.id.title_status)
+            group.isVisible = kind.hasStatus
             val inflater = LayoutInflater.from(view.context)
             TitleStatus.entries.forEach { choice ->
                 val chip = inflater.inflate(R.layout.widget_chip, group, false) as Chip
@@ -170,6 +173,40 @@ object TitleFactsForm {
         @Suppress("DEPRECATION") // what replaces it needs Android 11
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         dialog.show()
+    }
+
+    /** Asks how far the book [title] is; one that was here before can be taken away. */
+    @SuppressLint("InflateParams") // a dialog has no parent yet
+    fun place(
+        context: Context,
+        title: Named,
+        before: TitleNote?,
+        pages: Int?,
+        onDone: (TitleNote, Boolean) -> Unit
+    ) {
+        val view = LayoutInflater.from(context).inflate(R.layout.title_place, null)
+        val at = view.findViewById<EditText>(R.id.title_page)
+        val end = view.findViewById<EditText>(R.id.title_last_page)
+        val percent = view.findViewById<CheckBox>(R.id.title_percent)
+        at.setText(before?.value)
+        end.setText((before?.of ?: pages)?.toString())
+        val endBox = view.findViewById<View>(R.id.title_last_page_box)
+        percent.setOnCheckedChangeListener { _, isOn -> endBox.isVisible = !isOn }
+        percent.isChecked = before?.isPercent == true
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.kind_place)
+            .setView(view)
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val isPercent = percent.isChecked
+                val last = numberIn(end).toInt().takeIf { it > 0 && !isPercent }
+                val most = if (isPercent) WHOLE else last ?: Int.MAX_VALUE
+                val page = numberIn(at).toInt().coerceAtMost(most)
+                val what = TitleNote.What.PROGRESS
+                val note = TitleNote(title, what, "$page", of = last, isPercent = isPercent)
+                if (page > 0 || before != null) onDone(note, page > 0)
+            }
+            .show()
     }
 
     private fun numberIn(field: EditText) = field.text.toString().toLongOrNull() ?: 0

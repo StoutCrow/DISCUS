@@ -19,6 +19,7 @@ import org.moire.ultrasonic.adapters.SheetContent
 import org.moire.ultrasonic.discs.Disc
 import org.moire.ultrasonic.discs.DiscForm
 import org.moire.ultrasonic.discs.DiscFormat
+import org.moire.ultrasonic.discs.Thing
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.model.DiscListModel
 import org.moire.ultrasonic.service.QueueInsertionMode
@@ -54,8 +55,12 @@ class DiscSheets(private val page: DiscsFragment, private val model: DiscListMod
         Disc(format, item.disc.artist, item.disc.album, item.disc.year)
     }
 
+    private val belongings
+        get() = BelongingSheets(page.requireContext(), model::belongings, model::changeBelongings)
+
     fun show(item: DiscItem) {
         val disc = item.disc
+        val thing = Thing.of(disc)
         ActionSheet.show(
             page.requireContext(),
             SheetContent(
@@ -65,10 +70,15 @@ class DiscSheets(private val page: DiscsFragment, private val model: DiscListMod
                     page.imageLoaderProvider.getImageLoader()
                         .loadImage(cover, item.album, false, 0)
                 },
-                primary = playing(item) + owning(item, disc.format) + editing(item),
+                primary = playing(item) + owning(item, disc.format) + editing(item) +
+                    if (item.isOwned) belongings.actions(thing) else emptyList(),
                 more = (DiscFormat.entries - disc.format).flatMap { owning(item, it) },
                 loadDetails = {
-                    it.text = item.note(page.resources)
+                    it.isSingleLine = false
+                    it.text = listOf(
+                        item.copy(lentTo = null).note(page.resources),
+                        belongings.details(thing)
+                    ).filter(String::isNotEmpty).joinToString("\n")
                     it.isVisible = it.text.isNotEmpty()
                 }
             )
@@ -120,7 +130,7 @@ class DiscSheets(private val page: DiscsFragment, private val model: DiscListMod
                     item.disc,
                     model.albums,
                     R.string.common_save
-                ) { new -> model.change { correct(item.disc, new, wish = !item.isOwned) } }
+                ) { new -> model.correct(item.disc, new, isWish = !item.isOwned) }
             }
         )
     }

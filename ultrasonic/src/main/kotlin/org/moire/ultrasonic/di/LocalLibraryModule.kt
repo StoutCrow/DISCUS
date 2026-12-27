@@ -10,22 +10,33 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import org.moire.ultrasonic.BuildConfig
+import org.moire.ultrasonic.air.AirPlayer
+import org.moire.ultrasonic.air.AirStore
+import org.moire.ultrasonic.air.Airwaves
 import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.LocalPlaylists
 import org.moire.ultrasonic.data.LocalStars
 import org.moire.ultrasonic.data.PhoneContent
 import org.moire.ultrasonic.data.PhoneCopies
+import org.moire.ultrasonic.data.SdCardLibraryDao
 import org.moire.ultrasonic.data.SdCardLibraryDatabase
 import org.moire.ultrasonic.data.UnifiedLibraryRepository
 import org.moire.ultrasonic.data.offlineCopy
 import org.moire.ultrasonic.data.overlay.OverlayDao
+import org.moire.ultrasonic.data.toTrack
+import org.moire.ultrasonic.diary.Diary
+import org.moire.ultrasonic.diary.DiaryTracks
+import org.moire.ultrasonic.diary.PictureFolder
+import org.moire.ultrasonic.discs.Belongings
 import org.moire.ultrasonic.discs.DiscDevice
 import org.moire.ultrasonic.discs.DiscFile
 import org.moire.ultrasonic.discs.DiscPlayer
 import org.moire.ultrasonic.discs.DiscShelf
 import org.moire.ultrasonic.discs.DiscSides
+import org.moire.ultrasonic.discs.OpenLibrary
 import org.moire.ultrasonic.discs.PlayMonths
 import org.moire.ultrasonic.discs.PosterSite
 import org.moire.ultrasonic.discs.Posters
@@ -192,6 +203,11 @@ val localLibraryModule = module {
             }
         }
     }
+    val appAgent = named("agent")
+    single(appAgent) { "Discus/${Util.getVersionName(androidContext())}" }
+    single { AirStore(File(androidContext().filesDir, "air")) }
+    single { Airwaves(get(), get(appAgent)) }
+    single { AirPlayer(androidContext(), get(), get(appAgent), get()) }
     single { TruckStore(File(androidContext().filesDir, "truck.json")) }
     single {
         TruckList(
@@ -212,7 +228,54 @@ val localLibraryModule = module {
         // Android leaves this folder out of its backups.
         Posters(PosterSite(get(), agent), File(androidContext().noBackupFilesDir, "posters"), get())
     }
-    single { DiscSources(get(), get(), get(), get()) }
+    single {
+        fun shared(name: String) = HistorySharing.folder.takeIf { it.isNotEmpty() }?.let {
+            DocumentHistoryFolder(androidContext(), it.toUri(), name, writes = true)
+        }
+        Diary(
+            File(androidContext().filesDir, "diary"),
+            DiscDevice(HistorySharing::device, Build.MODEL.orEmpty()),
+            shared = { shared("diary") },
+            sharedPictures = {
+                shared("diary/pictures")?.let { folder ->
+                    object : PictureFolder {
+                        override fun all() = folder.addresses()
+                        override fun put(name: String, bytes: ByteArray) =
+                            folder.replace(name, bytes)
+                        override fun delete(name: String) = folder.delete(name)
+                    }
+                }
+            }
+        )
+    }
+    single {
+        val servers = get<ActiveServerProvider>()
+        val copies = get<PhoneCopies>()
+        DiaryTracks(
+            service = {
+                servers.getSelectedServerId().takeIf { it > 0 }
+                    ?.let { get<MusicServiceFactory>().forServer(it).musicService }
+            },
+            onPhone = { get<SdCardLibraryDao>().all().map { it.toTrack() } },
+            here = { track ->
+                if (servers.isOffline()) servers.offlineCopy(track, copies) else track
+            }
+        )
+    }
+    single { OpenLibrary(get(), get(appAgent)) }
+    single {
+        Belongings(
+            File(androidContext().filesDir, "discs"),
+            DiscDevice(HistorySharing::device, Build.MODEL.orEmpty()),
+            shared = {
+                HistorySharing.folder.takeIf { it.isNotEmpty() }?.let {
+                    val name = DiscFile.OWNED.folder
+                    DocumentHistoryFolder(androidContext(), it.toUri(), name, writes = true)
+                }
+            }
+        )
+    }
+    single { DiscSources(get(), get(), get(), get(), get(), get()) }
     single {
         Scrobbler(
             get(),

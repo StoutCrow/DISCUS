@@ -36,7 +36,8 @@ data class DiscItem(
     val owned: List<DiscFormat> = emptyList(),
     val wanted: List<DiscFormat> = emptyList(),
     /** Surely not in the library: all of that has been loaded. */
-    val isMissing: Boolean = false
+    val isMissing: Boolean = false,
+    val lentTo: String? = null
 ) : ShelfThing {
     override val id get() = "disc ${disc.format} ${album?.id ?: disc.albumKey}"
     override val longId get() = longIdOf(id)
@@ -60,7 +61,8 @@ data class DiscItem(
                 ?.let { resources.getString(R.string.shelf_owned, names(it)) },
             wanted.takeIf { it.isNotEmpty() }
                 ?.let { resources.getString(R.string.shelf_wanted, names(it)) },
-            resources.getString(R.string.shelf_missing).takeIf { isMissing }
+            resources.getString(R.string.shelf_missing).takeIf { isMissing },
+            lentTo?.let { resources.getString(R.string.loan_to, it) }
         )
     }
 }
