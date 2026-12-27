@@ -252,6 +252,9 @@
         android:id="@+id/airFragment"
         android:name="org.moire.ultrasonic.fragment.AirFragment" />
     <fragment
+        android:id="@+id/eventFragment"
+        android:name="org.moire.ultrasonic.fragment.EventFragment" />
+    <fragment
         android:id="@+id/downloadsFragment"
         android:name="org.moire.ultrasonic.fragment.DownloadsFragment" />
     <fragment

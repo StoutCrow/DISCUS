@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A ticket or photo of an event. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:background="?attr/selectableItemBackground"
+    a:orientation="vertical"
+    a:paddingStart="16dp"
+    a:paddingTop="8dp"
+    a:paddingEnd="16dp"
+    a:paddingBottom="8dp">
+
+    <ImageView
+        a:id="@+id/diary_image"
+        a:layout_width="match_parent"
+        a:layout_height="220dp"
+        a:importantForAccessibility="no"
+        a:scaleType="centerCrop" />
+
+    <TextView
+        a:id="@+id/diary_caption"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:paddingTop="4dp"
+        a:textAppearance="?attr/textAppearanceBodyMedium"
+        a:textColor="?attr/colorOnSurfaceVariant" />
+</LinearLayout>

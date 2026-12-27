@@ -19,10 +19,15 @@ import org.moire.ultrasonic.data.LocalPlaylists
 import org.moire.ultrasonic.data.LocalStars
 import org.moire.ultrasonic.data.PhoneContent
 import org.moire.ultrasonic.data.PhoneCopies
+import org.moire.ultrasonic.data.SdCardLibraryDao
 import org.moire.ultrasonic.data.SdCardLibraryDatabase
 import org.moire.ultrasonic.data.UnifiedLibraryRepository
 import org.moire.ultrasonic.data.offlineCopy
 import org.moire.ultrasonic.data.overlay.OverlayDao
+import org.moire.ultrasonic.data.toTrack
+import org.moire.ultrasonic.diary.Diary
+import org.moire.ultrasonic.diary.DiaryTracks
+import org.moire.ultrasonic.diary.PictureFolder
 import org.moire.ultrasonic.discs.Belongings
 import org.moire.ultrasonic.discs.DiscDevice
 import org.moire.ultrasonic.discs.DiscFile
@@ -215,6 +220,40 @@ val localLibraryModule = module {
         val agent = "Discus/${Util.getVersionName(androidContext())} (music player for Android)"
         // Android leaves this folder out of its backups.
         Posters(PosterSite(get(), agent), File(androidContext().noBackupFilesDir, "posters"), get())
+    }
+    single {
+        fun shared(name: String) = HistorySharing.folder.takeIf { it.isNotEmpty() }?.let {
+            DocumentHistoryFolder(androidContext(), it.toUri(), name, writes = true)
+        }
+        Diary(
+            File(androidContext().filesDir, "diary"),
+            DiscDevice(HistorySharing::device, Build.MODEL.orEmpty()),
+            shared = { shared("diary") },
+            sharedPictures = {
+                shared("diary/pictures")?.let { folder ->
+                    object : PictureFolder {
+                        override fun all() = folder.addresses()
+                        override fun put(name: String, bytes: ByteArray) =
+                            folder.replace(name, bytes)
+                        override fun delete(name: String) = folder.delete(name)
+                    }
+                }
+            }
+        )
+    }
+    single {
+        val servers = get<ActiveServerProvider>()
+        val copies = get<PhoneCopies>()
+        DiaryTracks(
+            service = {
+                servers.getSelectedServerId().takeIf { it > 0 }
+                    ?.let { get<MusicServiceFactory>().forServer(it).musicService }
+            },
+            onPhone = { get<SdCardLibraryDao>().all().map { it.toTrack() } },
+            here = { track ->
+                if (servers.isOffline()) servers.offlineCopy(track, copies) else track
+            }
+        )
     }
     single { OpenLibrary(get(), get(appAgent)) }
     single {

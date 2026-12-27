@@ -40,7 +40,10 @@ class DocumentHistoryFolder(
         }
     }
 
-    private fun DocumentFile.inside(name: String): DocumentFile {
+    private fun DocumentFile.inside(path: String): DocumentFile =
+        path.split('/').fold(this) { folder, name -> folder.within(name) }
+
+    private fun DocumentFile.within(name: String): DocumentFile {
         findFile(name)?.takeIf { it.isDirectory }?.let { return it }
         if (!writes) throw FileNotFoundException("No folder $name yet")
         return createDirectory(name) ?: throw IOException("No folder $name")
@@ -53,6 +56,16 @@ class DocumentHistoryFolder(
     override fun read(file: String): String = bytes(file).decodeToString()
 
     override fun bytes(file: String): ByteArray = open(file).use { it.readBytes() }
+
+    /** The address of each file, by name. */
+    @Throws(IOException::class)
+    fun addresses(): Map<String, Uri> =
+        folder().listFiles().mapNotNull { file -> file.name?.let { it to file.uri } }.toMap()
+
+    @Throws(IOException::class)
+    fun delete(file: String) {
+        folder().findFile(file)?.delete()
+    }
 
     /** For a file that may be large. */
     @Throws(IOException::class)

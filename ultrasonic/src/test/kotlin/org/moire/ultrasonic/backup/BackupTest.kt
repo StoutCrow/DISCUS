@@ -41,6 +41,8 @@ import org.moire.ultrasonic.data.SdCardLibraryDatabase
 import org.moire.ultrasonic.data.SdCardTrackEntry
 import org.moire.ultrasonic.data.isSdTrackId
 import org.moire.ultrasonic.data.overlay.PlayRow
+import org.moire.ultrasonic.diary.Diary
+import org.moire.ultrasonic.diary.DiaryEvent
 import org.moire.ultrasonic.discs.Belonging
 import org.moire.ultrasonic.discs.Belongings
 import org.moire.ultrasonic.discs.Disc
@@ -154,6 +156,7 @@ class BackupTest {
         val shelf = DiscShelf(files.newFolder(name), device, shared = { null })
         val titles = TitleShelf(files.newFolder("$name-titles"), device, shared = { null })
         val belongings = Belongings(files.newFolder("$name-loans"), device, shared = { null })
+        val diary = Diary(files.newFolder("$name-diary"), device, { null }, { null })
         private val taste = Taste(
             f.dao,
             f.outbox,
@@ -169,7 +172,8 @@ class BackupTest {
                 titles,
                 taste,
                 LocalStars { stars },
-                belongings
+                belongings,
+                diary
             )
         private val remote = BackupServer({ 1 }, { "me" }, { server.service }) {
             server.tracks(server.songs)
@@ -251,6 +255,7 @@ class BackupTest {
         shelf.wish(Disc(DiscFormat.CD, "Band", "Other"))
         val tape = Title(TitleKind.MOVIE, "vhs", "Tape", 1987)
         titles.own(tape)
+        diary.save(DiaryEvent("", title = "Sample Tour", date = "2026-05"))
         belongings.note(
             listOf(Belonging(Thing.of(tape), Belonging.What.LOAN, who = "Person A"))
         )
@@ -271,6 +276,7 @@ class BackupTest {
         assertTrue(server.lists.isEmpty())
         assertEquals(DiscShelf.State(), shelf.state.value)
         assertTrue(belongings.state.value.all.isEmpty())
+        assertTrue(diary.state.value.entries.isEmpty())
         val said = titles.state.value
         assertEquals(TitleShelf.State(notes = said.notes.filter { it.removed }), said)
         assertTrue(rows.isEmpty())
@@ -292,6 +298,7 @@ class BackupTest {
         assertEquals("123", new.shelf.state.value.owned.single().barcode)
         assertEquals("Other", new.shelf.state.value.wanted.single().album)
         val tape = new.titles.state.value.titles.single()
+        assertEquals("Sample Tour", new.diary.state.value.entries.single().event.name)
         assertEquals("Person A", new.belongings.state.value.loan(Thing.of(tape))?.who)
         assertEquals(9, new.titles.state.value.book.factsOf(tape.named).rating)
         assertEquals(listOf(10L), new.rows)

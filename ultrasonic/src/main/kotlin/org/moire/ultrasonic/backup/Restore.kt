@@ -15,6 +15,7 @@ import org.json.JSONException
 import org.json.JSONObject
 import org.moire.ultrasonic.data.RatingUpdate
 import org.moire.ultrasonic.data.overlay.PlayRow
+import org.moire.ultrasonic.diary.DiaryLine
 import org.moire.ultrasonic.discs.Belonging
 import org.moire.ultrasonic.discs.Disc
 import org.moire.ultrasonic.discs.DiscFormat
@@ -52,7 +53,8 @@ class Restore(
         val discs = changes.filterIsInstance<Change.AddDisc>()
         discs.forEach { note(noteOf(it)) }
         val titles = changes.filter {
-            it is Change.AddTitle || it is Change.AddNote || it is Change.AddBelonging
+            it is Change.AddTitle || it is Change.AddNote || it is Change.AddBelonging ||
+                it is Change.AddDiary
         }
         titles.forEach { note(noteOf(it)) }
         val failed = (if (attempt { bring(discs) }) 0 else discs.size) +
@@ -88,12 +90,14 @@ class Restore(
         if (titles.isNotEmpty() || notes.isNotEmpty()) phone.titles.bring(titles, notes)
         val belongings = changes.filterIsInstance<Change.AddBelonging>().map { it.note }
         if (belongings.isNotEmpty()) phone.belongings.note(belongings)
+        val diary = changes.filterIsInstance<Change.AddDiary>().map { it.line }
+        if (diary.isNotEmpty()) phone.diary.bring(diary)
         return true
     }
 
     private fun isTogether(change: Change) = when (change) {
         is Change.AddPlay, is Change.AddDisc, is Change.AddTitle, is Change.AddNote,
-        is Change.AddBelonging -> true
+        is Change.AddBelonging, is Change.AddDiary -> true
 
         else -> false
     }
@@ -119,7 +123,7 @@ class Restore(
             is Change.SetWidgets -> settings.widgets.set(change.widget, change.choices)
 
             is Change.AddDisc, is Change.AddTitle, is Change.AddNote, is Change.AddPlay,
-            is Change.AddBelonging -> Unit
+            is Change.AddBelonging, is Change.AddDiary -> Unit
         }
         return true
     }
@@ -162,7 +166,7 @@ class Restore(
                 .put("songs", ids(change.songs))
 
             is Change.AddDisc, is Change.AddTitle, is Change.AddNote,
-            is Change.AddBelonging -> shelfNote(note, change)
+            is Change.AddBelonging, is Change.AddDiary -> shelfNote(note, change)
 
             is Change.ChangeSetting -> note.put(DO, "setting").put("key", change.key)
                 .putOpt("before", settings.now(change.key))
@@ -184,6 +188,8 @@ class Restore(
             note.put(DO, "said").put("line", TitleFile.NOTES.written(change.note))
         } else if (change is Change.AddBelonging) {
             note.put(DO, "belonging").put("line", Belonging.FILE.written(change.note))
+        } else if (change is Change.AddDiary) {
+            note.put(DO, "diary").put("line", change.line.line)
         }
         return note
     }
@@ -238,7 +244,7 @@ class Restore(
 
             "disc" -> removeDisc(note)
 
-            "title", "said", "belonging" -> removeTitle(what, note.getString("line"))
+            "title", "said", "belonging", "diary" -> removeTitle(what, note.getString("line"))
 
             "setting" -> settings.set(note.getString("key"), note.opt("before"))
 
@@ -288,6 +294,8 @@ class Restore(
             TitleFile.TITLES.one(line)?.let(phone.titles::disown)
         } else if (what == "belonging") {
             Belonging.FILE.one(line)?.let(phone.belongings::takeAway)
+        } else if (what == "diary") {
+            DiaryLine.FILE.one(line)?.let(phone.diary::takeAway)
         } else {
             TitleFile.NOTES.one(line)?.let(phone.titles::forget)
         }

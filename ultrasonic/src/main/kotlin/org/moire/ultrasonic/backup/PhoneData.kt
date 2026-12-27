@@ -14,6 +14,8 @@ import org.moire.ultrasonic.data.SdCardLibraryDao
 import org.moire.ultrasonic.data.SdOverlayStates
 import org.moire.ultrasonic.data.overlay.OverlayDao
 import org.moire.ultrasonic.data.toTrack
+import org.moire.ultrasonic.diary.Diary
+import org.moire.ultrasonic.diary.DiaryLine
 import org.moire.ultrasonic.discs.Belonging
 import org.moire.ultrasonic.discs.Belongings
 import org.moire.ultrasonic.discs.DiscDevice
@@ -53,8 +55,14 @@ class PhoneData(
     val titles: TitleShelf,
     val taste: Taste,
     private val stars: LocalStars,
-    val belongings: Belongings
+    val belongings: Belongings,
+    val diary: Diary
 ) {
+    fun diary(): List<DiaryLine> {
+        diary.refresh()
+        return diary.state.value.lines
+    }
+
     fun belongings(): Belongings.State {
         belongings.refresh()
         return belongings.state.value
@@ -113,6 +121,7 @@ class BackupMaker(
         texts[BackupFile.TITLES] = TitleFile.TITLES.text(device, titles)
         texts[BackupFile.NOTES] = TitleFile.NOTES.text(device, notes.filter { !it.removed })
         texts[BackupFile.BELONGINGS] = Belonging.FILE.text(device, phone.belongings().all.values)
+        texts[BackupFile.DIARY] = DiaryLine.FILE.text(device, phone.diary())
         texts[BackupFile.HISTORY] = HistoryFile.header(device.id(), device.name) +
             phone.overlay.allPlays().joinToString("", transform = HistoryFile::line)
         texts[BackupFile.PHONE] = JSONObject()

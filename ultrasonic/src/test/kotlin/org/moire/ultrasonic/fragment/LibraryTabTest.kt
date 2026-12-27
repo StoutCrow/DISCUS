@@ -20,6 +20,7 @@ class LibraryTabTest {
                 "SONGS", "ALBUMS", "ARTISTS", "GENRES", "PLAYLISTS", "DISCS",
                 "MOVIES", "GAMES",
                 "BOOKS", "BOARD_GAMES", "CONSOLES", "CARDS", "COLLECTIONS",
+                "CONCERTS",
                 "STARRED", "RANDOM", "PODCASTS", "AIR",
                 "DOWNLOADS", "HISTORY", "BOOKMARKS", "SHARES", "CHAT", "VIDEOS"
             ),

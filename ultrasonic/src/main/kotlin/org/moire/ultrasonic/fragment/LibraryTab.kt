@@ -33,6 +33,7 @@ enum class LibraryTab(
     CONSOLES(R.string.kind_consoles, R.drawable.ic_shelf_consoles, Place.COLLECTION),
     CARDS(R.string.kind_cards, R.drawable.ic_shelf_cards, Place.COLLECTION),
     COLLECTIONS(R.string.kind_collections, R.drawable.ic_shelf_items, Place.COLLECTION),
+    CONCERTS(R.string.diary_title, R.drawable.ic_ticket, Place.COLLECTION),
     STARRED(R.string.main_songs_starred, R.drawable.rating_star_hollow),
     RANDOM(R.string.main_songs_random, R.drawable.media_shuffle),
     PODCASTS(R.string.podcasts_label, R.drawable.ic_menu_podcasts),

@@ -68,6 +68,8 @@ object LibraryNavigation {
 
         LibraryTab.COLLECTIONS -> DiscsFragment.of(TitleKind.ITEM)
 
+        LibraryTab.CONCERTS -> DiaryFragment()
+
         else -> error("$tab is not in the Library")
     }
 
