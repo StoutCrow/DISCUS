@@ -124,7 +124,8 @@ class RoomPace(private val sound: RoomSound) {
         val isOver = isTurning && sign(by) == sign(speed - 1.0)
         return when {
             isRight || (isOver && abs(by) < NEAR_MS) -> 1f
-            else -> 1f - sign(by).toFloat() * if (abs(by) > HEARD_MS) FAST else SLIGHT
+            abs(by) <= HEARD_MS -> 1f - sign(by).toFloat() * SLIGHT
+            else -> 1f - sign(by).toFloat() * if (muted) UNHEARD else FAST
         }
     }
 
@@ -153,5 +154,8 @@ class RoomPace(private val sound: RoomSound) {
         const val RIGHT_MS = 4.0
         const val SLIGHT = 0.01f
         const val FAST = 0.02f
+
+        /** Nobody hears it catch up. */
+        const val UNHEARD = 0.06f
     }
 }

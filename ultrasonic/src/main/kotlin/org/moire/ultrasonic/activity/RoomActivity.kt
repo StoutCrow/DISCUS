@@ -27,7 +27,6 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.slider.Slider
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -177,10 +176,10 @@ class RoomActivity : AppCompatActivity() {
             room.start()
             page.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 val rooms = room.view.map { it?.play?.id }
-                rooms.filterNotNull().distinctUntilChanged().collect {
-                    if (it == opened) return@collect
+                rooms.distinctUntilChanged().collect {
+                    val isNew = it != null && it != opened
                     opened = it
-                    page.startActivity(Intent(page, RoomActivity::class.java))
+                    if (isNew) page.startActivity(Intent(page, RoomActivity::class.java))
                 }
             }
         }
