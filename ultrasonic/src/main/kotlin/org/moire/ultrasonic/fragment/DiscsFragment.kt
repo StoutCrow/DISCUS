@@ -49,6 +49,9 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
     private val titles by lazy { TitleSheets(this, listModel) }
     private val discs by lazy { DiscSheets(this, listModel) }
     private var onCode: (String) -> Unit = {}
+
+    /** The adapter has them only a moment later, and the page can get its width before that. */
+    private var latest: List<Identifiable> = emptyList()
     private val scanner = registerForActivityResult(ScanCode()) { code -> code?.let(onCode) }
 
     /** Gives [onCode] the barcode that is read. */
@@ -59,6 +62,7 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
 
     override val defaultObserver: (List<Identifiable>) -> Unit = { rows ->
         showEmpty(rows.isEmpty())
+        latest = rows
         fit(rows)
         viewAdapter.submitList(rows)
     }
@@ -87,7 +91,7 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
             addItemDecoration(ShelfPlanks(resources.displayMetrics.density))
             addOnLayoutChangeListener { list, left, _, right, _, oldLeft, _, oldRight, _ ->
                 if (right - left != oldRight - oldLeft) {
-                    list.post { fit(viewAdapter.getCurrentList()) }
+                    list.post { fit(latest) }
                 }
             }
         }
