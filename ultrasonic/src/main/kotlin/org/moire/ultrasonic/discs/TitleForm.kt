@@ -64,6 +64,9 @@ object TitleForm {
         private val by = field(R.id.title_by, before.by)
         private val pages = field(R.id.title_pages, before.pages?.toString())
         private val count = field(R.id.title_count, before.count.toString())
+        private val storage = field(R.id.title_storage, before.storage)
+        private val battery = field(R.id.title_battery, before.battery)
+        private val condition = field(R.id.title_condition, before.condition)
         val formats: MaterialAutoCompleteTextView = view.findViewById(R.id.title_format)
         private val mark: CheckBox = view.findViewById(R.id.title_is_tv)
         private var cover = before.cover
@@ -84,6 +87,10 @@ object TitleForm {
             }
             box(R.id.title_pages_box).isVisible = kind == TitleKind.BOOK
             box(R.id.title_count_box).isVisible = kind != TitleKind.MOVIE && kind != TitleKind.GAME
+            view.findViewById<View>(R.id.title_device).isVisible = kind == TitleKind.TECH
+            if (kind == TitleKind.TECH) {
+                box(R.id.title_name_box).hint = view.context.getString(R.string.kind_model)
+            }
             box(R.id.title_barcode_box).setEndIconOnClickListener {
                 help.scan { code ->
                     barcode.setText(code)
@@ -123,6 +130,8 @@ object TitleForm {
 
         private fun number(field: EditText) = field.text.toString().toIntOrNull()?.takeIf { it > 0 }
 
+        private fun words(field: EditText) = field.text.toString().trim().ifEmpty { null }
+
         fun filledIn(): Title {
             val shown = formats.text.toString().trim()
             return before.copy(
@@ -133,10 +142,13 @@ object TitleForm {
                 barcode = code(),
                 isTv = kind == TitleKind.MOVIE && mark.isChecked,
                 isComic = kind == TitleKind.BOOK && mark.isChecked,
-                by = by.text.toString().trim().ifEmpty { null },
+                by = words(by),
                 pages = number(pages),
                 cover = cover,
-                count = number(count) ?: 1
+                count = number(count) ?: 1,
+                storage = words(storage),
+                battery = words(battery),
+                condition = words(condition)
             )
         }
     }

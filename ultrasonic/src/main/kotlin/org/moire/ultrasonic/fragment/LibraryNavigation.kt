@@ -64,6 +64,8 @@ object LibraryNavigation {
 
         LibraryTab.CONSOLES -> DiscsFragment.of(TitleKind.CONSOLE)
 
+        LibraryTab.TECH -> DiscsFragment.of(TitleKind.TECH)
+
         LibraryTab.CARDS -> DiscsFragment.of(TitleKind.CARD)
 
         LibraryTab.COLLECTIONS -> DiscsFragment.of(TitleKind.ITEM)

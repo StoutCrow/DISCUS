@@ -50,6 +50,17 @@ enum class TitleKind(val word: String, val formats: Map<String, String>) {
         "console",
         mapOf("console" to "Console", "handheld" to "Handheld", "accessory" to "Accessory")
     ),
+    TECH(
+        "tech",
+        mapOf(
+            "phone" to "Phone",
+            "computer" to "Computer",
+            "tablet" to "Tablet",
+            "player" to "Player",
+            "audio" to "Audio",
+            "other" to "Other"
+        )
+    ),
     CARD(
         "card",
         listOf(
@@ -66,7 +77,7 @@ enum class TitleKind(val word: String, val formats: Map<String, String>) {
     /** The others are only rated. */
     val hasStatus get() = this == MOVIE || this == GAME || this == BOOK || this == BOARDGAME
 
-    val hasMaker get() = this == BOOK || this == BOARDGAME || this == CONSOLE
+    val hasMaker get() = this == BOOK || this == BOARDGAME || this == CONSOLE || this == TECH
 }
 
 /**
@@ -90,6 +101,10 @@ data class Title(
     /** Open Library's number for the picture of a book. */
     val cover: Int? = null,
     val count: Int = 1,
+    /** Of a device, as the user wrote it, like its [battery] and [condition]. */
+    val storage: String? = null,
+    val battery: String? = null,
+    val condition: String? = null,
     override val changedAt: Long = 0,
     override val removed: Boolean = false,
     override val line: String? = null
@@ -151,6 +166,9 @@ object TitleFile {
         .orWithout("pages", title.pages)
         .orWithout("cover", title.cover)
         .orWithout("count", title.count.takeIf { it > 1 })
+        .orWithout("storage", title.storage)
+        .orWithout("battery", title.battery)
+        .orWithout("condition", title.condition)
         .put("addedAt", title.addedAt)
         .put("changedAt", title.changedAt)
         .orWithout("removed", true.takeIf { title.removed })
@@ -172,6 +190,9 @@ object TitleFile {
             pages = json.number("pages"),
             cover = json.number("cover"),
             count = json.number("count") ?: 1,
+            storage = json.words("storage"),
+            battery = json.words("battery"),
+            condition = json.words("condition"),
             changedAt = json.optLong("changedAt"),
             removed = json.optBoolean("removed"),
             line = line

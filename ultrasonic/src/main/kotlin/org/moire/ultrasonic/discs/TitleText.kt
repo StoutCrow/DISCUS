@@ -61,6 +61,7 @@ data class KindText(
     @param:PluralsRes val count: Int
 ) {
     companion object {
+        @Suppress("LongMethod") // one entry for each kind
         fun of(kind: TitleKind) = when (kind) {
             TitleKind.MOVIE -> KindText(
                 R.string.title_movies,
@@ -105,6 +106,15 @@ data class KindText(
                 R.string.title_format,
                 R.string.kind_no_consoles,
                 R.plurals.n_consoles
+            )
+
+            TitleKind.TECH -> KindText(
+                R.string.kind_tech,
+                R.string.kind_add_tech,
+                R.string.kind_edit_tech,
+                R.string.title_format,
+                R.string.kind_no_tech,
+                R.plurals.n_tech
             )
 
             TitleKind.CARD -> KindText(

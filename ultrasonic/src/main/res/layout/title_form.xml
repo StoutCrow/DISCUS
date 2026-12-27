@@ -12,6 +12,7 @@
         a:paddingHorizontal="24dp"
         a:paddingTop="4dp">
         <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/title_name_box"
             a:layout_width="match_parent"
             a:layout_height="wrap_content"
             a:layout_marginTop="12dp"
@@ -138,5 +139,57 @@
                 a:inputType="number"
                 a:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
+
+        <LinearLayout
+            a:id="@+id/title_device"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:orientation="vertical">
+
+            <com.google.android.material.textfield.TextInputLayout
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:layout_marginTop="12dp"
+                a:hint="@string/kind.storage">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    a:id="@+id/title_storage"
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:importantForAutofill="no"
+                    a:inputType="textCapSentences"
+                    a:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:layout_marginTop="12dp"
+                a:hint="@string/kind.battery">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    a:id="@+id/title_battery"
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:importantForAutofill="no"
+                    a:inputType="textCapSentences"
+                    a:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:layout_marginTop="12dp"
+                a:hint="@string/kind.condition">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    a:id="@+id/title_condition"
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:importantForAutofill="no"
+                    a:inputType="textCapSentences"
+                    a:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>
