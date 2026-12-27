@@ -206,6 +206,7 @@ object TitleText {
             }
             where + ": " + length(resources, time.minutes)
         }
-        return (listOfNotNull(day(about.date)?.let(::day)) + times).joinToString("\n")
+        val place = about.place?.let { place(resources, it) }
+        return (listOfNotNull(day(about.date)?.let(::day), place) + times).joinToString("\n")
     }
 }

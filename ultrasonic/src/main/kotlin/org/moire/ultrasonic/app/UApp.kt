@@ -34,6 +34,8 @@ import org.moire.ultrasonic.imageloader.CoverArtFetcher
 import org.moire.ultrasonic.imageloader.CoverArtKeyer
 import org.moire.ultrasonic.imageloader.SteamPictureFetcher
 import org.moire.ultrasonic.imageloader.SteamPictureKeyer
+import org.moire.ultrasonic.imageloader.WebPictureFetcher
+import org.moire.ultrasonic.imageloader.WebPictureKeyer
 import org.moire.ultrasonic.log.FileLoggerTree
 import org.moire.ultrasonic.log.TimberKoinLogger
 import org.moire.ultrasonic.provider.UltrasonicAppWidgetProvider
@@ -148,6 +150,8 @@ class UApp :
             add(AvatarKeyer())
             add(SteamPictureFetcher.Factory({ get() }) { File(cacheDir, "steam") })
             add(SteamPictureKeyer())
+            add(WebPictureFetcher.Factory({ get() }) { File(cacheDir, "pictures") })
+            add(WebPictureKeyer())
         }
         .memoryCache(
             MemoryCache.Builder().maxSizeBytes(

@@ -21,6 +21,7 @@ import coil3.request.placeholder
 import com.drakeet.multitype.ItemViewBinder
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.Identifiable
+import org.moire.ultrasonic.imageloader.WebPicture
 
 /** A station, a podcast or an episode. */
 class AirRowBinder(private val onClick: (Any) -> Unit, private val onAction: (Any) -> Unit) :
@@ -54,7 +55,8 @@ class AirRowBinder(private val onClick: (Any) -> Unit, private val onAction: (An
         holder.details.isVisible = item.details.isNotEmpty()
         holder.art.isVisible = item.art != null
         if (item.art != null) {
-            holder.art.load(item.art.ifEmpty { null }) {
+            val isOnWeb = item.art.startsWith("http")
+            holder.art.load(if (isOnWeb) WebPicture(item.art) else item.art.ifEmpty { null }) {
                 placeholder(R.drawable.unknown_album)
                 error(R.drawable.unknown_album)
             }

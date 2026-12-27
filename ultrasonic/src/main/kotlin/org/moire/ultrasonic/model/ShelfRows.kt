@@ -39,6 +39,7 @@ import org.moire.ultrasonic.discs.TitleText
 import org.moire.ultrasonic.discs.normed
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.domain.Identifiable
+import org.moire.ultrasonic.imageloader.WebPicture
 import org.moire.ultrasonic.service.LibraryAlbums
 import org.moire.ultrasonic.util.SongText
 
@@ -169,7 +170,7 @@ class ShelfRows(private val resources: Resources, private val isShared: () -> Bo
                 it,
                 state.book.factsOf(it.named),
                 hasPictures,
-                posters.of(it) ?: it.coverAddress,
+                posters.of(it) ?: it.coverAddress?.let(::WebPicture),
                 belongings.loan(Thing.of(it))?.who
             )
         }

@@ -54,19 +54,6 @@ import timber.log.Timber
  * Reads the barcode of a record, CD or tape and says whether it is owned or wanted, also without a
  * network, as in a shop. From there it goes on either list.
  */
-/** Only reads a barcode; null when that was given up. */
-class ScanCode : ActivityResultContract<Unit, String?>() {
-    override fun createIntent(context: Context, input: Unit) =
-        Intent(context, ScanActivity::class.java).putExtra(ONLY, true)
-
-    override fun parseResult(resultCode: Int, intent: Intent?) = intent?.getStringExtra(CODE)
-
-    internal companion object {
-        const val ONLY = "only_code"
-        const val CODE = "code"
-    }
-}
-
 class ScanActivity : AppCompatActivity() {
     private val shelf: DiscShelf by inject()
     private val libraryAlbums: LibraryAlbums by inject()
@@ -248,5 +235,18 @@ class ScanActivity : AppCompatActivity() {
 
     private companion object {
         const val ALBUMS = 500
+    }
+}
+
+/** Only reads a barcode; null when that was given up. */
+class ScanCode : ActivityResultContract<Unit, String?>() {
+    override fun createIntent(context: Context, input: Unit) =
+        Intent(context, ScanActivity::class.java).putExtra(ONLY, true)
+
+    override fun parseResult(resultCode: Int, intent: Intent?) = intent?.getStringExtra(CODE)
+
+    internal companion object {
+        const val ONLY = "only_code"
+        const val CODE = "code"
     }
 }
