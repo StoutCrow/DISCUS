@@ -673,7 +673,7 @@ class MainActivity : ScopeActivity() {
     override fun onStop() {
         super.onStop()
         deviceLink.stop()
-        if (currentFragmentId == R.id.playerFragment && playback.snapshot.value.isPlaying) {
+        if (playback.snapshot.value.isPlaying) {
             LockPlayer.onLeave(this)
         }
         if (!isChangingConfigurations) IconColour.apply(this)

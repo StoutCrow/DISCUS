@@ -89,8 +89,9 @@ object LockPlayer {
         .putExtra(Constants.INTENT_SHOW_PLAYER, true)
 
     /**
-     * The player's page leaves the screen. When that is because the screen goes off, this player
-     * waits over the lock screen. Android lets an app do so only while it was the one being used.
+     * Discus leaves the screen while music plays. When that is because the screen goes off,
+     * this player waits over the lock screen. Android lets an app do so only while it was the
+     * one being used.
      */
     fun onLeave(activity: Activity) {
         if (!on || activity.isChangingConfigurations || isScreenOn(activity)) return
