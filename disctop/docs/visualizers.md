@@ -38,7 +38,7 @@ Full-screen visuals that move with the music. This page says what each one shows
 
 **Grooves.** The record from above. Sound leaves the label and travels outwards along the grooves as bright rings; low notes at the bottom, high ones at the top. Two broad sheens lie still, as light does on vinyl. The label is the cover, turning at the speed of the disc in the player, and it swells by 3.5% on a beat.
 
-**Orbit.** Concentric broken-arc rings rotating at alternating speeds with 4-colour palette cycling, bass-reactive ring thickness and pulse, endpoint dots, and soft radial bloom.
+**Orbital Grooves.** Concentric broken-arc rings rotating at alternating speeds with 4-colour palette cycling, bass-reactive ring thickness and pulse, endpoint dots, and soft radial bloom.
 
 **Landscape.** Hills made of the last four seconds. Each line is one moment of the song. New lines rise in front of the glow on the horizon and move towards you. Low notes are the hills at the sides, high notes the valley floor. A few stars.
 
@@ -47,6 +47,21 @@ Full-screen visuals that move with the music. This page says what each one shows
 **Aurora.** Three curtains of light over a still lake that reflects them. Each is lit along its length by the levels, low notes at the left. The bottom edge sways slowly and never jumps to the beat.
 
 **Ripples.** The cover lying under water. The wave of the low notes runs outwards in rings and bends the picture; high notes make the surface shiver. Around it lies the cover again, wide and out of focus.
+
+**LCD Pixels.** A wall of small lit squares, green to red up a column. Each column is one band of the sound.
+
+**Particles.** Dust in the cover's colours, drifting on its own and pushed outwards by low notes.
+
+**Bars.** The levels stand around a ring as short bars, low notes at the bottom and high ones at the top.
+
+## In Complex, and the choices beside it
+
+The same nine, in the same order, also lie softly behind the player in Complex on all four apps. After them comes Off. The PC keeps four older ones of its own after these: Ridges, Colour Field, Plasma and Warp. Simple has no visualizer.
+
+- **Reactivity:** Calm, Balanced or Vivid. The levels are multiplied by 0.65, 1 or 1.35 and then kept under 1.
+- **Change style by itself:** the next one every 20 seconds while music plays.
+- **Cover:** Framed, Ambient glow or Spinning disc.
+- A new install starts with Grooves, Balanced and Spinning disc.
 
 ## Rules that every visual keeps
 
@@ -59,7 +74,7 @@ Full-screen visuals that move with the music. This page says what each one shows
 
 ## Notes for the TV
 
-- Start at 50% resolution for 4K screens and 75% for 1080p. TV graphics chips are weaker than the PC's, and all five are soft enough for it.
+- Start at 50% resolution for 4K screens and 75% for 1080p. TV graphics chips are weaker than the PC's, and all of them are soft enough for it.
 - The controls keep 48 at the sides and 27 at top and bottom, with the 3 px accent ring on the focused one.
 - If the TV cannot read the sound of what it plays, do not make movement up. Offer Ink in its calm form and leave the others out.
 - Random values for the noise come from a table on the PC. Reckoned in the program itself they differ slightly between neighbouring cells on some chips, which shows as straight cuts.

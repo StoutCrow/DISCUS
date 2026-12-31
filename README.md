@@ -83,7 +83,7 @@ Each mode is the same in Disctop, Discus Phone, Discus TV and Discus Web:
 
 - **Simple**: the cover with sharp corners, one accent colour that stays, the current lyric line in bold, short fades. No visualizer and no Analog.
 - **Complex**: a cover that can be framed, glowing or a spinning disc, the song's real waveform to seek in, lyrics that light up word by word, colours taken from the cover, the Analog machines and the visualizer.
-- **Visualizer styles**, in the same order everywhere: Grooves, Orbital Grooves, Landscape, Ink, Aurora, Ripples, LCD Pixels, Particles, Bars, Off. Reactivity is Calm, Balanced or Vivid, and the style can change by itself every 20 seconds. (Disctop does not have Bars, reactivity and the cover choice yet.)
+- **Visualizer styles**, in the same order everywhere: Grooves, Orbital Grooves, Landscape, Ink, Aurora, Ripples, LCD Pixels, Particles, Bars, Off. Reactivity is Calm, Balanced or Vivid, and the style can change by itself every 20 seconds. A new install starts with Grooves and the spinning disc. Disctop also has four styles of its own: Ridges, Colour Field, Plasma and Warp.
 - **Accents**: Copper, Red, Amber, Green, Teal, Blue, Ultrasonic 2009, Violet, Rose, and in Complex the cover's own. Light and dark themes.
 
 What differs on purpose: editing (song info, transitions, smart playlists, remixes, lyric timing) is only in Disctop. An iPhone web page cannot have an equalizer or take the vocals out, because reading the sound stops the music when the phone locks.
@@ -96,10 +96,10 @@ What differs on purpose: editing (song info, transitions, smart playlists, remix
 - **Type labels** (all four apps): Songs and albums say what they are: **Album**, **EP**, **Single**, **Live**, **Compilation**, **Soundtrack**, **Remaster**, **Deluxe**, **Remix**, **Demo** and more. A label comes from the file's tag, the words in the name or the length of the release, and is left out when none of them tell. How many of its songs are in the library never decides it. Albums, EPs and Singles can be listed apart.
 - **Non-Music Shelves**: Track **Movies & TV**, **Games** (with Steam, local Epic Games, and Xbox Live OpenXBL sync), **Books / Comics / Audiobooks** (with *Not Started / In Progress / Finished* progress), **Board Games**, **Consoles & Tech Hardware**, **Trading Cards**, and custom collections.
 - **All-Format Inspection**: Inspect CDs and jewel cases, vinyl slips, cassette decks, game cases, and hardware photos across all four apps.
-- **Extended Human Credits & Booklets**: Multi-page liner-notes booklet viewer, clickable extended human credits graph, **Artist's Intent** mode, edition badges, A/B version/remaster comparison, and exportable **Preservation Manifests** (`.discusbackup`).
+- **Extended Human Credits & Booklets**: Multi-page liner-notes booklet viewer, clickable credits (only those the files name), **Artist's Intent** mode, edition badges, A/B version/remaster comparison, and exportable **Preservation Manifests** (`.discusbackup`).
 
 ### 4. CD Ripping, Burning, Mixing & Audio Tools (Disctop)
-- **CD Reading & Burning**: Rip audio CDs or burn digital albums/incomplete-album completions onto physical CD-Rs with matching track layout and disc identity.
+- **CD Reading & Burning**: Discus Web can send an album or playlist to Disctop to be burned. Rip audio CDs or burn digital albums/incomplete-album completions onto physical CD-Rs with matching track layout and disc identity.
 - **Mixtapes & Remix Studio**: Unified Playlists/Mixtapes, Auto DJ (tempo/key/mood matching), custom track transitions, 4-lane Remix Studio, and audio filters (including retro answering-machine 300–3,400 Hz / 8 kHz Lo-Fi styling).
 - **Multi-Room & Remote Control**: Pair Discus Phone and Discus TV over LAN/Tailscale for queue handoff, remote control, and synchronized multi-room speaker playback with per-room latency calibration.
 
