@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- A release build holds no folder names from the PC it was built on. -->
+    <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildThisFileDirectory)=/disctop/</PathMap>
+  </PropertyGroup>
+</Project>
