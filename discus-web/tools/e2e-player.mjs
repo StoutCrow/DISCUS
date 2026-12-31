@@ -89,6 +89,9 @@ try {
   await step("rate a song", `$("more").click(); item("Rate").click(); await w(150); item("4 stars").click(); await w(700); ok(get("queue").songs.some(s => s.userRating === 4), "not kept");`);
   await step("Auto DJ fills the queue", `$("more").click(); item("Auto DJ").click(); await until(() => get("queue").songs.length > 3, "more songs"); ok(get("queue").autoDj, "off"); return get("queue").songs.length + " songs";`);
   await step("keep playing adds songs on the last one", `$("close").click(); await album("Tones"); q("#view .songs .song-play").click(); $("open").click(); q('.top [data-pane="queue"]').click(); (await until(() => q(".queue-head button"), "clear")).click(); q('.top [data-pane="cover"]').click(); $("close").click(); await until(() => get("queue").songs.length > 1, "similar songs"); return get("queue").songs.length + " songs";`);
+  await step("no list left from an earlier run", `const a = get("auth"); const ask = async (m, more = {}) => (await (await fetch("/music/rest/" + m + "?" + new URLSearchParams({ u: a.u, t: a.t, s: a.s, v: "1.16.1", c: "e2e", f: "json", ...more }))).json())["subsonic-response"];
+    for (const p of (await ask("getPlaylists")).playlists.playlist || []) if (p.name.startsWith("E2E")) await ask("deletePlaylist", { id: p.id });`);
+  await step("a song's labels come from its title", `await album("Tones"); ok(all("#view .songs .edition-badge").map(b => b.textContent).join() === "Remaster,Live", all("#view .songs .edition-badge").map(b => b.textContent).join());`, "labels");
   await step("playlist: make, arrange, rename, delete", `
     await album("Tones"); const row = q("#view .songs .row-more"); row.click(); item("Add to playlist").click(); (await until(() => item("New playlist"), "picker")).click();
     q("#menu input").value = "E2E list"; q("#menu form").requestSubmit(); await w(700);
