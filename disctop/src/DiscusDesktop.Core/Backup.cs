@@ -89,7 +89,7 @@ public sealed partial class Backup
         nameof(AppSettings.Mode), nameof(AppSettings.CrossfadeSeconds), nameof(AppSettings.EvenVolume), nameof(AppSettings.EqEnabled),
         nameof(AppSettings.EqGains), nameof(AppSettings.EqSaved),
         nameof(AppSettings.Scrobble), nameof(AppSettings.Repeat), nameof(AppSettings.Shuffle), nameof(AppSettings.PlayLocalFirst),
-        nameof(AppSettings.AlbumOrder), nameof(AppSettings.SongOrder), nameof(AppSettings.VersionChoices), nameof(AppSettings.SplitSongs), nameof(AppSettings.VisualizerOn), nameof(AppSettings.Visualizer),
+        nameof(AppSettings.AlbumOrder), nameof(AppSettings.SongOrder), nameof(AppSettings.VersionChoices), nameof(AppSettings.SplitSongs), nameof(AppSettings.VisualizerOn), nameof(AppSettings.Visualizer), nameof(AppSettings.Reactivity), nameof(AppSettings.CoverStyle),
         nameof(AppSettings.VisualizerAutoCycle), nameof(AppSettings.ScreenVisual), nameof(AppSettings.IconColor), nameof(AppSettings.AccentColor),
         nameof(AppSettings.DeckFinish), nameof(AppSettings.RecordColour), nameof(AppSettings.HiddenSidebar), nameof(AppSettings.HiddenTabs),
         nameof(AppSettings.OpenGroups), nameof(AppSettings.QueuePaneOpen), nameof(AppSettings.AlbumsAsList), nameof(AppSettings.AlbumsAsDiscs), nameof(AppSettings.ReducedEffects),
