@@ -28,7 +28,7 @@ class TvPlaylists(host: TvActivity) : TvScreen(host) {
     override val place = TvPlace.PLAYLISTS
     private val note: TextView = view.findViewById(R.id.tv_note)
     private val items: RecyclerView = view.findViewById(R.id.tv_items)
-    private val list = TvList<Playlist>(R.layout.tv_name) { row, playlist, _ ->
+    private val list: TvList<Playlist> = TvList<Playlist>(R.layout.tv_name) { row, playlist, _ ->
         (row as TextView).text = playlist.name
         row.setOnClickListener { open(playlist) }
         row.setOnLongClickListener {
@@ -44,14 +44,16 @@ class TvPlaylists(host: TvActivity) : TvScreen(host) {
         fill()
     }
 
-    private fun fill() = load(note) {
-        val found = host.library.playlists()
-        list.show(found)
-        if (found.isEmpty()) note.setText(R.string.tv_no_playlists)
-        items.post { items.requestFocus() }
+    private fun fill() {
+        load(note) {
+            val found = host.library.playlists()
+            list.show(found)
+            if (found.isEmpty()) note.setText(R.string.tv_no_playlists)
+            items.post { items.requestFocus() }
+        }
     }
 
-    private fun edit(playlist: Playlist) = menu(
+    private fun edit(playlist: Playlist): Unit = menu(
         playlist.name,
         listOf(
             text(R.string.tv_rename) to {
@@ -79,7 +81,7 @@ class TvPlaylist(host: TvActivity, private val playlist: Playlist) : TvScreen(ho
     private val items: RecyclerView = view.findViewById(R.id.tv_items)
     private val rows = LinearLayoutManager(host)
     private var songs: List<Track> = emptyList()
-    private val list = songList(menu = ::edit) { songs }
+    private val list: TvList<Track> = songList(menu = ::edit) { songs }
 
     override fun start() {
         view.findViewById<TextView>(R.id.tv_title).text = playlist.name

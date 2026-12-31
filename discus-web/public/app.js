@@ -1,4 +1,4 @@
-import { fmt, shuffled, nextIndex, lyricLines, lineAt, sweep, eraMachine, originalReleaseOrder, detectEdition, classifyRelease } from "./lib.js";
+import { fmt, shuffled, nextIndex, lyricLines, lineAt, sweep, eraMachine, originalReleaseOrder, versions, albumLook, songLabels, releaseGroup } from "./lib.js";
 import { albumKey } from "./shelf.js";
 import * as saved from "./offline.js";
 import { collection as discCollection } from "./discs.js";
@@ -674,20 +674,19 @@ function drawLook() {
   const intentOn = artistIntent() && !!song;
   $("aura").hidden = !showComplex;
   $("coverGlow").hidden = !showComplex || coverStyle() === "framed" || reduced();
-  $("badge").hidden = !(showComplex || intentOn);
+  $("badge").hidden = !(showComplex || intentOn || (song && songLabels(song).length));
   const drawn = showComplex && mode !== "off" && !reduced();
   $("viz").hidden = !drawn;
   viz.setMode(mode);
   viz.setIntensity(vizIntensity());
   viz.setQuality(vizQuality());
   viz.setActive(drawn && !player.hidden);
-  if (!showComplex && !intentOn) return;
-  const edition = song ? detectEdition(song, { defaultOriginal: intentOn }) : "";
-  const intentLabel = intentOn ? (edition === "Original" ? "Artist's Intent · Original Master" : "Artist's Intent") : "";
+  if (!song) return;
+  const labels = song ? songLabels(song) : [];
   const era = showComplex && eraAnalog() && analogOn() ? eraMachine(song, { isMix: queueIsMix }).eraLabel : "";
   $("badge").textContent = [
-    intentLabel,
-    !intentLabel && edition,
+    ...labels,
+    intentOn && "Artist's Intent",
     era,
     showComplex && song.suffix?.toUpperCase(),
     showComplex && detail(song),
@@ -1179,7 +1178,7 @@ function drawQueue(scroll = true) {
         },
           h("img", { src: cover(song, 80), alt: "", loading: "lazy", decoding: "async" }),
           h("span", {},
-            h("b", {}, song.title, editionBadge(song)),
+            h("b", {}, song.title, labelBadges(songLabels(song))),
             h("small", {}, [song.artist, fmt(song.duration)].filter(Boolean).join(" · "))));
         main.dataset.song = song.id;
         main.song = song;
@@ -1587,17 +1586,8 @@ const artImage = (item, size, lazy = true) => {
   return img;
 };
 
-const editionBadge = (item, { defaultOriginal = false } = {}) => {
-  const ed = detectEdition(item, { defaultOriginal });
-  return ed ? h("span", { className: `edition-badge edition-${ed.toLowerCase().replace(/\s+/g, "-")}` }, ed) : null;
-};
-
-const releaseBadge = item => {
-  const rel = classifyRelease(item);
-  return rel === "EP" || rel === "Single"
-    ? h("span", { className: `edition-badge edition-${rel.toLowerCase()}` }, rel)
-    : null;
-};
+const labelBadges = labels => labels.map(l => h("span", { className: `edition-badge edition-${l.toLowerCase().replace(/\s+/g, "-")}` }, l));
+const albumBadges = a => labelBadges(albumLook(a).labels);
 
 const RELEASE_FILTERS = [["all", "All"], ["Album", "Albums"], ["EP", "EPs"], ["Single", "Singles"]];
 
@@ -1618,13 +1608,15 @@ function releasePills(value, onPick) {
 }
 
 function songList(songs, onPick, nowAt) {
+  // on an album's own page the page says what the release is
+  const one = songs.length > 0 && songs.every(s => s.albumId && s.albumId === songs[0].albumId);
   return h("ol", { className: "songs" }, songs.map((song, i) => {
     const button = h("button", {
       className: `song-play${(nowAt != null ? i === nowAt : song.id === current()?.id) ? " now" : ""}`,
       onclick: () => onPick(songs, i),
     },
       h("img", { src: cover(song, 80), alt: "", loading: "lazy", decoding: "async" }),
-      h("span", {}, h("b", {}, song.title, editionBadge(song)), h("small", {}, [song.artist, song.album].filter(Boolean).join(" · "))),
+      h("span", {}, h("b", {}, song.title, labelBadges(one ? versions(song.title) : songLabels(song))), h("small", {}, [song.artist, song.album].filter(Boolean).join(" · "))),
       h("time", {}, fmt(song.duration)));
     button.dataset.song = song.id;
     button.song = song;
@@ -1666,14 +1658,13 @@ const collection = (songs, { art, line, key, extra, name, artistId }) => [
 const albumLine = a => h("p", { className: "by" },
   a.artistId ? h("a", { href: `#artist/${encodeURIComponent(a.artistId)}` }, a.artist || "") : a.artist || "",
   a.year ? ` · ${a.year}` : "",
-  releaseBadge(a),
-  editionBadge(a, { defaultOriginal: artistIntent() }));
+  albumBadges(a));
 
 const albumTile = a => h("a", { href: `#album/${encodeURIComponent(a.id)}` },
-  artImage(a, 300), h("b", {}, a.name), h("small", {}, a.artist || "", releaseBadge(a), editionBadge(a)));
+  artImage(a, 300), h("b", {}, a.name), h("small", {}, a.artist || "", albumBadges(a)));
 const albumGrid = (albums, className = "grid") => h("div", { className }, albums.map(albumTile));
 const albumRow = a => h("li", {}, h("a", { href: `#album/${encodeURIComponent(a.id)}` },
-  artImage(a, 80), h("span", {}, h("b", {}, a.name, releaseBadge(a), editionBadge(a)), h("small", {}, a.artist || ""))));
+  artImage(a, 80), h("span", {}, h("b", {}, a.name, albumBadges(a)), h("small", {}, a.artist || ""))));
 
 const rows = (items, to, label, detail) => h("ul", { className: "rows" }, items.map(x =>
   h("li", {}, h("a", { href: to(x) }, h("span", {}, h("b", {}, label(x))), h("small", {}, detail(x))))));
@@ -1859,7 +1850,7 @@ const views = {
     const { more, total } = await paged(
       (offset, size) => albumList({ type: albumSort, size, offset }), 60,
       albums => {
-        const shown = albumRelease === "all" ? albums : albums.filter(a => classifyRelease(a) === albumRelease);
+        const shown = albumRelease === "all" ? albums : albums.filter(a => releaseGroup(a) === albumRelease);
         list.append(...shown.map(view === "list" ? albumRow : albumTile));
       },
       "More albums");
@@ -1895,7 +1886,7 @@ const views = {
     let filter = "all";
     const area = h("div");
     const draw = () => {
-      const shown = filter === "all" ? all : all.filter(item => classifyRelease(item) === filter);
+      const shown = filter === "all" ? all : all.filter(item => releaseGroup(item) === filter);
       area.replaceChildren(shown.length ? albumGrid(shown) : empty(`No ${filter === "all" ? "releases" : `${filter}s`} by this artist.`));
     };
     const pills = releasePills(filter, v => { filter = v; draw(); });
