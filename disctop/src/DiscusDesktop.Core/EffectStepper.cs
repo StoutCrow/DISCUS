@@ -24,6 +24,15 @@ public sealed class EffectStepper(int levels)
     /// <summary>Forgets the stretch being measured (the window was hidden); the level and the waits stay.</summary>
     public void Restart() => (_sum, _count, _fast) = (0, 0, 0);
 
+    /// <summary>Resets all throttled levels back to full quality (e.g. when the user explicitly picks a visualizer).</summary>
+    public void Reset()
+    {
+        Level = 0;
+        (_sum, _count, _fast, _settle, _restored) = (0, 0, 0, 0, -1);
+        _sinceRestore = double.PositiveInfinity;
+        Array.Fill(_wait, FirstWait);
+    }
+
     /// <summary>Adds one frame gap in seconds; true when the level changed.</summary>
     public bool Add(double seconds, bool playing)
     {

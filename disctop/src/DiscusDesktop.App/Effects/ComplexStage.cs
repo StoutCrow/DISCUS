@@ -61,10 +61,10 @@ internal sealed class ComplexStage
 
     private readonly StageLog _log = new();
     private TimeSpan _lastRaw, _lastUsed;
-    // Off in this order as drawing gets slow, dearest first as measured: the visualizer, the glows (the lyric line's is a
-    // shader), the lyric blur, the backdrop's motion (too small to measure). The disc's turn and bump are never among them.
-    private const int NoPreset = 1, NoGlow = 2, NoBlur = 3, StillBackdrop = 4;
-    private readonly EffectStepper _steps = new(StillBackdrop);
+    // Off in this order as drawing gets slow: lyric blur, glows, backdrop motion, and the visualizer only as a last resort.
+    // The disc's turn and bump are never among them.
+    private const int NoBlur = 1, NoGlow = 2, StillBackdrop = 3, NoPreset = 4;
+    private readonly EffectStepper _steps = new(NoPreset);
     private readonly SpinInertia _spinInertia = new();
     private double _awake;
     private bool _running, _suspended;
@@ -102,6 +102,13 @@ internal sealed class ComplexStage
 
     /// <summary>The visualizer is off, by the "Reduced effects" setting or because drawing was too slow.</summary>
     public bool PresetsOff => Off(NoPreset);
+
+    /// <summary>Resets any automatic performance throttling so the chosen visualizer renders immediately.</summary>
+    public void ResetPerformanceThrottle()
+    {
+        _steps.Reset();
+        _awake = 0;
+    }
 
     private bool Off(int step) => _steps.Level >= step || _hooks.Reduced();
 

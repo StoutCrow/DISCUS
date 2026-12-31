@@ -344,6 +344,8 @@ public partial class MainWindow
     private void SaveVisualizer(Action change)
     {
         change();
+        if (App.Settings.VisualizerOn)
+            _stage?.ResetPerformanceThrottle();
         if (App.SaveSettings() is { } error)
             ConnectionStatus.Text = error;
     }
