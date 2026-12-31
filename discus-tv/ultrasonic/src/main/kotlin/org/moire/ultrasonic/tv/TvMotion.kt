@@ -17,6 +17,7 @@ import androidx.core.view.doOnPreDraw
 /** How one page becomes the next. With Android's animations off, all of it happens at once. */
 object TvMotion {
     private const val PAGE_MS = 180L
+    const val FADE_MS = 160L
     private const val GROW_MS = 280L
     private const val FLY_MS = 260L
     private const val FLY_LIFT_DP = 88
@@ -24,6 +25,12 @@ object TvMotion {
     private const val RISE_DP = 16
 
     fun enter(page: View) {
+        if (!TvStyleSettings.moves) {
+            page.translationY = 0f
+            page.alpha = 0f
+            page.animate().alpha(1f).setDuration(FADE_MS).start()
+            return
+        }
         page.alpha = 0f
         page.translationY = RISE_DP * page.resources.displayMetrics.density
         page.animate().alpha(1f).translationY(0f).setDuration(PAGE_MS).start()
@@ -38,6 +45,7 @@ object TvMotion {
 
     /** The picture of [source] moves from [from], where it was, to [target], over everything. */
     fun grow(root: ViewGroup, source: ImageView, from: Rect, target: ImageView) {
+        if (!TvStyleSettings.moves) return
         val picture = source.drawable?.constantState?.newDrawable() ?: return
         target.alpha = 0f
         target.doOnPreDraw {
@@ -75,6 +83,7 @@ object TvMotion {
 
     /** Lifts [view] off the shelf and flies it into playback, then restores it for Back nav. */
     fun flyOff(view: View, onEnd: () -> Unit) {
+        if (!TvStyleSettings.moves) return onEnd()
         val focused = view.isFocused
         val baseScaleX = if (focused) view.scaleX else 1f
         val baseScaleY = if (focused) view.scaleY else 1f

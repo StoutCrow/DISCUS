@@ -2,14 +2,14 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <shape>
-            <solid android:color="@color/dark_selected" />
-            <stroke android:width="2dp" android:color="@color/dark_accent_fallback" />
+            <solid android:color="@color/tv_selected" />
+            <stroke android:width="2dp" android:color="?attr/tvAccent" />
             <corners android:radius="6dp" />
         </shape>
     </item>
     <item android:state_activated="true">
         <shape>
-            <solid android:color="@color/dark_button" />
+            <solid android:color="@color/tv_button" />
             <corners android:radius="6dp" />
         </shape>
     </item>

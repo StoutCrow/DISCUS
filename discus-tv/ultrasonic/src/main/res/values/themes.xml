@@ -150,4 +150,9 @@
 
     <style name="UltrasonicTheme.Light" parent="UltrasonicTheme.Palette.Light" />
 
+    <style name="UltrasonicTheme.Light.Bare">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
 </resources>

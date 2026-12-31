@@ -11,8 +11,10 @@ import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Outline
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewOutlineProvider
@@ -23,14 +25,12 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
-import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.Player
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlinx.coroutines.Job
@@ -41,6 +41,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.lyrics.LyricsDelay
 import org.moire.ultrasonic.lyrics.LyricsDoc
 import org.moire.ultrasonic.lyrics.syllables
 import org.moire.ultrasonic.service.Mark
@@ -48,15 +49,21 @@ import org.moire.ultrasonic.service.PlaybackSnapshot
 import org.moire.ultrasonic.tv.visual.TvVisualBackdrop
 import org.moire.ultrasonic.tv.visual.TvVisualPalette
 import org.moire.ultrasonic.tv.visual.TvVisualizer
+import org.moire.ultrasonic.tv.visual.Visual
 import org.moire.ultrasonic.tv.visual.canVisualize
 import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.util.StageSettings
 import org.moire.ultrasonic.util.toTrack
 import org.moire.ultrasonic.view.SyllableTextView
 import org.moire.ultrasonic.view.TasteButtons
+import org.moire.ultrasonic.view.WaveformDrawable
 
 private const val TICK_MS = 500L
 private const val COMPLEX_TICK_MS = 33L
+private const val LYRIC_SP = 22f
+private const val WAVE_DP = 26
+private const val WAVE_TRIES = 30
+private const val WAVE_RETRY_MS = 8_000L
 private const val STEP_MS = 10_000L
 private const val BAR_STEPS = 1000
 private const val COVER_PX = 720
@@ -104,6 +111,10 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
     private var lastPositionMs = 0L
     private var lastPlayOrderIndex = -1
     private var songId: String? = null
+    private var lastUse = 0L
+    private var shown = false
+    private var waveJob: Job? = null
+    private val plainBar: Drawable? = bar.progressDrawable
     private var lyricsJob: Job? = null
     private var lookJob: Job? = null
     private var backdropJob: Job? = null
@@ -146,6 +157,10 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
     private val lines = TvList<String>(R.layout.tv_lyric) { row, text, position ->
         val lyricView = row as SyllableTextView
         lyricView.text = text
+        val face = TvStyleSettings.lyricFont.face
+        lyricView.textSize = LYRIC_SP * TvStyleSettings.lyricSize / 100f
+        lyricView.gravity =
+            if (TvStyleSettings.lyricCentered) Gravity.CENTER_HORIZONTAL else Gravity.START
         // Unsynced words are all equally readable.
         val active = !doc.synced || position == line
         lyricView.isActivated = active
@@ -155,15 +170,17 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
             lyricView.forgetBlur()
             lyricView.alpha = 1f
             lyricView.setTypeface(
-                null,
+                face,
                 if (doc.synced && position == line) Typeface.BOLD else Typeface.NORMAL
             )
+            if (hiddenLine(position)) lyricView.alpha = 0f
             return@TvList
         }
-        lyricView.setTypeface(null, Typeface.NORMAL)
+        lyricView.setTypeface(face, Typeface.NORMAL)
         val away = if (!doc.synced || line < 0) 0 else abs(position - line)
         lyricView.alpha = when {
             !doc.synced || position == line -> 1f
+            hiddenLine(position) -> 0f
             away == 1 -> 0.72f
             away == 2 -> 0.50f
             else -> 0.36f
@@ -182,6 +199,12 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
         }
     }
 
+    /** With a few lines shown, those further from the sung one are not. */
+    private fun hiddenLine(position: Int): Boolean {
+        val shown = TvStyleSettings.lyricLines
+        return doc.synced && shown > 0 && abs(position - line.coerceAtLeast(0)) > shown / 2
+    }
+
     override fun start() {
         currentAccent = TvVisualPalette.staticAccent(host)
         bar.progressTintList = ColorStateList.valueOf(currentAccent)
@@ -197,6 +220,7 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
                 launch { host.room.with.collect(::showRoom) }
                 while (isActive) {
                     tick()
+                    goFullByItself()
                     val fast = TvStyleSettings.isComplex && isPlayingNow && doc.synced
                     delay(if (fast) COMPLEX_TICK_MS else TICK_MS)
                 }
@@ -205,10 +229,25 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
     }
 
     override fun onShow() {
+        lastUse = SystemClock.uptimeMillis()
+        shown = true
         applyStyleMode()
     }
 
+    override fun onUse() {
+        lastUse = SystemClock.uptimeMillis()
+    }
+
+    private fun goFullByItself() {
+        val after = TvStyleSettings.fullAfterSeconds * MS
+        if (after == 0L || !shown || !isPlayingNow) return
+        if (SystemClock.uptimeMillis() - lastUse > after && view.hasWindowFocus()) {
+            openStage(StageSettings.analog)
+        }
+    }
+
     override fun onHide() {
+        shown = false
         backdropJob?.cancel()
         backdropJob = null
         backdrop?.stop()
@@ -244,8 +283,7 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
         }
         visualCycle.setOnClickListener {
             TvStyleSettings.stepVisual(1)
-            backdrop?.syncSettings()
-            updateVisualCycleLabel()
+            applyStyleMode()
         }
         heart.setOnClickListener {
             song?.let(::toggleHeart)
@@ -254,7 +292,7 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
         like.setOnClickListener { song?.let { toggleMark(it, Mark.LIKE) } }
         dislike.setOnClickListener { song?.let { toggleMark(it, Mark.DISLIKE) } }
         view.findViewById<View>(R.id.tv_more).setOnClickListener {
-            song?.let { songMenu(it, ::showMarks) }
+            song?.let { songMenu(it, playing = true, changed = ::showMarks) }
         }
         // Left and right on the bar move through the song.
         bar.setOnKeyListener { _, key, event ->
@@ -372,6 +410,39 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
             loadComplexLook(track)
         }
         showWords(track)
+        showWave(track)
+    }
+
+    /**
+     * Complex: the song's own waveform as the bar. It is read from the file, so a song that still
+     * streams gets it once it has arrived.
+     */
+    private fun showWave(track: Track?) {
+        waveJob?.cancel()
+        setBar(plainBar)
+        if (track == null || !TvStyleSettings.isComplex) return
+        waveJob = scope.launch {
+            repeat(WAVE_TRIES) {
+                val peaks = host.waveforms.of(track)
+                if (peaks != null) {
+                    val density = host.resources.displayMetrics.density
+                    val rest = ColorUtils.setAlphaComponent(host.getColor(R.color.tv_text), 0x55)
+                    setBar(WaveformDrawable(peaks, WAVE_DP * density, rest, density).asProgress())
+                    return@launch
+                }
+                delay(WAVE_RETRY_MS)
+            }
+        }
+    }
+
+    private fun setBar(look: Drawable?) {
+        if (bar.progressDrawable === look) return
+        val at = bar.progress
+        bar.progressDrawable = look
+        bar.progressTintList = ColorStateList.valueOf(currentAccent)
+        // A new picture starts at zero until the progress changes.
+        bar.progress = 0
+        bar.progress = at
     }
 
     private fun loadComplexLook(track: Track) {
@@ -392,10 +463,11 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
 
     private fun applyStyleMode() {
         val complex = TvStyleSettings.isComplex
-        val visualReady = complex && canVisualize(host)
+        val visualReady =
+            complex && canVisualize(host) && TvStyleSettings.visual != Visual.OFF
         backdropView.isVisible = visualReady
         scrimView.isVisible = visualReady
-        visualCycle.isVisible = visualReady
+        visualCycle.isVisible = complex && canVisualize(host)
         view.findViewById<View>(R.id.tv_analog).isVisible = TvStyleSettings.allowAnalogDecks
         updateVisualCycleLabel()
         if (visualReady) {
@@ -403,6 +475,7 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
                 it.attach(backdropView)
                 backdrop = it
             }
+            active.syncSettings()
             backdropJob?.cancel()
             backdropJob = scope.launch {
                 host.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -417,6 +490,7 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
         }
         refreshComplexLook()
         updateEditionBadge()
+        showWave(song)
         song?.takeIf { complex && currentCover == null }?.let(::loadComplexLook)
         lines.notifyDataSetChanged()
     }
@@ -535,6 +609,12 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
 
     private fun slideIn(target: View, fromX: Float, durationMs: Long) {
         target.animate().cancel()
+        if (!TvStyleSettings.moves) {
+            target.translationX = 0f
+            target.alpha = 0f
+            target.animate().alpha(1f).setDuration(TvMotion.FADE_MS).start()
+            return
+        }
         target.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         target.translationX = fromX
         target.alpha = 0f
@@ -550,6 +630,13 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
     private fun updateCoverLift(hasSong: Boolean) {
         val targetScale = if (isPlayingNow && hasSong) 1f else PAUSED_COVER_SCALE
         val targetAlpha = if (hasSong) 1f else 0.72f
+        if (!TvStyleSettings.moves) {
+            coverFrame.animate().cancel()
+            coverFrame.scaleX = 1f
+            coverFrame.scaleY = 1f
+            coverFrame.alpha = targetAlpha
+            return
+        }
         if (coverFrame.scaleX == targetScale && coverFrame.alpha == targetAlpha) return
         coverFrame.animate().cancel()
         coverFrame.setLayerType(View.LAYER_TYPE_HARDWARE, null)
@@ -564,7 +651,7 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
     }
 
     private fun updateDiscSpin() {
-        val wantSpin = TvStyleSettings.isComplex && TvStyleSettings.deckStyle == TvDeckStyle.DISC
+        val wantSpin = TvStyleSettings.moves && TvStyleSettings.deckStyle == TvDeckStyle.DISC
         if (!wantSpin) {
             stopDiscSpin()
             return
@@ -611,13 +698,14 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
 
     private suspend fun tick() {
         val now = host.playback.readProgress()
-        lastPositionMs = now.currentPositionMs
+        lastPositionMs = LyricsDelay.heard(now.currentPositionMs)
         val duration = now.durationMs.coerceAtLeast(0)
         bar.progress =
             if (duration == 0L) 0 else (now.currentPositionMs * BAR_STEPS / duration).toInt()
         at.text = clock(now.currentPositionMs)
         length.text = clock(duration)
-        val sung = doc.lineIndexAt(now.currentPositionMs)
+        val heard = LyricsDelay.heard(now.currentPositionMs)
+        val sung = doc.lineIndexAt(heard)
         if (sung == line) {
             if (TvStyleSettings.isComplex && doc.synced && sung >= 0) {
                 val holder = words.findViewHolderForAdapterPosition(sung)
@@ -625,7 +713,7 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
                 val nextStart = doc.lines.getOrNull(sung + 1)?.timeMs
                 lyricView?.sing(
                     doc.lines[sung].syllables(nextStart),
-                    now.currentPositionMs,
+                    heard,
                     currentAccent
                 )
             }
@@ -635,7 +723,9 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
         line = sung
         lines.notifyItemChanged(before)
         lines.notifyItemChanged(sung)
-        if (TvStyleSettings.isComplex) {
+        if (TvStyleSettings.lyricLines > 0) {
+            lines.notifyDataSetChanged()
+        } else if (TvStyleSettings.isComplex) {
             if (before - 1 >= 0) lines.notifyItemChanged(before - 1)
             if (sung + 1 < doc.lines.size) lines.notifyItemChanged(sung + 1)
         }
@@ -643,50 +733,5 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
             (words.layoutManager as LinearLayoutManager)
                 .scrollToPositionWithOffset(sung, words.height / LINES_ABOVE)
         }
-    }
-}
-
-/** What plays next; OK jumps to a song. */
-class TvQueue(host: TvActivity) : TvScreen(host) {
-    override val view = inflate(R.layout.tv_grid)
-
-    override fun start() {
-        view.findViewById<TextView>(R.id.tv_title).setText(R.string.tv_queue)
-        val items = view.findViewById<RecyclerView>(R.id.tv_items)
-        val now = host.playback.snapshot.value
-        val queue = now.queueInPlayOrder
-        val list = TvList<Int>(R.layout.tv_song) { row, position, _ ->
-            val entry = queue[position]
-            val data = entry.mediaItem.mediaMetadata
-            val current = entry.mediaItemIndex == now.currentMediaItemIndex
-            val track = entry.mediaItem.toTrack()
-            songArt(row, track)
-            row.findViewById<TextView>(R.id.tv_song_number).text =
-                if (current) {
-                    "\u25B6"
-                } else {
-                    String.format(Locale.getDefault(), "%d", position + 1)
-                }
-            row.findViewById<TextView>(R.id.tv_song_title).text = data.title
-            row.findViewById<TextView>(R.id.tv_song_artist).text =
-                listOfNotNull(SongText.artists(data.artist?.toString()), track.album)
-                    .filter { it.isNotBlank() }.joinToString(" \u00B7 ")
-            row.findViewById<TextView>(R.id.tv_song_time).text =
-                track.duration?.let { clock(it * 1000L) }.orEmpty()
-            row.setOnClickListener {
-                scope.launch {
-                    host.playback.seekTo(entry.mediaItemIndex)
-                    host.playback.play()
-                    host.pop()
-                }
-            }
-        }
-        val playing = now.currentPlayOrderIndex.coerceAtLeast(0)
-        val rows = LinearLayoutManager(host)
-        items.layoutManager = rows
-        items.adapter = list
-        list.show(queue.indices.toList())
-        rows.scrollToPosition(playing)
-        items.doOnNextLayout { rows.findViewByPosition(playing)?.requestFocus() }
     }
 }

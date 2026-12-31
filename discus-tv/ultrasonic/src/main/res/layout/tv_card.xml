@@ -30,12 +30,12 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:background="#2668B8E8"
+        android:background="@color/tv_badge_back"
         android:paddingStart="8dp"
         android:paddingTop="2dp"
         android:paddingEnd="8dp"
         android:paddingBottom="2dp"
-        android:textColor="#9CD4F6"
+        android:textColor="@color/tv_badge"
         android:textSize="12sp"
         android:visibility="gone" />
 
@@ -51,7 +51,7 @@
         android:paddingEnd="8dp"
         android:paddingBottom="2dp"
         android:text="@string/tv.pulled_today"
-        android:textColor="#E3A06B"
+        android:textColor="?attr/tvAccent"
         android:textSize="12sp"
         android:visibility="gone" />
 </LinearLayout>

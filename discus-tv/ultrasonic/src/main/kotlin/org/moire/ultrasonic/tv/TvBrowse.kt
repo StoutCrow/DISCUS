@@ -88,8 +88,7 @@ fun TvScreen.openAlbum(entry: MusicDirectory.Child, from: ImageView?) {
     if (from != null && start != null) host.grow(from, start, page.art)
 }
 
-fun TvScreen.open(playlist: Playlist) =
-    host.push(TvEntry(host, playlist.name, null) { host.library.songsOf(playlist) })
+fun TvScreen.open(playlist: Playlist) = host.push(TvPlaylist(host, playlist))
 
 fun TvScreen.open(artist: ArtistOrIndex) =
     host.push(TvEntry(host, artist.name.orEmpty(), null) { host.library.albumsOf(artist) })
@@ -167,12 +166,12 @@ class TvHome(host: TvActivity) : TvScreen(host) {
     }
 
     private fun icon(drawable: Int): (ImageView) -> Unit = { view ->
-        view.setBackgroundColor(host.getColor(R.color.dark_button))
+        view.setBackgroundColor(host.getColor(R.color.tv_button))
         view.scaleType = ImageView.ScaleType.CENTER_INSIDE
         val pad = coverPx / ICON_EDGE
         view.setPadding(pad, pad, pad, pad)
         view.setImageResource(drawable)
-        view.imageTintList = ColorStateList.valueOf(host.getColor(R.color.dark_text))
+        view.imageTintList = ColorStateList.valueOf(host.getColor(R.color.tv_text))
     }
 
     private fun open(mix: Mix) = host.push(
@@ -285,7 +284,11 @@ class TvEntry(
 }
 
 /** Songs to pick from. OK plays from there on; holding OK offers to queue the song. */
-fun TvScreen.songList(art: Boolean = true, songs: () -> List<Track>) =
+fun TvScreen.songList(
+    art: Boolean = true,
+    menu: (Track, Int) -> Unit = { song, _ -> songMenu(song) },
+    songs: () -> List<Track>
+) =
     TvList<Track>(R.layout.tv_song) { row, song, position ->
         // A list from all over shows covers; an album's page numbers its songs instead.
         songArt(row, song.takeIf { art })
@@ -298,7 +301,7 @@ fun TvScreen.songList(art: Boolean = true, songs: () -> List<Track>) =
         row.findViewById<TextView>(R.id.tv_song_time).text = clock((song.duration ?: 0) * MS)
         row.setOnClickListener { play(songs(), at = position) }
         row.setOnLongClickListener {
-            songMenu(song)
+            menu(song, position)
             true
         }
     }

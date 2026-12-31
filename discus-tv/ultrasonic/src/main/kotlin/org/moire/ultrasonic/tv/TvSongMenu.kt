@@ -9,32 +9,49 @@ package org.moire.ultrasonic.tv
 
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.HeartRating
+import androidx.media3.common.StarRating
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.moire.ultrasonic.R
+import org.moire.ultrasonic.audiofx.SoundOutput
 import org.moire.ultrasonic.data.RatingUpdate
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.fragment.PlaybackSpeedDialog
+import org.moire.ultrasonic.fragment.SleepTimerDialog
+import org.moire.ultrasonic.lyrics.LyricsDelay
 import org.moire.ultrasonic.service.DownloadState
 import org.moire.ultrasonic.service.Mark
 import org.moire.ultrasonic.service.QueueInsertionMode
+import org.moire.ultrasonic.service.SleepTimer
 import org.moire.ultrasonic.service.SongMixer
 import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.view.TasteButtons
 
 /** What can be done with [song]: held OK, the Menu key, or "More" on the player. */
-fun TvScreen.songMenu(song: Track, changed: () -> Unit = {}) {
+fun TvScreen.songMenu(song: Track, playing: Boolean = false, changed: () -> Unit = {}) {
     val actions = ArrayList<Pair<String, () -> Unit>>()
     fun add(label: Int, act: () -> Unit) = actions.add(text(label) to act)
 
     add(R.string.tv_play_next) { queueSong(song, QueueInsertionMode.AFTER_CURRENT) }
     add(R.string.tv_add_to_queue) { queueSong(song, QueueInsertionMode.APPEND) }
     add(R.string.mix_start) { startMix(song) }
+    if (playing && host.mixer.isMix) {
+        add(R.string.mix_more) { adjustMix(song, more = true) }
+        add(R.string.mix_less) { adjustMix(song, more = false) }
+    }
     if (!host.activeServer.isOffline()) {
         add(if (song.starred) R.string.sheet_no_heart else R.string.sheet_heart) {
             toggleHeart(song)
             changed()
         }
+    }
+    if (!host.activeServer.isOffline()) {
+        val stars = song.userRating ?: 0
+        val said = if (stars > 0) "\u2605".repeat(stars) else text(R.string.tv_rate_none)
+        actions += host.getString(R.string.tv_rate, said) to { rate(song, changed) }
+        add(R.string.tv_add_to_playlist) { choosePlaylist(listOf(song)) }
     }
     // A song with a heart has neither like nor dislike.
     if (!song.starred) {
@@ -54,7 +71,61 @@ fun TvScreen.songMenu(song: Track, changed: () -> Unit = {}) {
         else -> add(R.string.tv_download) { download(listOf(song)) }
     }
 
+    if (playing) {
+        val sleep = SleepTimerDialog.label(host, SleepTimer.shared.state.value)
+        actions += (sleep ?: text(R.string.sleep_title)) to { SleepTimerDialog.show(host) }
+        val speed = host.playback.snapshot.value.speed
+        actions += host.getString(
+            R.string.speed_menu,
+            PlaybackSpeedDialog.label(host, speed)
+        ) to {
+            PlaybackSpeedDialog.show(host, speed) { host.lifecycleScope.launch { host.playback.setSpeed(it) } }
+        }
+        add(R.string.lyrics_delay_title) { lyricsTiming() }
+    }
+
     menu(song.title, actions)
+}
+
+/** Five stars, or none again. */
+private fun TvScreen.rate(song: Track, changed: () -> Unit) = menu(
+    song.title,
+    (MOST_STARS downTo 0).map { stars ->
+        (if (stars == 0) text(R.string.tv_rate_none) else "\u2605".repeat(stars)) to {
+            song.userRating = stars
+            host.ratings.submitRating(RatingUpdate(song.id, StarRating(MOST_STARS, stars.toFloat()), track = song))
+            changed()
+        }
+    }
+)
+
+private const val MOST_STARS = 5
+private const val TIMING_STEPS = 10
+
+/** How much later the words come, for where the sound comes out now. */
+fun TvScreen.lyricsTiming(done: () -> Unit = {}) {
+    val output = SoundOutput.current(host)
+    val choices = (-TIMING_STEPS..TIMING_STEPS).map { it * LyricsDelay.MOST_MS / TIMING_STEPS / 2 }
+    val now = LyricsDelay.of(output)
+    MaterialAlertDialogBuilder(host)
+        .setTitle(R.string.lyrics_delay_title)
+        .setSingleChoiceItems(
+            choices.map { LyricsDelay.text(host, it) }.toTypedArray(),
+            choices.indexOf(now)
+        ) { dialog, which ->
+            LyricsDelay.set(output, choices[which])
+            done()
+            dialog.dismiss()
+        }
+        .show()
+}
+
+private fun TvScreen.adjustMix(song: Track, more: Boolean) {
+    host.lifecycleScope.launch {
+        val changed = host.mixer.adjust(song, more)
+        val said = if (more) R.string.mix_closer else R.string.mix_away
+        host.toast(host.getString(if (changed) said else R.string.mix_same, song.title.orEmpty()))
+    }
 }
 
 private fun TvScreen.queueSong(song: Track, mode: QueueInsertionMode) =

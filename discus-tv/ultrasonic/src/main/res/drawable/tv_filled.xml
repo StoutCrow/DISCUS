@@ -5,14 +5,14 @@
         <layer-list>
             <item>
                 <shape>
-                    <solid android:color="@color/dark_text" />
+                    <solid android:color="@color/tv_text" />
                     <corners android:radius="6dp" />
                 </shape>
             </item>
             <item android:bottom="3dp" android:left="3dp" android:right="3dp" android:top="3dp">
                 <shape>
-                    <solid android:color="@color/dark_accent_fallback" />
-                    <stroke android:width="2dp" android:color="@color/dark_page" />
+                    <solid android:color="?attr/tvAccent" />
+                    <stroke android:width="2dp" android:color="@color/tv_page" />
                     <corners android:radius="4dp" />
                 </shape>
             </item>
@@ -20,7 +20,7 @@
     </item>
     <item>
         <shape>
-            <solid android:color="@color/dark_accent_fallback" />
+            <solid android:color="?attr/tvAccent" />
             <corners android:radius="6dp" />
         </shape>
     </item>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The accents of the TV; the same list and order as Disctop, the phone and the web. -->
+<resources>
+    <attr name="tvAccent" format="color" />
+    <style name="Tv.Accent.Copper" parent=""><item name="tvAccent">@color/tv_accent_copper</item></style>
+    <style name="Tv.Accent.Red" parent=""><item name="tvAccent">@color/tv_accent_red</item></style>
+    <style name="Tv.Accent.Amber" parent=""><item name="tvAccent">@color/tv_accent_amber</item></style>
+    <style name="Tv.Accent.Green" parent=""><item name="tvAccent">@color/tv_accent_green</item></style>
+    <style name="Tv.Accent.Teal" parent=""><item name="tvAccent">@color/tv_accent_teal</item></style>
+    <style name="Tv.Accent.Blue" parent=""><item name="tvAccent">@color/tv_accent_blue</item></style>
+    <style name="Tv.Accent.Ultrasonic" parent=""><item name="tvAccent">@color/tv_accent_ultrasonic</item></style>
+    <style name="Tv.Accent.Violet" parent=""><item name="tvAccent">@color/tv_accent_violet</item></style>
+    <style name="Tv.Accent.Rose" parent=""><item name="tvAccent">@color/tv_accent_rose</item></style>
+</resources>

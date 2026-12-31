@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The TV's colours in the light theme. -->
+<resources>
+    <color name="tv_page">#F5F2EC</color>
+    <color name="tv_text">#1C1A17</color>
+    <color name="tv_subtle">#5F5A52</color>
+    <color name="tv_selected">#E2DCD1</color>
+    <color name="tv_button">#EAE5DB</color>
+    <color name="tv_disabled">#8B857B</color>
+    <color name="tv_scrim">#C8F5F2EC</color>
+    <color name="tv_badge">#1F5F86</color>
+    <color name="tv_badge_back">#262868C7</color>
+    <color name="tv_accent_copper">#8A4A1F</color>
+    <color name="tv_accent_red">#C0392B</color>
+    <color name="tv_accent_amber">#935E07</color>
+    <color name="tv_accent_green">#28784B</color>
+    <color name="tv_accent_teal">#10767B</color>
+    <color name="tv_accent_blue">#2868C7</color>
+    <color name="tv_accent_ultrasonic">#1C6EA6</color>
+    <color name="tv_accent_violet">#7A53C0</color>
+    <color name="tv_accent_rose">#B23F70</color>
+    <color name="tv_on_accent">#FFFFFF</color>
+</resources>

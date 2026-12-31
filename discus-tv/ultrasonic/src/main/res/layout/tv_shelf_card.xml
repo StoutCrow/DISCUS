@@ -40,7 +40,7 @@
         android:paddingTop="3dp"
         android:paddingEnd="10dp"
         android:paddingBottom="3dp"
-        android:textColor="#E3A06B"
+        android:textColor="?attr/tvAccent"
         android:textSize="13sp"
         android:visibility="gone" />
 
@@ -50,12 +50,12 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
-        android:background="#2668B8E8"
+        android:background="@color/tv_badge_back"
         android:paddingStart="10dp"
         android:paddingTop="3dp"
         android:paddingEnd="10dp"
         android:paddingBottom="3dp"
-        android:textColor="#9CD4F6"
+        android:textColor="@color/tv_badge"
         android:textSize="13sp"
         android:visibility="gone" />
 </LinearLayout>

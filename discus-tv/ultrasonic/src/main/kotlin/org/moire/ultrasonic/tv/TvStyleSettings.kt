@@ -7,6 +7,7 @@
 
 package org.moire.ultrasonic.tv
 
+import android.graphics.Typeface
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.tv.visual.Visual
@@ -46,10 +47,32 @@ enum class TvDeckStyle(val key: String, val label: Int) {
     }
 }
 
-/** Accent palette options for Complex mode and TV UI highlights. */
-enum class TvAccentTheme(val key: String, val label: Int, val color: Int?) {
-    DEFAULT("default", R.string.tv_accent_default, null),
-    ULTRASONIC_2009("ultrasonic_2009", R.string.tv_accent_ultrasonic_2009, 0xFF33B5E5.toInt());
+/** The letters of the lyrics; the same three as on the web. */
+enum class TvLyricFont(val key: String, val label: Int, val face: Typeface) {
+    PLAIN("plain", R.string.tv_font_plain, Typeface.DEFAULT),
+    SERIF("serif", R.string.tv_font_serif, Typeface.SERIF),
+    TYPEWRITER("typewriter", R.string.tv_font_typewriter, Typeface.MONOSPACE);
+
+    companion object {
+        fun parse(key: String?) = entries.firstOrNull { it.key == key } ?: PLAIN
+    }
+}
+
+/** The accents every Discus offers, in the same order. The colours are in values/tv_look.xml. */
+enum class TvAccentTheme(val key: String, val label: Int, val overlay: Int) {
+    DEFAULT("default", R.string.tv_accent_default, R.style.Tv_Accent_Copper),
+    RED("red", R.string.tv_accent_red, R.style.Tv_Accent_Red),
+    AMBER("amber", R.string.tv_accent_amber, R.style.Tv_Accent_Amber),
+    GREEN("green", R.string.tv_accent_green, R.style.Tv_Accent_Green),
+    TEAL("teal", R.string.tv_accent_teal, R.style.Tv_Accent_Teal),
+    BLUE("blue", R.string.tv_accent_blue, R.style.Tv_Accent_Blue),
+    ULTRASONIC_2009(
+        "ultrasonic_2009",
+        R.string.tv_accent_ultrasonic_2009,
+        R.style.Tv_Accent_Ultrasonic
+    ),
+    VIOLET("violet", R.string.tv_accent_violet, R.style.Tv_Accent_Violet),
+    ROSE("rose", R.string.tv_accent_rose, R.style.Tv_Accent_Rose);
 
     companion object {
         fun parse(key: String?) = entries.firstOrNull { it.key == key } ?: DEFAULT
@@ -111,6 +134,55 @@ object TvStyleSettings {
         }
 
     val isComplex: Boolean get() = mode == TvUiMode.COMPLEX
+
+    /** Large movements of pages and covers; Simple only has short fades. */
+    val moves: Boolean get() = isComplex && !reduceEffects
+
+    var reduceEffects by BooleanSetting("tv_reduce_effects", false)
+
+    var lightTheme by BooleanSetting("tv_light_theme", false)
+
+    /** Another visual every [AUTO_VISUAL_MS], as in Disctop's full-screen player. */
+    var autoVisual by BooleanSetting("tv_visual_auto", false)
+
+    private var lyricSizeText by StringSetting("tv_lyric_size", "100")
+    private var lyricFontKey by StringSetting("tv_lyric_font", TvLyricFont.PLAIN.key)
+    private var lyricLinesText by StringSetting("tv_lyric_lines", "0")
+    private var fullAfterText by StringSetting("tv_full_after", "0")
+
+    /** Zero: the player never goes full screen by itself. */
+    var fullAfterSeconds: Int
+        get() = fullAfterText.toIntOrNull() ?: 0
+        set(value) {
+            fullAfterText = value.toString()
+        }
+
+    /** Per cent of the usual size. */
+    var lyricSize: Int
+        get() = lyricSizeText.toIntOrNull()?.takeIf { it in LYRIC_SIZES } ?: 100
+        set(value) {
+            lyricSizeText = value.toString()
+        }
+
+    var lyricFont: TvLyricFont
+        get() = TvLyricFont.parse(lyricFontKey)
+        set(value) {
+            lyricFontKey = value.key
+        }
+
+    /** How many lines show, the sung one in the middle; zero is all of them. */
+    var lyricLines: Int
+        get() = lyricLinesText.toIntOrNull()?.takeIf { it in LYRIC_LINES } ?: 0
+        set(value) {
+            lyricLinesText = value.toString()
+        }
+
+    var lyricCentered by BooleanSetting("tv_lyric_centered", false)
+
+    val LYRIC_SIZES = listOf(70, 85, 100, 115, 130, 145, 160)
+    val LYRIC_LINES = listOf(0, 1, 3, 5)
+    val FULL_AFTER = listOf(0, 15, 30, 60, 120, 300)
+    const val AUTO_VISUAL_MS = 20_000L
 
     /** Analog decks (Vinyl / Cassette / CD) are only available in Complex mode. */
     val allowAnalogDecks: Boolean get() = isComplex

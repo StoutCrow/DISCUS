@@ -31,7 +31,6 @@ import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.domain.ArtistOrIndex
 import org.moire.ultrasonic.domain.Genre
 import org.moire.ultrasonic.domain.Identifiable
-import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.util.toTrack
@@ -186,7 +185,7 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
         if (AlbumsView.chosen == AlbumsView.DISCS) {
             view.setBackgroundColor(AlbumsView.mood.backdropColor)
         } else {
-            view.setBackgroundColor(host.getColor(R.color.dark_page))
+            view.setBackgroundColor(host.getColor(R.color.tv_page))
         }
         val visible = found.filter { releaseFilter.matches(ReleaseKind.of(it)) }
         note.isVisible = visible.isEmpty()
@@ -379,7 +378,7 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
     }
 
     private fun showNonMusicShelf(kind: TvShelfKind) {
-        view.setBackgroundColor(host.getColor(R.color.dark_page))
+        view.setBackgroundColor(host.getColor(R.color.tv_page))
         val entries = shelfStore.itemsFor(kind, progressFilter)
         items.layoutManager = LinearLayoutManager(host)
         val adapter = TvList<TvShelfItem>(R.layout.tv_shelf_card) { card, item, _ ->
@@ -420,12 +419,14 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
         }
         items.adapter = adapter
         adapter.show(entries)
-        note.setText(R.string.tv_empty_list)
+        note.setText(
+            if (progressFilter == ShelfProgressFilter.ALL) R.string.tv_shelf_empty else R.string.tv_empty_list
+        )
         note.isVisible = entries.isEmpty()
     }
 
     private fun showYearInMedia() {
-        view.setBackgroundColor(host.getColor(R.color.dark_page))
+        view.setBackgroundColor(host.getColor(R.color.tv_page))
         val stats = shelfStore.yearInMedia()
         items.layoutManager = LinearLayoutManager(host)
         val lines = stats.summaryLines()
@@ -570,30 +571,6 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
         row.findViewById<TextView>(R.id.tv_song_title).text = title
         row.findViewById<TextView>(R.id.tv_song_artist).text = under
         row.findViewById<TextView>(R.id.tv_song_time).text = end
-    }
-}
-
-/** The server's playlists. */
-class TvPlaylists(host: TvActivity) : TvScreen(host) {
-    override val view = inflate(R.layout.tv_grid)
-    override val place = TvPlace.PLAYLISTS
-
-    override fun start() {
-        view.findViewById<TextView>(R.id.tv_title).setText(R.string.tv_playlists)
-        val note = view.findViewById<TextView>(R.id.tv_note)
-        val items = view.findViewById<RecyclerView>(R.id.tv_items)
-        val list = TvList<Playlist>(R.layout.tv_name) { row, playlist, _ ->
-            (row as TextView).text = playlist.name
-            row.setOnClickListener { open(playlist) }
-        }
-        items.layoutManager = GridLayoutManager(host, host.columns)
-        items.adapter = list
-        load(note) {
-            val found = host.library.playlists()
-            list.show(found)
-            if (found.isEmpty()) note.setText(R.string.tv_no_playlists)
-            focusOn(items)
-        }
     }
 }
 

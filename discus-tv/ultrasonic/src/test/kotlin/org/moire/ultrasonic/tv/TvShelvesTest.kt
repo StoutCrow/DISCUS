@@ -27,7 +27,15 @@ class TvShelvesTest {
         bootstrapTestUApp()
         val context = ApplicationProvider.getApplicationContext<Context>()
         context.getSharedPreferences("tv_shelves_prefs", Context.MODE_PRIVATE).edit().clear().commit()
-        store = TvShelfStore(context)
+        store = TvShelfStore(context, ::sampleCatalog)
+    }
+
+    @Test
+    fun `shelves are empty until something real fills them`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val empty = TvShelfStore(context)
+        TvShelfKind.entries.forEach { empty.itemsFor(it) shouldBeEqualTo emptyList() }
+        empty.yearInMedia().totalItems shouldBeEqualTo 0
     }
 
     @Test
@@ -98,4 +106,161 @@ class TvShelvesTest {
         stats.gamesPlayedMinutes shouldBeEqualTo 9045
         stats.summaryLines().size shouldBeEqualTo 6
     }
+}
+
+/** Things only this test owns. */
+@Suppress("LongMethod")
+private fun sampleCatalog(): List<TvShelfItem> {
+    val year = TvShelfItem.currentYear()
+    return listOf(
+        TvShelfItem(
+            id = "mov_andor_s2",
+            kind = TvShelfKind.MOVIES_TV,
+            title = "Andor",
+            format = "4K Blu-ray",
+            year = 2025,
+            progress = ShelfProgress.IN_PROGRESS,
+            isTv = true,
+            season = 2,
+            episode = 4,
+            director = "Ariel Kleiman",
+            cast = listOf("Diego Luna", "Stellan Skarsgard", "Genevieve O'Reilly"),
+            runtimeMinutes = 52
+        ),
+        TvShelfItem(
+            id = "mov_dune_2",
+            kind = TvShelfKind.MOVIES_TV,
+            title = "Dune: Part Two",
+            format = "4K Blu-ray",
+            year = 2024,
+            progress = ShelfProgress.FINISHED,
+            finishedYear = year,
+            director = "Denis Villeneuve",
+            cast = listOf("Timothee Chalamet", "Zendaya", "Rebecca Ferguson"),
+            runtimeMinutes = 166,
+            lentTo = "Alex"
+        ),
+        TvShelfItem(
+            id = "mov_heat",
+            kind = TvShelfKind.MOVIES_TV,
+            title = "Heat",
+            format = "Blu-ray",
+            year = 1995,
+            progress = ShelfProgress.NOT_STARTED,
+            director = "Michael Mann",
+            cast = listOf("Al Pacino", "Robert De Niro", "Val Kilmer"),
+            runtimeMinutes = 170
+        ),
+        TvShelfItem(
+            id = "game_balatro",
+            kind = TvShelfKind.GAMES,
+            title = "Balatro",
+            format = "Switch / PC",
+            year = 2024,
+            progress = ShelfProgress.IN_PROGRESS,
+            steamMinutes = 1440,
+            handheldMinutes = 960
+        ),
+        TvShelfItem(
+            id = "game_elden_ring",
+            kind = TvShelfKind.GAMES,
+            title = "Elden Ring",
+            format = "PlayStation 5",
+            year = 2022,
+            progress = ShelfProgress.FINISHED,
+            finishedYear = year,
+            consoleMinutes = 5400,
+            steamMinutes = 1200
+        ),
+        TvShelfItem(
+            id = "game_outer_wilds",
+            kind = TvShelfKind.GAMES,
+            title = "Outer Wilds",
+            format = "PC",
+            year = 2019,
+            progress = ShelfProgress.NOT_STARTED,
+            steamMinutes = 45,
+            lentTo = "Sam"
+        ),
+        TvShelfItem(
+            id = "book_dune",
+            kind = TvShelfKind.BOOKS_COMICS,
+            title = "Dune Messiah",
+            format = "Hardcover",
+            year = 1969,
+            progress = ShelfProgress.IN_PROGRESS,
+            author = "Frank Herbert",
+            currentPage = 142,
+            totalPages = 320,
+            seriesName = "Dune Chronicles",
+            seriesIndex = 2,
+            seriesTotal = 6
+        ),
+        TvShelfItem(
+            id = "book_saga_1",
+            kind = TvShelfKind.BOOKS_COMICS,
+            title = "Saga Vol. 1",
+            format = "Trade Paperback",
+            year = 2012,
+            progress = ShelfProgress.FINISHED,
+            finishedYear = year,
+            author = "Brian K. Vaughan",
+            currentPage = 160,
+            totalPages = 160,
+            seriesName = "Saga",
+            seriesIndex = 1,
+            seriesTotal = 11,
+            isComic = true,
+            lentTo = "Maya"
+        ),
+        TvShelfItem(
+            id = "bg_wingspan",
+            kind = TvShelfKind.BOARD_GAMES,
+            title = "Wingspan",
+            format = "Board Game",
+            year = 2019,
+            progress = ShelfProgress.FINISHED,
+            finishedYear = year,
+            designer = "Elizabeth Hargrave",
+            players = "1-5",
+            playtimeMinutes = 60,
+            playCount = 12
+        ),
+        TvShelfItem(
+            id = "bg_root",
+            kind = TvShelfKind.BOARD_GAMES,
+            title = "Root",
+            format = "Board Game",
+            year = 2018,
+            progress = ShelfProgress.IN_PROGRESS,
+            designer = "Cole Wehrle",
+            players = "2-4",
+            playtimeMinutes = 90,
+            playCount = 4
+        ),
+        TvShelfItem(
+            id = "dev_tcl_tv",
+            kind = TvShelfKind.DEVICES,
+            title = "TCL Google TV",
+            format = "TV",
+            year = 2025,
+            model = "55QM751G",
+            pairedTo = "Disctop PC",
+            connectedTo = "Home Wi-Fi",
+            warrantyUntil = "2027-08"
+        ),
+        TvShelfItem(
+            id = "dev_steam_deck",
+            kind = TvShelfKind.DEVICES,
+            title = "Steam Deck OLED",
+            format = "Handheld",
+            year = 2024,
+            model = "512GB OLED",
+            pairedTo = "8BitDo Pro 2",
+            connectedTo = "Disctop PC",
+            batteryPercent = 88,
+            batteryHealth = "96% Good",
+            warrantyUntil = "2026-11"
+        )
+    )
 }

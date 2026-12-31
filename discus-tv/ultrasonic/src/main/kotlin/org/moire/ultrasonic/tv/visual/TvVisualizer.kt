@@ -52,7 +52,7 @@ fun canVisualize(context: Context): Boolean {
  * the controls, Back hides them and then leaves.
  */
 class TvVisualizer(host: TvActivity) : TvScreen(host) {
-    override val view = inflate(R.layout.tv_visualizer) as FrameLayout
+    override val view = inflateDark(R.layout.tv_visualizer) as FrameLayout
     override val bare = true
     private val renderer = VisualRenderer(host.resources)
     private val picture = GLSurfaceView(host)
@@ -62,7 +62,7 @@ class TvVisualizer(host: TvActivity) : TvScreen(host) {
     private val artist: TextView = view.findViewById(R.id.tv_visual_artist)
     private val play: ImageButton = view.findViewById(R.id.tv_visual_play)
     private var hiding: Job? = null
-    private var visual = TvStyleSettings.visual
+    private var visual = TvStyleSettings.visual.takeIf { it != Visual.OFF } ?: Visual.GROOVES
     private var deaf = false
 
     override fun start() {
@@ -79,7 +79,7 @@ class TvVisualizer(host: TvActivity) : TvScreen(host) {
         )
         renderer.wanted = visual
         renderer.reactivity = TvStyleSettings.reactivity.gain
-        renderer.calm = !ValueAnimator.areAnimatorsEnabled()
+        renderer.calm = !ValueAnimator.areAnimatorsEnabled() || TvStyleSettings.reduceEffects
         renderer.onDeaf = { now ->
             picture.post {
                 deaf = now
@@ -104,6 +104,7 @@ class TvVisualizer(host: TvActivity) : TvScreen(host) {
                 launch { follow() }
                 launch { followSong() }
                 launch { followTime() }
+                launch { changeByItself() }
                 drive()
                 awaitCancellation()
             }
@@ -144,6 +145,17 @@ class TvVisualizer(host: TvActivity) : TvScreen(host) {
                 if (now.isPlaying) R.drawable.media_pause else R.drawable.media_start
             )
             if (now.currentMediaItem == null) host.pop()
+        }
+    }
+
+    private suspend fun changeByItself() {
+        while (true) {
+            delay(TvStyleSettings.AUTO_VISUAL_MS)
+            if (!TvStyleSettings.autoVisual || !renderer.playing) continue
+            // The saved choice stays the one that was picked by hand.
+            visual = visual.stepDrawn(1)
+            renderer.wanted = visual
+            renderer.wake()
         }
     }
 
@@ -237,7 +249,8 @@ class TvVisualizer(host: TvActivity) : TvScreen(host) {
     }
 
     private fun change(by: Int) {
-        visual = TvStyleSettings.stepVisual(by)
+        visual = visual.stepDrawn(by)
+        TvStyleSettings.visual = visual
         renderer.wanted = visual
         renderer.wake()
     }

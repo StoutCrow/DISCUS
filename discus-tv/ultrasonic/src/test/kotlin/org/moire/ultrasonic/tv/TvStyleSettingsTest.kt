@@ -17,6 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.R
 import org.moire.ultrasonic.service.bootstrapTestUApp
 import org.moire.ultrasonic.tv.visual.TvVisualPalette
 import org.moire.ultrasonic.tv.visual.Visual
@@ -37,6 +38,13 @@ class TvStyleSettingsTest {
         TvStyleSettings.artistIntent = false
         TvStyleSettings.accentTheme = TvAccentTheme.DEFAULT
         AlbumsView.mood = ShelfMood.STUDIO
+    }
+
+    private fun themed(): android.content.Context {
+        val app = ApplicationProvider.getApplicationContext<android.content.Context>()
+        return android.view.ContextThemeWrapper(app, R.style.UltrasonicTheme_Black_Bare).apply {
+            theme.applyStyle(TvStyleSettings.accentTheme.overlay, true)
+        }
     }
 
     @Test
@@ -65,8 +73,8 @@ class TvStyleSettingsTest {
 
     @Test
     fun `stylized options persist and step cleanly`() {
-        TvStyleSettings.stepVisual(1) shouldBeEqualTo Visual.LANDSCAPE
-        TvStyleSettings.visual shouldBeEqualTo Visual.LANDSCAPE
+        TvStyleSettings.stepVisual(1) shouldBeEqualTo Visual.ORBIT
+        TvStyleSettings.visual shouldBeEqualTo Visual.ORBIT
 
         TvStyleSettings.reactivity = VisualReactivity.VIVID
         TvStyleSettings.reactivity.gain shouldBeEqualTo 1.35f
@@ -150,8 +158,7 @@ class TvStyleSettingsTest {
 
     @Test
     fun `staticAccent falls back to static copper accent`() {
-        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        TvVisualPalette.staticAccent(context) shouldBeEqualTo 0xFFE3A06B.toInt()
+        TvVisualPalette.staticAccent(themed()) shouldBeEqualTo themed().getColor(R.color.tv_accent_copper)
     }
 
     @Test
@@ -160,9 +167,29 @@ class TvStyleSettingsTest {
         TvAccentTheme.parse("unknown") shouldBeEqualTo TvAccentTheme.DEFAULT
         TvAccentTheme.parse("ultrasonic_2009") shouldBeEqualTo TvAccentTheme.ULTRASONIC_2009
 
-        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         TvStyleSettings.accentTheme = TvAccentTheme.ULTRASONIC_2009
-        TvVisualPalette.staticAccent(context) shouldBeEqualTo 0xFF33B5E5.toInt()
+        TvVisualPalette.staticAccent(themed()) shouldBeEqualTo
+            themed().getColor(R.color.tv_accent_ultrasonic)
+    }
+
+    @Test
+    fun `the styles are those of every Discus, in the same order`() {
+        Visual.entries.map { it.name } shouldBeEqualTo listOf(
+            "GROOVES", "ORBIT", "LANDSCAPE", "INK", "AURORA",
+            "RIPPLES", "PIXELS", "PARTICLES", "BARS", "OFF"
+        )
+        Visual.BARS.stepDrawn(1) shouldBeEqualTo Visual.GROOVES
+        Visual.GROOVES.stepDrawn(-1) shouldBeEqualTo Visual.BARS
+    }
+
+    @Test
+    fun `only complex moves, unless effects are reduced`() {
+        TvStyleSettings.moves.shouldBeFalse()
+        TvStyleSettings.mode = TvUiMode.COMPLEX
+        TvStyleSettings.moves.shouldBeTrue()
+        TvStyleSettings.reduceEffects = true
+        TvStyleSettings.moves.shouldBeFalse()
+        TvStyleSettings.reduceEffects = false
     }
 
     @Test

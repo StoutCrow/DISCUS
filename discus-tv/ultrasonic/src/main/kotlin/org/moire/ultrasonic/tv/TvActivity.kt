@@ -10,10 +10,12 @@ package org.moire.ultrasonic.tv
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Rect
 import android.media.AudioManager
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -21,14 +23,19 @@ import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.appcompat.view.ContextThemeWrapper
 import androidx.lifecycle.asFlow
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -52,14 +59,21 @@ import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.LibraryAlbums
 import org.moire.ultrasonic.service.Mixes
 import org.moire.ultrasonic.service.MusicServiceFactory
+import org.moire.ultrasonic.service.PhoneQueue
 import org.moire.ultrasonic.service.PlaybackQueueActions
 import org.moire.ultrasonic.service.PlaybackRepository
+import org.moire.ultrasonic.service.QueueReplacer
 import org.moire.ultrasonic.service.RadioStarter
+import org.moire.ultrasonic.service.RatingManager
+import org.moire.ultrasonic.service.SharedQueue
 import org.moire.ultrasonic.service.SongMixer
 import org.moire.ultrasonic.service.Taste
 import org.moire.ultrasonic.service.UltrasonicBus
+import org.moire.ultrasonic.service.toSong
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.sync.SmartDownloads
+import org.moire.ultrasonic.util.SongText
+import org.moire.ultrasonic.util.Waveforms
 import org.moire.ultrasonic.util.CommunicationError
 import org.moire.ultrasonic.util.Constants
 import timber.log.Timber
@@ -94,6 +108,11 @@ class TvActivity : AppCompatActivity() {
     val room: RoomFollower by inject()
     val remote: RemoteSpeaker by inject()
 
+    val waveforms: Waveforms by inject()
+    val ratings: RatingManager by inject()
+    val sharedQueue: SharedQueue by inject()
+    val replacer: QueueReplacer by inject()
+
     val library by lazy { TvLibrary(services, activeServer) }
 
     /** Cards beside one another, with room for the side menu. */
@@ -109,7 +128,18 @@ class TvActivity : AppCompatActivity() {
         }
     }
 
+    override fun attachBaseContext(base: Context) {
+        delegate.localNightMode = if (TvStyleSettings.lightTheme) {
+            AppCompatDelegate.MODE_NIGHT_NO
+        } else {
+            AppCompatDelegate.MODE_NIGHT_YES
+        }
+        super.attachBaseContext(base)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        if (TvStyleSettings.lightTheme) setTheme(R.style.UltrasonicTheme_Light_Bare)
+        theme.applyStyle(TvStyleSettings.accentTheme.overlay, true)
         // As in MainActivity: the application may have been recreated without its Koin.
         UApp.instance?.takeIf { !it.initiated }?.startKoin()
         super.onCreate(savedInstanceState)
@@ -131,8 +161,45 @@ class TvActivity : AppCompatActivity() {
             } else {
                 showHome()
                 showPlayerIfAsked(intent)
+                if (backToSettings) {
+                    backToSettings = false
+                    goTo(TvSettings(this@TvActivity))
+                } else {
+                    offerQueue()
+                }
             }
         }
+    }
+
+    /** Another theme or accent: every page is drawn again, and Settings comes back. */
+    fun redraw() {
+        backToSettings = true
+        recreate()
+    }
+
+    /** What another device played last, when nothing plays here. */
+    private fun offerQueue() = lifecycleScope.launch {
+        val position = playback.readProgress().currentPositionMs
+        val now = playback.snapshot.value
+        if (now.isPlaying) return@launch
+        sharedQueue.look(PhoneQueue(listOfNotNull(now.currentMediaItem?.toSong()), 0, position))
+        val queue = sharedQueue.offer.filterNotNull().first()
+        if (playback.snapshot.value.isPlaying) return@launch
+        val track = queue.tracks[queue.index]
+        val from = if (queue.changedBy == DESKTOP) getString(R.string.queue_your_pc) else queue.changedBy
+        val song = SongText.line(track.title, SongText.artists(track.artist))
+        MaterialAlertDialogBuilder(this@TvActivity)
+            .setMessage(getString(R.string.queue_offer, from, song))
+            .setPositiveButton(R.string.queue_continue) { _, _ ->
+                sharedQueue.answer(queue)
+                val start = QueueReplacer.Start(queue.tracks, queue.index, queue.positionMs, true)
+                lifecycleScope.launch {
+                    replacer.replace(start, from)
+                    showPlayer()
+                }
+            }
+            .setNegativeButton(R.string.tv_not_now) { _, _ -> sharedQueue.answer(queue) }
+            .show()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -337,6 +404,10 @@ class TvActivity : AppCompatActivity() {
     }
 
     companion object {
+        /** The name Disctop gives to the server. */
+        private const val DESKTOP = "DiscusDesktop"
+        private var backToSettings = false
+
         fun isTelevision(context: Context) =
             context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
     }
@@ -388,6 +459,15 @@ abstract class TvScreen(val host: TvActivity) {
 
     fun inflate(layout: Int): View =
         host.layoutInflater.inflate(layout, host.findViewById(R.id.tv_content), false)
+
+    /** For what lies over black pictures: light words, whatever the theme. */
+    fun inflateDark(layout: Int): View {
+        val dark = Configuration().apply { uiMode = Configuration.UI_MODE_NIGHT_YES }
+        val context = ContextThemeWrapper(host, R.style.UltrasonicTheme_Black_Bare)
+        context.applyOverrideConfiguration(dark)
+        context.theme.applyStyle(TvStyleSettings.accentTheme.overlay, true)
+        return LayoutInflater.from(context).inflate(layout, host.findViewById(R.id.tv_content), false)
+    }
 
     fun text(id: Int): String = host.getString(id)
 

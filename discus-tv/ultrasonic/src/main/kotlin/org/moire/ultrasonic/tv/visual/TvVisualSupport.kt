@@ -14,7 +14,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.opengl.GLSurfaceView
-import android.view.ContextThemeWrapper
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.core.graphics.ColorUtils
@@ -34,10 +33,8 @@ import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.service.SoundLevels
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
-import org.moire.ultrasonic.tv.TvAccentTheme
 import org.moire.ultrasonic.tv.TvStyleSettings
 import org.moire.ultrasonic.util.CoverColor
-import org.moire.ultrasonic.util.ThemeSettings
 import timber.log.Timber
 
 private const val COPPER = 0xFFE3A06B.toInt()
@@ -71,54 +68,25 @@ object TvVisualPalette {
         )
     }
 
-    private fun fallbackAccent(): Int = TvStyleSettings.accentTheme.color ?: COPPER
+    /** The chosen accent; it is already readable on this theme's page. */
+    fun staticAccent(context: Context): Int = MaterialColors.getColor(context, R.attr.tvAccent, COPPER)
 
-    /** The chosen accent in four shades, else the cover's colours, else copper. */
+    /** The cover's colours, or the chosen accent in four shades. */
     fun colours(context: Context, cover: Bitmap?, useAlbumAccent: Boolean = true): IntArray {
-        val themeColor = TvStyleSettings.accentTheme.color
-        val overlay = ThemeSettings.accentOverlay(ThemeSettings.accent)
-        if (!useAlbumAccent || overlay != null || themeColor != null && TvStyleSettings.accentTheme == TvAccentTheme.ULTRASONIC_2009 && !useAlbumAccent) {
-            val accent = when {
-                themeColor != null && !useAlbumAccent -> themeColor
-                overlay != null -> {
-                    val themed = ContextThemeWrapper(ContextThemeWrapper(context, context.theme), overlay)
-                    MaterialColors.getColor(
-                        themed,
-                        androidx.appcompat.R.attr.colorPrimary,
-                        fallbackAccent()
-                    )
-                }
-                else -> fallbackAccent()
-            }
-            return shades(lifted(accent))
-        }
-        if (cover == null) return shades(lifted(fallbackAccent()))
+        if (!useAlbumAccent || cover == null) return shades(lifted(staticAccent(context)))
         val (main, top, bottom) = CoverColor.palette(cover)
         return intArrayOf(main, bottom, top, shades(lifted(main))[1]).map(::lifted).toIntArray()
     }
 
-    /** Static theme accent (#e3a06b dark / #8a4a1f light) or selected TV accent preset. */
-    fun staticAccent(context: Context): Int =
-        TvStyleSettings.accentTheme.color
-            ?: MaterialColors.getColor(context, R.attr.accentFallbackColor, COPPER)
-
-    /** Readable high-contrast accent for text, progress bars, and lyric sweep on dark TV UI. */
+    /** Readable accent for text, the progress bar and the lyric sweep, in both themes. */
     fun uiAccent(context: Context, cover: Bitmap?, useAlbumAccent: Boolean): Int {
-        val base = if (useAlbumAccent && cover != null) {
-            CoverColor.dominant(cover)
-        } else {
-            val themeColor = TvStyleSettings.accentTheme.color
-            val overlay = ThemeSettings.accentOverlay(ThemeSettings.accent)
-            when {
-                themeColor != null -> themeColor
-                overlay != null -> {
-                    val themed = ContextThemeWrapper(ContextThemeWrapper(context, context.theme), overlay)
-                    MaterialColors.getColor(themed, androidx.appcompat.R.attr.colorPrimary, fallbackAccent())
-                }
-                else -> fallbackAccent()
-            }
-        }
-        return CoverColor.accent(0xFF121214.toInt(), Color.WHITE, lifted(base), contrast = 4.5)
+        if (!useAlbumAccent || cover == null) return staticAccent(context)
+        return CoverColor.accent(
+            context.getColor(R.color.tv_page),
+            context.getColor(R.color.tv_text),
+            CoverColor.dominant(cover),
+            contrast = 4.5
+        )
     }
 
     suspend fun loadLook(
@@ -182,7 +150,6 @@ class TvVisualBackdrop(private val context: Context) {
                 renderer.scale = if (height > 1080) 0.45f else 0.65f
             }
         }
-        renderer.calm = !ValueAnimator.areAnimatorsEnabled()
         syncSettings()
         container.addView(
             view,
@@ -202,7 +169,8 @@ class TvVisualBackdrop(private val context: Context) {
     }
 
     fun syncSettings() {
-        renderer.wanted = TvStyleSettings.visual
+        TvStyleSettings.visual.takeIf { it != Visual.OFF }?.let { renderer.wanted = it }
+        renderer.calm = !ValueAnimator.areAnimatorsEnabled() || TvStyleSettings.reduceEffects
         renderer.reactivity = TvStyleSettings.reactivity.gain
         renderer.wake()
     }
@@ -232,6 +200,14 @@ class TvVisualBackdrop(private val context: Context) {
                             renderer.songSeconds =
                                 playback.readProgress().currentPositionMs / 1000.0
                             delay(if (renderer.playing) HALF_MS else ASLEEP_MS)
+                        }
+                    }
+                    launch {
+                        while (true) {
+                            delay(TvStyleSettings.AUTO_VISUAL_MS)
+                            if (!TvStyleSettings.autoVisual || !renderer.playing) continue
+                            renderer.wanted = renderer.wanted.stepDrawn(1)
+                            renderer.wake()
                         }
                     }
                     launch { drive(view) }

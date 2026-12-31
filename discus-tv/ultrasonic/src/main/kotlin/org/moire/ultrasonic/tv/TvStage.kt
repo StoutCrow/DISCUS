@@ -26,6 +26,7 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.tv.visual.TvVisualBackdrop
 import org.moire.ultrasonic.tv.visual.TvVisualPalette
+import org.moire.ultrasonic.tv.visual.Visual
 import org.moire.ultrasonic.tv.visual.canVisualize
 import org.moire.ultrasonic.util.StageSettings
 import org.moire.ultrasonic.util.toTrack
@@ -87,7 +88,7 @@ class TvStage(host: TvActivity) : TvScreen(host) {
 
     override fun onShow() {
         val complex = TvStyleSettings.isComplex
-        val visualReady = complex && canVisualize(host)
+        val visualReady = visualBehind
         scrim.isVisible = visualReady
         if (visualReady) {
             val active = backdrop ?: TvVisualBackdrop(host).also {
@@ -117,6 +118,9 @@ class TvStage(host: TvActivity) : TvScreen(host) {
         backdropJob = null
         backdrop?.stop()
     }
+
+    private val visualBehind
+        get() = TvStyleSettings.isComplex && canVisualize(host) && TvStyleSettings.visual != Visual.OFF
 
     private fun show() {
         val track = host.playback.snapshot.value.currentMediaItem?.toTrack()
@@ -156,7 +160,7 @@ class TvStage(host: TvActivity) : TvScreen(host) {
     private fun applyComplexStage(stage: StageView) {
         val complex = TvStyleSettings.isComplex
         stage.setBackgroundColor(
-            if (complex && canVisualize(host)) Color.TRANSPARENT else Color.BLACK
+            if (visualBehind) Color.TRANSPARENT else Color.BLACK
         )
         stage.display.richLyrics = TvStyleSettings.useRichLyrics
         stage.display.accentColor = if (TvStyleSettings.useCoverColor) currentAccent else 0
@@ -276,7 +280,7 @@ class TvStage(host: TvActivity) : TvScreen(host) {
                 )
             }
 
-            else -> track?.let { songMenu(it, ::showMarks) }
+            else -> track?.let { songMenu(it, playing = true, changed = ::showMarks) }
         }
     }
 

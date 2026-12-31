@@ -12,7 +12,6 @@ import android.content.SharedPreferences
 import androidx.annotation.StringRes
 import java.util.Calendar
 import java.util.Locale
-import org.json.JSONArray
 import org.json.JSONObject
 import org.moire.ultrasonic.R
 
@@ -271,14 +270,21 @@ data class YearInMediaStats(
     )
 }
 
-/** Persists non-music shelf items and 3-state progress updates in SharedPreferences. */
-class TvShelfStore(private val prefs: SharedPreferences) {
-    constructor(context: Context) : this(
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+/**
+ * The shelves besides music. What is on them comes from [catalog]; the progress set on this TV is
+ * kept here. Without a catalog the shelves are empty: nothing is ever made up.
+ */
+class TvShelfStore(
+    private val prefs: SharedPreferences,
+    private val catalog: () -> List<TvShelfItem> = { emptyList() }
+) {
+    constructor(context: Context, catalog: () -> List<TvShelfItem> = { emptyList() }) : this(
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE),
+        catalog
     )
 
     fun allItems(): List<TvShelfItem> {
-        val base = loadCatalog()
+        val base = catalog()
         val overrides = loadStatusOverrides()
         return base.map { item ->
             val override = overrides[item.id]
@@ -339,14 +345,6 @@ class TvShelfStore(private val prefs: SharedPreferences) {
         )
     }
 
-    private fun loadCatalog(): List<TvShelfItem> {
-        val raw = prefs.getString(KEY_CUSTOM_CATALOG, null)
-        if (!raw.isNullOrBlank()) {
-            parseCatalog(raw)?.let { if (it.isNotEmpty()) return it }
-        }
-        return defaultCatalog()
-    }
-
     private fun loadStatusOverrides(): Map<String, Pair<ShelfProgress, Int?>> {
         val json = loadOverridesJson()
         val result = HashMap<String, Pair<ShelfProgress, Int?>>()
@@ -366,186 +364,8 @@ class TvShelfStore(private val prefs: SharedPreferences) {
         return runCatching { JSONObject(raw) }.getOrElse { JSONObject() }
     }
 
-    private fun parseCatalog(raw: String): List<TvShelfItem>? = runCatching {
-        val arr = JSONArray(raw)
-        buildList {
-            for (i in 0 until arr.length()) {
-                val obj = arr.optJSONObject(i) ?: continue
-                val kind = TvShelfKind.entries.firstOrNull { it.key == obj.optString("kind") } ?: continue
-                add(
-                    TvShelfItem(
-                        id = obj.optString("id"),
-                        kind = kind,
-                        title = obj.optString("title"),
-                        format = obj.optString("format"),
-                        year = obj.optInt("year").takeIf { it > 0 },
-                        progress = ShelfProgress.parse(obj.optString("progress")),
-                        lentTo = obj.optString("lentTo").takeIf { it.isNotBlank() },
-                        photoUrl = obj.optString("photoUrl").takeIf { it.isNotBlank() }
-                    )
-                )
-            }
-        }
-    }.getOrNull()
-
     companion object {
         private const val PREFS_NAME = "tv_shelves_prefs"
         private const val KEY_STATUS_OVERRIDES = "status_overrides"
-        private const val KEY_CUSTOM_CATALOG = "custom_catalog"
-
-        fun defaultCatalog(): List<TvShelfItem> {
-            val year = TvShelfItem.currentYear()
-            return listOf(
-                TvShelfItem(
-                    id = "mov_andor_s2",
-                    kind = TvShelfKind.MOVIES_TV,
-                    title = "Andor",
-                    format = "4K Blu-ray",
-                    year = 2025,
-                    progress = ShelfProgress.IN_PROGRESS,
-                    isTv = true,
-                    season = 2,
-                    episode = 4,
-                    director = "Ariel Kleiman",
-                    cast = listOf("Diego Luna", "Stellan Skarsgard", "Genevieve O'Reilly"),
-                    runtimeMinutes = 52
-                ),
-                TvShelfItem(
-                    id = "mov_dune_2",
-                    kind = TvShelfKind.MOVIES_TV,
-                    title = "Dune: Part Two",
-                    format = "4K Blu-ray",
-                    year = 2024,
-                    progress = ShelfProgress.FINISHED,
-                    finishedYear = year,
-                    director = "Denis Villeneuve",
-                    cast = listOf("Timothee Chalamet", "Zendaya", "Rebecca Ferguson"),
-                    runtimeMinutes = 166,
-                    lentTo = "Alex"
-                ),
-                TvShelfItem(
-                    id = "mov_heat",
-                    kind = TvShelfKind.MOVIES_TV,
-                    title = "Heat",
-                    format = "Blu-ray",
-                    year = 1995,
-                    progress = ShelfProgress.NOT_STARTED,
-                    director = "Michael Mann",
-                    cast = listOf("Al Pacino", "Robert De Niro", "Val Kilmer"),
-                    runtimeMinutes = 170
-                ),
-                TvShelfItem(
-                    id = "game_balatro",
-                    kind = TvShelfKind.GAMES,
-                    title = "Balatro",
-                    format = "Switch / PC",
-                    year = 2024,
-                    progress = ShelfProgress.IN_PROGRESS,
-                    steamMinutes = 1440,
-                    handheldMinutes = 960
-                ),
-                TvShelfItem(
-                    id = "game_elden_ring",
-                    kind = TvShelfKind.GAMES,
-                    title = "Elden Ring",
-                    format = "PlayStation 5",
-                    year = 2022,
-                    progress = ShelfProgress.FINISHED,
-                    finishedYear = year,
-                    consoleMinutes = 5400,
-                    steamMinutes = 1200
-                ),
-                TvShelfItem(
-                    id = "game_outer_wilds",
-                    kind = TvShelfKind.GAMES,
-                    title = "Outer Wilds",
-                    format = "PC",
-                    year = 2019,
-                    progress = ShelfProgress.NOT_STARTED,
-                    steamMinutes = 45,
-                    lentTo = "Sam"
-                ),
-                TvShelfItem(
-                    id = "book_dune",
-                    kind = TvShelfKind.BOOKS_COMICS,
-                    title = "Dune Messiah",
-                    format = "Hardcover",
-                    year = 1969,
-                    progress = ShelfProgress.IN_PROGRESS,
-                    author = "Frank Herbert",
-                    currentPage = 142,
-                    totalPages = 320,
-                    seriesName = "Dune Chronicles",
-                    seriesIndex = 2,
-                    seriesTotal = 6
-                ),
-                TvShelfItem(
-                    id = "book_saga_1",
-                    kind = TvShelfKind.BOOKS_COMICS,
-                    title = "Saga Vol. 1",
-                    format = "Trade Paperback",
-                    year = 2012,
-                    progress = ShelfProgress.FINISHED,
-                    finishedYear = year,
-                    author = "Brian K. Vaughan",
-                    currentPage = 160,
-                    totalPages = 160,
-                    seriesName = "Saga",
-                    seriesIndex = 1,
-                    seriesTotal = 11,
-                    isComic = true,
-                    lentTo = "Maya"
-                ),
-                TvShelfItem(
-                    id = "bg_wingspan",
-                    kind = TvShelfKind.BOARD_GAMES,
-                    title = "Wingspan",
-                    format = "Board Game",
-                    year = 2019,
-                    progress = ShelfProgress.FINISHED,
-                    finishedYear = year,
-                    designer = "Elizabeth Hargrave",
-                    players = "1-5",
-                    playtimeMinutes = 60,
-                    playCount = 12
-                ),
-                TvShelfItem(
-                    id = "bg_root",
-                    kind = TvShelfKind.BOARD_GAMES,
-                    title = "Root",
-                    format = "Board Game",
-                    year = 2018,
-                    progress = ShelfProgress.IN_PROGRESS,
-                    designer = "Cole Wehrle",
-                    players = "2-4",
-                    playtimeMinutes = 90,
-                    playCount = 4
-                ),
-                TvShelfItem(
-                    id = "dev_tcl_tv",
-                    kind = TvShelfKind.DEVICES,
-                    title = "TCL Google TV",
-                    format = "TV",
-                    year = 2025,
-                    model = "55QM751G",
-                    pairedTo = "Disctop PC",
-                    connectedTo = "Home Wi-Fi",
-                    warrantyUntil = "2027-08"
-                ),
-                TvShelfItem(
-                    id = "dev_steam_deck",
-                    kind = TvShelfKind.DEVICES,
-                    title = "Steam Deck OLED",
-                    format = "Handheld",
-                    year = 2024,
-                    model = "512GB OLED",
-                    pairedTo = "8BitDo Pro 2",
-                    connectedTo = "Disctop PC",
-                    batteryPercent = 88,
-                    batteryHealth = "96% Good",
-                    warrantyUntil = "2026-11"
-                )
-            )
-        }
     }
 }

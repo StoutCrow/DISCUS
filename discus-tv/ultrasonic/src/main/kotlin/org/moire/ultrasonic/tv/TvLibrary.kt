@@ -100,6 +100,32 @@ class TvLibrary(
         services.getMusicService().getPlaylist(playlist.id, playlist.name).getTracks()
     }
 
+    /** The songs of a list in a new order, or without some. */
+    suspend fun rewrite(playlist: Playlist, songs: List<Track>) = ask {
+        services.getMusicService().createPlaylist(playlist.id, playlist.name, songs)
+    }
+
+    suspend fun create(name: String, songs: List<Track>) = ask {
+        services.getMusicService().createPlaylist(null, name, songs)
+    }
+
+    suspend fun add(playlist: Playlist, songs: List<Track>) = ask {
+        songs.forEach { services.getMusicService().addSongToPlaylist(playlist.id, it.id) }
+    }
+
+    suspend fun rename(playlist: Playlist, name: String) = ask {
+        services.getMusicService()
+            .updatePlaylist(playlist.id, name, playlist.comment, playlist.public ?: false)
+    }
+
+    suspend fun remove(playlist: Playlist, index: Int) = ask {
+        services.getMusicService().removeSongFromPlaylist(playlist.id, index)
+    }
+
+    suspend fun delete(playlist: Playlist) = ask {
+        services.getMusicService().deletePlaylist(playlist.id)
+    }
+
     suspend fun search(query: String): SearchResult = ask {
         services.getMusicService().search(SearchCriteria(query, FOUND, FOUND, FOUND_SONGS))
             ?: SearchResult()

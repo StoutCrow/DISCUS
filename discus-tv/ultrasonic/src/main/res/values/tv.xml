@@ -9,13 +9,13 @@
     <color name="tv_banner_back">#141311</color>
 
     <style name="Tv.Text" parent="">
-        <item name="android:textColor">@color/dark_text</item>
+        <item name="android:textColor">@color/tv_text</item>
         <item name="android:textSize">22sp</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
     </style>
     <style name="Tv.Subtle" parent="Tv.Text">
-        <item name="android:textColor">@color/dark_subtle</item>
+        <item name="android:textColor">@color/tv_subtle</item>
         <item name="android:textSize">18sp</item>
     </style>
     <style name="Tv.Title" parent="Tv.Text">
@@ -44,7 +44,7 @@
     <!-- The one main action of a page. -->
     <style name="Tv.Filled" parent="Tv.Button">
         <item name="android:background">@drawable/tv_filled</item>
-        <item name="android:textColor">@color/dark_on_accent_fallback</item>
+        <item name="android:textColor">@color/tv_on_accent</item>
     </style>
     <style name="Tv.Rail" parent="Tv.Text">
         <item name="android:background">@drawable/tv_rail</item>
@@ -69,7 +69,7 @@
     </style>
     <style name="Tv.Field" parent="Tv.Text">
         <item name="android:background">@drawable/tv_focus</item>
-        <item name="android:textColorHint">@color/dark_subtle</item>
+        <item name="android:textColorHint">@color/tv_subtle</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">56dp</item>
         <item name="android:layout_marginBottom">12dp</item>

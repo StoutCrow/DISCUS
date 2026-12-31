@@ -27,13 +27,25 @@ import timber.log.Timber
 /** The visuals, in the order they are offered. Saved by name. */
 enum class Visual(val title: Int, val shader: Int) {
     GROOVES(R.string.tv_visual_grooves, R.raw.tv_visual_grooves),
+    ORBIT(R.string.tv_visual_orbit, R.raw.tv_visual_orbit),
     LANDSCAPE(R.string.tv_visual_landscape, R.raw.tv_visual_landscape),
     INK(R.string.tv_visual_ink, R.raw.tv_visual_ink),
     AURORA(R.string.tv_visual_aurora, R.raw.tv_visual_aurora),
     RIPPLES(R.string.tv_visual_ripples, R.raw.tv_visual_ripples),
-    ORBIT(R.string.tv_visual_orbit, R.raw.tv_visual_orbit);
+    PIXELS(R.string.tv_visual_pixels, R.raw.tv_visual_pixels),
+    PARTICLES(R.string.tv_visual_particles, R.raw.tv_visual_particles),
+    BARS(R.string.tv_visual_bars, R.raw.tv_visual_bars),
+
+    /** Nothing moves behind the player. */
+    OFF(R.string.tv_off, 0);
 
     fun step(by: Int) = entries[(ordinal + by).mod(entries.size)]
+
+    /** The next one that draws something. */
+    fun stepDrawn(by: Int): Visual {
+        val next = step(by)
+        return if (next == OFF) next.step(by) else next
+    }
 
     companion object {
         fun parse(name: String) = entries.firstOrNull { it.name == name } ?: GROOVES

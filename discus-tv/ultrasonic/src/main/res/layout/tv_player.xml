@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/dark_page">
+    android:background="@color/tv_page">
 
     <FrameLayout
         android:id="@+id/tv_player_backdrop"
@@ -14,7 +14,7 @@
         android:id="@+id/tv_player_scrim"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#A60C0C0E"
+        android:background="@color/tv_scrim"
         android:visibility="gone" />
 
 <LinearLayout
@@ -70,7 +70,7 @@
             android:paddingTop="3dp"
             android:paddingEnd="10dp"
             android:paddingBottom="3dp"
-            android:textColor="#F0E6D2"
+            android:textColor="@color/tv_text"
             android:textSize="14sp"
             android:visibility="gone" />
 
@@ -85,7 +85,7 @@
             android:max="1000"
             android:paddingStart="8dp"
             android:paddingEnd="8dp"
-            android:progressTint="@color/dark_accent_fallback" />
+            android:progressTint="?attr/tvAccent" />
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="8dp" android:paddingEnd="8dp">
 
