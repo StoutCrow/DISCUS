@@ -44,7 +44,7 @@
     <string name="tv.more">More</string>
     <string name="tv.no_favorites">No favorites yet. Hold OK on a song and choose Add a heart.</string>
     <string name="tv.no_downloads">Nothing is downloaded yet. Hold OK on a song and choose Download.</string>
-    <string name="tv.no_playlists">No playlists yet. Make one on your phone or computer and it shows up here.</string>
+    <string name="tv.no_playlists">No playlists yet. Make one from the menu of a song, or on your phone or computer.</string>
     <string name="tv.off">Off</string>
     <string name="tv.on">On</string>
     <string name="tv.settings">Settings</string>
