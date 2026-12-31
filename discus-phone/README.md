@@ -1,70 +1,34 @@
-# Ultrasonic
+# Discus
 
-Ultrasonic is free and open-source music streaming Android client for
-[OpenSubsonic API][subapi] (version 1.7.0 or higher) compatible
-servers.
+Discus for Android phones (Android 8 or newer). It plays from Navidrome or another server that speaks OpenSubsonic,
+and from the phone's own files. Simple and Complex mode, the visualizer styles, the accents and the labels are the
+same as in every other Discus app; see [the main README](../README.md).
 
-## Help wanted
+## What it does
 
-We currently don't have that much time to spend developing Ultrasonic, so any
-contributions or active developers are always welcomed.
-Have a look at [CONTRIBUTING](docs/CONTRIBUTING.md) to get started.
+- **Player:** Simple or Complex, the waveform, the cover as a frame, a glow or a spinning disc, the visualizer behind
+  it or on the full screen, the Analog machines with their own finish and record colour, lyrics word by word in the
+  size, font and place you like, star ratings, equalizer, speed, sleep timer, crossfade, and Sing and practice.
+- **Library:** songs, albums, artists, genres and playlists, downloads that keep themselves up to date, Auto DJ,
+  mixes, mixtapes, music videos, podcasts, Year in music.
+- **Discs and shelves:** the discs you own and want, movies, games, books and more, loans and prices, and a diary of
+  concerts, shared with Disctop through a synced folder. Barcodes are scanned with the camera.
+- **With the other apps:** remote control and speaker for the PC, rooms, and the queue of another device.
+- **Outside the app:** widgets, quick settings tiles, buttons on the lock screen and Android Auto.
 
-## Download
+Song info, transitions, smart playlists and remixes are made in Disctop; the phone plays what is made there.
 
-App is available to download at following stores:
+## Build
 
-[<img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png" alt="Get it on Google Play" height="70">](https://play.google.com/store/apps/details?id=org.moire.ultrasonic)
-[<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="70">](https://f-droid.org/packages/org.moire.ultrasonic/)
-[<img src="https://ultrasonic.gitlab.io/assets/img/get-it-on-gitlab.png" alt="Get it on GitLab" height="70">](https://gitlab.com/ultrasonic/ultrasonic/-/releases)
+```powershell
+.\gradlew.bat :ultrasonic:assembleDebug        # the APK is in ultrasonic\build\outputs\apk\debug
+.\gradlew.bat -Pqc ktlintFormat                # after changes, then:
+.\gradlew.bat ciTest testDebugUnitTest
+.\gradlew.bat -Pqc detekt
+```
 
-**Warning**: All three versions (Google Play, F-Droid and the APKs) are not
-compatible (not signed by the same key)! You must uninstall one to install
-the other, which will delete all your data.
+## Where it comes from
 
-If you want to use the version downloaded from F-Droid or from GitLab with
-**Android Auto**, you must enable Unknown Sources as it is described in
-[this wiki page][wikiaa].
-
-## Bugs and issues
-
-First, see if your issue haven’t been yet reported [here][issues], otherwise
-open [a new issue][newissue].
-
-## Documentation
-
-See [documentation](docs/).
-
-## Contributing
-
-See [CONTRIBUTING](docs/CONTRIBUTING.md).
-
-## Supported (tested) OpenSubsonic API implementations
-
-- [Tocata][tocata]
-- [Navidrome][navidrome]
-- [Ampache][ampache]
-- [gonic][gonic]
-- [Supysonic][supysonic]
-
-Other *OpenSubsonic API* implementations should work as well as long as
-they follow API [documentation][subapi].
-
-## License
-
-This software is licensed under the terms of the GNU General Public License
-version 3 (GPLv3).
-
-Full text of the license is available in the [LICENSE](LICENSE) file and
-[online][gpl3].
-
-[wikiaa]: https://gitlab.com/ultrasonic/ultrasonic/-/wikis/Using-Ultrasonic-with-Android-Auto
-[issues]: https://gitlab.com/ultrasonic/ultrasonic/-/issues
-[newissue]: https://gitlab.com/ultrasonic/ultrasonic/-/issues/new
-[tocata]: https://github.com/ogarcia/tocata
-[navidrome]: https://github.com/navidrome/navidrome
-[ampache]: https://github.com/ampache/ampache
-[gonic]: https://github.com/sentriz/gonic
-[supysonic]: https://github.com/spl0k/supysonic
-[subapi]: https://opensubsonic.netlify.app
-[gpl3]: https://opensource.org/licenses/gpl-3.0.html
+A fork of [Ultrasonic](https://gitlab.com/ultrasonic/ultrasonic), a music client for the
+[OpenSubsonic API](https://opensubsonic.netlify.app), which is why the code is still under
+`org.moire.ultrasonic`. See [NOTICE.md](NOTICE.md). GNU General Public License version 3: [LICENSE](LICENSE).

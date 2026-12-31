@@ -71,15 +71,21 @@ See [docs/TRAILERS.md](docs/TRAILERS.md) for YouTube upload titles, descriptions
 ## Core Capabilities Across DISCUS
 
 ### 1. Simple & Complex Modes
-- **Simple Mode** (unified across Disctop, Discus Phone, Discus TV, and Discus Web): Clean 0px-corner cover art, static warm-copper accent (`#E3A06B` dark / `#8A4A1F` light), flat background, and clean synced lyrics.
-- **Complex Mode**: Spinning disc / 3D jewel-case flip, waveform seekbar, word-by-word synced lyrics, cover-derived palette glow, and full-screen audio-reactive visualizers including **Orbital Grooves** (plus LCD Pixels, Particles, Ridges, Colour Field, Plasma, Warp, and 5 GLSL shaders on Android TV).
+Each mode is the same in Disctop, Discus Phone, Discus TV and Discus Web:
+
+- **Simple**: the cover with sharp corners, one accent colour that stays, the current lyric line in bold, short fades. No visualizer and no Analog.
+- **Complex**: a cover that can be framed, glowing or a spinning disc, the song's real waveform to seek in, lyrics that light up word by word, colours taken from the cover, the Analog machines and the visualizer.
+- **Visualizer styles**, in the same order everywhere: Grooves, Orbital Grooves, Landscape, Ink, Aurora, Ripples, LCD Pixels, Particles, Bars, Off. Reactivity is Calm, Balanced or Vivid, and the style can change by itself every 20 seconds. (Disctop does not have Bars, reactivity and the cover choice yet.)
+- **Accents**: Copper, Red, Amber, Green, Teal, Blue, Ultrasonic 2009, Violet, Rose, and in Complex the cover's own. Light and dark themes.
+
+What differs on purpose: editing (song info, transitions, smart playlists, remixes, lyric timing) is only in Disctop. An iPhone web page cannot have an equalizer or take the vocals out, because reading the sound stops the music when the phone locks.
 
 ### 2. Era-Dependent Analog Decks & Tactile Animations
 - **Turntable, CD Player, and Cassette Deck** modes with era-appropriate styling, VFD track readouts, animated dual tape reels, and VU meters.
 - **Living Shelf & Case Animations**: Discs fly off the shelf to play, 3D jewel cases spin/flip, and discs settle with physical inertia and specular sheen.
 
 ### 3. Physical Media Shelves & Preservation Tools
-- **Type labels** (Disctop): Songs and albums say what they are: **Album**, **EP**, **Single**, **Live**, **Compilation**, **Soundtrack**, **Remaster**, **Deluxe**, **Remix**, **Demo** and more. A label comes from the file's tag, the words in the name or the length of the release, and is left out when none of them tell. Albums, EPs and Singles can be listed apart.
+- **Type labels** (all four apps): Songs and albums say what they are: **Album**, **EP**, **Single**, **Live**, **Compilation**, **Soundtrack**, **Remaster**, **Deluxe**, **Remix**, **Demo** and more. A label comes from the file's tag, the words in the name or the length of the release, and is left out when none of them tell. How many of its songs are in the library never decides it. Albums, EPs and Singles can be listed apart.
 - **Non-Music Shelves**: Track **Movies & TV**, **Games** (with Steam, local Epic Games, and Xbox Live OpenXBL sync), **Books / Comics / Audiobooks** (with *Not Started / In Progress / Finished* progress), **Board Games**, **Consoles & Tech Hardware**, **Trading Cards**, and custom collections.
 - **All-Format Inspection**: Inspect CDs and jewel cases, vinyl slips, cassette decks, game cases, and hardware photos across all four apps.
 - **Extended Human Credits & Booklets**: Multi-page liner-notes booklet viewer, clickable extended human credits graph, **Artist's Intent** mode, edition badges, A/B version/remaster comparison, and exportable **Preservation Manifests** (`.discusbackup`).

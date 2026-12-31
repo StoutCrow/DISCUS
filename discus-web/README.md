@@ -2,7 +2,8 @@
 
 A player for Navidrome that runs in iPhone Safari and can be added to the Home Screen. Plain HTML,
 CSS and JavaScript: no build step, no dependencies. It must be served from the same address as
-Navidrome, which answers under `/music`; the app answers under `/discus`.
+Navidrome, which answers under `/music`; the app answers under `/discus`. Simple and Complex mode,
+the visualizer styles, the accents and the labels are the ones of every Discus app.
 
 ## What it does
 
@@ -17,9 +18,15 @@ Add and More.
 
 **Mixes** pick songs like a song or an album by genre, artist and what the server calls similar
 (Disctop's scoring, without its listening to how songs sound). Home has Most played, Favorites you
-haven't heard lately and Songs you haven't played, from the server's play counts. **Complex** (player
-menu) adds the cover's colours drifting behind it and the file's format; it does not follow the
-sound, because reading it would stop music on a locked iPhone. With Analog on, Play on an album's
+haven't heard lately and Songs you haven't played, from the server's play counts. **Auto DJ** keeps a queue going, and
+**Keep playing** adds similar songs when the queue runs out.
+
+**Simple** is the plain player: a sharp cover, one accent, the current lyric line in bold. **Complex**
+adds the song's waveform, the cover as a frame, a glow or a spinning disc, nine visualizer styles with
+their reactivity, lyrics that light up word by word and the Analog machines. The visualizer and the
+waveform read a separate copy of the song, never the sound that plays: reading that would stop music
+on a locked iPhone. Both modes have full screen with a clock, playback speed, a sleep timer, star
+ratings and lyrics in another size, font or place. With Analog on, Play on an album's
 page opens the player and the disc comes out of its sleeve.
 
 Added to the Home Screen it opens full screen with its own icon, with lock screen controls.
@@ -54,10 +61,14 @@ Not in this version: posters, Steam pictures, looking up years on Wikidata or ba
 (each needs the app allowed to call that outside site), scanning barcodes with the camera, Play my own
 disc and liner notes.
 
-Not in this version: equalizer, sound visualizers, More like this and Less like this in a mix,
-queue handoff, adding to playlists, the View menu as the Android app has it, lyrics timed by hand
-in Disctop (those are in a synced folder the server does not serve), and Android-only things such as widgets and a player over the lock screen. The volume slider and crossfade are left out because iOS does not let a
-web page set the volume.
+**Also here:** internet radio, listening stats, a turntable wall and Spin tonight, playlists that can be
+made, arranged, renamed and deleted, artist pages, and the queue of another device to carry on with.
+Lyrics are looked up at LRCLIB only when that is turned on in Settings.
+
+Not in this version: an equalizer and Sing and practice (both need the sound that plays), Play my own disc,
+music videos, podcasts, lyrics timed by hand in Disctop (those are in a synced folder the server does
+not serve), and Android-only things such as widgets. The volume slider and crossfade are left out
+because iOS does not let a web page set the volume.
 
 The pictures in `public/art` are painted by Disctop's own drawing code. To redraw them after it
 changes: `.\tools\make-analog-art.ps1` (needs .NET and the DiscusDesktop repository beside this one).
@@ -89,6 +100,7 @@ iPhone limits:
 node tools\serve.mjs            # http://127.0.0.1:45341/discus/
 node --test tests/*.test.js
 node tools\e2e-offline.mjs      # needs the test server; stop serve.mjs first
+node tools\e2e-player.mjs       # the same, for the modes and the newer features
 .\tools\test-server.ps1 stop
 ```
 

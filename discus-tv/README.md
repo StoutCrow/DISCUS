@@ -1,70 +1,45 @@
-# Ultrasonic
+# Discus TV
 
-Ultrasonic is free and open-source music streaming Android client for
-[OpenSubsonic API][subapi] (version 1.7.0 or higher) compatible
-servers.
+Discus for Android TV and Google TV: its own screens, made for a remote. It plays from Navidrome or another
+server that speaks OpenSubsonic. Simple and Complex mode, the visualizer styles, the accents and the labels are
+the same as in every other Discus app; see [the main README](../README.md).
 
-## Help wanted
+## What it does
 
-We currently don't have that much time to spend developing Ultrasonic, so any
-contributions or active developers are always welcomed.
-Have a look at [CONTRIBUTING](docs/CONTRIBUTING.md) to get started.
+- **Home:** played and added lately, the mixes, **Auto DJ** (energy and length), **Spin tonight** (any album off
+  the shelf), **Year in music** and **podcasts**.
+- **Library:** songs, albums, artists, genres, favorites and downloads. Albums as covers, a list, or discs with
+  their fronts or spines. An artist's page has their top songs, albums and similar artists, and who they are when
+  looking artists up online is turned on.
+- **Player:** Simple or Complex, the waveform, lyrics (size, font, side, how many lines, timing), the queue with
+  move and remove, star ratings, sleep timer, speed, **Sing and practice** (vocals down, another key, one line
+  over and over), full screen with a clock, the Analog machines and the full-screen visualizer.
+- **Playlists:** make, rename, arrange and delete. Smart playlists are made in Disctop.
+- **With the other apps:** play along in a room, be a speaker for the PC, and carry on with the queue of
+  another device.
 
-## Download
+## With the remote
 
-App is available to download at following stores:
+OK picks. Holding OK, or the Menu key, shows what else can be done with a song, album or playlist. Left and right on
+the bar move through the song. In the visualizer, left and right change the style.
 
-[<img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png" alt="Get it on Google Play" height="70">](https://play.google.com/store/apps/details?id=org.moire.ultrasonic)
-[<img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="70">](https://f-droid.org/packages/org.moire.ultrasonic/)
-[<img src="https://ultrasonic.gitlab.io/assets/img/get-it-on-gitlab.png" alt="Get it on GitLab" height="70">](https://gitlab.com/ultrasonic/ultrasonic/-/releases)
+## Not here yet
 
-**Warning**: All three versions (Google Play, F-Droid and the APKs) are not
-compatible (not signed by the same key)! You must uninstall one to install
-the other, which will delete all your data.
+The shelves for movies, games, books and devices are empty until the TV can read the shared folder, and so are the
+wish list, loans and the diary. Mixtapes, music videos and sending music to the PC are only in the phone app and
+Disctop.
 
-If you want to use the version downloaded from F-Droid or from GitLab with
-**Android Auto**, you must enable Unknown Sources as it is described in
-[this wiki page][wikiaa].
+## Build
 
-## Bugs and issues
+```powershell
+.\gradlew.bat :ultrasonic:assembleDebug        # the APK is in ultrasonic\build\outputs\apk\debug
+.\gradlew.bat -Pqc ktlintFormat                # after changes, then:
+.\gradlew.bat ciTest testDebugUnitTest
+.\gradlew.bat -Pqc detekt
+```
 
-First, see if your issue haven’t been yet reported [here][issues], otherwise
-open [a new issue][newissue].
+## Where it comes from
 
-## Documentation
-
-See [documentation](docs/).
-
-## Contributing
-
-See [CONTRIBUTING](docs/CONTRIBUTING.md).
-
-## Supported (tested) OpenSubsonic API implementations
-
-- [Tocata][tocata]
-- [Navidrome][navidrome]
-- [Ampache][ampache]
-- [gonic][gonic]
-- [Supysonic][supysonic]
-
-Other *OpenSubsonic API* implementations should work as well as long as
-they follow API [documentation][subapi].
-
-## License
-
-This software is licensed under the terms of the GNU General Public License
-version 3 (GPLv3).
-
-Full text of the license is available in the [LICENSE](LICENSE) file and
-[online][gpl3].
-
-[wikiaa]: https://gitlab.com/ultrasonic/ultrasonic/-/wikis/Using-Ultrasonic-with-Android-Auto
-[issues]: https://gitlab.com/ultrasonic/ultrasonic/-/issues
-[newissue]: https://gitlab.com/ultrasonic/ultrasonic/-/issues/new
-[tocata]: https://github.com/ogarcia/tocata
-[navidrome]: https://github.com/navidrome/navidrome
-[ampache]: https://github.com/ampache/ampache
-[gonic]: https://github.com/sentriz/gonic
-[supysonic]: https://github.com/spl0k/supysonic
-[subapi]: https://opensubsonic.netlify.app
-[gpl3]: https://opensource.org/licenses/gpl-3.0.html
+A fork of [Ultrasonic](https://gitlab.com/ultrasonic/ultrasonic), a music client for the
+[OpenSubsonic API](https://opensubsonic.netlify.app), which is why the code is still under
+`org.moire.ultrasonic`. See [NOTICE.md](NOTICE.md). GNU General Public License version 3: [LICENSE](LICENSE).
