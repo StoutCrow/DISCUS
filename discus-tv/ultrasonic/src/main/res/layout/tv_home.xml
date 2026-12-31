@@ -9,7 +9,7 @@
         android:paddingStart="@dimen/tv_gap"
         android:paddingEnd="@dimen/tv_side">
 
-        <TextView style="@style/Tv.Title"
+        <TextView android:id="@+id/tv_page_title" style="@style/Tv.Title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"

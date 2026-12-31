@@ -60,6 +60,7 @@ import org.moire.ultrasonic.service.LibraryAlbums
 import org.moire.ultrasonic.service.Mixes
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.PhoneQueue
+import org.moire.ultrasonic.service.PlayHistory
 import org.moire.ultrasonic.service.PlaybackQueueActions
 import org.moire.ultrasonic.service.PlaybackRepository
 import org.moire.ultrasonic.service.QueueReplacer
@@ -112,6 +113,7 @@ class TvActivity : AppCompatActivity() {
     val ratings: RatingManager by inject()
     val sharedQueue: SharedQueue by inject()
     val replacer: QueueReplacer by inject()
+    val history: PlayHistory by inject()
 
     val library by lazy { TvLibrary(services, activeServer) }
 

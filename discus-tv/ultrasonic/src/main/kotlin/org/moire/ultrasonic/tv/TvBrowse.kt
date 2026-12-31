@@ -91,8 +91,13 @@ fun TvScreen.openAlbum(entry: MusicDirectory.Child, from: ImageView?) {
 
 fun TvScreen.open(playlist: Playlist) = host.push(TvPlaylist(host, playlist))
 
-fun TvScreen.open(artist: ArtistOrIndex) =
-    host.push(TvEntry(host, artist.name.orEmpty(), null) { host.library.albumsOf(artist) })
+fun TvScreen.open(artist: ArtistOrIndex) = host.push(
+    if (host.library.byTags) {
+        TvArtist(host, artist)
+    } else {
+        TvEntry(host, artist.name.orEmpty(), null) { host.library.albumsOf(artist) }
+    }
+)
 
 /** Plays [tracks] from [at] and shows the player. */
 fun TvScreen.play(tracks: List<Track>, at: Int? = null, shuffle: Boolean = false) {
@@ -115,6 +120,14 @@ fun TvScreen.play(tracks: List<Track>, at: Int? = null, shuffle: Boolean = false
         }
         host.showPlayer()
     }
+}
+
+/** Other ways to start music, beside the mixes. */
+private enum class Way(val title: Int, val icon: Int, val open: TvScreen.() -> Unit) {
+    AUTO_DJ(R.string.tv_dj, R.drawable.ic_sheet_mix, { autoDj() }),
+    SPIN(R.string.tv_spin_tonight, R.drawable.ic_library_album, { spinTonight() }),
+    YEAR(R.string.tv_year_title, R.drawable.ic_history, { host.push(TvYear(host)) }),
+    PODCASTS(R.string.tv_podcasts, R.drawable.ic_menu_podcasts, { host.push(TvPodcasts(host)) })
 }
 
 /** The first screen: what was played and added lately, and the mixes. */
@@ -151,6 +164,13 @@ class TvHome(host: TvActivity) : TvScreen(host) {
                 card(row, text(mix.title), null, icon(mix.icon)) { open(mix) }
             }
         ).invoke(Mix.entries)
+        shelf(
+            shelves,
+            R.string.tv_more_ways,
+            TvList<Way>(R.layout.tv_card) { row, way, _ ->
+                card(row, text(way.title), null, icon(way.icon)) { way.open(this) }
+            }
+        ).invoke(Way.entries)
         val lists = first + listOf(
             albums(R.string.tv_most_played, AlbumListType.FREQUENT),
             albums(R.string.tv_random, AlbumListType.RANDOM)

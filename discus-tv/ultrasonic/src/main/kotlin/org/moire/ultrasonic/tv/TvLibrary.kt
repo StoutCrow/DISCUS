@@ -7,6 +7,7 @@
 
 package org.moire.ultrasonic.tv
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.moire.ultrasonic.api.subsonic.models.AlbumListType
@@ -16,10 +17,12 @@ import org.moire.ultrasonic.domain.ArtistOrIndex
 import org.moire.ultrasonic.domain.Genre
 import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Playlist
+import org.moire.ultrasonic.domain.PodcastsChannel
 import org.moire.ultrasonic.domain.SearchCriteria
 import org.moire.ultrasonic.domain.SearchResult
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.service.MusicServiceFactory
+import timber.log.Timber
 
 /** The server's lists, whether it is browsed by tags or by folders. All calls may throw. */
 class TvLibrary(
@@ -126,6 +129,36 @@ class TvLibrary(
         services.getMusicService().deletePlaylist(playlist.id)
     }
 
+    /** What the server knows of an artist; nothing when it knows nothing or cannot say. */
+    suspend fun topSongs(artist: String?): List<Track> = maybe {
+        services.getMusicService().getTopSongs(artist.orEmpty(), TOP)
+    }
+
+    suspend fun similarTo(id: String): List<Track> = maybe {
+        services.getMusicService().getSimilarSongs(id, FOUND_SONGS)
+    }
+
+    private suspend fun maybe(call: () -> List<Track>): List<Track> = try {
+        ask(call)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        Timber.w(e, "The server could not tell")
+        emptyList()
+    }
+
+    suspend fun songsIn(entries: List<MusicDirectory.Child>): List<Track> = entries.flatMap {
+        if (it is Track && !it.isDirectory) listOf(it) else contentsOf(it).filterIsInstance<Track>()
+    }.filterNot { it.isDirectory }
+
+    suspend fun podcasts(): List<PodcastsChannel> = ask {
+        services.getMusicService().getPodcastsChannels(true)
+    }
+
+    suspend fun episodesOf(channel: PodcastsChannel): List<Track> = ask {
+        services.getMusicService().getPodcastEpisodes(channel.id)?.getTracks().orEmpty()
+    }
+
     suspend fun search(query: String): SearchResult = ask {
         services.getMusicService().search(SearchCriteria(query, FOUND, FOUND, FOUND_SONGS))
             ?: SearchResult()
@@ -135,6 +168,7 @@ class TvLibrary(
         const val PAGE = 500
         const val MOST = 5000
         const val FOUND = 20
+        const val TOP = 10
         const val FOUND_SONGS = 50
     }
 }

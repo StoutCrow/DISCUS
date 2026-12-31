@@ -202,4 +202,32 @@
     <string name="tv.this_tv">This TV</string>
     <string name="tv.lyric_lines">Lines of lyrics shown</string>
     <string name="tv.font_typewriter">Typewriter</string>
+    <string name="tv.top_songs">Top songs</string>
+    <string name="tv.artist_mix">Mix</string>
+    <string name="tv.artists_alike">Similar artists</string>
+    <string name="tv.more_ways">More</string>
+    <string name="tv.dj">Auto DJ</string>
+    <string name="tv.dj_energy">Auto DJ: energy</string>
+    <string name="tv.dj_length">How many songs</string>
+    <string name="tv.dj_any">Any</string>
+    <string name="tv.dj_chill">Chill</string>
+    <string name="tv.dj_balanced">Balanced</string>
+    <string name="tv.dj_high">High</string>
+    <string name="tv.spin_tonight">Spin tonight</string>
+    <string name="tv.podcasts">Podcasts</string>
+    <string name="tv.podcasts_empty">Your server follows no podcasts.</string>
+    <string name="tv.year_title">Year in music</string>
+    <string name="tv.year_of">Year in music: %1$d</string>
+    <string name="tv.year_choose">Year</string>
+    <string name="tv.year_empty">Nothing played yet. What you play from now on is counted here.</string>
+    <string name="tv.year_sum">%1$d plays, %2$d hours, %3$d artists, on %4$d days</string>
+    <string name="tv.screen_saver">Screen saver</string>
+    <plurals name="tv.plays">
+        <item quantity="one">%1$d play</item>
+        <item quantity="other">%1$d plays</item>
+    </plurals>
+    <plurals name="tv.songs_count">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
 </resources>

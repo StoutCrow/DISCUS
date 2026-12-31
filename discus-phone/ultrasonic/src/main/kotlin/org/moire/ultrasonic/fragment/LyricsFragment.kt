@@ -58,6 +58,7 @@ import org.moire.ultrasonic.fragment.FragmentTitle.setTitle
 import org.moire.ultrasonic.lyrics.LyricsDelay
 import org.moire.ultrasonic.lyrics.LyricsDoc
 import org.moire.ultrasonic.lyrics.LyricsLoader
+import org.moire.ultrasonic.lyrics.LyricsStyle
 import org.moire.ultrasonic.lyrics.OnlineLyricsSettings
 import org.moire.ultrasonic.lyrics.Syllable
 import org.moire.ultrasonic.lyrics.lingersAt

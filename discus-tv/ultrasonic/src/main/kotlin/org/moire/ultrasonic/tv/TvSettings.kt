@@ -7,6 +7,7 @@
 
 package org.moire.ultrasonic.tv
 
+import android.content.Intent
 import android.view.ViewGroup
 import androidx.core.content.edit
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -254,6 +255,10 @@ class TvSettings(host: TvActivity) : TvScreen(host) {
                 .setMessage(R.string.tv_origins_credits_body)
                 .setPositiveButton(android.R.string.ok, null)
                 .show()
+        }
+        val dreams = Intent(android.provider.Settings.ACTION_DREAM_SETTINGS)
+        if (dreams.resolveActivity(host.packageManager) != null) {
+            rows.row(R.string.tv_screen_saver, { "" }) { host.startActivity(dreams) }
         }
         rows.row(R.string.tv_version, { BuildConfig.VERSION_NAME }) {}
     }
