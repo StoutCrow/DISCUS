@@ -79,7 +79,7 @@ See [docs/TRAILERS.md](docs/TRAILERS.md) for YouTube upload titles, descriptions
 - **Living Shelf & Case Animations**: Discs fly off the shelf to play, 3D jewel cases spin/flip, and discs settle with physical inertia and specular sheen.
 
 ### 3. Physical Media Shelves & Preservation Tools
-- **Type labels**: Songs and albums say what they are: **Album**, **EP**, **Single**, **Live**, **Compilation**, **Soundtrack**, **Remaster**, **Deluxe**, **Remix**, **Demo** and more. A label comes from the file's tag, the words in the name or the length of the release, and is left out when none of them tell. Albums, EPs and Singles can be listed apart.
+- **Type labels** (Disctop): Songs and albums say what they are: **Album**, **EP**, **Single**, **Live**, **Compilation**, **Soundtrack**, **Remaster**, **Deluxe**, **Remix**, **Demo** and more. A label comes from the file's tag, the words in the name or the length of the release, and is left out when none of them tell. Albums, EPs and Singles can be listed apart.
 - **Non-Music Shelves**: Track **Movies & TV**, **Games** (with Steam, local Epic Games, and Xbox Live OpenXBL sync), **Books / Comics / Audiobooks** (with *Not Started / In Progress / Finished* progress), **Board Games**, **Consoles & Tech Hardware**, **Trading Cards**, and custom collections.
 - **All-Format Inspection**: Inspect CDs and jewel cases, vinyl slips, cassette decks, game cases, and hardware photos across all four apps.
 - **Extended Human Credits & Booklets**: Multi-page liner-notes booklet viewer, clickable extended human credits graph, **Artist's Intent** mode, edition badges, A/B version/remaster comparison, and exportable **Preservation Manifests** (`.discusbackup`).
@@ -93,7 +93,12 @@ See [docs/TRAILERS.md](docs/TRAILERS.md) for YouTube upload titles, descriptions
 
 ## Download
 
-[**DISCUS 1.0.0**](https://github.com/StoutCrow/DISCUS/releases/tag/v1.0.0) has Disctop for Windows (64-bit). It needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). Unzip it and run `install.ps1`, or start `app\DiscusDesktop.App.exe` without installing. The phone, TV and web apps are built from their folders here.
+[**DISCUS 1.0.0**](https://github.com/StoutCrow/DISCUS/releases/tag/v1.0.0) has two downloads:
+
+- **Disctop for Windows (64-bit)**: needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). Unzip it and run `install.ps1`, or start `app\DiscusDesktop.App.exe` without installing.
+- **Discus for Android phones (Android 8 or newer)**: open the `.apk` on the phone and allow the install.
+
+The TV and web apps are built from their folders here.
 
 ---
 
