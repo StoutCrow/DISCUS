@@ -614,7 +614,7 @@ const vizMode = () => chosen(VISUALIZERS, store.get("viz"), "grooves");
 const vizIntensity = () => chosen(INTENSITIES, store.get("vizIntensity"), "balanced");
 const vizQuality = () => chosen(VIZ_QUALITIES, store.get("vizQuality"), "rich");
 const accentMode = () => chosen(ACCENTS, store.get("accent"), "album");
-const coverStyle = () => chosen(COVER_STYLES, store.get("coverStyle"), "glow");
+const coverStyle = () => chosen(COVER_STYLES, store.get("coverStyle"), "disc");
 const deckStyle = () => chosen(DECK_STYLES, store.get("deckStyle"), "glass");
 /** Analog belongs to Complex mode on every device. */
 const analogOn = () => lookMode() === "complex" && !!store.get("analog");

@@ -25,7 +25,7 @@ class VisualTest {
     fun whatWasSavedBeforeStillMeansSomething() {
         RingStyle.entries.forEach { assertEquals(it, Visual.parse(it.key).ring) }
         assertEquals(Visual.RIPPLES, Visual.parse("waves"))
-        assertEquals(Visual.BARS, Visual.parse("lava lamp"))
+        assertEquals(Visual.GROOVES, Visual.parse("lava lamp"))
     }
 
     @Test

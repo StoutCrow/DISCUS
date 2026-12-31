@@ -81,7 +81,7 @@
                 a:title="@string/settings.visualizer_title"
                 app:iconSpaceReserved="false"/>
             <ListPreference
-                a:defaultValue="bars"
+                a:defaultValue="grooves"
                 a:dependency="visualizer"
                 a:entries="@array/visualizerStyleNames"
                 a:entryValues="@array/visualizerStyleValues"

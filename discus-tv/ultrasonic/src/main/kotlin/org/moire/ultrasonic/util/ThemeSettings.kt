@@ -36,7 +36,7 @@ object ThemeSettings {
     var visualizer by BooleanSetting("visualizer", true)
 
     /** What that looks like: the key of a RingStyle. */
-    var visualizerStyle by StringSetting("visualizer_style", "bars")
+    var visualizerStyle by StringSetting("visualizer_style", "grooves")
 
     /** The theme overlay for an accent key, or null for the theme's own colours. */
     @StyleRes

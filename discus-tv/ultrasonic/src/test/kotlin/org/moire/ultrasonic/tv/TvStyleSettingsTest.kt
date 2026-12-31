@@ -50,8 +50,8 @@ class TvStyleSettingsTest {
         VisualReactivity.parse("unknown") shouldBeEqualTo VisualReactivity.BALANCED
         VisualReactivity.parse("vivid") shouldBeEqualTo VisualReactivity.VIVID
 
-        TvDeckStyle.parse(null) shouldBeEqualTo TvDeckStyle.GLOW
-        TvDeckStyle.parse("unknown") shouldBeEqualTo TvDeckStyle.GLOW
+        TvDeckStyle.parse(null) shouldBeEqualTo TvDeckStyle.DISC
+        TvDeckStyle.parse("unknown") shouldBeEqualTo TvDeckStyle.DISC
         TvDeckStyle.parse("disc") shouldBeEqualTo TvDeckStyle.DISC
     }
 

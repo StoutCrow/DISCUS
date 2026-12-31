@@ -80,7 +80,7 @@ public class ComplexLookTests
             Assert.True(loaded.ReducedEffects);
             Assert.Equal(VisualizerPreset.ColourField, loaded.Visualizer);
             File.WriteAllText(path, "{\"Visualizer\":99}");
-            Assert.Equal(VisualizerPreset.LcdPixels, AppSettings.Load(path).Visualizer);
+            Assert.Equal(VisualizerPreset.Grooves, AppSettings.Load(path).Visualizer);
         }
         finally
         {

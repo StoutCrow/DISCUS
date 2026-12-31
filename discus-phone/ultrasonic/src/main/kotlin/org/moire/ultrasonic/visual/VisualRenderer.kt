@@ -52,7 +52,7 @@ enum class Visual(val key: String, val title: Int, val shader: Int, val ring: Ri
         /** "waves" was a ring of its own before the list became the same everywhere. */
         fun parse(key: String?) = when (key) {
             "waves" -> RIPPLES
-            else -> entries.firstOrNull { it.key == key } ?: BARS
+            else -> entries.firstOrNull { it.key == key } ?: GROOVES
         }
     }
 }

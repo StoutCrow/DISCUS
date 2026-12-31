@@ -157,7 +157,7 @@ public sealed class AppSettings
 
     /// <summary>Complex mode: whether the visualizer draws, which preset, and whether presets change by themselves.</summary>
     public bool VisualizerOn { get; set; } = true;
-    public VisualizerPreset Visualizer { get; set; } = VisualizerPreset.LcdPixels;
+    public VisualizerPreset Visualizer { get; set; } = VisualizerPreset.Grooves;
     public bool VisualizerAutoCycle { get; set; }
     public Reactivity Reactivity { get; set; } = Reactivity.Balanced;
     public CoverStyle CoverStyle { get; set; } = CoverStyle.Disc;
@@ -259,7 +259,7 @@ public sealed class AppSettings
             {
                 s.CrossfadeSeconds = Math.Clamp(s.CrossfadeSeconds, 0, CrossfadePlan.MaxSeconds);
                 if (!Enum.IsDefined(s.Visualizer))
-                    s.Visualizer = VisualizerPreset.LcdPixels;
+                    s.Visualizer = VisualizerPreset.Grooves;
                 if (!Enum.IsDefined(s.Reactivity))
                     s.Reactivity = Reactivity.Balanced;
                 if (!Enum.IsDefined(s.CoverStyle))

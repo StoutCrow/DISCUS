@@ -36,7 +36,7 @@ object ThemeSettings {
     var visualizer by BooleanSetting("visualizer", true)
 
     /** What that looks like: the key of a Visual. */
-    var visualizerStyle by StringSetting("visualizer_style", "bars")
+    var visualizerStyle by StringSetting("visualizer_style", "grooves")
 
     var reactivity by StringSetting("visualizer_reactivity", "balanced")
 

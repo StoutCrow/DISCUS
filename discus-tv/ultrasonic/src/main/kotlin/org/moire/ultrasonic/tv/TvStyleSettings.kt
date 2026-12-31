@@ -43,7 +43,7 @@ enum class TvDeckStyle(val key: String, val label: Int) {
     DISC("disc", R.string.tv_deck_disc);
 
     companion object {
-        fun parse(key: String?) = entries.firstOrNull { it.key == key } ?: GLOW
+        fun parse(key: String?) = entries.firstOrNull { it.key == key } ?: DISC
     }
 }
 
@@ -90,7 +90,7 @@ object TvStyleSettings {
         "tv_visual_reactivity",
         VisualReactivity.BALANCED.key
     )
-    private var deckStyleKey by StringSetting("tv_deck_style", TvDeckStyle.GLOW.key)
+    private var deckStyleKey by StringSetting("tv_deck_style", TvDeckStyle.DISC.key)
     private var accentThemeKey by StringSetting("tv_accent_theme", TvAccentTheme.DEFAULT.key)
 
     var mode: TvUiMode
