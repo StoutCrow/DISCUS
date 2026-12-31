@@ -1,10 +1,12 @@
-# DISCUS 3D Hardware & Shelf Assets (glTF 2.0 / `.glb`)
+# DISCUS 3D Assets & Promotional Renders (CC0 Public Domain)
 
-Procedural, zero-AI, PBR-shaded glTF 2.0 binary (`.glb`) models representing DISCUS's analog hardware and physical media shelves. They can be opened in **Windows 3D Viewer**, **Blender**, **Three.js**, or any glTF 2.0 viewer.
+High-detail **CC0 1.0 Public Domain** `.glb` 3D models fetched from **Grab3D** and **KhronosGroup/glTF-Sample-Assets**, rendered with Three.js studio lighting (`RoomEnvironment` + 3-point key/fill/rim + ACES filmic tone-mapping) and annotated with DISCUS capabilities.
 
-| Model | Meshes | Description | Studio Render |
-| :--- | :--- | :--- | :--- |
-| [discus-turntable.glb](discus-turntable.glb) | 11 | Walnut plinth, obsidian top deck, aluminum platter, grooved vinyl LP, copper center label, spindle, and tonearm assembly | ![Turntable Render](renders/discus-turntable-render.png) |
-| [discus-cd-jewel-case.glb](discus-cd-jewel-case.glb) | 5 | Dark jewel-case tray, copper-accented spine, translucent acrylic lid, metallic optical CD, and center hub | ![CD Jewel Case Render](renders/discus-cd-jewel-case-render.png) |
-| [discus-cassette-deck.glb](discus-cassette-deck.glb) | 13 | Brushed-aluminum faceplate, tape well, dual tape reels, copper VU meters, and mechanical transport keys | ![Cassette Deck Render](renders/discus-cassette-deck-render.png) |
-| [discus-media-shelf.glb](discus-media-shelf.glb) | 16 | Walnut shelf plank stocked with upright vinyl sleeves, CD jewel cases, and game cases | ![Media Shelf Render](renders/discus-media-shelf-render.png) |
+| Model (`.glb`) | Source | Promotional Annotated Render |
+| :--- | :--- | :--- |
+| [record-listening-station.glb](cc0/record-listening-station.glb) | Grab3D (CC0) | ![Turntable & Listening Station](promo/promo-record-listening-station.png) |
+| [vinyl-record-crate.glb](cc0/vinyl-record-crate.glb) | Grab3D (CC0) | ![Physical Media & Crate Shelves](promo/promo-vinyl-record-crate.png) |
+| [cd.glb](cc0/cd.glb) | Grab3D (CC0) | ![CD Ripping, Burning & Inspection](promo/promo-cd.png) |
+| [cassette-tape.glb](cc0/cassette-tape.glb) | Grab3D (CC0) | ![Cassette Deck & Mixtapes Studio](promo/promo-cassette-tape.png) |
+| [boombox.glb](cc0/boombox.glb) | KhronosGroup glTF-Sample-Assets (CC0) | ![Portable Hi-Fi & Cross-Device Playback](promo/promo-boombox.png) |
+| [barcode-scanner.glb](cc0/barcode-scanner.glb) | Grab3D (CC0) | *Used for barcode lookup & physical shelf cataloging* |
