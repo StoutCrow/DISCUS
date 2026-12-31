@@ -90,7 +90,7 @@ try {
   await step("Auto DJ fills the queue", `$("more").click(); item("Auto DJ").click(); await until(() => get("queue").songs.length > 3, "more songs"); ok(get("queue").autoDj, "off"); return get("queue").songs.length + " songs";`);
   await step("keep playing adds songs on the last one", `$("close").click(); await album("Tones"); q("#view .songs .song-play").click(); $("open").click(); q('.top [data-pane="queue"]').click(); (await until(() => q(".queue-head button"), "clear")).click(); q('.top [data-pane="cover"]').click(); $("close").click(); await until(() => get("queue").songs.length > 1, "similar songs"); return get("queue").songs.length + " songs";`);
   await step("playlist: make, arrange, rename, delete", `
-    const row = q("#view .songs .row-more"); row.click(); item("Add to playlist").click(); (await until(() => item("New playlist"), "picker")).click();
+    await album("Tones"); const row = q("#view .songs .row-more"); row.click(); item("Add to playlist").click(); (await until(() => item("New playlist"), "picker")).click();
     q("#menu input").value = "E2E list"; q("#menu form").requestSubmit(); await w(700);
     all("#view .songs .row-more")[1].click(); item("Add to playlist").click(); (await until(() => item("E2E list"), "list")).click(); await w(700);
     await go("#playlists"); (await until(() => all("#view .rows a").find(a => a.textContent.includes("E2E list")), "listed")).click(); await until(() => all("#view .songs li").length === 2, "two songs");
@@ -106,9 +106,9 @@ try {
   await step("artist page opens", `await go("#artists"); (await until(() => q("#view .rows a"), "artists")).click(); await until(() => q("#view .grid a"), "albums");`);
   await step("another device's queue is offered", `
     const a = get("auth"), id = get("queue").songs[0].id; $("audio").pause(); await w(1500);
-    await fetch("/music/rest/savePlayQueue?" + new URLSearchParams({ u: a.u, t: a.t, s: a.s, v: "1.16.1", c: "Disctop test", f: "json", id, current: id, position: 9000 }));
+    await fetch("/music/rest/savePlayQueue?" + new URLSearchParams({ u: a.u, t: a.t, s: a.s, v: "1.16.1", c: "Disctop test", f: "json", id, current: id, position: 30000 }));
     document.dispatchEvent(new Event("visibilitychange")); await until(() => !$("handoff").hidden, "offer"); ok($("handoff").textContent.includes("Continue from Disctop test"), $("handoff").textContent);`, "handoff");
-  await step("and carries on at its place", `q("#handoff .primary").click(); await until(() => $("audio").currentTime > 8.5, "place"); return $("audio").currentTime;`);
+  await step("and carries on at its place", `q("#handoff .primary").click(); await until(() => $("audio").currentTime > 29, "place"); return $("audio").currentTime;`);
   await step("settings page", `await go("#settings"); await until(() => q(".settings"), "settings"); ok($("view").textContent.includes("Reactivity") || q('[aria-label="Reactivity"]'), "options");`, "settings");
   await step("light theme and a fixed accent", `set("theme", "light"); set("accent", "teal"); location.reload();`);
   await sleep(2000);
