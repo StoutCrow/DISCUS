@@ -104,10 +104,12 @@ public class ComplexLookTests
     {
         Assert.Contains(VisualizerPreset.Warp, VisualizerPresets.Available(false));
         Assert.DoesNotContain(VisualizerPresets.Available(true), p => p is VisualizerPreset.Plasma or VisualizerPreset.Warp);
-        Assert.Equal(VisualizerPreset.LcdPixels, VisualizerPresets.Step(VisualizerPreset.ColourField, 1, true));
+        // Orbital Grooves is drawn, not computed, so it is still offered while reduced
+        Assert.Equal(VisualizerPreset.OrbitalGrooves, VisualizerPresets.Step(VisualizerPreset.ColourField, 1, true));
         Assert.Equal(VisualizerPreset.Plasma, VisualizerPresets.Step(VisualizerPreset.ColourField, 1, false));
-        Assert.Equal(VisualizerPreset.Warp, VisualizerPresets.Step(VisualizerPreset.LcdPixels, -1, false));
-        Assert.Equal(VisualizerPreset.LcdPixels, VisualizerPresets.Step(VisualizerPreset.Warp, 1, true));
+        Assert.Equal(VisualizerPreset.OrbitalGrooves, VisualizerPresets.Step(VisualizerPreset.LcdPixels, -1, false)); // the list wraps round to its last preset
+        Assert.Contains(VisualizerPresets.Step(VisualizerPreset.Warp, 1, true), VisualizerPresets.Available(true));
+        Assert.Equal(VisualizerPreset.LcdPixels, VisualizerPresets.Step(VisualizerPreset.OrbitalGrooves, 1, true));
     }
 
     [Fact]

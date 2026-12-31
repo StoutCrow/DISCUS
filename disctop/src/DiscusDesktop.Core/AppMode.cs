@@ -203,6 +203,8 @@ public sealed class AppSettings
     public bool EraDependentAnalog { get; set; }
     /// <summary>Artist's intent playback mode: prefers original/earliest release master, uses album-level loudness, and preserves original album track order.</summary>
     public bool ArtistIntentMode { get; set; }
+    /// <summary>Looks for newer builds in the DISCUS releases on GitHub and installs them at the next start. Off until turned on in Settings, Updates.</summary>
+    public bool AutoUpdateFromGitHub { get; set; }
     /// <summary>Minutes without a key or the mouse before the player goes full screen, while music plays; 0 is never.</summary>
     public int StandbyMinutes { get; set; } = 3;
     /// <summary>How far the wheel and touchpad move a page, in percent of Normal.</summary>

@@ -75,7 +75,7 @@ internal sealed class StageBackground : FrameworkElement
         if (w < 8 || h < 8)
             return;
         var state = HashCode.Combine(w, h, dark, preset, palette[0], palette[1 % palette.Count], palette[2 % palette.Count], palette[3 % palette.Count]);
-        if (moving || state != _drawn || !_coloursReady)
+        if (moving || (playing && preset is not null) || state != _drawn || !_coloursReady)
             _settle = Settle;
         else if (_settle <= 0)
             return;

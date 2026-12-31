@@ -15,6 +15,11 @@ public partial class MainWindow
         timer.Tick += (_, _) => _ = CheckForUpdateAsync();
         timer.Start();
         _ = CheckForUpdateAsync();
+        // GitHub is only asked when the person has turned that on in Settings, Updates
+        var github = new DispatcherTimer { Interval = TimeSpan.FromHours(6) };
+        github.Tick += (_, _) => _ = AutoGitHubAsync(atStart: false);
+        github.Start();
+        _ = AutoGitHubAsync(atStart: true);
         if (Updater.LastError is { } error) // the app closed and reopened for nothing: say why
             _ = Dispatcher.BeginInvoke(() => PromptWindow.Tell(this, "Update", $"The last update did not work: {error}"));
     }
@@ -24,6 +29,31 @@ public partial class MainWindow
         var found = await Task.Run(() => Updater.Find());
         UpdateButton.Visibility = found is null ? Visibility.Collapsed : Visibility.Visible;
         return found;
+    }
+
+    private bool _githubApplied;
+
+    /// <summary>The check Settings, Updates runs on request. Works whether or not automatic updates are on.</summary>
+    internal async Task<string> CheckGitHubNowAsync()
+    {
+        if (Updater.Current is not { } current)
+            return "This copy was not installed by install.ps1, so it does not update itself.";
+        var (_, message) = await GitHubUpdates.CheckAsync(current);
+        await CheckForUpdateAsync();
+        return message;
+    }
+
+    /// <summary>With automatic updates on: looks at GitHub, and at the start of a run also installs what was found, before anything is playing.</summary>
+    private async Task AutoGitHubAsync(bool atStart)
+    {
+        if (!App.Settings.AutoUpdateFromGitHub || Updater.Current is null)
+            return;
+        await CheckGitHubNowAsync();
+        if (atStart && !_githubApplied && UpdateButton.Visibility == Visibility.Visible && UpdateBlocker() is null)
+        {
+            _githubApplied = true;
+            Apply(this, goBack: false);
+        }
     }
 
     private async void UpdateButton_Click(object sender, RoutedEventArgs e) => await ApplyUpdateAsync(this);

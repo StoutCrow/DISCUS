@@ -11,6 +11,9 @@ internal static class Updater
     private static readonly string UpdateApp = Path.Combine(UpdateDir(), "app");
     private static string? _verified; // the commit whose files were last found whole
 
+    /// <summary>The folder a newer build waits in. GitHub downloads are put here too, so "Update ready" treats them alike.</summary>
+    internal static string UpdateAppFolder => UpdateApp;
+
     private static string SkippedPath => Path.Combine(App.SettingsDir, "skipped-build.txt");
     private static string ErrorPath => Path.Combine(App.SettingsDir, "update-error.txt");
 

@@ -250,6 +250,13 @@
                     <Button x:Name="UpdateNow" Content="Update and reopen" Style="{StaticResource Btn}" Click="UpdateNow_Click" Visibility="Collapsed"/>
                     <Button x:Name="GoBackButton" Content="Go back to the previous version" Style="{StaticResource Btn}" Click="GoBack_Click" Visibility="Collapsed"/>
                 </StackPanel>
+                <TextBlock Text="A newer build shows as an Update ready button at the top of the window, left of View." Foreground="{DynamicResource SubtleFg}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                <TextBlock Text="GitHub" FontWeight="SemiBold" FontSize="15" Margin="0,20,0,0"/>
+                <CheckBox x:Name="AutoUpdateGitHub" Content="Update automatically from GitHub" Margin="0,6,0,0" Checked="AutoUpdateGitHub_Toggled" Unchecked="AutoUpdateGitHub_Toggled"/>
+                <TextBlock Text="Off until you turn it on. Then Disctop looks at the DISCUS releases on GitHub (github.com/StoutCrow/DISCUS) when it starts and every few hours, downloads a newer build, and installs it the next time it starts. Nothing about you or your music is sent."
+                           Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <Button x:Name="CheckGitHubNow" Content="Check GitHub now" Style="{StaticResource Btn}" Click="CheckGitHubNow_Click" Margin="0,8,0,0" HorizontalAlignment="Left"/>
+                <TextBlock x:Name="GitHubStatus" Foreground="{DynamicResource SubtleFg}" Margin="0,6,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
             </StackPanel>
 
             <StackPanel Tag="Server and offline" Visibility="Collapsed">

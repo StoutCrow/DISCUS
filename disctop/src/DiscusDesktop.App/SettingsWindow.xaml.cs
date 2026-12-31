@@ -54,6 +54,7 @@ public partial class SettingsWindow : Window
         ShowHistoryFolder();
         LocalFirst.IsChecked = s.PlayLocalFirst;
         ArtistIntentOn.IsChecked = s.ArtistIntentMode;
+        AutoUpdateGitHub.IsChecked = s.AutoUpdateFromGitHub;
         ReducedOn.IsChecked = s.ReducedEffects;
         ShowHoverHintsChoices();
         ShowIconChoices();
@@ -503,6 +504,23 @@ public partial class SettingsWindow : Window
     private async void UpdateNow_Click(object sender, RoutedEventArgs e) => await _main.ApplyUpdateAsync(this);
 
     private void GoBack_Click(object sender, RoutedEventArgs e) => _main.GoBack(this);
+
+    private void AutoUpdateGitHub_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_loading)
+            return;
+        App.Settings.AutoUpdateFromGitHub = AutoUpdateGitHub.IsChecked == true;
+        Save();
+    }
+
+    private async void CheckGitHubNow_Click(object sender, RoutedEventArgs e)
+    {
+        CheckGitHubNow.IsEnabled = false;
+        GitHubStatus.Text = "Asking GitHub...";
+        GitHubStatus.Text = await _main.CheckGitHubNowAsync();
+        CheckGitHubNow.IsEnabled = true;
+        await ShowUpdatesAsync();
+    }
 
     private void LocalFirst_Toggled(object sender, RoutedEventArgs e)
     {
