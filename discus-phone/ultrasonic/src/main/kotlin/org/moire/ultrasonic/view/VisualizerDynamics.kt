@@ -30,6 +30,9 @@ class VisualizerDynamics(private val bands: Int = SoundLevels.BANDS) {
     var beat = 0f
         private set
 
+    /** How strongly it answers: 1 is as measured. */
+    var gain = 1f
+
     private var bassEnvelope = 0f
 
     fun reset() {
@@ -102,7 +105,7 @@ class VisualizerDynamics(private val bands: Int = SoundLevels.BANDS) {
     private fun shape(raw: Float): Float {
         if (raw <= NOISE_FLOOR) return 0f
         val normalized = (raw - NOISE_FLOOR) / (1f - NOISE_FLOOR)
-        return normalized.pow(CURVE)
+        return (normalized.pow(CURVE) * gain).coerceAtMost(1f)
     }
 
     private fun zoneEnergy(levels: FloatArray?, from: Int, to: Int): Float {

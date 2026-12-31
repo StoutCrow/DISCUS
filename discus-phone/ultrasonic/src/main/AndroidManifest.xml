@@ -95,6 +95,12 @@
             android:launchMode="singleTop"
             android:theme="@style/UltrasonicTheme.Black.Bare" />
 
+        <activity android:name=".activity.VisualizerActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/UltrasonicTheme.Black.Bare" />
+
         <activity android:name=".activity.LockPlayerActivity"
             android:exported="false"
             android:launchMode="singleTop"

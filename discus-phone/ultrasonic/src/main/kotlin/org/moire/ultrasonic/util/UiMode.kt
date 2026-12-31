@@ -18,13 +18,15 @@ import org.moire.ultrasonic.R
  * Both modes show the same things (cover colours, song covers, large lyrics); each of those has
  * its own setting. Simple is the light one, Complex adds motion.
  *
- * @property animations crossfades and other short transitions
+ * @property fades short crossfades; both modes have them, only saving power ends them
+ * @property animations other short transitions, and covers beside the lists
  * @property richMotion moving cover colours, cover and lyrics animations; see [RichMotion]
  * @property maxCoverPx upper bound for decoded cover bitmaps (the disk cache is unaffected)
  * @property progressIntervalMs refresh period of the now-playing progress while it is visible
  * @property lyricsTickMs how often the synced lyrics check the playback position
  */
 data class UiProfile(
+    val fades: Boolean = true,
     val animations: Boolean,
     val richMotion: Boolean,
     val maxCoverPx: Int,

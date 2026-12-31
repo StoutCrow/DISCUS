@@ -128,6 +128,9 @@ class CoverPager(private val pager: ViewPager2, private val listener: Listener) 
             pager.adapter?.notifyDataSetChanged()
         }
 
+    /** A line in the accent colour around square covers. */
+    var framed = false
+
     /** Sharp 0dp corners instead of rounded corners (used in Simple mode). */
     var sharpCorners = false
         @SuppressLint("NotifyDataSetChanged") // every cover changes its corners
@@ -301,6 +304,7 @@ class CoverPager(private val pager: ViewPager2, private val listener: Listener) 
         override fun onBindViewHolder(holder: Page, position: Int) {
             val track = tracks[position]
             holder.cover.disc = discs
+            holder.cover.framed = framed
             holder.cover.cornerDp = if (sharpCorners) 0f else RoundedCoverView.DEFAULT_CORNER_DP
             holder.cover.rotation = 0f
             val moving = pager.scrollState != ViewPager2.SCROLL_STATE_IDLE

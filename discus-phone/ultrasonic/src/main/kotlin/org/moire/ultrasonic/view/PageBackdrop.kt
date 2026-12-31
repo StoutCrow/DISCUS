@@ -15,7 +15,7 @@ import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.graphics.ColorUtils
-import org.moire.ultrasonic.util.UiModes
+import org.moire.ultrasonic.util.PowerProfiles
 
 /**
  * The colour at the top of a Library page, behind the status bar and the toolbar too. There is
@@ -44,7 +44,7 @@ class PageBackdrop(context: Context, attrs: AttributeSet?) : View(context, attrs
     // With Android's animations off, the animator jumps to its end by itself.
     fun fadeTo(colour: Int) {
         animator?.cancel()
-        if (!UiModes.profile.animations) {
+        if (!PowerProfiles.ui().fades) {
             paint(colour)
             return
         }

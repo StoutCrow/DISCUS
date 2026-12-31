@@ -23,39 +23,60 @@
         <item name="colorOnPrimary">#FFFFFF</item>
     </style>
 
+    <!-- The same list and order as Disctop, the TV and the web. -->
+    <style name="Accent.Red">
+        <item name="colorPrimary">#C0392B</item>
+        <item name="colorSecondary">#C0392B</item>
+        <item name="colorPrimaryContainer">#55C0392B</item>
+        <item name="colorSecondaryContainer">#55C0392B</item>
+    </style>
+
+    <style name="Accent.Amber">
+        <item name="colorPrimary">#C77F0A</item>
+        <item name="colorSecondary">#C77F0A</item>
+        <item name="colorPrimaryContainer">#55C77F0A</item>
+        <item name="colorSecondaryContainer">#55C77F0A</item>
+    </style>
+
     <style name="Accent.Green">
-        <item name="colorPrimary">#2E9A5C</item>
-        <item name="colorSecondary">#2E9A5C</item>
-        <item name="colorPrimaryContainer">#552E9A5C</item>
-        <item name="colorSecondaryContainer">#552E9A5C</item>
+        <item name="colorPrimary">#2E8B57</item>
+        <item name="colorSecondary">#2E8B57</item>
+        <item name="colorPrimaryContainer">#552E8B57</item>
+        <item name="colorSecondaryContainer">#552E8B57</item>
+    </style>
+
+    <style name="Accent.Teal">
+        <item name="colorPrimary">#12868C</item>
+        <item name="colorSecondary">#12868C</item>
+        <item name="colorPrimaryContainer">#5512868C</item>
+        <item name="colorSecondaryContainer">#5512868C</item>
     </style>
 
     <style name="Accent.Blue">
-        <item name="colorPrimary">#3374E0</item>
-        <item name="colorSecondary">#3374E0</item>
-        <item name="colorPrimaryContainer">#553374E0</item>
-        <item name="colorSecondaryContainer">#553374E0</item>
+        <item name="colorPrimary">#2868C7</item>
+        <item name="colorSecondary">#2868C7</item>
+        <item name="colorPrimaryContainer">#552868C7</item>
+        <item name="colorSecondaryContainer">#552868C7</item>
     </style>
 
-    <style name="Accent.Orange">
-        <item name="colorPrimary">#D06A22</item>
-        <item name="colorSecondary">#D06A22</item>
-        <item name="colorPrimaryContainer">#55D06A22</item>
-        <item name="colorSecondaryContainer">#55D06A22</item>
-    </style>
-
-    <style name="Accent.Pink">
-        <item name="colorPrimary">#CC4682</item>
-        <item name="colorSecondary">#CC4682</item>
-        <item name="colorPrimaryContainer">#55CC4682</item>
-        <item name="colorSecondaryContainer">#55CC4682</item>
-    </style>
-
-    <!-- Classic Ultrasonic 2009 Holo cyan-blue accent. -->
     <style name="Accent.Ultrasonic2009">
-        <item name="colorPrimary">#0099CC</item>
-        <item name="colorSecondary">#0099CC</item>
-        <item name="colorPrimaryContainer">#550099CC</item>
-        <item name="colorSecondaryContainer">#550099CC</item>
+        <item name="colorPrimary">#1E78B4</item>
+        <item name="colorSecondary">#1E78B4</item>
+        <item name="colorPrimaryContainer">#551E78B4</item>
+        <item name="colorSecondaryContainer">#551E78B4</item>
+    </style>
+
+    <style name="Accent.Violet">
+        <item name="colorPrimary">#7C55C4</item>
+        <item name="colorSecondary">#7C55C4</item>
+        <item name="colorPrimaryContainer">#557C55C4</item>
+        <item name="colorSecondaryContainer">#557C55C4</item>
+    </style>
+
+    <style name="Accent.Rose">
+        <item name="colorPrimary">#C2447A</item>
+        <item name="colorSecondary">#C2447A</item>
+        <item name="colorPrimaryContainer">#55C2447A</item>
+        <item name="colorSecondaryContainer">#55C2447A</item>
     </style>
 </resources>

@@ -22,6 +22,8 @@ import org.moire.ultrasonic.tv.visual.Visual
 import org.moire.ultrasonic.tv.visual.canVisualize
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.StageSettings
+import org.moire.ultrasonic.view.analog.DeckFinish
+import org.moire.ultrasonic.view.analog.RecordColour
 
 /**
  * What a television can be set to, in the order of the other Discus apps. Saved under the phone's
@@ -99,6 +101,18 @@ class TvSettings(host: TvActivity) : TvScreen(host) {
         rows.toggle(R.string.tv_era_analog, { TvStyleSettings.eraAnalog }) {
             TvStyleSettings.eraAnalog = it
         }
+        rows.choose(
+            R.string.deck_finish,
+            DeckFinish.entries,
+            { text(it.label) },
+            { StageSettings.finish }
+        ) { StageSettings.finish = it }
+        rows.choose(
+            R.string.deck_record,
+            RecordColour.entries,
+            { text(it.label) },
+            { StageSettings.record }
+        ) { StageSettings.record = it }
         if (canVisualize(host)) visualizer()
         rows.toggle(R.string.tv_reduce_effects, { TvStyleSettings.reduceEffects }) {
             TvStyleSettings.reduceEffects = it

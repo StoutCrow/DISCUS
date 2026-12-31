@@ -163,6 +163,8 @@ import org.moire.ultrasonic.view.analog.PlayerStage
 import org.moire.ultrasonic.view.analog.StageFeed
 import org.moire.ultrasonic.view.analog.StageKey
 import org.moire.ultrasonic.view.analog.StageView
+import org.moire.ultrasonic.visual.canVisualize
+import org.moire.ultrasonic.visual.lookOf
 import timber.log.Timber
 
 /**
@@ -263,6 +265,7 @@ class PlayerFragment :
     private var lastPlayOrderIndex = -1
     private var fragmentResumed = false
     private var waveJob: Job? = null
+    private var lookJob: Job? = null
     private var scrubbing = false
     private var scrubbedTo = 0
     private var pull: PlayerPull? = null
@@ -435,7 +438,9 @@ class PlayerFragment :
         ) { pager.front() as? RoundedCoverView }
         // The mode is changed in the settings, and the player is built again after those.
         if (UiModes.current == UiMode.COMPLEX) {
-            complex = ComplexPlayer(view, pager) { cover, track ->
+            val page = activity?.findViewById<ViewGroup>(R.id.navigation_content)
+                ?.takeIf { canVisualize(it.context) }
+            complex = ComplexPlayer(view, pager, page) { cover, track ->
                 imageLoaderProvider.executeOn {
                     it.loadImage(cover, track, false, 0, keepOld = true) { loaded ->
                         if (!loaded) cover.applyFallbackCover()
@@ -714,7 +719,7 @@ class PlayerFragment :
         stageView = null
         motion?.release()
         motion = null
-        complex?.spin?.stop()
+        complex?.release()
         complex = null
         _binding = null
         super.onDestroyView()
@@ -1415,6 +1420,7 @@ class PlayerFragment :
         showPlace(playOrderIndex)
         complex?.setNext(queueTracks.getOrNull(playOrderIndex + 1))
         showWaveform(track)
+        showLook(track)
         showSmallCover()
         showCoverColours()
         updateSongRatingDisplay()
@@ -1524,6 +1530,20 @@ class PlayerFragment :
         val track = currentSong ?: return
         if (smallCover.isVisible) {
             imageLoaderProvider.executeOn { it.loadImage(smallCover, track, false, 0) }
+        }
+    }
+
+    /** The picture for the visuals behind the page. */
+    private fun showLook(track: Track?) {
+        val player = complex?.takeIf { it.wantsLook } ?: return
+        lookJob?.cancel()
+        lookJob = viewLifecycleOwner.lifecycleScope.launch {
+            val cover = track?.let {
+                runCatching {
+                    imageLoaderProvider.getImageLoader().getImage(it, large = true, LOOK_PX).await()
+                }.onFailure { if (it is CancellationException) throw it }.getOrNull()
+            }
+            player.setLook(withContext(Dispatchers.Default) { lookOf(cover, null) })
         }
     }
 
@@ -1998,6 +2018,7 @@ class PlayerFragment :
         private const val COVER_TRIES = 4
         private const val COVER_RETRY_MS = 3_000L
         private const val WAVE_WAIT_MS = 1_500L
+        private const val LOOK_PX = 512
         private const val MS_PER_SECOND = 1_000
         private const val DISABLED = 0.38f
 

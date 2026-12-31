@@ -55,10 +55,11 @@ object StagePictures {
     suspend fun load(
         context: Context,
         at: MachineLayout,
-        scale: Double
+        scale: Double,
+        dress: DeckDress = DeckDress()
     ): Map<String, StagePicture> = withContext(Dispatchers.Default) {
-        val folder = folder(context, at, scale)
-        recipes(at, scale).associate { recipe ->
+        val folder = folder(context, at, scale, dress)
+        recipes(at, scale, dress).associate { recipe ->
             ensureActive()
             recipe.name to StagePicture(kept(folder, recipe.name, recipe.paint), recipe.place)
         }
@@ -72,9 +73,14 @@ object StagePictures {
             }
         }
 
-    private fun folder(context: Context, at: MachineLayout, scale: Double): File {
+    private fun folder(
+        context: Context,
+        at: MachineLayout,
+        scale: Double,
+        dress: DeckDress = DeckDress()
+    ): File {
         val size = "${(at.width * scale).toInt()}x${(at.height * scale).toInt()}"
-        return File(context.cacheDir, "stage/$VERSION-${at.look.key}-$size").apply { mkdirs() }
+        return File(context.cacheDir, "stage/$VERSION-${at.look.key}${dressed(at, dress)}-$size").apply { mkdirs() }
     }
 
     private fun kept(folder: File, name: String, paint: () -> Bitmap): Bitmap {
@@ -94,7 +100,15 @@ object StagePictures {
         }
     }
 
-    private fun recipes(at: MachineLayout, s: Double): List<Recipe> {
+    /** Only a turntable is dressed; the plain one keeps the name its pictures always had. */
+    private fun dressed(at: MachineLayout, dress: DeckDress) =
+        if (at.look != AnalogLook.VINYL || dress == DeckDress()) {
+            ""
+        } else {
+            "-${dress.finish.key}-${dress.record.key}"
+        }
+
+    private fun recipes(at: MachineLayout, s: Double, dress: DeckDress): List<Recipe> {
         val k = s * at.deckScale
         val whole = Place(0.0, 0.0, at.width, at.height)
         val key = at.play.grown(5.0)
@@ -103,14 +117,14 @@ object StagePictures {
             Recipe(name, at.deck(Place(x, y, w, h)), paint)
 
         fun body(still: ArtPicture): Bitmap =
-            bitmap(AnalogMachine(at, s).draw(playing = false)).also {
+            bitmap(AnalogMachine(at, s, finish = dress.finish).draw(playing = false)).also {
                 Canvas(it).draw(still, at.deck(still.place), s)
             }
 
-        val play = Recipe(PLAY, key) { bitmap(AnalogMachine(at, s, key).draw(playing = true)) }
+        val play = Recipe(PLAY, key) { bitmap(AnalogMachine(at, s, key, dress.finish).draw(playing = true)) }
         return when (at.look) {
             AnalogLook.VINYL -> listOf(
-                Recipe(BODY, whole) { body(art.platter(k)) },
+                Recipe(BODY, whole) { body(art.platter(k, dress.record)) },
                 play,
                 deck(TURN, 19.0, 19.0, 212.0, 212.0) { bitmap(art.recordTurning(k)) },
                 deck(SHADOW, 231.0, -3.0, 52.0, 220.0) { bitmap(art.armShadow(k)) },

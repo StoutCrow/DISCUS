@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="deck.finish">Turntable finish</string>
+    <string name="deck.record">Record color</string>
+    <string name="finish_walnut">Walnut</string>
+    <string name="finish_oak">Oak</string>
+    <string name="finish_black">Black</string>
+    <string name="finish_white">White</string>
+    <string name="finish_silver">Silver</string>
+    <string name="record_black">Black</string>
+    <string name="record_red">Red</string>
+    <string name="record_blue">Blue</string>
+    <string name="record_green">Green</string>
+    <string name="record_amber">Amber</string>
+    <string name="record_ivory">Ivory</string>
+</resources>

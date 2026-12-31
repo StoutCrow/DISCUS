@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
+    a:background="#000000">
+
+    <org.moire.ultrasonic.visual.VisualView
+        a:id="@+id/visual_picture"
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:importantForAccessibility="no" />
+
+    <LinearLayout
+        a:id="@+id/visual_controls"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_gravity="bottom"
+        a:gravity="center_horizontal"
+        a:orientation="vertical"
+        a:paddingStart="24dp"
+        a:paddingEnd="24dp"
+        a:paddingBottom="40dp">
+
+        <TextView
+            a:id="@+id/visual_name"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:gravity="center"
+            a:maxLines="1"
+            a:shadowColor="#000000"
+            a:shadowRadius="6"
+            a:textColor="@android:color/white"
+            a:textSize="14sp" />
+
+        <TextView
+            a:id="@+id/visual_song"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:gravity="center"
+            a:maxLines="1"
+            a:shadowColor="#000000"
+            a:shadowRadius="6"
+            a:textColor="@android:color/white"
+            a:textSize="22sp"
+            a:textStyle="bold" />
+
+        <TextView
+            a:id="@+id/visual_artist"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:gravity="center"
+            a:maxLines="1"
+            a:shadowColor="#000000"
+            a:shadowRadius="6"
+            a:textColor="@android:color/white"
+            a:textSize="16sp" />
+
+        <LinearLayout
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="8dp">
+
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/visual_previous"
+                style="?attr/materialIconButtonStyle"
+                a:layout_width="56dp"
+                a:layout_height="56dp"
+                a:contentDescription="@string/buttons.previous"
+                app:icon="@drawable/player_skip_previous"
+                app:iconSize="28dp"
+                app:iconTint="@android:color/white" />
+
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/visual_play"
+                style="?attr/materialIconButtonStyle"
+                a:layout_width="56dp"
+                a:layout_height="56dp"
+                a:contentDescription="@string/buttons.play"
+                app:icon="@drawable/media_start"
+                app:iconSize="28dp"
+                app:iconTint="@android:color/white" />
+
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/visual_next"
+                style="?attr/materialIconButtonStyle"
+                a:layout_width="56dp"
+                a:layout_height="56dp"
+                a:contentDescription="@string/buttons.next"
+                app:icon="@drawable/player_skip_next"
+                app:iconSize="28dp"
+                app:iconTint="@android:color/white" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -89,6 +89,30 @@
                 a:title="@string/settings.visualizer_style_title"
                 app:iconSpaceReserved="false"
                 app:useSimpleSummaryProvider="true"/>
+            <ListPreference
+                a:defaultValue="balanced"
+                a:dependency="visualizer"
+                a:entries="@array/reactivityNames"
+                a:entryValues="@array/reactivityValues"
+                a:key="visualizer_reactivity"
+                a:title="@string/settings.reactivity"
+                app:iconSpaceReserved="false"
+                app:useSimpleSummaryProvider="true"/>
+            <SwitchPreferenceCompat
+                a:defaultValue="false"
+                a:dependency="visualizer"
+                a:key="visualizer_auto"
+                a:summary="@string/settings.visualizer_auto_summary"
+                a:title="@string/settings.visualizer_auto"
+                app:iconSpaceReserved="false"/>
+            <ListPreference
+                a:defaultValue="disc"
+                a:entries="@array/coverStyleNames"
+                a:entryValues="@array/coverStyleValues"
+                a:key="cover_style"
+                a:title="@string/settings.cover_style"
+                app:iconSpaceReserved="false"
+                app:useSimpleSummaryProvider="true"/>
         </PreferenceCategory>
         <PreferenceCategory
             a:title="@string/settings.group_language"
@@ -160,6 +184,22 @@
                 a:entryValues="@array/carLookValues"
                 a:key="car_look"
                 a:title="@string/stage.look"
+                app:iconSpaceReserved="false"
+                app:useSimpleSummaryProvider="true"/>
+            <ListPreference
+                a:defaultValue="walnut"
+                a:entries="@array/deckFinishNames"
+                a:entryValues="@array/deckFinishValues"
+                a:key="deck_finish"
+                a:title="@string/deck.finish"
+                app:iconSpaceReserved="false"
+                app:useSimpleSummaryProvider="true"/>
+            <ListPreference
+                a:defaultValue="black"
+                a:entries="@array/deckRecordNames"
+                a:entryValues="@array/deckRecordValues"
+                a:key="deck_record"
+                a:title="@string/deck.record"
                 app:iconSpaceReserved="false"
                 app:useSimpleSummaryProvider="true"/>
             <ListPreference
@@ -282,6 +322,38 @@
                 a:summary="@string/settings.lyrics_sweep_summary"
                 a:title="@string/settings.lyrics_sweep_title"
                 app:iconSpaceReserved="false"/>
+            <ListPreference
+                a:defaultValue="100"
+                a:entries="@array/lyricsSizeNames"
+                a:entryValues="@array/lyricsSizeValues"
+                a:key="lyrics_size"
+                a:title="@string/settings.lyrics_size"
+                app:iconSpaceReserved="false"
+                app:useSimpleSummaryProvider="true"/>
+            <ListPreference
+                a:defaultValue="plain"
+                a:entries="@array/lyricsFontNames"
+                a:entryValues="@array/lyricsFontValues"
+                a:key="lyrics_font"
+                a:title="@string/settings.lyrics_font"
+                app:iconSpaceReserved="false"
+                app:useSimpleSummaryProvider="true"/>
+            <ListPreference
+                a:defaultValue="auto"
+                a:entries="@array/lyricsSideNames"
+                a:entryValues="@array/lyricsSideValues"
+                a:key="lyrics_side"
+                a:title="@string/settings.lyrics_side"
+                app:iconSpaceReserved="false"
+                app:useSimpleSummaryProvider="true"/>
+            <ListPreference
+                a:defaultValue="0"
+                a:entries="@array/lyricsLinesNames"
+                a:entryValues="@array/lyricsLinesValues"
+                a:key="lyrics_lines"
+                a:title="@string/settings.lyrics_lines"
+                app:iconSpaceReserved="false"
+                app:useSimpleSummaryProvider="true"/>
             <Preference
                 a:key="lyrics_delay"
                 a:title="@string/lyrics.delay_title"

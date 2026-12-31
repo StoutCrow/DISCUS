@@ -18,6 +18,8 @@ import kotlin.math.min
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.service.SoundLevels
 import org.moire.ultrasonic.util.CoverColor
+import org.moire.ultrasonic.util.ThemeSettings
+import org.moire.ultrasonic.visual.Reactivity
 
 /**
  * The visualizer: it moves around the record with the music, deep sounds at the bottom and high
@@ -72,6 +74,7 @@ class SoundRing(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
     fun setStyle(style: RingStyle) {
         art = style.create(density)
+        dynamics.gain = Reactivity.parse(ThemeSettings.reactivity).gain
         invalidate()
     }
 

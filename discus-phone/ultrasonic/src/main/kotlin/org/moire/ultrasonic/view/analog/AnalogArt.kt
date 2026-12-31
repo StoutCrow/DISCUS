@@ -248,7 +248,7 @@ object AnalogArt {
         Place(l, t, w, h).let { ArtCanvas(it, scale).apply { fill(it, pixel) }.picture() }
 
     /** The platter and the record on it, with its light. */
-    fun platter(s: Double) = part(RX - 122, RY - 122, 246.0, 246.0, s) { ink, x, y ->
+    fun platter(s: Double, vinyl: RecordColour = RecordColour.BLACK) = part(RX - 122, RY - 122, 246.0, 246.0, s) { ink, x, y ->
         val dx = x - RX
         val dy = y - RY
         val r = hypot(dx, dy)
@@ -270,7 +270,7 @@ object AnalogArt {
             val fade = ((r - 40) / 30).coerceIn(0.0, 1.0)
             val lines = groove * (1 - gap)
             val shine = 0.045 + 0.05 * lines + sheen * fade * (0.2 + 0.2 * lines)
-            ink.over(Art.mix(0x060607, 0xC9D2E0, shine), on)
+            ink.over(Art.mix(vinyl.dark, vinyl.light, shine), on)
             ink.over(0xFFFFFF, 0.22 * Art.edge(r - AnalogDecks.RECORD_R, 0.9, s) * Art.lit(dx, dy))
         }
     }

@@ -77,7 +77,7 @@ class ImageLoader(
                 phoneKey = request.phoneKey
             )
         ) {
-            crossfade(profile.animations)
+            crossfade(profile.fades)
             request.onResult?.let { report ->
                 listener(
                     onSuccess = { _, _ -> report(true) },

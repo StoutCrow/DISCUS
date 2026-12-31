@@ -9,6 +9,9 @@ package org.moire.ultrasonic.util
 
 import org.moire.ultrasonic.view.ShelfMood
 import org.moire.ultrasonic.view.analog.AnalogLook
+import org.moire.ultrasonic.view.analog.DeckDress
+import org.moire.ultrasonic.view.analog.DeckFinish
+import org.moire.ultrasonic.view.analog.RecordColour
 
 /** Analog mode, and the player in full screen. */
 object StageSettings {
@@ -27,6 +30,21 @@ object StageSettings {
         set(value) {
             lookKey = value.key
         }
+
+    private var finishKey by StringSetting("deck_finish", DeckFinish.WALNUT.key)
+    private var recordKey by StringSetting("deck_record", RecordColour.BLACK.key)
+
+    var finish: DeckFinish
+        get() = DeckFinish.parse(finishKey)
+        set(value) {
+            finishKey = value.key
+        }
+    var record: RecordColour
+        get() = RecordColour.parse(recordKey)
+        set(value) {
+            recordKey = value.key
+        }
+    val dress get() = DeckDress(finish, record)
 
     /** The machine that plays, or null for the cover. */
     val lookNow: AnalogLook? get() = look.takeIf { analog && UiModes.current == UiMode.COMPLEX }

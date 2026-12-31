@@ -103,6 +103,7 @@ data class PowerBudget(
 
 /** The mode's values, each lowered to the [budget] where the budget is cheaper. */
 fun UiProfile.cappedBy(budget: PowerBudget): UiProfile = copy(
+    fades = fades && budget.animations,
     animations = animations && budget.animations,
     richMotion = richMotion && budget.animations,
     maxCoverPx = minOf(maxCoverPx, budget.maxCoverPx),

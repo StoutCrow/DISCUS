@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="deck.finish">Turntable finish</string>
+    <string name="deck.record">Record color</string>
+    <string name="finish_walnut">Walnut</string>
+    <string name="finish_oak">Oak</string>
+    <string name="finish_black">Black</string>
+    <string name="finish_white">White</string>
+    <string name="finish_silver">Silver</string>
+    <string name="record_black">Black</string>
+    <string name="record_red">Red</string>
+    <string name="record_blue">Blue</string>
+    <string name="record_green">Green</string>
+    <string name="record_amber">Amber</string>
+    <string name="record_ivory">Ivory</string>
+    <string-array name="deckFinishNames">
+        <item>@string/finish_walnut</item>
+        <item>@string/finish_oak</item>
+        <item>@string/finish_black</item>
+        <item>@string/finish_white</item>
+        <item>@string/finish_silver</item>
+    </string-array>
+    <string-array name="deckFinishValues" translatable="false">
+        <item>walnut</item>
+        <item>oak</item>
+        <item>black</item>
+        <item>white</item>
+        <item>silver</item>
+    </string-array>
+    <string-array name="deckRecordNames">
+        <item>@string/record_black</item>
+        <item>@string/record_red</item>
+        <item>@string/record_blue</item>
+        <item>@string/record_green</item>
+        <item>@string/record_amber</item>
+        <item>@string/record_ivory</item>
+    </string-array>
+    <string-array name="deckRecordValues" translatable="false">
+        <item>black</item>
+        <item>red</item>
+        <item>blue</item>
+        <item>green</item>
+        <item>amber</item>
+        <item>ivory</item>
+    </string-array>
+</resources>

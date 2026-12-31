@@ -682,7 +682,9 @@ class LyricsFragment :
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 )
-                gravity = if (large) Gravity.START or Gravity.CENTER_VERTICAL else Gravity.CENTER
+                gravity = LyricsStyle.side(
+                    if (large) Gravity.START or Gravity.CENTER_VERTICAL else Gravity.CENTER
+                )
                 setPadding(pad * 2, pad, pad * 2, pad)
                 minHeight = (MIN_ROW_DP * density).toInt()
             }
@@ -702,9 +704,10 @@ class LyricsFragment :
             view.forgetBlur()
             // Spannable, so the sweep can move its colour span in place.
             view.setText(lines[position], TextView.BufferType.SPANNABLE)
-            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (large) LARGE_TEXT_SP else TEXT_SP)
+            val usual = if (large) LARGE_TEXT_SP else TEXT_SP
+            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, usual * LyricsStyle.size)
             val isCurrent = synced && position == current
-            view.setTypeface(null, if (isCurrent || large) Typeface.BOLD else Typeface.NORMAL)
+            view.setTypeface(LyricsStyle.font, if (isCurrent || large) Typeface.BOLD else Typeface.NORMAL)
             // Colour only tells the current line apart; everything else stays muted.
             if (isCurrent || !synced) {
                 val lit = MaterialColors.getColor(view, MaterialR.attr.colorOnSurface)
@@ -717,6 +720,8 @@ class LyricsFragment :
                 view.setTextColor(view.context.getColorStateList(R.color.lyrics_quiet))
             }
             view.isClickable = synced
+            val hidden = synced && LyricsStyle.hides(abs(position - current.coerceAtLeast(0)))
+            view.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
             if (isCurrent) applySweep(view)
             grow(holder, position, if (rich && isCurrent) CURRENT_SCALE else 1f)
         }

@@ -177,7 +177,8 @@ class MachineLayout(val look: AnalogLook, val width: Double, val height: Double)
 class AnalogMachine(
     private val at: MachineLayout,
     private val s: Double,
-    part: Place = Place(0.0, 0.0, at.width, at.height)
+    part: Place = Place(0.0, 0.0, at.width, at.height),
+    private val finish: DeckFinish = DeckFinish.WALNUT
 ) {
     private val whole = Place(0.0, 0.0, at.width, at.height)
     private val body = Place(4.0, 4.0, at.width - 8, at.height - 8)
@@ -230,7 +231,7 @@ class AnalogMachine(
     }
 
     private fun turntable() {
-        wood(body, 9.0)
+        plinth(body, 9.0)
         shadow(at.panel, 5.0, 0.8, 2.4, 0.75)
         brushed(at.panel, 5.0, 0xB9AF9C, 0xEDE4D2, 0x9A907D)
         corners(at.panel, 5.0) { x, y -> screw(x, y) }
@@ -437,15 +438,22 @@ class AnalogMachine(
         }
     }
 
-    private fun wood(p: Place, corner: Double) {
+    private fun plinth(p: Place, corner: Double) {
         c.fill(p) { ink, x, y ->
             val grain = Art.noise(x * 0.011 + 3, y * 0.35) * 0.55 +
                 Art.noise(x * 0.045, y * 1.7 + 40) * 0.45
             val wave = 0.5 + 0.5 * sin((y + 16 * Art.noise(x * 0.010, y * 0.028 + 9)) * 0.40)
             val pore = Art.noise(x * 0.10, y * 2.6 + 90).pow(6)
             val shape = Art.cover(Art.box(x, y, p, corner), s)
-            val brown = Art.mix(0x33200F, 0x7A5231, 0.18 + 0.48 * grain + 0.26 * wave)
-            ink.over(Art.mix(brown, 0x1C1008, 0.7 * pore), shape)
+            // Paint and metal only shade down.
+            val tone = if (finish.grain > 0) {
+                0.18 + 0.48 * grain + 0.26 * wave
+            } else {
+                0.75 - 0.6 * (y - p.y) / p.height
+            }
+            val colour = Art.mix(finish.dark, finish.light, tone)
+            val deep = Art.mix(finish.dark, 0x000000, 0.45)
+            ink.over(Art.mix(colour, deep, 0.7 * pore * finish.grain), shape)
             ink.over(0xFFE9CF, 0.10 * shape * exp(-hypot((x - 60) / 190, (y - 10) / 110).pow(2)))
         }
         bevel(p, corner)

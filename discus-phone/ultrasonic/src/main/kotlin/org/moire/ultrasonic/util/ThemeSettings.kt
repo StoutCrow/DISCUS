@@ -35,16 +35,38 @@ object ThemeSettings {
     /** Complex mode: something around the record follows the music. */
     var visualizer by BooleanSetting("visualizer", true)
 
-    /** What that looks like: the key of a RingStyle. */
+    /** What that looks like: the key of a Visual. */
     var visualizerStyle by StringSetting("visualizer_style", "bars")
+
+    var reactivity by StringSetting("visualizer_reactivity", "balanced")
+
+    /** Another style every [VISUALIZER_AUTO_MS] while music plays, as in Disctop. */
+    var visualizerAuto by BooleanSetting("visualizer_auto", false)
+
+    const val VISUALIZER_AUTO_MS = 20_000L
+
+    /** Complex mode: "disc", "framed" or "glow". */
+    var coverStyle by StringSetting("cover_style", "disc")
+
+    /** Colours that went when the list became the same on every device. */
+    fun migrate() {
+        when (accent) {
+            "orange" -> accent = "amber"
+            "pink" -> accent = "rose"
+        }
+        if (visualizerStyle == "waves") visualizerStyle = "ripples"
+    }
 
     /** The theme overlay for an accent key, or null for the theme's own colours. */
     @StyleRes
     fun accentOverlay(key: String): Int? = when (key) {
         "green" -> R.style.Accent_Green
         "blue" -> R.style.Accent_Blue
-        "orange" -> R.style.Accent_Orange
-        "pink" -> R.style.Accent_Pink
+        "red" -> R.style.Accent_Red
+        "amber" -> R.style.Accent_Amber
+        "teal" -> R.style.Accent_Teal
+        "violet" -> R.style.Accent_Violet
+        "rose" -> R.style.Accent_Rose
         "ultrasonic_2009" -> R.style.Accent_Ultrasonic2009
         else -> null
     }

@@ -20,6 +20,7 @@ import org.koin.core.context.GlobalContext
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.activity.CarActivity
 import org.moire.ultrasonic.activity.RemoteActivity
+import org.moire.ultrasonic.activity.VisualizerActivity
 import org.moire.ultrasonic.link.HomeNetwork
 import org.moire.ultrasonic.link.PairedDevices
 import org.moire.ultrasonic.util.Settings
@@ -27,6 +28,7 @@ import org.moire.ultrasonic.util.StageSettings
 import org.moire.ultrasonic.util.UiMode
 import org.moire.ultrasonic.util.UiModes
 import org.moire.ultrasonic.view.analog.AnalogLook
+import org.moire.ultrasonic.visual.canVisualize
 
 /**
  * The View menu: Simple or Complex, Analog mode and its machine, full screen and car mode. Every
@@ -46,6 +48,10 @@ class ViewSheet(private val context: Context, private val page: () -> Fragment?)
                 dialog.dismiss()
                 (page() as? PlayerFragment)?.showFullScreen()
             }
+        }
+        root.findViewById<View>(R.id.view_visualizer).setOnClickListener {
+            dialog.dismiss()
+            VisualizerActivity.open(context)
         }
         root.findViewById<View>(R.id.view_car).setOnClickListener {
             dialog.dismiss()
@@ -124,6 +130,8 @@ class ViewSheet(private val context: Context, private val page: () -> Fragment?)
         val complex = UiModes.current == UiMode.COMPLEX
         val showOptions = complex && StageSettings.analog
         root.findViewById<View>(R.id.view_analog).isVisible = complex
+        root.findViewById<View>(R.id.view_visualizer).isVisible =
+            complex && page() is PlayerFragment && canVisualize(context)
         root.findViewById<View>(R.id.view_machine).isVisible = showOptions
         root.findViewById<View>(R.id.view_era_dependent).isVisible = showOptions
     }

@@ -14,6 +14,7 @@ import android.graphics.drawable.Drawable
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
@@ -27,6 +28,9 @@ import org.moire.ultrasonic.util.CoverColor
 import org.moire.ultrasonic.util.CoverColour
 import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.util.ThemeSettings
+import org.moire.ultrasonic.visual.SongLook
+import org.moire.ultrasonic.visual.Visual
+import org.moire.ultrasonic.visual.VisualBehind
 
 /**
  * What Complex mode adds to the player, after Monochrome: records that turn, a round play button
@@ -36,12 +40,23 @@ import org.moire.ultrasonic.util.ThemeSettings
 class ComplexPlayer(
     private val root: View,
     covers: CoverPager,
+    private val page: ViewGroup?,
     private val loadCover: (CoverView, Track) -> Unit
 ) {
-    val spin = DiscSpin(spinDownMs = SPIN_DOWN_MS, front = covers::front)
+    private val discs = ThemeSettings.coverStyle.let { it != "framed" && it != "glow" }
+
+    /** Only a record turns. */
+    val spin = DiscSpin(spinDownMs = SPIN_DOWN_MS) { if (discs) covers.front() else null }
 
     private val ring: SoundRing? =
         root.findViewById<SoundRing>(R.id.player_sound_ring)?.takeIf { ThemeSettings.visualizer }
+    private var visual = Visual.parse(ThemeSettings.visualizerStyle)
+    private var behind: VisualBehind? = null
+    private var look: SongLook? = null
+    private var playing = false
+    private var visible = false
+    private var allowed = false
+    private val another = Runnable(::changeByItself)
     private var lyricsShown = false
 
     /** The play button's colour. */
@@ -64,9 +79,9 @@ class ComplexPlayer(
     private var nextCover: Runnable? = null
 
     init {
-        covers.discs = true
-        ring?.isVisible = true
-        ring?.setStyle(RingStyle.parse(ThemeSettings.visualizerStyle))
+        covers.discs = discs
+        covers.framed = ThemeSettings.coverStyle == "framed"
+        if (ring != null) showVisual()
         root.findViewById<MaterialButton>(R.id.button_previous)
             .setIconResource(R.drawable.player_skip_previous)
         root.findViewById<MaterialButton>(R.id.button_next)
@@ -80,6 +95,55 @@ class ComplexPlayer(
             setPadding(side, 0, side, 0)
         }
         setColour(null)
+    }
+
+    /** Around the record, or behind the whole page. */
+    private fun showVisual() {
+        val around = visual.ring ?: RingStyle.BARS.takeIf { page == null }
+        ring?.isVisible = around != null
+        ring?.allowed = allowed && around != null
+        if (around != null) {
+            ring?.setStyle(around)
+            behind?.release()
+            behind = null
+            return
+        }
+        val stage = behind ?: VisualBehind(page!!).also {
+            behind = it
+            look?.let(it::setLook)
+            it.setPlaying(playing)
+        }
+        stage.show(visual)
+        stage.setActive(visible && allowed)
+    }
+
+    private fun changeByItself() {
+        root.removeCallbacks(another)
+        if (ring == null || !ThemeSettings.visualizerAuto || !playing || !visible) return
+        visual = visual.step(1)
+        showVisual()
+        root.postDelayed(another, ThemeSettings.VISUALIZER_AUTO_MS)
+    }
+
+    private fun waitForAnother() {
+        root.removeCallbacks(another)
+        if (playing && visible) root.postDelayed(another, ThemeSettings.VISUALIZER_AUTO_MS)
+    }
+
+    /** The song's picture and colours for the visuals behind the page. */
+    fun setLook(new: SongLook) {
+        look = new
+        behind?.setLook(new)
+    }
+
+    /** Whether a visual wants [setLook]. */
+    val wantsLook get() = ring != null && page != null
+
+    fun release() {
+        root.removeCallbacks(another)
+        spin.stop()
+        behind?.release()
+        behind = null
     }
 
     private fun makeRound(button: MaterialButton) {
@@ -96,17 +160,27 @@ class ComplexPlayer(
     fun setPlaying(on: Boolean) {
         spin.playing = on
         ring?.playing = on
+        behind?.setPlaying(on)
+        if (playing != on) {
+            playing = on
+            waitForAnother()
+        }
     }
 
     fun setVisible(on: Boolean) {
         spin.visible = on
         ring?.visible = on
+        visible = on
+        behind?.setActive(on && allowed)
+        waitForAnother()
     }
 
     /** Whether the battery and the settings let it move. */
     fun setAllowed(on: Boolean) {
         spin.allowed = on
-        ring?.allowed = on
+        allowed = on
+        ring?.allowed = on && behind == null
+        behind?.setActive(on && visible)
     }
 
     /** [settled]: no finger moves the covers. */

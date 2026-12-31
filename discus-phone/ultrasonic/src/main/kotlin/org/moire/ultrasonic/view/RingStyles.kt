@@ -25,7 +25,6 @@ import org.moire.ultrasonic.service.SoundLevels
 enum class RingStyle(val key: String, val create: (Float) -> RingArt) {
     BARS("bars", ::RingBars),
     PIXELS("pixels", ::RingPixels),
-    WAVES("waves", ::RingWaves),
     PARTICLES("particles", ::RingParticles),
     ORBIT("orbit", ::RingOrbit);
 
@@ -256,103 +255,6 @@ private class RingPixels(private val density: Float) : RingArt {
     private companion object {
         const val ROWS = 6
         const val SIZE_DP = 2.5f
-    }
-}
-
-/**
- * Three harmonic ribbon waves with album-art colour layering, smooth phase drift,
- * and beat-reactive amplitude.
- */
-private class RingWaves(private val density: Float) : RingArt {
-    private val soft = FloatArray(SoundLevels.BANDS)
-    private val late = Array(LINES) { FloatArray(SoundLevels.BANDS) }
-    private val across = FloatArray(POINTS) { sin(TURN * it / POINTS).toFloat() }
-    private val down = FloatArray(POINTS) { cos(TURN * it / POINTS).toFloat() }
-    private val lines = FloatArray(POINTS * LINE)
-    private var phase = 0f
-
-    override fun draw(canvas: Canvas, frame: RingFrame, paint: Paint) {
-        val alpha = paint.alpha
-        paint.strokeCap = Paint.Cap.ROUND
-        soften(frame.levels)
-        phase = (phase + frame.passed * (BASE_DRIFT + TREBLE_DRIFT * frame.treble)) % TURN_F
-
-        var source = soft
-        late.forEachIndexed { i, own ->
-            val share = part(frame.passed, LATE_MS * i + 1)
-            for (band in own.indices) own[band] += (source[band] - own[band]) * share
-            source = own
-
-            val start = frame.from + i * frame.room * GAP
-            val room = frame.room * (1 - (LINES - 1) * GAP) * frame.strength *
-                (1f + frame.beat * BEAT_EXPAND)
-            val waveColour = when (i) {
-                0 -> frame.highlightColour
-                1 -> frame.secondaryColour
-                else -> frame.primaryColour
-            }
-            val layerAlpha = when (i) {
-                0 -> alpha
-                1 -> (alpha * 0.85f).toInt()
-                else -> (alpha * 0.65f).toInt()
-            }
-            paint.color = waveColour
-            paint.alpha = layerAlpha
-            paint.strokeWidth = (WIDTH_DP - i * WIDTH_STEP_DP) * density
-
-            for (point in 0 until POINTS) {
-                val ripple = RIPPLE_DP * density * frame.strength * frame.beat *
-                    sin(phase * (i + 1) + point * RIPPLE_FREQ)
-                val away = start + room * between(own, point) + ripple
-                val x = frame.x + across[point] * away
-                val y = frame.y + down[point] * away
-                lines.put(point * LINE, x, y)
-                lines.put(((point + POINTS - 1) % POINTS) * LINE + X_AND_Y, x, y)
-            }
-            canvas.drawLines(lines, paint)
-        }
-
-        paint.color = frame.primaryColour
-        paint.alpha = alpha
-    }
-
-    private fun soften(levels: FloatArray) {
-        for (band in soft.indices) {
-            val before = levels[(band - 1).coerceAtLeast(0)]
-            val after = levels[(band + 1).coerceAtMost(levels.lastIndex)]
-            soft[band] = (before + 2 * levels[band] + after) / NEIGHBOURS
-        }
-    }
-
-    /** The level at [point], eased from one spoke to the next. */
-    private fun between(levels: FloatArray, point: Int): Float {
-        val place = point.toFloat() / POINTS * Spokes.COUNT + Spokes.COUNT - Spokes.HALF_STEP
-        val spoke = place.toInt()
-        val share = (1 - cos(PI * (place - spoke))).toFloat() / 2
-        val here = levels[Spokes.band(spoke % Spokes.COUNT)]
-        return here + (levels[Spokes.band((spoke + 1) % Spokes.COUNT)] - here) * share
-    }
-
-    private fun FloatArray.put(at: Int, x: Float, y: Float) {
-        this[at] = x
-        this[at + 1] = y
-    }
-
-    private companion object {
-        const val LINES = 3
-        const val POINTS = 128
-        const val TURN = 2 * PI
-        const val TURN_F = (2 * PI).toFloat()
-        const val NEIGHBOURS = 4
-        const val WIDTH_DP = 1.9f
-        const val WIDTH_STEP_DP = 0.3f
-        const val GAP = 0.18f
-        const val LATE_MS = 50f
-        const val BEAT_EXPAND = 0.14f
-        const val BASE_DRIFT = 0.0004f
-        const val TREBLE_DRIFT = 0.0012f
-        const val RIPPLE_DP = 1.2f
-        const val RIPPLE_FREQ = 0.2f
     }
 }
 

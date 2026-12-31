@@ -47,6 +47,7 @@ import org.moire.ultrasonic.util.CoroutinePatterns
 import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.Storage
+import org.moire.ultrasonic.util.ThemeSettings
 import org.moire.ultrasonic.util.UiUtil
 import org.moire.ultrasonic.util.Util
 import timber.log.Timber
@@ -104,6 +105,7 @@ class UApp :
         }
 
         startKoin()
+        ThemeSettings.migrate()
 
         // Moves the old SD-card hearts and the old scrobble queue into the overlay. Runs off the main thread, after
         // Koin, so it adds nothing to the start-up path.

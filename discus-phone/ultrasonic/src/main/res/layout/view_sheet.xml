@@ -151,6 +151,17 @@
         a:textAppearance="?attr/textAppearanceBodyLarge" />
 
     <TextView
+        a:id="@+id/view_visualizer"
+        a:layout_width="match_parent"
+        a:layout_height="56dp"
+        a:background="?attr/selectableItemBackground"
+        a:gravity="center_vertical"
+        a:paddingStart="20dp"
+        a:paddingEnd="20dp"
+        a:text="@string/settings.visualizer_title"
+        a:textAppearance="?attr/textAppearanceBodyLarge" />
+
+    <TextView
         a:id="@+id/view_car"
         a:layout_width="match_parent"
         a:layout_height="56dp"

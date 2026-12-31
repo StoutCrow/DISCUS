@@ -14,6 +14,8 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.SweepGradient
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
@@ -68,6 +70,13 @@ class RoundedCoverView(context: Context, attrs: AttributeSet?) :
             // The layer lets the hole show the page, and turning it does not draw it again.
             setLayerType(if (value) LAYER_TYPE_HARDWARE else LAYER_TYPE_NONE, null)
             rotation = 0f
+            invalidate()
+        }
+
+    var framed = false
+        set(value) {
+            if (field == value) return
+            field = value
             invalidate()
         }
 
@@ -143,6 +152,7 @@ class RoundedCoverView(context: Context, attrs: AttributeSet?) :
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (framed && !disc) drawFrame(canvas)
         if (!disc || radius <= 0f) return
         if (UiModes.current == UiMode.COMPLEX) {
             sheenShader?.let { shader ->
@@ -159,6 +169,19 @@ class RoundedCoverView(context: Context, attrs: AttributeSet?) :
         val inside = ring.strokeWidth / 2
         canvas.drawCircle(width / 2f, height / 2f, radius - inside, ring)
         canvas.drawCircle(width / 2f, height / 2f, radius * INNER_RING, ring)
+    }
+
+    /** Along the outline that cuts the corners. */
+    private fun drawFrame(canvas: Canvas) {
+        val outline = Outline()
+        outlineProvider.getOutline(this, outline)
+        val place = Rect()
+        if (!outline.getRect(place)) return
+        val half = ring.strokeWidth
+        ring.strokeWidth = half * 2
+        val corner = outline.radius
+        canvas.drawRoundRect(RectF(place), corner, corner, ring)
+        ring.strokeWidth = half
     }
 
     override fun setImageDrawable(drawable: Drawable?) {
