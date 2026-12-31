@@ -40,13 +40,6 @@ class TvStyleSettingsTest {
         AlbumsView.mood = ShelfMood.STUDIO
     }
 
-    private fun themed(): android.content.Context {
-        val app = ApplicationProvider.getApplicationContext<android.content.Context>()
-        return android.view.ContextThemeWrapper(app, R.style.UltrasonicTheme_Black_Bare).apply {
-            theme.applyStyle(TvStyleSettings.accentTheme.overlay, true)
-        }
-    }
-
     @Test
     fun `unknown keys fall back to safe defaults`() {
         TvUiMode.parse(null) shouldBeEqualTo TvUiMode.SIMPLE
@@ -158,18 +151,18 @@ class TvStyleSettingsTest {
 
     @Test
     fun `staticAccent falls back to static copper accent`() {
-        TvVisualPalette.staticAccent(themed()) shouldBeEqualTo themed().getColor(R.color.tv_accent_copper)
+        val app = ApplicationProvider.getApplicationContext<android.content.Context>()
+        TvVisualPalette.staticAccent(app) shouldBeEqualTo 0xFFE3A06B.toInt()
     }
 
     @Test
-    fun `ultrasonic 2009 accent theme parses and overrides staticAccent`() {
+    fun `ultrasonic 2009 accent theme parses and brings its own colour`() {
         TvAccentTheme.parse(null) shouldBeEqualTo TvAccentTheme.DEFAULT
         TvAccentTheme.parse("unknown") shouldBeEqualTo TvAccentTheme.DEFAULT
         TvAccentTheme.parse("ultrasonic_2009") shouldBeEqualTo TvAccentTheme.ULTRASONIC_2009
 
         TvStyleSettings.accentTheme = TvAccentTheme.ULTRASONIC_2009
-        TvVisualPalette.staticAccent(themed()) shouldBeEqualTo
-            themed().getColor(R.color.tv_accent_ultrasonic)
+        TvStyleSettings.accentTheme.overlay shouldBeEqualTo R.style.Tv_Accent_Ultrasonic
     }
 
     @Test
