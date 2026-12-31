@@ -661,6 +661,14 @@ function applyLookColors(palette) {
   viz.setPalette(palette);
 }
 
+// the next style every 20 s, as in every Discus; "off" stays off
+setInterval(() => {
+  if (!store.get("vizAuto") || $("viz").hidden || $("player").hidden || document.hidden || audio.paused) return;
+  const styles = VISUALIZERS.map(([v]) => v).filter(v => v !== "off");
+  store.set("viz", styles[(styles.indexOf(vizMode()) + 1) % styles.length]);
+  drawLook();
+}, 20000);
+
 function drawLook() {
   const song = current(), complex = lookMode() === "complex", mode = vizMode();
   const player = $("player");
@@ -2089,6 +2097,8 @@ const views = {
       choice("Accent", "accent", accentsNow(), accentMode() === "album" && lookMode() !== "complex" ? "copper" : accentMode(), () => { applyAccent(); drawLook(); }),
       ...(lookMode() === "complex" ? [
         choice("Visualizer", "viz", VISUALIZERS, vizMode(), drawLook),
+        toggleRow("Change style by itself", "vizAuto", () => {}),
+        h("p", { className: "muted" }, "Goes to the next style every 20 seconds."),
         segment("Reactivity", INTENSITIES, vizIntensity(), v => { store.set("vizIntensity", v); drawLook(); }),
         segment("Visualizer quality", VIZ_QUALITIES, vizQuality(), v => { store.set("vizQuality", v); drawLook(); }),
         segment("Cover style", COVER_STYLES, coverStyle(), v => { store.set("coverStyle", v); drawLook(); }),
