@@ -36,6 +36,8 @@ class QueueOffer(
     fun start(root: View) = activity.lifecycleScope.launch {
         activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
             launch { look() }
+            // Playing something else here is an answer too; the bar covers the play button.
+            launch { playback.snapshot.collect { if (it.isPlaying) bar?.dismiss() } }
             shared.offer.collect { queue ->
                 val old = bar
                 bar = null
