@@ -1,24 +1,39 @@
 // Audio-reactive visualizers for Complex mode: Canvas 2D with Web Audio FFT analysis
 // and a graceful harmonic fallback when audio analysis is unavailable or silent.
 
+// The same names and the same order on every device.
 export const VISUALIZERS = [
   ["grooves", "Grooves"],
+  ["orbit", "Orbital Grooves"],
   ["landscape", "Landscape"],
   ["ink", "Ink"],
   ["aurora", "Aurora"],
   ["ripples", "Ripples"],
+  ["pixels", "LCD Pixels"],
+  ["particles", "Particles"],
+  ["bars", "Bars"],
   ["off", "Off"],
 ];
 
+/** The accent colours of Disctop's Customize page. "copper" is Disc UI's own; "album" is Complex mode's only. */
 export const ACCENTS = [
-  ["theme", "Theme"],
-  ["album", "Album art"],
-  ["ultrasonic", "Ultrasonic 2009"],
+  ["album", "From the cover"],
   ["copper", "Copper"],
-  ["crimson", "Crimson"],
-  ["emerald", "Emerald"],
-  ["cobalt", "Cobalt"],
-  ["violet", "Violet"],
+  ["red", "Red", "#C0392B"],
+  ["amber", "Amber", "#C77F0A"],
+  ["green", "Green", "#2E8B57"],
+  ["teal", "Teal", "#12868C"],
+  ["blue", "Blue", "#2868C7"],
+  ["ultrasonic", "Ultrasonic 2009", "#1E78B4"],
+  ["violet", "Violet", "#7C55C4"],
+  ["rose", "Rose", "#C2447A"],
+];
+
+/** How the cover is shown in Complex mode; the TV app's three. */
+export const COVER_STYLES = [
+  ["framed", "Framed"],
+  ["glow", "Ambient glow"],
+  ["disc", "Spinning disc"],
 ];
 
 export const DECK_STYLES = [
@@ -28,15 +43,22 @@ export const DECK_STYLES = [
 ];
 
 export const INTENSITIES = [
-  ["subtle", "Subtle"],
+  ["calm", "Calm"],
   ["balanced", "Balanced"],
   ["vivid", "Vivid"],
 ];
 
 export const VIZ_QUALITIES = [
-  ["rich", "Rich GPU"],
+  ["rich", "Rich"],
   ["eco", "Eco"],
 ];
+
+// names used by earlier versions
+const OLD = { subtle: "calm", theme: "copper", crimson: "red", emerald: "green", cobalt: "blue" };
+export const chosen = (options, value, otherwise) => {
+  const v = OLD[value] || value;
+  return options.some(([id]) => id === v) ? v : otherwise;
+};
 
 const DEFAULT_PALETTE = [
   [227, 160, 107],
@@ -62,32 +84,11 @@ export function mixPalette(from, to, t) {
 
 const rgba = (c, a) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})`;
 
-/** Splits FFT byte bins (0..255) into normalized bass, mid, treble, and overall energy. */
-export function extractBands(bins, sampleRate = 48000, fftSize = 256) {
-  if (!bins?.length) return { bass: 0, mid: 0, treble: 0, energy: 0 };
-  const hzPerBin = sampleRate / fftSize;
-  let bSum = 0, bCount = 0;
-  let mSum = 0, mCount = 0;
-  let tSum = 0, tCount = 0;
-  for (let i = 0; i < bins.length; i++) {
-    const hz = i * hzPerBin;
-    const v = bins[i] / 255;
-    if (hz < 250) { bSum += v; bCount++; }
-    else if (hz < 2500) { mSum += v; mCount++; }
-    else if (hz <= 12000) { tSum += v; tCount++; }
-  }
-  const bass = bCount ? bSum / bCount : 0;
-  const mid = mCount ? mSum / mCount : 0;
-  const treble = tCount ? tSum / tCount : 0;
-  return {
-    bass: clamp01(bass),
-    mid: clamp01(mid),
-    treble: clamp01(treble),
-    energy: clamp01(bass * 0.45 + mid * 0.35 + treble * 0.2),
-  };
-}
+/** Nothing sounds, or it is not known yet: the pictures drift and nothing beats. */
+const STILL = { bass: 0, mid: 0, treble: 0, energy: 0, bands: null };
 
-export function createVisualizer(canvas, audio) {
+/** `heard()` gives what sounds now (sound.js `levelsAt`), or null. */
+export function createVisualizer(canvas, audio, heard = () => null) {
   const ctx = canvas.getContext("2d", { alpha: true });
   let mode = "grooves";
   let intensity = "balanced";
@@ -102,13 +103,7 @@ export function createVisualizer(canvas, audio) {
   let currentPalette = DEFAULT_PALETTE.map(c => [...c]);
   let targetPalette = DEFAULT_PALETTE.map(c => [...c]);
 
-  let audioCtx = null;
-  let analyser = null;
-  let sourceNode = null;
-  let bins = null;
-  let analyserFailed = false;
-
-  const smooth = { bass: 0, mid: 0, treble: 0, energy: 0 };
+  const smooth = { bass: 0, mid: 0, treble: 0, energy: 0, bands: new Float32Array(16) };
   let prevBass = 0;
   const ripples = [];
   const particles = Array.from({ length: 36 }, (_, i) => ({
@@ -118,24 +113,6 @@ export function createVisualizer(canvas, audio) {
     speed: 0.3 + (i % 5) * 0.14,
     phase: i * 0.7,
   }));
-
-  function ensureAudio() {
-    if (analyser || analyserFailed || !audio) return;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) { analyserFailed = true; return; }
-    try {
-      audioCtx = new AC();
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 256;
-      analyser.smoothingTimeConstant = 0.82;
-      sourceNode = audioCtx.createMediaElementSource(audio);
-      sourceNode.connect(analyser);
-      analyser.connect(audioCtx.destination);
-      bins = new Uint8Array(analyser.frequencyBinCount);
-    } catch {
-      analyserFailed = true;
-    }
-  }
 
   function resize() {
     if (!canvas.isConnected) return;
@@ -152,31 +129,18 @@ export function createVisualizer(canvas, audio) {
   ro?.observe(canvas);
 
   function gain() {
-    return intensity === "subtle" ? 0.6 : intensity === "vivid" ? 1.45 : 1.0;
+    return intensity === "calm" ? 0.6 : intensity === "vivid" ? 1.45 : 1.0;
   }
 
   function readAudio(dt) {
-    let raw = { bass: 0, mid: 0, treble: 0, energy: 0 };
-    if (playing && analyser && bins) {
-      analyser.getByteFrequencyData(bins);
-      raw = extractBands(bins, audioCtx?.sampleRate || 48000, analyser.fftSize);
-    }
-    // Fallback harmonic envelope if analyser is silent/unavailable while playing (e.g., CORS or backgrounded)
-    if (playing && raw.energy < 0.015) {
-      const t = audio?.currentTime || phase;
-      raw = {
-        bass: 0.28 + 0.22 * Math.pow(Math.abs(Math.sin(t * 2.1)), 2),
-        mid: 0.22 + 0.16 * Math.sin(t * 3.4 + 1.1) * 0.5 + 0.08,
-        treble: 0.16 + 0.14 * Math.sin(t * 5.7 + 2.3) * 0.5 + 0.07,
-        energy: 0.25,
-      };
-    }
+    const raw = (playing && heard()) || STILL;
     const g = gain();
     const rate = playing ? Math.min(1, dt * 10) : Math.min(1, dt * 4);
     smooth.bass += (clamp01(raw.bass * g) - smooth.bass) * rate;
     smooth.mid += (clamp01(raw.mid * g) - smooth.mid) * rate;
     smooth.treble += (clamp01(raw.treble * g) - smooth.treble) * rate;
     smooth.energy += (clamp01(raw.energy * g) - smooth.energy) * rate;
+    for (let i = 0; i < 16; i++) smooth.bands[i] += (clamp01((raw.bands?.[i] || 0) * g) - smooth.bands[i]) * rate;
   }
 
   function drawBloom(w, h, alphaScale) {
@@ -383,7 +347,7 @@ export function createVisualizer(canvas, audio) {
     const maxR = Math.hypot(w, h) * 0.62;
     const maxRipples = rich ? 20 : 14;
     const bassJump = smooth.bass - prevBass;
-    if (playing && (bassJump > 0.055 || (ripples.length < 3 && Math.sin(phase * 2.2) > 0.96))) {
+    if (playing && (bassJump > 0.055 || (!ripples.length && Math.sin(phase * 0.6) > 0.98))) {
       if (ripples.length < maxRipples) {
         ripples.push({
           r: Math.min(w, h) * 0.06,
@@ -428,6 +392,82 @@ export function createVisualizer(canvas, audio) {
     ctx.fill();
   }
 
+  // rings of grooves on tilted orbits around the middle, each with the sound of its own band
+  function drawOrbit(w, h, alphaScale) {
+    const cx = w * 0.5, cy = h * 0.44, scaleW = w / 420, small = Math.min(w, h);
+    const rings = quality === "rich" ? 14 : 9;
+    for (let i = 0; i < rings; i++) {
+      const band = smooth.bands[Math.floor((i / rings) * 16)];
+      const c = currentPalette[i % currentPalette.length];
+      const r = small * (0.13 + 0.034 * i) * (1 + band * 0.12);
+      const tilt = phase * (0.12 + i * 0.006) * (i % 2 ? -1 : 1) + i * 0.42;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, r, r * (0.42 + 0.3 * Math.abs(Math.sin(phase * 0.1 + i * 0.3))), tilt, 0, Math.PI * 2);
+      ctx.strokeStyle = rgba(c, (0.16 + band * 0.55) * alphaScale);
+      ctx.lineWidth = (1 + band * 3.2) * scaleW;
+      ctx.stroke();
+      const a = phase * (0.7 - i * 0.03) + i * 1.3, flat = 0.42 + 0.3 * Math.abs(Math.sin(phase * 0.1 + i * 0.3));
+      const ox = Math.cos(a) * r, oy = Math.sin(a) * r * flat;
+      ctx.beginPath();
+      ctx.arc(cx + ox * Math.cos(tilt) - oy * Math.sin(tilt), cy + ox * Math.sin(tilt) + oy * Math.cos(tilt), (2 + band * 5) * scaleW, 0, Math.PI * 2);
+      ctx.fillStyle = rgba(c, (0.5 + band * 0.5) * alphaScale);
+      ctx.fill();
+    }
+  }
+
+  // an old display: 16 columns of small squares, with a mark that falls slowly from each column's peak
+  const falling = new Float32Array(16);
+  function drawPixels(w, h, alphaScale) {
+    const cells = quality === "rich" ? 18 : 12, gap = w * 0.006;
+    const left = w * 0.06, cw = (w * 0.88) / 16, ch = (h * 0.5) / cells, bottom = h * 0.72;
+    for (let b = 0; b < 16; b++) {
+      const lit = Math.round(smooth.bands[b] * cells);
+      falling[b] = Math.max(lit, falling[b] - 0.12);
+      for (let y = 0; y < cells; y++) {
+        const on = y < lit, mark = Math.floor(falling[b]) === y && y > 0;
+        const c = currentPalette[Math.min(3, Math.floor((y / cells) * 4))];
+        ctx.fillStyle = rgba(c, (on ? 0.62 : mark ? 0.5 : 0.06) * alphaScale);
+        ctx.fillRect(left + b * cw + gap, bottom - (y + 1) * ch + gap, cw - gap * 2, ch - gap * 2);
+      }
+    }
+  }
+
+  // dust thrown outwards from the middle, faster when it is loud
+  const dust = Array.from({ length: 150 }, (_, i) => ({ a: i * 2.39996, r: (i % 50) / 50, band: i % 16, size: 0.8 + (i % 4) * 0.5 }));
+  function drawParticles(w, h, dt, alphaScale) {
+    const cx = w * 0.5, cy = h * 0.44, far = Math.hypot(w, h) * 0.55, scaleW = w / 420;
+    const shown = quality === "rich" ? dust.length : 80;
+    for (let i = 0; i < shown; i++) {
+      const p = dust[i], band = smooth.bands[p.band];
+      p.r += dt * (0.02 + band * 0.32) * (playing ? 1 : 0.3);
+      if (p.r > 1) p.r -= 1;
+      const a = p.a + phase * 0.05, r = far * (0.12 + p.r * 0.88);
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, p.size * (1 + band * 2.6) * scaleW, 0, Math.PI * 2);
+      ctx.fillStyle = rgba(currentPalette[i % 4], Math.sin(p.r * Math.PI) * (0.25 + band * 0.75) * alphaScale);
+      ctx.fill();
+    }
+  }
+
+  // bars standing around the cover, as on the phone
+  function drawBars(w, h, alphaScale) {
+    const cx = w * 0.5, cy = h * 0.44, inner = Math.min(w, h) * 0.4, long = Math.min(w, h) * 0.16;
+    const count = quality === "rich" ? 96 : 64;
+    ctx.lineCap = "round";
+    ctx.lineWidth = ((Math.PI * 2 * inner) / count) * 0.45;
+    for (let i = 0; i < count; i++) {
+      // up one side and down the other, so the ring closes
+      const at = (i < count / 2 ? i : count - 1 - i) / (count / 2 - 1) * 15, b = Math.floor(at), t = at - b;
+      const v = smooth.bands[b] * (1 - t) + smooth.bands[Math.min(15, b + 1)] * t;
+      const a = (i / count) * Math.PI * 2 - Math.PI / 2, r = inner + long * (0.03 + v);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
+      ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      ctx.strokeStyle = rgba(currentPalette[b % 4], (0.35 + v * 0.6) * alphaScale);
+      ctx.stroke();
+    }
+  }
+
   function render(now) {
     frame = 0;
     if (!active || mode === "off" || document.hidden) return;
@@ -454,6 +494,10 @@ export function createVisualizer(canvas, audio) {
     else if (mode === "ink") drawInk(w, h, alphaScale);
     else if (mode === "aurora") drawAurora(w, h, alphaScale);
     else if (mode === "ripples") drawRipples(w, h, dt, alphaScale);
+    else if (mode === "orbit") drawOrbit(w, h, alphaScale);
+    else if (mode === "pixels") drawPixels(w, h, alphaScale);
+    else if (mode === "particles") drawParticles(w, h, dt, alphaScale);
+    else if (mode === "bars") drawBars(w, h, alphaScale);
 
     ctx.restore();
 
@@ -463,12 +507,6 @@ export function createVisualizer(canvas, audio) {
   function stopLoop() {
     cancelAnimationFrame(frame);
     frame = 0;
-  }
-
-  function resumeAudio() {
-    if (!playing) return;
-    ensureAudio();
-    if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => {});
   }
 
   function startLoop() {
@@ -481,7 +519,6 @@ export function createVisualizer(canvas, audio) {
   function wake() {
     if (audio) playing = !audio.paused;
     if (!active || mode === "off" || document.hidden) return;
-    resumeAudio();
     startLoop();
   }
 
@@ -490,11 +527,6 @@ export function createVisualizer(canvas, audio) {
       if (document.hidden) stopLoop();
       else wake();
     });
-    document.addEventListener("pointerdown", () => {
-      if (active && mode !== "off" && playing && audioCtx && audioCtx.state !== "running") {
-        audioCtx.resume().catch(() => {});
-      }
-    }, { passive: true });
   }
   if (typeof window !== "undefined") {
     window.addEventListener("pageshow", wake);
@@ -510,7 +542,6 @@ export function createVisualizer(canvas, audio) {
     setMode(next) {
       mode = next || "grooves";
       if (active && mode !== "off") {
-        resumeAudio();
         startLoop();
       } else {
         stopLoop();
@@ -531,13 +562,11 @@ export function createVisualizer(canvas, audio) {
     setTheme(next) { theme = next === "light" ? "light" : "dark"; },
     setPlaying(isPlaying) {
       playing = !!isPlaying;
-      if (playing && active && mode !== "off") resumeAudio();
       if (active && mode !== "off") startLoop();
     },
     setActive(isActive) {
       active = !!isActive;
       if (active && mode !== "off") {
-        resumeAudio();
         startLoop();
       } else {
         stopLoop();

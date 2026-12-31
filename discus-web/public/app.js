@@ -7,7 +7,8 @@ import { makeCopy, readCopy } from "./backup.js";
 import { offerFile } from "./give.js";
 import { buildMix, songKey, genreWords, normalize, SIZE } from "./mix.js";
 import { createDeck, MACHINES, FINISHES, RECORDS } from "./analog.js";
-import { createVisualizer, VISUALIZERS, ACCENTS, DECK_STYLES, INTENSITIES, VIZ_QUALITIES } from "./visualizer.js";
+import { createVisualizer, chosen, VISUALIZERS, ACCENTS, COVER_STYLES, DECK_STYLES, INTENSITIES, VIZ_QUALITIES } from "./visualizer.js";
+import { createSound, levelsAt, placeholder } from "./sound.js";
 
 // Same origin as Navidrome, so no server address lives in the code.
 const API = "/music";
@@ -455,7 +456,7 @@ function drawSong() {
     const textSlide = [{ transform: `translate3d(${dir * 20}px, 0, 0)`, opacity: 0 }, { transform: "translate3d(0, 0, 0)", opacity: 1 }];
     $("nowTitle").animate(textSlide, { duration: 400, easing: swapEase });
     $("nowArtist").animate(textSlide, { duration: 430, easing: swapEase });
-    if (store.get("analog")) deck.swap(dir);
+    if (analogOn()) deck.swap(dir);
     else $("bigCover").animate(
       [{ transform: `translate3d(${dir * 28}px, 0, 0) scale(0.97)`, opacity: 0 }, { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 }],
       { duration: 420, easing: swapEase },
@@ -515,18 +516,22 @@ function drawTime() {
   }
   $("len").textContent = fmt(duration);
   deck.progress(duration ? $("seek").value / duration : 0);
-  $("seek").style.setProperty("--p", `${duration ? ($("seek").value / duration) * 100 : 0}%`);
+  $("seekbox").style.setProperty("--p", `${duration ? ($("seek").value / duration) * 100 : 0}%`);
 }
 
 /* ---------- the Complex look: audio-reactive visualizers, album-art harmony, stylized deck, and format ---------- */
 
-const viz = createVisualizer($("viz"), audio);
+const viz = createVisualizer($("viz"), audio, () => levelsAt(sounds.of(current()?.id), audio.currentTime));
 const lookMode = () => store.get("look") === "complex" ? "complex" : "simple";
-const vizMode = () => store.get("viz") || "grooves";
-const vizIntensity = () => store.get("vizIntensity") || "balanced";
-const vizQuality = () => store.get("vizQuality") || "rich";
-const accentMode = () => store.get("accent") || "album";
-const deckStyle = () => store.get("deckStyle") || "glass";
+const reduced = () => !!store.get("reduced");
+const vizMode = () => chosen(VISUALIZERS, store.get("viz"), "grooves");
+const vizIntensity = () => chosen(INTENSITIES, store.get("vizIntensity"), "balanced");
+const vizQuality = () => chosen(VIZ_QUALITIES, store.get("vizQuality"), "rich");
+const accentMode = () => chosen(ACCENTS, store.get("accent"), "album");
+const coverStyle = () => chosen(COVER_STYLES, store.get("coverStyle"), "glow");
+const deckStyle = () => chosen(DECK_STYLES, store.get("deckStyle"), "glass");
+/** Analog belongs to Complex mode on every device. */
+const analogOn = () => lookMode() === "complex" && !!store.get("analog");
 const artistIntent = () => !!store.get("artistIntent");
 function setArtistIntent(on) {
   store.set("artistIntent", !!on);
@@ -578,21 +583,25 @@ function drawLook() {
   const player = $("player");
   player.dataset.look = complex ? "complex" : "simple";
   player.dataset.deck = complex ? deckStyle() : "classic";
-  player.dataset.accent = complex ? accentMode() : "theme";
+  player.dataset.cover = complex ? coverStyle() : "plain";
+  player.dataset.accent = complex && accentMode() === "album" ? "album" : "fixed";
+  player.toggleAttribute("data-reduced", reduced());
+  drawWave();
   const showComplex = complex && !!song;
   const intentOn = artistIntent() && !!song;
   $("aura").hidden = !showComplex;
-  $("coverGlow").hidden = !showComplex;
+  $("coverGlow").hidden = !showComplex || coverStyle() === "framed" || reduced();
   $("badge").hidden = !(showComplex || intentOn);
-  $("viz").hidden = !(showComplex && mode !== "off");
+  const drawn = showComplex && mode !== "off" && !reduced();
+  $("viz").hidden = !drawn;
   viz.setMode(mode);
   viz.setIntensity(vizIntensity());
   viz.setQuality(vizQuality());
-  viz.setActive(showComplex && !player.hidden && mode !== "off");
+  viz.setActive(drawn && !player.hidden);
   if (!showComplex && !intentOn) return;
   const edition = song ? detectEdition(song, { defaultOriginal: intentOn }) : "";
   const intentLabel = intentOn ? (edition === "Original" ? "Artist's Intent · Original Master" : "Artist's Intent") : "";
-  const era = showComplex && eraAnalog() && store.get("analog") ? eraMachine(song, { isMix: queueIsMix }).eraLabel : "";
+  const era = showComplex && eraAnalog() && analogOn() ? eraMachine(song, { isMix: queueIsMix }).eraLabel : "";
   $("badge").textContent = [
     intentLabel,
     !intentLabel && edition,
@@ -601,6 +610,7 @@ function drawLook() {
     showComplex && detail(song),
   ].filter(Boolean).join(" · ");
   if (!showComplex) return;
+  listen();
   const source = cover(song, 100);
   if (source === tinted) return;
   tinted = source;
@@ -619,7 +629,7 @@ function resolvedDeck(song) {
   return { machine: machine(), burned: false, eraLabel: "" };
 }
 function drawDeck() {
-  const on = !!store.get("analog"), song = current();
+  const on = analogOn(), song = current();
   $("bigCover").hidden = on;
   $("stage").hidden = !on;
   if (on && song) {
@@ -628,16 +638,75 @@ function drawDeck() {
   }
 }
 
+function redrawPlayer() { drawDeck(); drawLook(); drawTime(); drawPlaying(); }
+
+function setLook(v) {
+  store.set("look", v);
+  applyAccent();
+  redrawPlayer();
+  if (lyricsFor) { lyricsFor = null; if (pane === "lyrics" && !$("player").hidden) loadLyrics(); } // its lines are built per mode
+}
+
+const accentsNow = () => ACCENTS.filter(([id]) => id !== "album" || lookMode() === "complex");
+
+/** One fixed colour for the whole app; "From the cover" is left to the player in Complex. */
+function applyAccent() {
+  const hex = ACCENTS.find(([id]) => id === accentMode())?.[2], root = document.documentElement.style;
+  root.removeProperty("--accent");
+  root.removeProperty("--on-accent");
+  if (!hex) return;
+  let rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  if (store.get("theme") !== "light") rgb = rgb.map(v => Math.round(v + (255 - v) * 0.35)); // readable on black
+  const bright = (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000;
+  root.setProperty("--accent", `rgb(${rgb.join(" ")})`);
+  root.setProperty("--on-accent", bright > 140 ? "#141311" : "#fff");
+}
+
+/* ---------- what the song sounds like: the visualizer and the seek bar ---------- */
+
+const sounds = createSound(song => saved.songUrl(song.id) || url("stream", { id: song.id, format: "mp3", maxBitRate: 32 }));
+let waveOf = "";
+
+/** The waveform is a mask over the seek bar's own colours, so moving along costs nothing. */
+function drawWave() {
+  const song = current(), box = $("wave"), on = lookMode() === "complex" && !!song;
+  $("seekbox").classList.toggle("waved", on);
+  if (!on) return;
+  const sound = sounds.of(song.id), key = `${song.id}|${!!sound}`;
+  if (key === waveOf) return;
+  waveOf = key;
+  const bars = sound?.peaks || placeholder(song.id);
+  const canvas = Object.assign(document.createElement("canvas"), { width: bars.length * 6, height: 80 });
+  const ctx = canvas.getContext("2d");
+  bars.forEach((v, i) => { const tall = Math.max(5, v * 76); ctx.fillRect(i * 6 + 1, 40 - tall / 2, 4, tall); });
+  canvas.toBlob(blob => {
+    if (!blob || waveOf !== key) return;
+    const at = URL.createObjectURL(blob);
+    const image = `url("${at}")`;
+    if (box.dataset.at) URL.revokeObjectURL(box.dataset.at);
+    box.dataset.at = at;
+    box.style.maskImage = box.style.webkitMaskImage = image;
+  });
+}
+
+// after the song has started, so its own loading comes first; only while it can be seen
+let listenTimer = 0;
+function listen() {
+  clearTimeout(listenTimer);
+  const song = current();
+  if (!song || lookMode() !== "complex" || $("player").hidden || document.hidden || sounds.of(song.id)) return;
+  listenTimer = setTimeout(() => sounds.read(song).then(sound => sound && current()?.id === song.id && drawWave()), 1500);
+}
+
 function openMenu() {
   const song = current();
   const complex = lookMode() === "complex";
-  const box = h("input", { type: "checkbox", checked: !!store.get("analog"), onchange: () => { store.set("analog", box.checked); drawDeck(); drawLook(); drawTime(); drawPlaying(); } });
+  const box = h("input", { type: "checkbox", checked: !!store.get("analog"), onchange: () => { store.set("analog", box.checked); redrawPlayer(); openMenu(); } });
   const eraBox = h("input", {
     type: "checkbox", checked: eraAnalog(),
     onchange: () => {
       store.set("eraAnalog", eraBox.checked);
-      if (eraBox.checked) { store.set("analog", true); box.checked = true; }
-      drawDeck(); drawLook(); drawTime(); drawPlaying();
+      redrawPlayer();
     },
   });
   const intentBox = h("input", {
@@ -652,27 +721,20 @@ function openMenu() {
   };
   const menu = $("menu");
   menu.replaceChildren(...[
-    h("label", { className: "item" }, h("span", {}, "Analog"), box),
-    h("label", { className: "item" }, h("span", {}, "Era-dependent analog"), eraBox),
-    h("label", { className: "item" }, h("span", {}, "Artist's Intent"), intentBox),
-    segment("Machine", MACHINES, machine(), v => {
+    segment("Look", [["simple", "Simple"], ["complex", "Complex"]], lookMode(), v => { setLook(v); openMenu(); }),
+    complex && h("label", { className: "item" }, h("span", {}, "Analog"), box),
+    complex && box.checked && segment("Machine", MACHINES, machine(), v => {
       store.set("machine", v);
       store.set("eraAnalog", false);
       eraBox.checked = false;
-      store.set("analog", true);
-      box.checked = true;
-      drawDeck(); drawLook(); drawTime(); drawPlaying();
+      redrawPlayer();
     }),
-    segment("Look", [["simple", "Simple"], ["complex", "Complex"]], lookMode(), v => {
-      store.set("look", v);
-      drawLook();
-      openMenu();
-    }),
+    complex && box.checked && h("label", { className: "item" }, h("span", {}, "Era-dependent analog"), eraBox),
     complex && pickRow("Visualizer", VISUALIZERS, vizMode(), v => { store.set("viz", v); drawLook(); }),
     complex && segment("Reactivity", INTENSITIES, vizIntensity(), v => { store.set("vizIntensity", v); drawLook(); }),
-    complex && segment("Quality", VIZ_QUALITIES, vizQuality(), v => { store.set("vizQuality", v); drawLook(); }),
-    complex && pickRow("Accent", ACCENTS, accentMode(), v => { store.set("accent", v); drawLook(); }),
-    complex && segment("Deck", DECK_STYLES, deckStyle(), v => { store.set("deckStyle", v); drawLook(); }),
+    complex && !box.checked && segment("Cover style", COVER_STYLES, coverStyle(), v => { store.set("coverStyle", v); drawLook(); }),
+    pickRow("Accent", accentsNow(), accentMode() === "album" && !complex ? "copper" : accentMode(), v => { store.set("accent", v); applyAccent(); drawLook(); }),
+    h("label", { className: "item" }, h("span", {}, "Artist's Intent"), intentBox),
     song && lyricTimingRow(song, "item lyric-menu-row"),
     song && h("button", { className: "item", onclick: () => openPlaylistPicker(song) }, "Add to playlist…"),
     song && h("button", { className: "item", onclick: () => { menu.close(); startMix([song], song.title); } }, "Start a mix from this song"),
@@ -917,6 +979,7 @@ function applyTheme() {
   $("logo").src = `icon-${theme}.svg`;
   document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f6f4f0" : "#141311";
   viz.setTheme(theme);
+  applyAccent();
 }
 
 function drawQueue(scroll = true) {
@@ -1034,7 +1097,8 @@ async function loadLyrics() {
         audio.currentTime = Math.max(0, line.start - lyricOffset(song.id));
         audio.play().catch(() => {});
       } : null,
-    }, line.words.length ? line.words.map(w => h("span", {}, w.text)) : line.text || "♪")));
+    }, line.words.length && lookMode() === "complex" ? line.words.map(w => h("span", {}, w.text))
+      : line.words.map(w => w.text).join("") || line.text || "♪")));
   $("lyrics").replaceChildren(linesEl);
   if (lyrics.synced) $("lyricOffset").replaceChildren(lyricTimingRow(song));
   drawLyricOffsets();
@@ -1070,6 +1134,7 @@ function animate() {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     rows[Math.max(0, i)].scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
   }
+  if (lookMode() !== "complex") return; // Simple lights the whole line; timeupdate moves it on
   lyrics.lines[i]?.words.forEach((w, k) => {
     const el = rows[i].children[k];
     if (!el) return;
@@ -1116,7 +1181,7 @@ function openPlayer() {
   showPlayer(true);
   if (calm()) return;
   const height = $("player").offsetHeight;
-  const art = pane !== "cover" ? null : store.get("analog") ? $("stage") : $("bigCover");
+  const art = pane !== "cover" ? null : analogOn() ? $("stage") : $("bigCover");
   const to = art?.getBoundingClientRect();
   $("player").animate([{ transform: `translateY(${height}px)` }, { transform: "none" }], SLIDE);
   const side = to && Math.min(to.width, to.height); // the picture is fitted inside its box
@@ -1132,7 +1197,7 @@ function openPlayer() {
 // Play on an album's page with Analog on: the player opens and the disc comes out of its sleeve onto the machine
 function playFromSleeve(songs, mix, art) {
   playSongs(songs, 0, mix);
-  if (!songs.length || !art || !store.get("analog") || calm()) return;
+  if (!songs.length || !art || !analogOn() || calm()) return;
   pane = "cover";
   showPlayer(true);
   deck.load(cover(art, 400));
@@ -1435,6 +1500,7 @@ function playOnMachine(songs, kind) {
   if (!songs.length) return toast("Nothing to play here.");
   store.set("machine", { record: "vinyl", cd: "cd", tape: "cassette" }[kind]);
   store.set("analog", true);
+  store.set("look", "complex"); // the machines are part of Complex
   playSongs(songs);
   drawDeck();
   pane = "cover";
@@ -1467,6 +1533,17 @@ function loadCopy() {
     } catch (e) { toast(e.message); }
   } });
   return h("label", { className: "quiet button wide file" }, "Load a copy", file);
+}
+
+/** A row of Settings with a list to pick from, or with a switch; both keep the choice and then run `then`. */
+function choice(text, key, options, value, then = () => {}) {
+  const pick = h("select", { onchange: () => { store.set(key, pick.value); then(pick.value); } },
+    options.map(([v, name]) => h("option", { value: v, selected: v === value }, name)));
+  return h("label", {}, h("span", {}, text), pick);
+}
+function toggleRow(text, key, then = () => {}, otherwise = false) {
+  const box = h("input", { type: "checkbox", checked: store.get(key) ?? otherwise, onchange: () => { store.set(key, box.checked); then(box.checked); } });
+  return h("label", {}, h("span", {}, text), box);
 }
 
 const views = {
@@ -1654,36 +1731,24 @@ const views = {
       })),
       h("p", { className: "muted" }, "Prefers original release track order and surfaces original master indicators."),
       h("h2", {}, "Player look"),
-      h("p", { className: "muted" }, "Simple keeps the minimal player. Complex adds audio-reactive visualizers, animated lyrics, and stylized deck options."),
-      segment("Player look", [["simple", "Simple"], ["complex", "Complex"]], lookMode(), v => { store.set("look", v); drawLook(); route(true); }),
+      h("p", { className: "muted" }, "Simple is the plain player. Complex adds the visualizer, moving colours, lyrics that light up word by word and the Analog machines."),
+      segment("Player look", [["simple", "Simple"], ["complex", "Complex"]], lookMode(), v => { setLook(v); route(true); }),
+      choice("Accent", "accent", accentsNow(), accentMode() === "album" && lookMode() !== "complex" ? "copper" : accentMode(), () => { applyAccent(); drawLook(); }),
       ...(lookMode() === "complex" ? [
-        ...[
-          ["viz", "Visualizer", VISUALIZERS],
-          ["accent", "Accent", ACCENTS],
-        ].map(([key, text, options]) => {
-          const pick = h("select", { onchange: () => { store.set(key, pick.value); drawLook(); } },
-            options.map(([value, name]) => h("option", { value, selected: value === (store.get(key) || (key === "viz" ? "grooves" : "album")) }, name)));
-          return h("label", {}, h("span", {}, text), pick);
-        }),
+        choice("Visualizer", "viz", VISUALIZERS, vizMode(), drawLook),
         segment("Reactivity", INTENSITIES, vizIntensity(), v => { store.set("vizIntensity", v); drawLook(); }),
-        segment("Quality", VIZ_QUALITIES, vizQuality(), v => { store.set("vizQuality", v); drawLook(); }),
-        segment("Deck style", DECK_STYLES, deckStyle(), v => { store.set("deckStyle", v); drawLook(); }),
-        h("label", {}, h("span", {}, "Era-dependent analog"), h("input", {
-          type: "checkbox", checked: eraAnalog(),
-          onchange: e => {
-            store.set("eraAnalog", e.target.checked);
-            if (e.target.checked) store.set("analog", true);
-            drawDeck(); drawLook(); drawTime();
-          },
-        })),
+        segment("Visualizer quality", VIZ_QUALITIES, vizQuality(), v => { store.set("vizQuality", v); drawLook(); }),
+        segment("Cover style", COVER_STYLES, coverStyle(), v => { store.set("coverStyle", v); drawLook(); }),
+        segment("Controls", DECK_STYLES, deckStyle(), v => { store.set("deckStyle", v); drawLook(); }),
+        toggleRow("Reduced effects", "reduced", () => { drawLook(); }),
+        h("p", { className: "muted" }, "Turns the visualizer, the glow and the blur off and holds the background still."),
+        toggleRow("Analog", "analog", () => { redrawPlayer(); route(true); }),
+        store.get("analog") && toggleRow("Era-dependent analog", "eraAnalog", redrawPlayer),
       ] : []),
-      h("h2", {}, "Turntable"),
-      h("p", { className: "muted" }, "Shows in Analog mode with Vinyl."),
-      ...[["finish", "Finish", FINISHES], ["record", "Record", RECORDS]].map(([key, text, options]) => {
-        const pick = h("select", { onchange: () => { store.set(key, pick.value); drawDeck(); drawTime(); } },
-          options.map(([value, name]) => h("option", { value, selected: value === (store.get(key) || "") }, name)));
-        return h("label", {}, h("span", {}, text), pick);
-      }),
+      lookMode() === "complex" && h("h2", {}, "Turntable"),
+      lookMode() === "complex" && h("p", { className: "muted" }, "Shows in Analog mode with Vinyl."),
+      ...(lookMode() === "complex" ? [["finish", "Finish", FINISHES], ["record", "Record", RECORDS]] : []).map(([key, text, options]) =>
+        choice(text, key, options, store.get(key) || "", () => { drawDeck(); drawTime(); })),
       h("h2", {}, "Origins & Credits"),
       h("div", { className: "origins-panel" },
         h("p", {}, h("strong", {}, "Ultrasonic Heritage (GPLv3)"), " — Honoring the 2009 Ultrasonic Subsonic client and its open-source GPLv3 lineage."),
@@ -1968,7 +2033,7 @@ document.querySelectorAll("[data-pane]").forEach(b => (b.onclick = () => showPan
 $("seek").addEventListener("input", () => {
   seeking = true;
   $("pos").textContent = fmt($("seek").value);
-  $("seek").style.setProperty("--p", `${($("seek").value / (length() || 1)) * 100}%`);
+  $("seekbox").style.setProperty("--p", `${($("seek").value / (length() || 1)) * 100}%`);
 });
 $("seek").addEventListener("change", () => { seeking = false; audio.currentTime = +$("seek").value; drawTime(); });
 window.addEventListener("hashchange", () => route());
