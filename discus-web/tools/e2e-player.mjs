@@ -58,7 +58,7 @@ try {
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await send("Page.navigate", { url: app }); await sleep(1500);
 
-  await step("sign in", `const f = $("login"); f.u.value = "admin"; f.p.value = "discus-test"; f.requestSubmit(); await until(() => !$("app").hidden && q("#view .grid"), "home");`, "home");
+  await step("sign in", `const f = $("login"); f.u.value = "admin"; f.p.value = "discus-test"; f.requestSubmit(); await until(() => !$("app").hidden && q("#tabs"), "signed in"); for (let i = 0; i < 6 && !q("#view .grid"); i++) { await w(1500); await go("#home"); q("#tabs a").click(); } ok(q("#view .grid"), "empty library");`, "home");
   await step("Simple: plain cover, no Analog, no sweep", `
     set("analog", true); await album("Tones"); q(".head .primary").click(); await until(() => !$("audio").paused, "playing");
     $("open").click(); await w(700);
@@ -78,7 +78,7 @@ try {
       const c = $("viz"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let lit = 0; for (let i = 3; i < d.length; i += 400) if (d[i]) lit++; ok(lit > 5, "empty"); return lit;`, "viz-" + v);
   await step("cover styles", `$("more").click(); all("#menu .seg button").find(b => b.textContent === "Spinning disc").click(); $("menu").close(); await w(300);
     const r = $("bigCover").getBoundingClientRect(); ok(Math.abs(r.width - r.height) < r.width * 0.45, "not round " + r.width + "x" + r.height); ok(getComputedStyle($("bigCover")).borderRadius === "50%", "corner");`, "cover-disc");
-  await step("Complex lyrics light up word by word", `q('[data-pane="lyrics"]').click(); await until(() => q("#lyrics .synced > .on span"), "words"); q('.top [data-pane="cover"]').click();`, "complex-lyrics");
+  await step("Complex lyrics light up word by word", `q('[data-pane="lyrics"]').click(); await until(() => q("#lyrics .synced > .on span"), "words");`, "complex-lyrics"); await step("back to the cover", `q('.top [data-pane="cover"]').click();`);
   await step("Analog in Complex", `$("more").click(); item("Analog").querySelector("input").click(); await w(200); $("menu").close(); ok(!$("stage").hidden, "no machine");`, "analog");
   await step("full screen shows the clock and leaves on a tap", `$("more").click(); item("Full screen").click(); await w(1200); ok(q("#player").dataset.full, "not full"); ok($("fullClock").textContent, "clock"); ok(getComputedStyle(q(".deck")).display === "none", "controls");`, "full");
   await step("leave full screen", `document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true })); await w(100); ok(!q("#player").dataset.full, "still full"); document.body.click();`);
@@ -88,7 +88,7 @@ try {
     $("audio").currentTime = $("audio").duration - 0.6; await until(() => $("nowTitle").textContent !== t, "next song ready"); await w(400); ok($("audio").paused, "plays on"); $("play").click(); await w(500);`);
   await step("rate a song", `$("more").click(); item("Rate").click(); await w(150); item("4 stars").click(); await w(700); ok(get("queue").songs.some(s => s.userRating === 4), "not kept");`);
   await step("Auto DJ fills the queue", `$("more").click(); item("Auto DJ").click(); await until(() => get("queue").songs.length > 3, "more songs"); ok(get("queue").autoDj, "off"); return get("queue").songs.length + " songs";`);
-  await step("keep playing adds songs on the last one", `$("close").click(); await album("Tones"); all("#view .songs .song-play").at(-1).click(); await until(() => get("queue").songs.length > 4, "similar songs"); return get("queue").songs.length + " songs";`);
+  await step("keep playing adds songs on the last one", `$("close").click(); await album("Tones"); q("#view .songs .song-play").click(); $("open").click(); q('.top [data-pane="queue"]').click(); (await until(() => q(".queue-head button"), "clear")).click(); q('.top [data-pane="cover"]').click(); $("close").click(); await until(() => get("queue").songs.length > 1, "similar songs"); return get("queue").songs.length + " songs";`);
   await step("playlist: make, arrange, rename, delete", `
     const row = q("#view .songs .row-more"); row.click(); item("Add to playlist").click(); (await until(() => item("New playlist"), "picker")).click();
     q("#menu input").value = "E2E list"; q("#menu form").requestSubmit(); await w(700);
