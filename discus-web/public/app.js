@@ -14,6 +14,9 @@ import { createSound, levelsAt, placeholder } from "./sound.js";
 // Same origin as Navidrome, so no server address lives in the code.
 const API = "/music";
 const LISTS = { liked: "Discus likes", disliked: "Discus dislikes" };
+// a list with this in front of its name asks Disctop to burn it (its BurnRequest.cs), and is no playlist to show
+const BURN = "Discus burn: ";
+const isOwnList = name => Object.values(LISTS).includes(name) || name?.startsWith(BURN);
 const $ = id => document.getElementById(id);
 const audio = $("audio");
 if (location.pathname === "/discus") history.replaceState(null, "", "/discus/" + location.hash);
@@ -918,7 +921,7 @@ async function openPlaylistPicker(song) {
   let lists;
   try {
     lists = ((await api("getPlaylists")).playlists.playlist || [])
-      .filter(p => !Object.values(LISTS).includes(p.name))
+      .filter(p => !isOwnList(p.name))
       .sort((a, b) => (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: "base" }));
   } catch (e) {
     menu.close();
@@ -993,6 +996,16 @@ const songExtras = song => song.radio ? [] : [
   menuAction("Rate…", () => rateMenu(song), song.userRating ? RATING[song.userRating] : ""),
   menuButton("Start Auto DJ", () => startAutoDj(song)),
 ];
+
+/** A web page cannot burn: the songs wait on the server until Disctop, signed in as the same person, opens them in its burn window. */
+async function askBurn(name, songs) {
+  try {
+    const all = (await api("getPlaylists")).playlists.playlist || [], same = all.find(p => p.name === BURN + name);
+    if (same) await api("deletePlaylist", { id: same.id });
+    await api("createPlaylist", { name: BURN + name, songId: songs.map(s => s.id) });
+    toast("Waiting for Disctop. It asks the next time you open it on the PC.");
+  } catch (e) { toast(e.message); }
+}
 
 function songMenu(song) {
   showMenu(song.title, [
@@ -1657,6 +1670,7 @@ const collection = (songs, { art, line, key, extra, name, artistId }) => [
       h("button", { onclick: () => showMenu(name || "This list", [
         menuButton("Play next", () => enqueue(songs, true)),
         menuButton("Start a mix", () => startMix(songs, name || "this list", true)),
+        menuButton("Burn to CD on the PC", () => askBurn(name || "Songs", songs)),
         artistId && menuButton("Go to artist", () => goTo(`#artist/${encodeURIComponent(artistId)}`)),
       ]) }, "More"),
       offline && key && saveButton(key[0], key[1], songs, art), extra)),
@@ -1942,7 +1956,7 @@ const views = {
   },
 
   async playlists() {
-    const all = ((await api("getPlaylists")).playlists.playlist || []).filter(p => !Object.values(LISTS).includes(p.name));
+    const all = ((await api("getPlaylists")).playlists.playlist || []).filter(p => !isOwnList(p.name));
     const list = offline ? [{ name: "Saved offline", local: true }, ...all] : all;
     return ["Playlists", [list.length
       ? rows(list, p => p.local ? "#saved" : `#playlist/${encodeURIComponent(p.id)}`, p => p.name, p => p.local ? "" : count(p.songCount, "song"))

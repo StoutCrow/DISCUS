@@ -60,7 +60,7 @@ public sealed partial class LibraryService
     private SubsonicClient? _marksOf; // the server the two above were read from
     private readonly SemaphoreSlim _marking = new(1, 1); // one read or change at a time: a slow read must not undo a new mark
 
-    public static bool IsMarkList(string name) => name is LikesList or DislikesList;
+    public static bool IsMarkList(string name) => name is LikesList or DislikesList || BurnRequest.NameIn(name) is not null;
 
     public Mark MarkOf(Track t)
     {

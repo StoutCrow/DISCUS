@@ -32,6 +32,8 @@ public partial class MainWindow
             // coming back to the PC, perhaps from the phone
             if (_playback.State != PlaybackState.Playing && Environment.TickCount64 - _handoffReadAt > 10_000)
                 _ = ReadHandoffAsync();
+            if (Environment.TickCount64 - _burnReadAt > 10_000)
+                _ = ReadBurnRequestAsync();
         };
         Closing += OnClosingHandoff;
     }
@@ -44,6 +46,7 @@ public partial class MainWindow
         _handedOff = default;
         OnQueueToHandOff(); // something may be playing already, from before the server answered
         _ = ReadHandoffAsync();
+        _ = ReadBurnRequestAsync();
     }
 
     private void StopHandoff()
@@ -216,4 +219,59 @@ public partial class MainWindow
     }
 
     private void HandoffDismiss_Click(object sender, RoutedEventArgs e) => RememberOffer();
+
+    // ---- a CD the web app asks for ----
+
+    private BurnRequest? _burn;
+    private long _burnReadAt;
+
+    private async Task ReadBurnRequestAsync()
+    {
+        if (_client is not { } client)
+            return;
+        _burnReadAt = Environment.TickCount64;
+        try
+        {
+            var asked = await BurnRequest.NextAsync(client);
+            if (client != _client)
+                return;
+            _burn = asked;
+        }
+        catch (Exception ex) when (IsServerTrouble(ex))
+        {
+            return; // asked again the next time the window comes to the front
+        }
+        BurnBar.Visibility = _burn is null ? Visibility.Collapsed : Visibility.Visible;
+        if (_burn is not null)
+            BurnText.Text = $"The web app asks for a CD: {_burn.Name}, " + (_burn.Songs.Count == 1 ? "1 song" : $"{_burn.Songs.Count} songs");
+    }
+
+    private void BurnOpen_Click(object sender, RoutedEventArgs e)
+    {
+        if (_burn is not { } asked)
+            return;
+        OpenBurnWindow(asked.Songs);
+        AnswerBurn();
+    }
+
+    private void BurnDismiss_Click(object sender, RoutedEventArgs e) => AnswerBurn();
+
+    /// <summary>Answered: the playlist that carried it goes, and the next one shows if there is one.</summary>
+    private async void AnswerBurn()
+    {
+        var asked = _burn;
+        _burn = null;
+        BurnBar.Visibility = Visibility.Collapsed;
+        if (asked is null || _client is not { } client)
+            return;
+        try
+        {
+            await client.DeletePlaylistAsync(asked.PlaylistId);
+        }
+        catch (Exception ex) when (IsServerTrouble(ex))
+        {
+            return;
+        }
+        await ReadBurnRequestAsync();
+    }
 }

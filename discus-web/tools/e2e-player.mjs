@@ -92,6 +92,10 @@ try {
   await step("no list left from an earlier run", `const a = get("auth"); const ask = async (m, more = {}) => (await (await fetch("/music/rest/" + m + "?" + new URLSearchParams({ u: a.u, t: a.t, s: a.s, v: "1.16.1", c: "e2e", f: "json", ...more }))).json())["subsonic-response"];
     for (const p of (await ask("getPlaylists")).playlists.playlist || []) if (p.name.startsWith("E2E")) await ask("deletePlaylist", { id: p.id });`);
   await step("a song's labels come from its title", `await album("Tones"); ok(all("#view .songs .edition-badge").map(b => b.textContent).join() === "Remaster,Live", all("#view .songs .edition-badge").map(b => b.textContent).join());`, "labels");
+  await step("a CD asked of the PC is a hidden list", `await album("Tones"); (await until(() => all(".head .actions button").find(b => b.textContent === "More"), "More")).click(); (await until(() => item("Burn to CD"), "burn")).click();
+    const a = get("auth"), ask = async (m, more = {}) => (await (await fetch("/music/rest/" + m + "?" + new URLSearchParams({ u: a.u, t: a.t, s: a.s, v: "1.16.1", c: "e2e", f: "json", ...more }))).json())["subsonic-response"];
+    const list = await until(async () => ((await ask("getPlaylists")).playlists.playlist || []).find(p => p.name === "Discus burn: Tones"), "list"); ok(list.songCount === 4, "songs " + list.songCount);
+    await go("#playlists"); await w(500); ok(!$("view").textContent.includes("burn"), "shown"); await ask("deletePlaylist", { id: list.id });`);
   await step("playlist: make, arrange, rename, delete", `
     await album("Tones"); (await until(() => q("#view .songs .row-more"), "songs")).click(); (await until(() => item("Add to playlist"), "song menu")).click(); (await until(() => item("New playlist"), "picker")).click(); await w(150);
     (await until(() => q("#menu input"), "name")).value = "E2E list"; q("#menu form").requestSubmit(); await until(() => !$("menu").open || item("E2E list"), "made"); $("menu").close(); await w(300);

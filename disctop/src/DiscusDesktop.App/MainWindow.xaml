@@ -708,6 +708,16 @@
                            AutomationProperties.LiveSetting="Polite"/>
             </DockPanel>
         </Border>
+        <!-- A CD the web app asks for (MainWindow.Handoff.cs). -->
+        <Border x:Name="BurnBar" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0"
+                Padding="16,8" Visibility="Collapsed">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Dismiss" Click="BurnDismiss_Click" Style="{StaticResource Btn}" Margin="0"/>
+                <Button DockPanel.Dock="Right" Content="Burn to CD..." Click="BurnOpen_Click" Style="{StaticResource Btn}"/>
+                <TextBlock x:Name="BurnText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"
+                           AutomationProperties.LiveSetting="Polite"/>
+            </DockPanel>
+        </Border>
         <app:PracticeBar x:Name="PracticePanel" Visibility="Collapsed"/>
         </StackPanel>
 
