@@ -10,7 +10,9 @@ public sealed record Sourced<T>(T Found, string Source = "", string Note = "");
 // covers, never who wrote or produced a song.
 public sealed partial class SongInfoClient
 {
-    public const string ITunes = "iTunes", Deezer = "Deezer";
+    public const string ITunes = "iTunes", Deezer = "Deezer", Discogs = "Discogs", TheAudioDB = "TheAudioDB", LastFm = "Last.fm";
+    public static string? DiscogsToken { get; set; }
+    public static string? LastFmApiKey { get; set; }
 
     /// <summary>MusicBrainz first, with fewer tries because someone else can answer. When it fails or finds nothing, the others.
     /// Throws MusicBrainz's own error when nobody has an answer.</summary>
@@ -55,10 +57,12 @@ public sealed partial class SongInfoClient
 
     // ---- a song ----
 
-    /// <summary>As <see cref="MatchesAsync"/>, with iTunes and Deezer behind it.</summary>
+    /// <summary>As <see cref="MatchesAsync"/>, with iTunes, Deezer and Discogs behind it.</summary>
     public Task<Sourced<IReadOnlyList<SongMatch>>> FindSongAsync(string title, string artist, TimeSpan length, CancellationToken ct = default) =>
         FirstOfAsync<IReadOnlyList<SongMatch>>(() => MatchesAsync(title, artist, length, ct), None, ct,
-            (ITunes, () => ITunesSongsAsync(title, artist, length, ct)), (Deezer, () => DeezerSongsAsync(title, artist, length, ct)));
+            (ITunes, () => ITunesSongsAsync(title, artist, length, ct)),
+            (Deezer, () => DeezerSongsAsync(title, artist, length, ct)),
+            (Discogs, () => DiscogsSongsAsync(title, artist, length, ct)));
 
     /// <summary>The details of a match from any source. The others only know a date and a cover.</summary>
     public Task<SongDetails> DetailsAsync(SongMatch match, CancellationToken ct = default) => match.Source.Length == 0
@@ -111,11 +115,12 @@ public sealed partial class SongInfoClient
 
     // ---- a barcode ----
 
-    /// <summary>As <see cref="BarcodeAsync"/>, with Deezer and iTunes behind it. Those say nothing about the format.</summary>
+    /// <summary>As <see cref="BarcodeAsync"/>, with Discogs, Deezer and iTunes behind it.</summary>
     public Task<Sourced<IReadOnlyList<BarcodeMatch>>> FindBarcodeAsync(string barcode, CancellationToken ct = default)
     {
         var upc = barcode.Length == 13 && barcode[0] == '0' ? barcode[1..] : barcode;
         return FirstOfAsync<IReadOnlyList<BarcodeMatch>>(() => BarcodeAsync(barcode, ct), None, ct,
+            (Discogs, () => DiscogsBarcodeAsync(barcode, ct)),
             (Deezer, async () =>
             {
                 if (await JsonAsync($"https://api.deezer.com/album/upc:{upc}", ct) is not { } a || Str(a, "title") is not { } title)
@@ -134,9 +139,11 @@ public sealed partial class SongInfoClient
 
     // ---- an artist ----
 
-    /// <summary>As <see cref="ArtistAsync"/>, with Deezer behind it: its albums and similar artists, but no bio.</summary>
+    /// <summary>As <see cref="ArtistAsync"/>, with Deezer and TheAudioDB behind it.</summary>
     public Task<Sourced<ArtistDetails?>> FindArtistAsync(string name, IReadOnlyCollection<string> owned, CancellationToken ct = default) =>
-        FirstOfAsync<ArtistDetails?>(() => ArtistAsync(name, owned, ct), d => d is null, ct, (Deezer, () => DeezerArtistAsync(name, ct)));
+        FirstOfAsync<ArtistDetails?>(() => ArtistAsync(name, owned, ct), d => d is null, ct,
+            (Deezer, () => DeezerArtistAsync(name, ct)),
+            (TheAudioDB, () => AudioDbArtistAsync(name, ct)));
 
     private async Task<ArtistDetails?> DeezerArtistAsync(string name, CancellationToken ct)
     {
@@ -166,9 +173,130 @@ public sealed partial class SongInfoClient
 
     // ---- liner notes ----
 
-    /// <summary>As <see cref="LinerAsync"/>, with Deezer behind it: only the date, the label and a link.</summary>
+    /// <summary>As <see cref="LinerAsync"/>, with Discogs and Deezer behind it.</summary>
     public Task<Sourced<LinerNotes?>> FindLinerAsync(string artist, string album, int songs, int year, CancellationToken ct = default) =>
-        FirstOfAsync<LinerNotes?>(() => LinerAsync(artist, album, songs, year, ct), n => n is null, ct, (Deezer, () => DeezerLinerAsync(artist, album, songs, ct)));
+        FirstOfAsync<LinerNotes?>(() => LinerAsync(artist, album, songs, year, ct), n => n is null, ct,
+            (Discogs, () => DiscogsLinerAsync(artist, album, ct)),
+            (Deezer, () => DeezerLinerAsync(artist, album, songs, ct)));
+
+    private async Task<JsonElement?> DiscogsJsonAsync(string path, CancellationToken ct)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, "https://api.discogs.com/" + path);
+        req.Headers.UserAgent.ParseAdd(Agent);
+        if (!string.IsNullOrWhiteSpace(DiscogsToken))
+            req.Headers.TryAddWithoutValidation("Authorization", "Discogs token=" + DiscogsToken.Trim());
+        using var res = await http.SendAsync(req, ct);
+        if (!res.IsSuccessStatusCode)
+            return null;
+        await using var stream = await res.Content.ReadAsStreamAsync(ct);
+        using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+        return doc.RootElement.Clone();
+    }
+
+    private async Task<IReadOnlyList<SongMatch>> DiscogsSongsAsync(string title, string artist, TimeSpan length, CancellationToken ct)
+    {
+        var q = $"{artist.Split(';')[0].Trim()} {CleanTitle(title)}".Trim();
+        if (await DiscogsJsonAsync($"database/search?q={Esc(q)}&type=release&per_page=10", ct) is not { } root)
+            return [];
+        var found = Items(root, "results").Where(r => Str(r, "title") is not null).Select(r =>
+        {
+            var fullTitle = Str(r, "title")!;
+            var split = fullTitle.Split(" - ", 2);
+            var (a, alb) = split.Length == 2 ? (split[0].Trim(), split[1].Trim()) : (artist, fullTitle);
+            var thumb = Str(r, "thumb");
+            var cover = Str(r, "cover_image") ?? thumb;
+            return new SongMatch("discogs:" + (Num(r, "id") ?? 0), CleanTitle(title), a, alb, Str(r, "year"), null)
+            {
+                Source = Discogs,
+                Cover = thumb is not null && cover is not null ? (Https(thumb), Https(cover)) : null,
+            };
+        }).ToList();
+        return found.Take(5).ToList();
+    }
+
+    private async Task<IReadOnlyList<BarcodeMatch>> DiscogsBarcodeAsync(string barcode, CancellationToken ct)
+    {
+        if (await DiscogsJsonAsync($"database/search?barcode={Esc(barcode)}&type=release&per_page=10", ct) is not { } root)
+            return [];
+        return Items(root, "results").Where(r => Str(r, "title") is not null).Select(r =>
+        {
+            var fullTitle = Str(r, "title")!;
+            var split = fullTitle.Split(" - ", 2);
+            var (a, alb) = split.Length == 2 ? (split[0].Trim(), split[1].Trim()) : ("", fullTitle);
+            var formats = Items(r, "format").Select(f => f.GetString()).OfType<string>().ToList();
+            var medium = formats.FirstOrDefault();
+            var fmt = medium is null ? null
+                : medium.Contains("Vinyl", StringComparison.OrdinalIgnoreCase) ? "record"
+                : medium.Contains("Cassette", StringComparison.OrdinalIgnoreCase) ? "tape"
+                : medium.Contains("CD", StringComparison.OrdinalIgnoreCase) ? "cd" : null;
+            var label = Items(r, "label").Select(l => l.GetString()).FirstOrDefault(s => !string.IsNullOrEmpty(s));
+            var catno = Str(r, "catno");
+            var year = Str(r, "year");
+            var country = Str(r, "country");
+            return new BarcodeMatch("discogs:" + (Num(r, "id") ?? 0), a, alb, fmt, country, medium, null,
+                string.Join(" \u00b7 ", new[] { medium ?? "Format not given", year, country, string.Join(" ", new[] { label, catno }.Where(s => !string.IsNullOrEmpty(s))), "from " + Discogs }.Where(s => !string.IsNullOrEmpty(s))))
+            { Source = Discogs };
+        }).ToList();
+    }
+
+    private async Task<LinerNotes?> DiscogsLinerAsync(string artist, string album, CancellationToken ct)
+    {
+        var q = $"{ArtistAlbums.FirstArtist(artist)} {ArtistAlbums.BareTitle(album)}".Trim();
+        if (await DiscogsJsonAsync($"database/search?q={Esc(q)}&type=release&per_page=5", ct) is not { } root)
+            return null;
+        var hit = Items(root, "results").FirstOrDefault();
+        if (hit.ValueKind != JsonValueKind.Object || Num(hit, "id") is not { } id)
+            return null;
+        var label = Items(hit, "label").Select(l => l.GetString()).FirstOrDefault(s => !string.IsNullOrEmpty(s));
+        return new LinerNotes
+        {
+            Source = Discogs,
+            Url = $"https://www.discogs.com/release/{id}",
+            Edition = string.Join(" · ", new[] { Str(hit, "year"), Str(hit, "country"), Str(hit, "catno") }.Where(s => !string.IsNullOrEmpty(s))),
+            Labels = label is not null ? [label] : [],
+        };
+    }
+
+    private const string AudioDbId = "audiodb:";
+
+    private async Task<ArtistDetails?> AudioDbArtistAsync(string name, CancellationToken ct)
+    {
+        var form = ArtistAlbums.FirstArtist(name);
+        if (string.IsNullOrWhiteSpace(form) || await JsonAsync($"https://www.theaudiodb.com/api/v1/json/2/search.php?s={Esc(form)}", ct) is not { } root)
+            return null;
+        var artist = Items(root, "artists").FirstOrDefault();
+        if (artist.ValueKind != JsonValueKind.Object || Str(artist, "idArtist") is not { } id || Str(artist, "strArtist") is not { } artistName)
+            return null;
+        var albums = await JsonAsync($"https://www.theaudiodb.com/api/v1/json/2/discography.php?s={Esc(form)}", ct) is { } discRoot
+            ? Items(discRoot, "album").Where(a => Str(a, "strAlbum") is { Length: > 0 })
+                .Select(a => new ArtistAlbum(Str(a, "strAlbum")!, Str(a, "intYearReleased") ?? ""))
+                .ToList()
+            : [];
+        return new ArtistDetails(new ArtistMatch(AudioDbId + id, artistName, Str(artist, "strGenre") ?? ""), albums);
+    }
+
+    /// <summary>Fallback artist bio from TheAudioDB or Last.fm when Wikidata has none.</summary>
+    public async Task<ArtistBio?> FallbackBioAsync(string artistName, CancellationToken ct = default)
+    {
+        if (await JsonAsync($"https://www.theaudiodb.com/api/v1/json/2/search.php?s={Esc(ArtistAlbums.FirstArtist(artistName))}", ct) is { } root)
+        {
+            var a = Items(root, "artists").FirstOrDefault();
+            if (a.ValueKind == JsonValueKind.Object && Str(a, "strBiographyEN") is { Length: > 0 } bio)
+            {
+                var firstPara = string.Join("\n\n", bio.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(2));
+                var site = Str(a, "strWebsite");
+                return new ArtistBio(firstPara, !string.IsNullOrWhiteSpace(site) ? Https(site) : "https://www.theaudiodb.com/");
+            }
+        }
+        if (!string.IsNullOrWhiteSpace(LastFmApiKey) && await JsonAsync(
+                $"https://ws.audioscrobbler.com/2.0/?method=artist.getinfo&artist={Esc(ArtistAlbums.FirstArtist(artistName))}&api_key={Esc(LastFmApiKey)}&format=json", ct) is { } lfm)
+        {
+            var bio = Inside(lfm, "artist", "bio");
+            if (bio is { } b && Str(b, "summary") is { Length: > 0 } summary)
+                return new ArtistBio(summary, Str(Inside(lfm, "artist")!.Value, "url") ?? "https://www.last.fm/");
+        }
+        return null;
+    }
 
     private async Task<LinerNotes?> DeezerLinerAsync(string artist, string album, int songs, CancellationToken ct)
     {

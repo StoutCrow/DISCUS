@@ -154,8 +154,8 @@ public sealed class MusicBrainzAnswers
 public sealed partial class SongInfoClient
 {
     /// <summary>Who asks, as MusicBrainz wants to know. Only the app, never the person.</summary>
-    public const string Agent = "DiscusDesktop/1.0 ( https://github.com/StoutCrow/DiscusDesktop )";
-    private const string Mb = "https://musicbrainz.org/ws/2/";
+    public const string Agent = "Disctop/1.0 ( https://github.com/StoutCrow/DISCUS )";
+    public static string MusicBrainzBaseUrl { get; set; } = "https://musicbrainz.org/ws/2/";
     private const int AllTries = 8, TriesWithAnotherSource = 4;
     private static readonly TimeSpan LongestWait = TimeSpan.FromSeconds(30);
 
@@ -209,7 +209,8 @@ public sealed partial class SongInfoClient
             var wait = TimeSpan.Zero;
             try
             {
-                using var response = await SendAsync(Mb + path, ct);
+                var baseUrl = string.IsNullOrWhiteSpace(MusicBrainzBaseUrl) ? "https://musicbrainz.org/ws/2/" : MusicBrainzBaseUrl.TrimEnd('/') + "/";
+                using var response = await SendAsync(baseUrl + path, ct);
                 if (response.StatusCode == HttpStatusCode.NotFound)
                     return null;
                 if (response.StatusCode is not (HttpStatusCode.ServiceUnavailable or HttpStatusCode.TooManyRequests
