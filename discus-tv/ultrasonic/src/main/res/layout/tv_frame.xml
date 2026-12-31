@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/dark_page">
+
+    <LinearLayout android:id="@+id/tv_rail" android:layout_width="@dimen/tv_rail" android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="@dimen/tv_edge"
+        android:paddingEnd="4dp"
+        android:paddingBottom="@dimen/tv_edge"
+        android:visibility="gone">
+
+        <TextView style="@style/Tv.Subtle" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingStart="16dp" android:paddingBottom="16dp" android:text="@string/common.appname" />
+
+        <TextView android:id="@+id/tv_rail_home" style="@style/Tv.Rail" android:nextFocusUp="@id/tv_rail_home" android:text="@string/tv.home" />
+        <TextView android:id="@+id/tv_rail_library" style="@style/Tv.Rail" android:text="@string/tv.library" />
+        <TextView android:id="@+id/tv_rail_search" style="@style/Tv.Rail" android:text="@string/tv.search" />
+        <TextView android:id="@+id/tv_rail_playlists" style="@style/Tv.Rail" android:nextFocusDown="@+id/tv_rail_settings" android:text="@string/tv.playlists" />
+
+        <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+
+        <TextView android:id="@+id/tv_rail_settings" style="@style/Tv.Rail" android:nextFocusUp="@id/tv_rail_playlists" android:nextFocusDown="@id/tv_rail_settings" android:text="@string/tv.settings" />
+    </LinearLayout>
+
+    <org.moire.ultrasonic.tv.TvContent android:id="@+id/tv_content" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+</LinearLayout>

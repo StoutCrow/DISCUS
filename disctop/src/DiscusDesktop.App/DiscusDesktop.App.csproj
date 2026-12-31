@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="Concentus" Version="2.2.3" />
+    <PackageReference Include="Concentus.OggFile" Version="1.0.7" />
+    <ProjectReference Include="..\DiscusDesktop.Core\DiscusDesktop.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- the installed app runs these to update itself -->
+    <None Include="..\..\tools\install\install.ps1;..\..\tools\install\undo.ps1;..\..\tools\install\apply-update.ps1" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- the name people see; the exe, folders and code keep the old one so updates and settings carry on -->
+    <AssemblyTitle>Disctop</AssemblyTitle>
+    <Product>Disctop</Product>
+    <ApplicationIcon>Assets\discus.ico</ApplicationIcon>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks> <!-- VideoSurface -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- the Get music add-on (AddOns.cs); package.ps1 gives both the same commit -->
+    <InternalsVisibleTo Include="DiscusDesktop.GetMusic" />
+    <AssemblyMetadata Include="AppCommit" Value="$(AppCommit)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\icons\*.ico" />
+    <Resource Include="Effects\Visuals\*.ps" />
+  </ItemGroup>
+
+</Project>
+

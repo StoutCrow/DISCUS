@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One album edge-on: its own cover stretched and darkened, the name running down it. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/tv_spine_record"
+    android:layout_height="@dimen/tv_spine_record_height"
+    android:layout_marginEnd="@dimen/tv_spine_gap"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/tv_focus"
+    android:focusable="true"
+    android:padding="2dp">
+
+    <ImageView android:id="@+id/tv_spine_art"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY" />
+
+    <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="#99000000" />
+
+    <View
+        android:id="@+id/tv_spine_pulled"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:layout_gravity="top"
+        android:background="#E3A06B"
+        android:visibility="gone" />
+
+    <TextView android:id="@+id/tv_spine_name" style="@style/Tv.Text"
+        android:layout_width="@dimen/tv_spine_record_height"
+        android:layout_height="@dimen/tv_spine_record"
+        android:layout_gravity="center"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:rotation="90"
+        android:textColor="#F4F1EA"
+        android:textSize="13sp" />
+</FrameLayout>

@@ -1,0 +1,117 @@
+/*
+ * TvSongMenu.kt
+ * Copyright (C) 2009-2026 Ultrasonic developers
+ *
+ * Distributed under terms of the GNU GPLv3 license.
+ */
+
+package org.moire.ultrasonic.tv
+
+import androidx.lifecycle.lifecycleScope
+import androidx.media3.common.HeartRating
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.moire.ultrasonic.R
+import org.moire.ultrasonic.data.RatingUpdate
+import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.service.DownloadState
+import org.moire.ultrasonic.service.Mark
+import org.moire.ultrasonic.service.QueueInsertionMode
+import org.moire.ultrasonic.service.SongMixer
+import org.moire.ultrasonic.service.UltrasonicBus
+import org.moire.ultrasonic.view.TasteButtons
+
+/** What can be done with [song]: held OK, the Menu key, or "More" on the player. */
+fun TvScreen.songMenu(song: Track, changed: () -> Unit = {}) {
+    val actions = ArrayList<Pair<String, () -> Unit>>()
+    fun add(label: Int, act: () -> Unit) = actions.add(text(label) to act)
+
+    add(R.string.tv_play_next) { queueSong(song, QueueInsertionMode.AFTER_CURRENT) }
+    add(R.string.tv_add_to_queue) { queueSong(song, QueueInsertionMode.APPEND) }
+    add(R.string.mix_start) { startMix(song) }
+    if (!host.activeServer.isOffline()) {
+        add(if (song.starred) R.string.sheet_no_heart else R.string.sheet_heart) {
+            toggleHeart(song)
+            changed()
+        }
+    }
+    // A song with a heart has neither like nor dislike.
+    if (!song.starred) {
+        val now = host.taste.book.value.of(song)
+        Mark.entries.forEach { mark ->
+            add(TasteButtons.label(mark, now)) { toggleMark(song, mark) }
+        }
+    }
+    when (host.downloads.getDownloadState(song)) {
+        DownloadState.DONE, DownloadState.PINNED -> add(R.string.tv_delete_download) {
+            deleteDownload(song)
+        }
+
+        DownloadState.QUEUED, DownloadState.DOWNLOADING, DownloadState.RETRYING ->
+            add(R.string.downloads_stop) { host.downloads.cancel(song) }
+
+        else -> add(R.string.tv_download) { download(listOf(song)) }
+    }
+
+    menu(song.title, actions)
+}
+
+private fun TvScreen.queueSong(song: Track, mode: QueueInsertionMode) =
+    queueSongs(listOf(song), mode)
+
+fun TvScreen.queueSongs(songs: List<Track>, mode: QueueInsertionMode) {
+    if (songs.isEmpty()) return say(R.string.tv_nothing_to_play)
+    host.lifecycleScope.launch {
+        host.queue.add(songs, mode, autoPlay = false)
+        say(R.string.tv_queued)
+    }
+}
+
+private fun TvScreen.startMix(song: Track) {
+    // The activity's scope: the mix must start even when this screen is left.
+    host.lifecycleScope.launch {
+        val name = song.title.orEmpty()
+        val said = when (host.mixer.start(listOf(song), replayed = true)) {
+            SongMixer.Outcome.STARTED -> host.getString(R.string.mix_from, name)
+            SongMixer.Outcome.FILLED -> host.getString(R.string.mix_filled, name)
+            SongMixer.Outcome.EMPTY -> host.getString(R.string.radio_failed)
+        }
+        host.toast(said)
+    }
+}
+
+/** The server's favorite; the like or dislike beside it goes with it. */
+fun toggleHeart(song: Track) {
+    song.starred = !song.starred
+    UltrasonicBus.publishRatingSubmitted(
+        RatingUpdate(song.id, HeartRating(song.starred), track = song)
+    )
+}
+
+fun TvScreen.toggleMark(song: Track, mark: Mark) {
+    host.lifecycleScope.launch(Dispatchers.IO) { host.taste.toggle(song, mark) }
+}
+
+/** Kept until deleted, as a pinned song is on the phone. */
+fun TvScreen.download(songs: List<Track>) {
+    if (songs.isEmpty()) return say(R.string.tv_nothing_to_play)
+    host.lifecycleScope.launch {
+        withContext(Dispatchers.IO) { host.smart.onKeptByHand(songs) }
+        host.downloads.downloadAsync(songs, save = true, updateSaveFlag = true)
+        host.toast(
+            host.resources.getQuantityString(
+                R.plurals.n_songs_to_be_downloaded,
+                songs.size,
+                songs.size
+            )
+        )
+    }
+}
+
+fun TvScreen.deleteDownload(song: Track) {
+    host.lifecycleScope.launch {
+        withContext(Dispatchers.IO) { host.smart.onDeletedByHand(listOf(song)) }
+        host.downloads.deleteAsync(listOf(song))
+    }
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The focus ring over the keys of a machine, which have their own pictures. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape>
+            <solid android:color="#40FFFFFF" />
+            <stroke android:width="3dp" android:color="@color/dark_accent_fallback" />
+            <corners android:radius="6dp" />
+        </shape>
+    </item>
+</selector>

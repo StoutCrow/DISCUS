@@ -1,0 +1,293 @@
+<Window x:Class="DiscusDesktop.App.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:DiscusDesktop.App"
+        Title="Settings" Width="560" Height="700" MinHeight="420" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BackdropBrush}" Foreground="{DynamicResource TextFg}"
+        FontFamily="{DynamicResource UiFont}" FontSize="13">
+    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="24,20,24,24">
+
+            <StackPanel x:Name="TopicList">
+                <Button Content="Playback" Style="{StaticResource MenuBtn}" MinHeight="44" FontSize="15" Click="Topic_Click"/>
+                <Button Content="Sound" Style="{StaticResource MenuBtn}" MinHeight="44" FontSize="15" Click="Topic_Click"/>
+                <Button Content="Lyrics" Style="{StaticResource MenuBtn}" MinHeight="44" FontSize="15" Click="Topic_Click"/>
+                <Button Content="Customize" Style="{StaticResource MenuBtn}" MinHeight="44" FontSize="15" Click="Topic_Click"/>
+                <Button Content="Graphics" Style="{StaticResource MenuBtn}" MinHeight="44" FontSize="15" Click="Topic_Click"/>
+                <Button Content="Server and offline" Style="{StaticResource MenuBtn}" MinHeight="44" FontSize="15" Click="Topic_Click"/>
+                <Button x:Name="GetMusicTopic" Content="Get music" Style="{StaticResource MenuBtn}" MinHeight="44" FontSize="15" Click="Topic_Click" Visibility="Collapsed"/>
+                <Button Content="Online lookups" Style="{StaticResource MenuBtn}" MinHeight="44" FontSize="15" Click="Topic_Click"/>
+                <Button Content="Games" Style="{StaticResource MenuBtn}" MinHeight="44" FontSize="15" Click="Topic_Click"/>
+                <Button Content="Phone" Style="{StaticResource MenuBtn}" MinHeight="44" FontSize="15" Click="Topic_Click"/>
+                <Button Content="Backup" Style="{StaticResource MenuBtn}" MinHeight="44" FontSize="15" Click="Topic_Click"/>
+                <Button Content="Updates" Style="{StaticResource MenuBtn}" MinHeight="44" FontSize="15" Click="Topic_Click"/>
+            </StackPanel>
+            
+
+            <StackPanel Tag="Playback" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="Sleep timer" FontWeight="SemiBold" FontSize="15"/>
+            <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2"
+                    HorizontalAlignment="Left" Margin="0,8,0,0">
+                <WrapPanel>
+                    <RadioButton x:Name="SleepOff" Content="Off" GroupName="Sleep" Style="{StaticResource Segment}" Checked="Sleep_Checked" Tag="0"/>
+                    <RadioButton Content="15 min" GroupName="Sleep" Style="{StaticResource Segment}" Checked="Sleep_Checked" Tag="15"/>
+                    <RadioButton Content="30 min" GroupName="Sleep" Style="{StaticResource Segment}" Checked="Sleep_Checked" Tag="30"/>
+                    <RadioButton Content="45 min" GroupName="Sleep" Style="{StaticResource Segment}" Checked="Sleep_Checked" Tag="45"/>
+                    <RadioButton Content="60 min" GroupName="Sleep" Style="{StaticResource Segment}" Checked="Sleep_Checked" Tag="60"/>
+                    <RadioButton x:Name="SleepEnd" Content="End of song" GroupName="Sleep" Style="{StaticResource Segment}" Checked="Sleep_Checked" Tag="-1"/>
+                </WrapPanel>
+            </Border>
+            <TextBlock x:Name="SleepStatus" Foreground="{DynamicResource SubtleFg}" Margin="0,6,0,0" Typography.NumeralAlignment="Tabular"
+                       AutomationProperties.Name="Sleep timer status"/>
+                </StackPanel>
+                <StackPanel Margin="0,24,0,0">
+                    <StackPanel>
+                    <DockPanel>
+                        <TextBlock x:Name="CrossfadeValue" DockPanel.Dock="Right" Foreground="{DynamicResource SubtleFg}" MinWidth="48" TextAlignment="Right"
+                                   Typography.NumeralAlignment="Tabular"/>
+                        <TextBlock Text="Crossfade" FontWeight="SemiBold" FontSize="15"/>
+                    </DockPanel>
+                    <Slider x:Name="CrossfadeSlider" Style="{StaticResource Bar}" Minimum="0" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True"
+                            SmallChange="1" LargeChange="2" Margin="0,8,0,0" ValueChanged="Crossfade_ValueChanged" AutomationProperties.Name="Crossfade seconds"/>
+                    <TextBlock Text="Songs on the same album always play with no gap." Foreground="{DynamicResource SubtleFg}" Margin="0,4,0,0"/>
+                </StackPanel>
+                </StackPanel>
+                <StackPanel Margin="0,24,0,0">
+                    <StackPanel>
+                    <TextBlock Text="Songs on the server and this PC" FontWeight="SemiBold" FontSize="15"/>
+                    <CheckBox x:Name="LocalFirst" Content="Play the copy on this PC when there is one" Margin="0,4,0,0" Checked="LocalFirst_Toggled" Unchecked="LocalFirst_Toggled"/>
+                </StackPanel>
+                </StackPanel>
+                <StackPanel Margin="0,24,0,0">
+                    <TextBlock Text="Artist's intent" FontWeight="SemiBold" FontSize="15"/>
+                    <CheckBox x:Name="ArtistIntentOn" Content="Artist's intent playback mode" Margin="0,4,0,0" Checked="ArtistIntent_Toggled" Unchecked="ArtistIntent_Toggled"/>
+                    <TextBlock Text="Prefers original or earliest release masters, uses album-level loudness, and preserves original album track order."
+                               Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
+                <!-- keep playing, speed and standby: one block (SettingsWindow.Extras.cs), easy to move -->
+                <StackPanel x:Name="Extras" Margin="0,24,0,0">
+                    <TextBlock Text="Keep playing" FontWeight="SemiBold" FontSize="15"/>
+                    <CheckBox x:Name="KeepPlayingOn" Content="Add similar songs when the queue runs out" Margin="0,4,0,0"
+                              Checked="KeepPlaying_Toggled" Unchecked="KeepPlaying_Toggled"/>
+                    <TextBlock Text="Playback speed" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,0"/>
+                    <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2"
+                            HorizontalAlignment="Left" Margin="0,8,0,0">
+                        <WrapPanel x:Name="SpeedPanel"/>
+                    </Border>
+                    <TextBlock Text="The pitch stays the same. Back to normal when the app is closed." Foreground="{DynamicResource SubtleFg}"
+                               Margin="0,6,0,0" TextWrapping="Wrap"/>
+                    <StackPanel x:Name="AnalogSection">
+                        <TextBlock Text="Analog mode" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,0"/>
+                        <TextBlock Text="The song plays on a turntable, a CD player or a tape deck. Cover is the plain player."
+                                   Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap"/>
+                        <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2"
+                                HorizontalAlignment="Left" Margin="0,8,0,0">
+                            <WrapPanel x:Name="LookPanel"/>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="Go full screen after" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,0"/>
+                    <TextBlock Text="While music plays in the window in front and the PC is left alone. F11 shows it at once, Esc leaves it."
+                               Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap"/>
+                    <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2"
+                            HorizontalAlignment="Left" Margin="0,8,0,0">
+                        <WrapPanel x:Name="StandbyPanel"/>
+                    </Border>
+                    <TextBlock Text="Show in full screen" FontWeight="SemiBold" Margin="0,16,0,0"/>
+                    <StackPanel x:Name="ScreenLines"/>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Tag="Sound" Visibility="Collapsed">
+                <StackPanel>
+                    <StackPanel>
+                    <TextBlock Text="Equalizer" FontWeight="SemiBold" FontSize="15"/>
+                    <CheckBox x:Name="EqOn" Content="Use the equalizer" Margin="0,4,0,0" Checked="Eq_Toggled" Unchecked="Eq_Toggled"/>
+                    <TextBlock Text="Music style" Foreground="{DynamicResource SubtleFg}" Margin="0,8,0,0"/>
+                    <WrapPanel x:Name="PresetPanel" Margin="0,4,0,0"/>
+                    <TextBlock Text="What you listen on" Foreground="{DynamicResource SubtleFg}" Margin="0,8,0,0"/>
+                    <WrapPanel x:Name="DevicePanel" Margin="0,4,0,0"/>
+                    <TextBlock Text="The built-in ones are general starting points, not measured for your model. They only cut, so they play a bit quieter."
+                               Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,12">
+                        <Button Content="Save as my own..." Style="{StaticResource Btn}" Click="SavePreset_Click"/>
+                        <Button x:Name="DeletePreset" Content="Delete this preset" Style="{StaticResource Btn}" Click="DeletePreset_Click" Visibility="Collapsed"/>
+                    </StackPanel>
+                    <StackPanel x:Name="BandPanel"/>
+                </StackPanel>
+                </StackPanel>
+                <StackPanel Margin="0,24,0,0">
+                    <StackPanel>
+                    <TextBlock Text="Even volume" FontWeight="SemiBold" FontSize="15"/>
+                    <CheckBox x:Name="EvenOn" Content="Play quiet and loud songs at a similar level" Margin="0,4,0,0" Checked="Even_Toggled" Unchecked="Even_Toggled"/>
+                    <TextBlock Text="An album played in order keeps its own quiet and loud songs. Songs without loudness values are measured in the background. Your files are not changed."
+                               Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                </StackPanel>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Tag="Lyrics" Visibility="Collapsed">
+                <app:LyricSettingsPage/>
+                <CheckBox x:Name="OnlineLyricsOn" Content="Find lyrics online" Margin="0,24,0,0"
+                          Checked="OnlineLyrics_Toggled" Unchecked="OnlineLyrics_Toggled"/>
+                <TextBlock Text="Sends the title, artist, album and length to lrc.red, LRCLIB, Unison and LyricsPlus. Your music files are not changed."
+                           Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap"/>
+                <TextBlock Text="Your whole library" FontWeight="SemiBold" FontSize="15" Margin="0,16,0,0"/>
+                <TextBlock x:Name="LyricsRunText" Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,4,0,0" Typography.NumeralAlignment="Tabular"/>
+                <Button x:Name="LyricsRunButton" Style="{StaticResource Btn}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="LyricsRun_Click"/>
+            </StackPanel>
+
+            <StackPanel Tag="Customize" Visibility="Collapsed">
+                <app:CustomizePage/>
+            </StackPanel>
+
+            <StackPanel Tag="Graphics" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="Graphics" FontWeight="SemiBold" FontSize="15"/>
+            <CheckBox x:Name="ReducedOn" Content="Reduced effects" Margin="0,4,0,0" Checked="Reduced_Toggled" Unchecked="Reduced_Toggled"/>
+            <TextBlock Text="Turns off the cover glow, visualizers and moving background in Complex mode. Lyrics keep their glow and blur. If drawing gets slow, the app turns effects off one at a time by itself and brings them back when it is fast again."
+                       Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,0,0,20"/>
+                </StackPanel>
+                <TextBlock Text="Scroll speed" FontWeight="SemiBold" FontSize="15"/>
+                <TextBlock Text="How far the mouse wheel and the touchpad move a page." Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap"/>
+                <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2"
+                        HorizontalAlignment="Left" Margin="0,8,0,20">
+                    <WrapPanel x:Name="ScrollPanel"/>
+                </Border>
+                <TextBlock Text="Hover hints" FontWeight="SemiBold" FontSize="15"/>
+                <TextBlock Text="Smart waits before showing tooltips and hides them on obvious buttons like Play, Next and Volume." Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap"/>
+                <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2"
+                        HorizontalAlignment="Left" Margin="0,8,0,20">
+                    <WrapPanel x:Name="HoverHintsPanel"/>
+                </Border>
+                <TextBlock Text="App icon" FontWeight="SemiBold" FontSize="15"/>
+                <WrapPanel x:Name="IconPanel" Margin="0,8,0,0"/>
+                <TextBlock Text="Changes the window, taskbar and shortcut icons. A pinned taskbar icon may keep the old colour until you unpin Disctop and pin it again. The exe file itself stays copper."
+                           Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+            </StackPanel>
+
+            <StackPanel x:Name="GetMusicSlot" Tag="Get music" Visibility="Collapsed"/>
+
+            <StackPanel Tag="Online lookups" Visibility="Collapsed">
+                <TextBlock Text="Liner notes" FontWeight="SemiBold" FontSize="15"/>
+                <CheckBox x:Name="LinerNotesOn" Content="Look liner notes up online" Margin="0,4,0,0" Click="LinerNotes_Click"/>
+                <TextBlock Text="For the back cover, credits and story under an album's songs. When you open an album, Disctop asks MusicBrainz, the Cover Art Archive and Wikipedia (with Wikidata). It sends them only the artist and album names and the public ids they give back."
+                           Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <TextBlock Text="Artist pages" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,0"/>
+                <CheckBox x:Name="ArtistLookupOn" Content="Look artists up online" Margin="0,4,0,0" Click="ArtistLookup_Click"/>
+                <TextBlock Text="For the bio, similar artists and the albums you're missing. When you open an artist's page, Disctop asks MusicBrainz, Wikipedia (with Wikidata) and ListenBrainz. It sends them only the artist's name and the public ids they give back."
+                           Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <StackPanel Tag="Games" Visibility="Collapsed">
+                <TextBlock Text="Xbox Live" FontWeight="SemiBold" FontSize="15"/>
+                <TextBlock Text="Syncs your Xbox game library and play time from OpenXBL (xbl.io) into your Games shelf. Your API key is kept in Windows Credential Manager on this PC only."
+                           Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                <TextBlock Text="OpenXBL API key"/>
+                <PasswordBox x:Name="XboxKeyBox" AutomationProperties.Name="OpenXBL API key" MaxLength="256" Margin="0,4,0,8"/>
+                <WrapPanel>
+                    <Button x:Name="XboxSyncButton" Content="Sync Xbox" Style="{StaticResource Btn}" Margin="0,0,8,0" Click="XboxSync_Click"/>
+                    <Button x:Name="XboxClearButton" Content="Forget key" Style="{StaticResource Btn}" Click="XboxClear_Click" Visibility="Collapsed"/>
+                </WrapPanel>
+                <TextBlock x:Name="XboxStatus" Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
+
+                <TextBlock Text="Epic Games" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,0"/>
+                <TextBlock Text="Scans the Epic Games Launcher manifests on this PC and adds your installed games to your Games shelf."
+                           Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                <Button x:Name="EpicScanButton" Content="Scan Epic Games" Style="{StaticResource Btn}" HorizontalAlignment="Left" Click="EpicScan_Click"/>
+                <TextBlock x:Name="EpicStatus" Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
+
+            <StackPanel Tag="Phone" Visibility="Collapsed">
+                <TextBlock Text="Send music to and from your phone" FontWeight="SemiBold" FontSize="15"/>
+                <CheckBox x:Name="FlickOn" Content="Let a paired phone connect to this PC" Margin="0,4,0,0" Checked="Flick_Toggled" Unchecked="Flick_Toggled"/>
+                <TextBlock x:Name="FlickStatusText" Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <TextBlock Text="The first time, Windows may ask whether Disctop may use the network. Allow private networks."
+                           Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                <StackPanel x:Name="SharedBlock" Margin="0,12,0,0" Visibility="Collapsed">
+                    <CheckBox x:Name="SharedOn" Content="Allow my phone on this public network" Click="Shared_Click"/>
+                    <TextBlock Text="For a shared Wi-Fi you trust. Others on it can see this PC's name and that Disctop is running. Only a paired phone can connect."
+                               Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
+                <CheckBox x:Name="RemoteOn" Content="Let a paired phone control what plays here" Margin="0,12,0,0"
+                          IsEnabled="{Binding IsChecked, ElementName=FlickOn}" Checked="Remote_Toggled" Unchecked="Remote_Toggled"/>
+                <TextBlock Text="It shows what is playing, and has play, skip, volume and the queue. Needs a version of Discus with the remote."
+                           Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <Button x:Name="PairButton" Content="Pair a phone..." Style="{StaticResource Btn}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Pair_Click"/>
+                <Button x:Name="PairTvButton" Content="Pair a TV" Style="{StaticResource Btn}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="PairTv_Click"/>
+                <TextBlock x:Name="PairTvText" Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"/>
+                <StackPanel x:Name="PhoneList" Margin="0,16,0,0"/>
+            </StackPanel>
+
+            <StackPanel Tag="Backup" Visibility="Collapsed">
+                <TextBlock Text="Back up" FontWeight="SemiBold" FontSize="15"/>
+                <TextBlock Text="One file with your playlists, favorites and likes, lyric timings, transitions, mixtapes, remixes, discs, listening history, look and settings. Your music is not in it."
+                           Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <TextBlock x:Name="BackupPlace" Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button x:Name="BackupNow" Content="Back up now" Style="{StaticResource Btn}" Click="BackupNow_Click"
+                            Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource OnAccentFg}"/>
+                    <Button x:Name="BackupPick" Content="Choose folder..." Style="{StaticResource Btn}" Click="BackupPick_Click"/>
+                </StackPanel>
+                <TextBlock x:Name="BackupStatus" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock Text="Restore" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,0"/>
+                <TextBlock Text="You see what will change before anything does. Passwords and pairings are never in a backup: on a new PC, sign in to your server, pair your phone and connect Spotify again."
+                           Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="Restore a backup..." Style="{StaticResource Btn}" Click="RestoreBackup_Click"/>
+                    <Button x:Name="UndoRestore" Content="Undo last restore..." Style="{StaticResource Btn}" Click="UndoRestore_Click"/>
+                </StackPanel>
+                <TextBlock x:Name="RestoreStatus" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
+
+            <StackPanel Tag="Updates" Visibility="Collapsed">
+                <TextBlock Text="Updates" FontWeight="SemiBold" FontSize="15"/>
+                <TextBlock x:Name="VersionText" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                <TextBlock Text="The motion of the lyrics is based on am-lyrics (github.com/binimum/am-lyrics, Mozilla Public License 2.0)."
+                           Foreground="{DynamicResource SubtleFg}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                <TextBlock x:Name="UpdateStatus" Foreground="{DynamicResource SubtleFg}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button x:Name="UpdateNow" Content="Update and reopen" Style="{StaticResource Btn}" Click="UpdateNow_Click" Visibility="Collapsed"/>
+                    <Button x:Name="GoBackButton" Content="Go back to the previous version" Style="{StaticResource Btn}" Click="GoBack_Click" Visibility="Collapsed"/>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Tag="Server and offline" Visibility="Collapsed">
+                <TextBlock Text="Music server" FontWeight="SemiBold" FontSize="15"/>
+                <Border x:Name="ServerSlot" Margin="0,8,0,0"/>
+                <TextBlock x:Name="ServerStatus" Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                <StackPanel Margin="0,24,0,0">
+                    <StackPanel>
+                    <TextBlock Text="Offline songs" FontWeight="SemiBold" FontSize="15"/>
+                    <TextBlock x:Name="OfflineSummary" Foreground="{DynamicResource SubtleFg}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Text="Storage limit (MB)" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBox x:Name="LimitBox" Width="90" AutomationProperties.Name="Storage limit in megabytes" KeyDown="LimitBox_KeyDown" LostFocus="LimitBox_LostFocus"/>
+                    </StackPanel>
+                    <Button x:Name="ClearOffline" Content="Remove all offline songs" Style="{StaticResource Btn}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                            Click="ClearOffline_Click"/>
+                    <TextBlock Text="Keep an album or playlist offline from the More menu." Foreground="{DynamicResource SubtleFg}" Margin="0,8,0,0"/>
+                </StackPanel>
+                </StackPanel>
+                <StackPanel Margin="0,24,0,0">
+                    <StackPanel>
+                    <TextBlock Text="Scrobbling" FontWeight="SemiBold" FontSize="15"/>
+                    <CheckBox x:Name="ScrobbleOn" Content="Send plays of server songs to the server" Margin="0,4,0,0" Checked="Scrobble_Toggled" Unchecked="Scrobble_Toggled"/>
+                    <TextBlock x:Name="ScrobbleStatus" Foreground="{DynamicResource SubtleFg}"/>
+                    <TextBlock Text="Your server can pass these plays on to Last.fm. Link your Last.fm account in the server's own web page, under your personal settings. Songs that are only on this PC are not included." TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource SubtleFg}"/>
+                    <Button x:Name="ServerPageButton" Content="Open the server's web page" Style="{StaticResource Btn}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="ServerPage_Click"/>
+                </StackPanel>
+                </StackPanel>
+                <StackPanel Margin="0,24,0,0">
+                    <TextBlock Text="Shared with your phone" FontWeight="SemiBold" FontSize="15"/>
+                    <TextBlock x:Name="HistoryStatus" Foreground="{DynamicResource SubtleFg}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Content="Choose shared folder..." Style="{StaticResource Btn}" Click="HistoryFolder_Click"/>
+                        <Button x:Name="HistoryStop" Content="Stop sharing" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="HistoryStop_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</Window>

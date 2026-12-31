@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mini player pill in the bottom bar: cover, title and artist, play/pause, progress. -->
+<com.google.android.material.card.MaterialCardView xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    a:id="@+id/now_playing"
+    a:layout_width="match_parent"
+    a:layout_height="56dp"
+    app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+    app:cardCornerRadius="28dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:gravity="center_vertical"
+        a:orientation="horizontal">
+
+        <ImageView
+            a:id="@+id/now_playing_image"
+            a:layout_width="56dp"
+            a:layout_height="56dp"
+            a:focusable="true"
+            a:importantForAccessibility="no"
+            a:scaleType="centerCrop" />
+
+        <LinearLayout
+            a:layout_width="0dp"
+            a:layout_height="wrap_content"
+            a:layout_weight="1"
+            a:orientation="vertical"
+            a:paddingStart="12dp">
+
+            <TextView
+                a:id="@+id/now_playing_title"
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                a:ellipsize="end"
+                a:singleLine="true"
+                a:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+                tools:text="Title" />
+
+            <TextView
+                a:id="@+id/now_playing_artist"
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                a:ellipsize="end"
+                a:singleLine="true"
+                a:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                a:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Artist" />
+        </LinearLayout>
+
+        <Button
+            a:id="@+id/now_playing_control_play"
+            style="@style/Widget.Material3.Button.IconButton"
+            a:layout_width="48dp"
+            a:layout_height="48dp"
+            a:contentDescription="@string/buttons.play"
+            a:focusable="false"
+            app:icon="@drawable/media_pause"
+            app:iconGravity="textEnd"
+            app:iconSize="28dp" />
+
+        <Button
+            a:id="@+id/now_playing_control_next"
+            style="@style/Widget.Material3.Button.IconButton"
+            a:layout_width="48dp"
+            a:layout_height="48dp"
+            a:layout_marginEnd="4dp"
+            a:contentDescription="@string/buttons.next"
+            a:focusable="false"
+            app:icon="@drawable/media_forward"
+            app:iconGravity="textEnd"
+            app:iconSize="24dp"
+            app:iconTint="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
+    <!-- Thin progress line under the text; the only accent colour in the bar. -->
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        a:id="@+id/now_playing_progress"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_gravity="bottom"
+        a:layout_marginStart="68dp"
+        a:layout_marginEnd="104dp"
+        a:layout_marginBottom="6dp"
+        a:importantForAccessibility="no"
+        a:max="1000"
+        app:trackColor="@android:color/transparent"
+        app:trackCornerRadius="1dp"
+        app:trackStopIndicatorSize="0dp"
+        app:trackThickness="2dp" />
+</com.google.android.material.card.MaterialCardView>

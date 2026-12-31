@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget.heart">Favorite</string>
+    <string name="widget.back">Skip back</string>
+    <string name="widget.forward">Skip forward</string>
+    <string name="widget.shuffle">Shuffle</string>
+    <string name="widget.title">Widget</string>
+    <string name="widget.done">Done</string>
+    <string name="widget.background">Background</string>
+    <string name="widget.background_theme">Theme</string>
+    <string name="widget.background_colour">Cover color</string>
+    <string name="widget.background_cover">Cover</string>
+    <string name="widget.clear">See-through</string>
+    <string name="widget.clear_percent">%1$d%%</string>
+    <string name="widget.buttons">Buttons</string>
+    <string name="widget.buttons_hint">A small widget shows as many as fit.</string>
+    <string name="widget.lines">Lines</string>
+    <string name="widget.syncing">Syncing progress</string>
+    <string name="widget.lyrics">Lyrics</string>
+    <string name="widget.lyrics_hint">Changes with each line, only while the screen is on.</string>
+    <string name="widget.row">Widgets</string>
+    <string name="widget.row_none">Add one to your home screen</string>
+    <string name="widget.row_some">%1$d on your home screen</string>
+    <string name="widget.pin_none">Hold an empty spot on your home screen, then choose Widgets and Discus.</string>
+    <string name="widget.numbered">%1$d. %2$s</string>
+    <string name="widget_loading">Loading</string>
+    <string name="widget_listening_none">Play something and it shows up here</string>
+    <string name="widget_shelf_empty">No albums here yet</string>
+    <string name="widget_now">Playing</string>
+    <string name="widget_paused">Paused</string>
+
+    <!-- The kinds of widgets -->
+    <string name="widget_kind_player">Player</string>
+    <string name="widget_kind_albums">Albums</string>
+    <string name="widget_kind_queue">Up next</string>
+    <string name="widget_kind_buttons">Buttons</string>
+    <string name="widget_kind_listening">Listening</string>
+    <string name="widget_shelf_description">Your albums. Tap one to play it</string>
+    <string name="widget_queue_description">The song now and the ones after it</string>
+    <string name="widget_analog_description">Your record, CD or cassette as it plays</string>
+    <string name="widget_quick_description">Buttons that start the music you choose</string>
+    <string name="widget_lyrics_description">The line being sung</string>
+    <string name="widget_listening_description">How much you listened, and to whom</string>
+    <string name="widget_add">Add a widget</string>
+
+    <!-- What can be chosen about them -->
+    <string name="widget_option_source">Albums to show, up to 3</string>
+    <string name="widget_shelf_recent">Recent</string>
+    <string name="widget_shelf_starred">Favorites</string>
+    <string name="widget_shelf_newest">New</string>
+    <string name="widget_shelf_frequent">Most played</string>
+    <string name="widget_shelf_random">Random</string>
+    <string name="widget_option_tap">A tap on an album</string>
+    <string name="widget_tap_play">Plays it</string>
+    <string name="widget_tap_open">Opens it in Discus</string>
+    <string name="widget_option_names">Names</string>
+    <string name="widget_option_covers">Covers</string>
+    <string name="widget_option_labels">Labels</string>
+    <string name="widget_show">Show</string>
+    <string name="widget_hide">Hide</string>
+    <string name="widget_option_machine">Machine</string>
+    <string name="widget_machine_same">Same as Analog mode</string>
+    <string name="widget_option_letters">Text size</string>
+    <string name="widget_letters_normal">Normal</string>
+    <string name="widget_letters_large">Large</string>
+    <string name="widget_lines_three">Three</string>
+    <string name="widget_lines_one">One</string>
+    <string name="widget_option_period">Period</string>
+    <string name="widget_period_today">Today</string>
+
+    <!-- What one tap starts -->
+    <string name="quick_play">Play or pause</string>
+    <string name="quick_shuffle_all">Shuffle all</string>
+    <string name="quick_from_pc">Continue from PC</string>
+    <string name="quick_from_pc_none">Nothing newer was played on your PC</string>
+    <string name="quick_mix">Mix</string>
+    <string name="quick_group">Pull-down buttons</string>
+    <string name="quick_mix_title">What the Mix button starts</string>
+    <string name="quick_sleep_title">Sleep timer length</string>
+    <string-array name="quickMixNames">
+        <item>@string/quick_shuffle_all</item>
+        <item>@string/mix.favourites</item>
+        <item>@string/mix.on_repeat</item>
+        <item>@string/mix.rediscover</item>
+        <item>@string/mix.never_played</item>
+        <item>@string/quick_from_pc</item>
+    </string-array>
+    <string-array name="quickMixValues" translatable="false">
+        <item>SHUFFLE_ALL</item>
+        <item>FAVOURITES</item>
+        <item>ON_REPEAT</item>
+        <item>REDISCOVER</item>
+        <item>NEVER_PLAYED</item>
+        <item>FROM_PC</item>
+    </string-array>
+    <string-array name="quickSleepNames">
+        <item>15 minutes</item>
+        <item>30 minutes</item>
+        <item>45 minutes</item>
+        <item>60 minutes</item>
+    </string-array>
+    <string-array name="quickSleepValues" translatable="false">
+        <item>15</item>
+        <item>30</item>
+        <item>45</item>
+        <item>60</item>
+    </string-array>
+</resources>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+              a:orientation="vertical"
+              a:layout_width="match_parent"
+              a:layout_height="match_parent">
+
+    <TextView
+        a:id="@+id/lyrics_title"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:gravity="center_horizontal"
+        a:maxLines="1"
+        a:ellipsize="end"
+        a:paddingHorizontal="16dp"
+        a:paddingTop="12dp"
+        a:textAppearance="?android:attr/textAppearanceMedium"
+        a:textStyle="bold" />
+
+    <TextView
+        a:id="@+id/lyrics_artist"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:gravity="center_horizontal"
+        a:maxLines="1"
+        a:ellipsize="end"
+        a:paddingHorizontal="16dp"
+        a:paddingBottom="8dp"
+        a:textColor="?android:attr/textColorSecondary"
+        a:textAppearance="?android:attr/textAppearanceSmall" />
+
+    <FrameLayout
+        a:layout_width="match_parent"
+        a:layout_height="0dp"
+        a:layout_weight="1">
+
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            a:id="@+id/lyrics_refresh"
+            a:layout_width="match_parent"
+            a:layout_height="match_parent">
+
+            <androidx.recyclerview.widget.RecyclerView
+                a:id="@+id/lyrics_list"
+                a:layout_width="match_parent"
+                a:layout_height="match_parent"
+                a:clipToPadding="false"
+                a:fadingEdgeLength="48dp"
+                a:requiresFadingEdge="vertical"
+                a:scrollbars="vertical" />
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <LinearLayout
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_gravity="center"
+            a:gravity="center_horizontal"
+            a:orientation="vertical">
+
+            <TextView
+                a:id="@+id/lyrics_text"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:gravity="center"
+                a:padding="24dp"
+                a:text="@string/lyrics.loading"
+                a:textColor="?android:attr/textColorSecondary"
+                a:textAppearance="?android:attr/textAppearanceMedium" />
+
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/lyrics_find"
+                style="@style/Widget.Material3.Button.TonalButton"
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                a:text="@string/lyrics.online_find"
+                a:visibility="gone" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- The lyrics on screen only have line times: others may follow every word. -->
+    <com.google.android.material.button.MaterialButton
+        a:id="@+id/lyrics_better"
+        style="@style/Widget.Material3.Button.TextButton"
+        a:layout_width="wrap_content"
+        a:layout_height="wrap_content"
+        a:layout_gravity="center_horizontal"
+        a:text="@string/lyrics.online_better"
+        a:visibility="gone" />
+
+</LinearLayout>

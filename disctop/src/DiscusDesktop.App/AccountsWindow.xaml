@@ -1,0 +1,140 @@
+<Window x:Class="DiscusDesktop.App.AccountsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:DiscusDesktop.App"
+        Title="From other apps" Width="720" Height="640" MinHeight="420" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BackdropBrush}" Foreground="{DynamicResource TextFg}"
+        FontFamily="{DynamicResource UiFont}" FontSize="13">
+    <DockPanel Margin="24,12,24,20">
+        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}"
+                Padding="2" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="SpotifyTab" Content="Spotify" GroupName="Account" IsChecked="True" Style="{StaticResource Segment}" Checked="Account_Changed"/>
+                <RadioButton x:Name="FilmsTab" Content="Letterboxd" GroupName="Account" Style="{StaticResource Segment}" Checked="Account_Changed"/>
+                <RadioButton x:Name="SteamTab" Content="Steam" GroupName="Account" Style="{StaticResource Segment}" Checked="Account_Changed"/>
+                <RadioButton x:Name="PostersTab" Content="Movie posters" GroupName="Account" Style="{StaticResource Segment}" Checked="Account_Changed"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Margin="0,12,0,0">
+            <DockPanel x:Name="SpotifyPanel">
+                <StackPanel DockPanel.Dock="Top" x:Name="SetupFields">
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}" Margin="0,0,0,8"
+                               Text="Shows what you play most and last on Spotify, and which of those songs your library lacks. Nothing is read until you press Show, and none of it is saved."/>
+                    <TextBlock Text="Client ID of your Spotify app"/>
+                    <TextBox x:Name="ClientIdBox" AutomationProperties.Name="Spotify client ID" Margin="0,4,0,8"/>
+                    <TextBlock Text="Redirect URI to give that app" Foreground="{DynamicResource SubtleFg}"/>
+                    <TextBox x:Name="RedirectBox" AutomationProperties.Name="Spotify redirect URI" IsReadOnly="True" Margin="0,4,0,12"/>
+                </StackPanel>
+                <WrapPanel DockPanel.Dock="Top">
+                    <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="Weeks" Content="4 weeks" Tag="short_term" GroupName="Range" IsChecked="True" Style="{StaticResource Segment}"/>
+                            <RadioButton Content="6 months" Tag="medium_term" GroupName="Range" Style="{StaticResource Segment}"/>
+                            <RadioButton Content="Year" Tag="long_term" GroupName="Range" Style="{StaticResource Segment}"/>
+                            <RadioButton Content="Recently played" Tag="" GroupName="Range" Style="{StaticResource Segment}"/>
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="ShowButton" Content="Show" Style="{StaticResource Btn}" Click="Show_Click"/>
+                    <Button x:Name="DisconnectButton" Content="Disconnect" Style="{StaticResource Btn}" Click="Disconnect_Click"/>
+                </WrapPanel>
+                <CheckBox DockPanel.Dock="Top" x:Name="MissingOnly" Content="Only what I am missing" Margin="0,8,0,0" Click="MissingOnly_Click"/>
+                <TextBlock DockPanel.Dock="Top" x:Name="SpotifyStatus" TextWrapping="Wrap" Margin="0,8,0,4" Foreground="{DynamicResource SubtleFg}"
+                           AutomationProperties.LiveSetting="Polite"/>
+                <ListBox x:Name="Songs" Style="{StaticResource List}" AutomationProperties.Name="Spotify songs">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="Get music" Style="{StaticResource Btn}" Margin="8,0,0,0" Visibility="{Binding GetVisibility}"
+                                        AutomationProperties.Name="{Binding GetName}" Click="GetSong_Click"/>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding State}" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="{DynamicResource SubtleFg}"/>
+                                <StackPanel VerticalAlignment="Center" Margin="0,3">
+                                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Artist}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SubtleFg}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+
+            <DockPanel x:Name="FilmsPanel" Visibility="Collapsed">
+                <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}" Margin="0,0,0,8"
+                           Text="Matches the films you have watched to soundtracks. On letterboxd.com, open Settings, then Data, then Export your data, and choose the ZIP here. The file stays on this PC."/>
+                <WrapPanel DockPanel.Dock="Top">
+                    <Button x:Name="ChooseButton" Content="Choose export..." Style="{StaticResource Btn}" Click="Choose_Click"/>
+                    <Button x:Name="AllButton" Content="Make one playlist of all" Style="{StaticResource Btn}" IsEnabled="False" Click="PlaylistAll_Click"/>
+                    <CheckBox x:Name="FoundOnly" Content="Only films with a soundtrack here" VerticalAlignment="Center" Click="FoundOnly_Click"/>
+                </WrapPanel>
+                <TextBlock DockPanel.Dock="Top" x:Name="FilmStatus" TextWrapping="Wrap" Margin="0,8,0,4" Foreground="{DynamicResource SubtleFg}"
+                           AutomationProperties.LiveSetting="Polite"/>
+                <ListBox x:Name="Films" Style="{StaticResource List}" AutomationProperties.Name="Films">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="Play" Style="{StaticResource Btn}" Margin="8,0,0,0" Visibility="{Binding PlayVisibility}"
+                                            AutomationProperties.Name="{Binding PlayName}" Click="PlayFilm_Click"/>
+                                    <Button Content="Make playlist" Style="{StaticResource Btn}" Margin="8,0,0,0" Visibility="{Binding PlayVisibility}"
+                                            AutomationProperties.Name="{Binding PlaylistName}" Click="PlaylistFilm_Click"/>
+                                    <Button Content="Find soundtrack" Style="{StaticResource Btn}" Margin="8,0,0,0" Visibility="{Binding FindVisibility}"
+                                            AutomationProperties.Name="{Binding FindName}" Click="FindFilm_Click"/>
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Center" Margin="0,3">
+                                    <TextBlock Text="{Binding Heading}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Albums}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SubtleFg}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+
+            <ScrollViewer x:Name="SteamPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel>
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}" Margin="0,0,0,12"
+                               Text="Shows the games in your Steam account on the Games shelf in Disc collection. Disctop reads their names and pictures from Steam. Your key and Steam ID are kept in Windows Credential Manager on this PC only. They are never shared or put in a backup."/>
+                    <StackPanel x:Name="SteamFields">
+                        <TextBlock Text="Steam ID, or the link to your Steam profile"/>
+                        <TextBox x:Name="SteamIdBox" AutomationProperties.Name="Steam ID, or the link to your Steam profile" MaxLength="200" Margin="0,4,0,12"/>
+                        <TextBlock Text="Steam Web API key"/>
+                        <PasswordBox x:Name="SteamKeyBox" AutomationProperties.Name="Steam Web API key" MaxLength="64" Margin="0,4,0,4"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}" Margin="0,0,0,12"
+                                   Text="Steam gives you a key for free. Its page asks you to sign in, to name a website and to accept Steam's terms. Treat the key like a password."/>
+                    </StackPanel>
+                    <WrapPanel>
+                        <Button x:Name="SteamLinkButton" Content="Link Steam" Style="{StaticResource Btn}" Margin="0,0,8,0" Click="SteamLink_Click"/>
+                        <Button x:Name="SteamKeyButton" Content="Get a key" Style="{StaticResource Btn}" Margin="0,0,8,0" Click="SteamKey_Click"/>
+                        <Button x:Name="SteamShelfButton" Content="Show my games" Style="{StaticResource Btn}" Margin="0,0,8,0" Click="SteamShelf_Click"/>
+                        <Button x:Name="SteamUnlinkButton" Content="Unlink" Style="{StaticResource Btn}" Click="SteamUnlink_Click"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="SteamStatus" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource SubtleFg}" AutomationProperties.LiveSetting="Polite"/>
+                    <CheckBox x:Name="SteamShare" Content="Let my phone show these games too" Margin="0,16,0,4" Checked="SteamShare_Changed" Unchecked="SteamShare_Changed"/>
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"
+                               Text="Only the games' names, Steam numbers and hours played go into the folder shared with your phone."/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <ScrollViewer x:Name="PostersPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel>
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}" Margin="0,0,0,12"
+                               Text="Shows the posters of the movies and TV shows you own, from TMDB (The Movie Database). Disctop sends TMDB their titles and years. Your token is kept in Windows Credential Manager on this PC only. It is never shared or put in a backup."/>
+                    <StackPanel x:Name="PosterFields">
+                        <TextBlock Text="TMDB API Read Access Token"/>
+                        <PasswordBox x:Name="PosterTokenBox" AutomationProperties.Name="TMDB API Read Access Token" MaxLength="1000" Margin="0,4,0,4"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}" Margin="0,0,0,12"
+                                   Text="TMDB gives you one for free. Its page asks you to sign in, to fill in a form and to accept TMDB's terms. Copy the long token, not the short key, and treat it like a password."/>
+                    </StackPanel>
+                    <WrapPanel>
+                        <Button x:Name="PosterLinkButton" Content="Turn on posters" Style="{StaticResource Btn}" Margin="0,0,8,0" Click="PosterLink_Click"/>
+                        <Button x:Name="PosterKeyButton" Content="Get a token" Style="{StaticResource Btn}" Margin="0,0,8,0" Click="PosterKey_Click"/>
+                        <Button x:Name="PosterShelfButton" Content="Show my movies" Style="{StaticResource Btn}" Margin="0,0,8,0" Click="PosterShelf_Click"/>
+                        <Button x:Name="PosterUnlinkButton" Content="Turn off" Style="{StaticResource Btn}" Click="PosterUnlink_Click"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="PosterStatus" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource SubtleFg}" AutomationProperties.LiveSetting="Polite"/>
+                    <app:TmdbCredit Margin="0,24,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</Window>

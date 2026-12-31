@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/dark_page"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/tv_edge">
+
+    <EditText android:id="@+id/tv_query" style="@style/Tv.Field"
+        android:layout_marginStart="@dimen/tv_gap"
+        android:layout_marginEnd="@dimen/tv_gap"
+        android:hint="@string/tv.search_hint"
+        android:imeOptions="actionSearch|flagNoExtractUi"
+        android:importantForAutofill="no"
+        android:inputType="text" />
+
+    <TextView android:id="@+id/tv_note" style="@style/Tv.Note" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingStart="@dimen/tv_gap"
+        android:paddingEnd="@dimen/tv_gap"
+        android:visibility="gone" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/tv_edge">
+
+        <LinearLayout android:id="@+id/tv_shelves" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+    </ScrollView>
+</LinearLayout>

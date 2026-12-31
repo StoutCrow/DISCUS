@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="fill_parent"
+    a:layout_height="fill_parent"
+    a:orientation="vertical">
+
+    <com.google.android.material.progressindicator.CircularProgressIndicator
+        a:id="@+id/progress_indicator"
+        a:layout_width="wrap_content"
+        a:layout_height="0dip"
+        a:indeterminate="true"
+        a:layout_weight="1"
+        a:layout_gravity="center|center_horizontal|center_vertical" />
+
+    <LinearLayout
+        a:id="@+id/queue_header"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:gravity="center_vertical"
+        a:orientation="horizontal"
+        a:paddingStart="28dp"
+        a:paddingTop="12dp"
+        a:paddingEnd="28dp"
+        a:paddingBottom="4dp">
+
+        <LinearLayout
+            a:layout_width="0dp"
+            a:layout_height="wrap_content"
+            a:layout_weight="1"
+            a:orientation="vertical">
+
+            <TextView
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                a:text="@string/player.queue"
+                a:textAppearance="?attr/textAppearanceTitleMedium"
+                a:textColor="?attr/colorOnSurface"
+                a:textStyle="bold" />
+
+            <TextView
+                a:id="@+id/queue_place"
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                a:singleLine="true"
+                a:textAppearance="?attr/textAppearanceBodyMedium"
+                a:textColor="?attr/colorOnSurface" />
+        </LinearLayout>
+
+        <FrameLayout
+            a:layout_width="48dp"
+            a:layout_height="48dp"
+            a:layout_marginEnd="8dp">
+
+            <ImageButton
+                a:id="@+id/button_shuffle"
+                style="@style/PlayerToggle"
+                a:contentDescription="@string/buttons.shuffle"
+                a:src="@drawable/media_shuffle"
+                app:tint="@color/player_toggle_icon" />
+        </FrameLayout>
+
+        <FrameLayout
+            a:layout_width="48dp"
+            a:layout_height="48dp">
+
+            <ImageButton
+                a:id="@+id/button_repeat"
+                style="@style/PlayerToggle"
+                a:contentDescription="@string/buttons.repeat"
+                a:src="@drawable/media_repeat_off"
+                app:tint="@color/player_toggle_icon" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <include
+        a:id="@+id/emptyListView"
+        layout="@layout/list_parts_empty_view" />
+
+    <com.simplecityapps.recyclerview_fastscroll.views.FastScrollRecyclerView
+        a:id="@+id/playlist_view"
+        a:layout_width="fill_parent"
+        a:layout_height="0dip"
+        a:layout_weight="1"
+        a:clipToPadding="false"
+        a:paddingTop="8dp"
+        a:paddingBottom="8dp"
+        app:fastScrollAutoHide="true"
+        app:fastScrollAutoHideDelay="2000"
+        app:fastScrollPopupBackgroundSize="42dp"
+        app:fastScrollPopupBgColor="?attr/colorOnPrimary"
+        app:fastScrollPopupPosition="adjacent"
+        app:fastScrollPopupTextColor="@android:color/primary_text_dark"
+        app:fastScrollPopupTextSize="28sp"
+        app:fastScrollThumbColor="?attr/colorPrimary"
+        app:fastScrollTrackColor="?attr/colorOnSecondary" />
+
+</LinearLayout>

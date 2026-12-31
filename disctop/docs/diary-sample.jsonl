@@ -1,0 +1,6 @@
+{"type":"discus-diary","version":1,"device":"3f0d5b1e-8a21-4b7e-9c62-0a1d2e3f4a5b","name":"PC"}
+{"what":"event","event":"7b1c9d2a-4e5f-4a6b-8c7d-9e0f1a2b3c4d","kind":"concert","artist":"The Example Band","title":"Sample Tour","date":"2026-05-17","venue":"Town Hall","city":"Springfield","seat":"Floor","price":"$45","with":"Sam","rating":9,"notes":"Loud.\nGood.","addedAt":1798243200000,"changedAt":1798243200000}
+{"what":"songs","event":"7b1c9d2a-4e5f-4a6b-8c7d-9e0f1a2b3c4d","songs":[{"title":"Opening Song","album":"First Record","durationSec":201,"trackId":"tr-101"},{"title":"A Cover","artist":"Someone Else"},{"title":"Last One","encore":true}],"changedAt":1798243260000}
+{"what":"picture","event":"7b1c9d2a-4e5f-4a6b-8c7d-9e0f1a2b3c4d","picture":"c2a1f0e9-1234-4d5c-9b8a-7f6e5d4c3b2a.jpg","role":"ticket","from":"3f0d5b1e-8a21-4b7e-9c62-0a1d2e3f4a5b","addedAt":1798243320000,"changedAt":1798243320000}
+{"what":"picture","event":"7b1c9d2a-4e5f-4a6b-8c7d-9e0f1a2b3c4d","picture":"d3b2a1f0-5678-4e6d-8c9b-0a1f2e3d4c5b.jpg","role":"photo","caption":"From row three","from":"3f0d5b1e-8a21-4b7e-9c62-0a1d2e3f4a5b","addedAt":1798243380000,"changedAt":1798243380000}
+{"what":"event","event":"11111111-2222-4333-8444-555555555555","kind":"festival","title":"Summer Weekend","date":"2019-07","addedAt":1798243400000,"changedAt":1798243400000}

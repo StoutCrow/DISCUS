@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- clipChildren is off so that the cover can glide between its two sizes. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
+    a:clipChildren="false"
+    a:orientation="vertical">
+
+    <include layout="@layout/player_handle" />
+
+    <ViewFlipper
+        a:id="@+id/current_playing_playlist_flipper"
+        a:layout_width="match_parent"
+        a:layout_height="0dp"
+        a:layout_weight="1"
+        a:clipChildren="false">
+
+        <include layout="@layout/player_artwork" />
+
+        <include
+            a:id="@+id/playlist"
+            layout="@layout/current_playlist" />
+    </ViewFlipper>
+
+    <include layout="@layout/player_media_info" />
+
+    <include layout="@layout/player_slider" />
+
+    <include layout="@layout/media_buttons" />
+
+    <include layout="@layout/player_up_next" />
+</LinearLayout>

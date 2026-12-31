@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mini player beside the four tabs: lying down, the phone has no height to spare. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:id="@+id/bottom_bar"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:layout_alignParentBottom="true"
+    a:background="?attr/colorSurfaceContainer"
+    a:baselineAligned="false"
+    a:gravity="center_vertical"
+    a:orientation="horizontal">
+
+    <androidx.fragment.app.FragmentContainerView
+        a:id="@+id/now_playing_fragment"
+        a:name="org.moire.ultrasonic.fragment.NowPlayingFragment"
+        a:layout_width="0dp"
+        a:layout_height="56dp"
+        a:layout_weight="1"
+        a:layout_marginStart="8dp"
+        a:layout_marginTop="4dp"
+        a:layout_marginEnd="8dp"
+        a:layout_marginBottom="4dp" />
+
+    <!-- The bar's bottom padding takes the system inset (MainActivity). -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        a:id="@+id/bottom_nav"
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_weight="1"
+        a:background="@android:color/transparent"
+        a:minHeight="64dp"
+        app:itemPaddingBottom="6dp"
+        app:itemPaddingTop="6dp"
+        app:labelVisibilityMode="labeled"
+        app:itemActiveIndicatorStyle="@style/LowTabIndicator"
+        app:menu="@menu/bottom_nav"
+        app:paddingBottomSystemWindowInsets="false" />
+</LinearLayout>

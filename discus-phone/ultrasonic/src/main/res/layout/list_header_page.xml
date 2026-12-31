@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The top of an artist, album, playlist or genre: picture, name, facts, Play and Shuffle. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:gravity="center_horizontal"
+    a:orientation="vertical"
+    a:paddingBottom="8dp">
+
+    <org.moire.ultrasonic.view.CoverView
+        a:id="@+id/header_cover"
+        a:layout_width="208dp"
+        a:layout_height="208dp"
+        a:importantForAccessibility="no"
+        a:scaleType="centerCrop"
+        app:corner="@dimen/page_cover_corner" />
+
+    <TextView
+        a:id="@+id/header_title"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginTop="16dp"
+        a:accessibilityHeading="true"
+        a:ellipsize="end"
+        a:gravity="center_horizontal"
+        a:maxLines="2"
+        a:paddingStart="24dp"
+        a:paddingEnd="24dp"
+        a:textAppearance="?attr/textAppearanceHeadlineSmall"
+        a:textStyle="bold"
+        tools:text="Title" />
+
+    <TextView
+        a:id="@+id/header_subtitle"
+        a:layout_width="wrap_content"
+        a:layout_height="wrap_content"
+        a:layout_marginStart="16dp"
+        a:layout_marginEnd="16dp"
+        a:background="?attr/selectableItemBackground"
+        a:ellipsize="end"
+        a:maxLines="1"
+        a:paddingStart="8dp"
+        a:paddingTop="4dp"
+        a:paddingEnd="8dp"
+        a:paddingBottom="4dp"
+        a:textAppearance="?attr/textAppearanceTitleMedium"
+        a:textColor="?attr/colorOnSurface"
+        tools:text="Artist" />
+
+    <TextView
+        a:id="@+id/header_details"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:gravity="center_horizontal"
+        a:maxLines="3"
+        a:paddingStart="24dp"
+        a:paddingEnd="24dp"
+        a:textAppearance="?attr/textAppearanceBodyMedium"
+        a:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="Rock, 2013, 12 songs" />
+
+    <LinearLayout
+        a:id="@+id/header_buttons"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginTop="12dp"
+        a:gravity="center_horizontal"
+        a:orientation="horizontal"
+        a:paddingStart="16dp"
+        a:paddingEnd="16dp">
+
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/header_play"
+            a:layout_width="0dp"
+            a:layout_height="wrap_content"
+            a:layout_marginEnd="4dp"
+            a:layout_weight="1"
+            a:maxWidth="240dp"
+            a:text="@string/buttons.play"
+            app:icon="@drawable/media_start"
+            app:iconGravity="textStart" />
+
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/header_shuffle"
+            style="@style/Widget.Material3.Button.TonalButton"
+            a:layout_width="0dp"
+            a:layout_height="wrap_content"
+            a:layout_marginStart="4dp"
+            a:layout_weight="1"
+            a:maxWidth="240dp"
+            a:text="@string/buttons.shuffle"
+            app:icon="@drawable/media_shuffle"
+            app:iconGravity="textStart" />
+    </LinearLayout>
+</LinearLayout>

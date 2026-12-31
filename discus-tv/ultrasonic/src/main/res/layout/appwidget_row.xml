@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent">
+
+    <ImageView
+        a:id="@+id/widget_bg"
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:importantForAccessibility="no"
+        a:scaleType="fitXY"
+        a:src="@drawable/widget_background"
+        a:tint="@color/widget_bg" />
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:gravity="center_vertical"
+        a:orientation="horizontal"
+        a:padding="10dp">
+
+        <ImageView
+            a:id="@+id/appwidget_coverart"
+            a:layout_width="52dp"
+            a:layout_height="52dp"
+            a:background="@drawable/widget_cover_background"
+            a:clickable="true"
+            a:clipToOutline="true"
+            a:contentDescription="@string/widget_open_player"
+            a:focusable="true"
+            a:scaleType="centerCrop"
+            a:src="@drawable/widget_no_cover" />
+
+        <LinearLayout
+            a:id="@+id/appwidget_top"
+            a:layout_width="0dp"
+            a:layout_height="wrap_content"
+            a:layout_marginHorizontal="12dp"
+            a:layout_weight="1"
+            a:clickable="true"
+            a:focusable="true"
+            a:orientation="vertical">
+
+            <TextView
+                a:id="@+id/title"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:ellipsize="end"
+                a:fontFamily="sans-serif-medium"
+                a:maxLines="1"
+                a:text="@string/widget_preview_title"
+                a:textColor="@color/widget_text"
+                a:textSize="15sp" />
+
+            <TextView
+                a:id="@+id/artist"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:ellipsize="end"
+                a:maxLines="1"
+                a:text="@string/widget_preview_artist"
+                a:textColor="@color/widget_text_secondary"
+                a:textSize="13sp" />
+        </LinearLayout>
+
+        <ImageButton
+            a:id="@+id/control_previous"
+            a:layout_width="48dp"
+            a:layout_height="48dp"
+            a:background="@null"
+            a:contentDescription="@string/widget_previous"
+            a:padding="12dp"
+            a:scaleType="fitCenter"
+            a:src="@drawable/widget_ic_prev"
+            a:tint="@color/widget_text" />
+
+        <FrameLayout
+            a:layout_width="48dp"
+            a:layout_height="48dp"
+            a:layout_marginHorizontal="4dp">
+
+            <ImageView
+                a:id="@+id/control_play_bg"
+                a:layout_width="match_parent"
+                a:layout_height="match_parent"
+                a:importantForAccessibility="no"
+                a:src="@drawable/widget_play_background"
+                a:tint="@color/widget_accent" />
+
+            <ImageButton
+                a:id="@+id/control_play"
+                a:layout_width="match_parent"
+                a:layout_height="match_parent"
+                a:background="@null"
+                a:contentDescription="@string/widget_play_pause"
+                a:padding="12dp"
+                a:scaleType="fitCenter"
+                a:src="@drawable/widget_ic_play"
+                a:tint="@color/widget_on_accent" />
+        </FrameLayout>
+
+        <ImageButton
+            a:id="@+id/control_next"
+            a:layout_width="48dp"
+            a:layout_height="48dp"
+            a:background="@null"
+            a:contentDescription="@string/widget_next"
+            a:padding="12dp"
+            a:scaleType="fitCenter"
+            a:src="@drawable/widget_ic_next"
+            a:tint="@color/widget_text" />
+    </LinearLayout>
+</FrameLayout>

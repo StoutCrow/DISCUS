@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:orientation="vertical"
+    a:paddingBottom="12dp">
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:gravity="center_vertical"
+        a:orientation="horizontal"
+        a:paddingStart="20dp"
+        a:paddingTop="8dp"
+        a:paddingEnd="20dp"
+        a:paddingBottom="12dp">
+
+        <org.moire.ultrasonic.view.CoverView
+            a:id="@+id/sheet_cover"
+            a:layout_width="56dp"
+            a:layout_height="56dp"
+            a:importantForAccessibility="no"
+            a:scaleType="centerCrop"
+            app:corner="6dp" />
+
+        <LinearLayout
+            a:layout_width="0dp"
+            a:layout_height="wrap_content"
+            a:layout_marginStart="16dp"
+            a:layout_weight="1"
+            a:orientation="vertical">
+
+            <TextView
+                a:id="@+id/sheet_title"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:ellipsize="end"
+                a:maxLines="2"
+                a:textAppearance="?attr/textAppearanceTitleMedium" />
+
+            <TextView
+                a:id="@+id/sheet_subtitle"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:ellipsize="end"
+                a:singleLine="true"
+                a:textAppearance="?attr/textAppearanceBodyMedium"
+                a:textColor="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                a:id="@+id/sheet_details"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:ellipsize="end"
+                a:singleLine="true"
+                a:textAppearance="?attr/textAppearanceBodySmall"
+                a:textColor="?attr/colorOnSurfaceVariant"
+                a:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        a:id="@+id/sheet_rows"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:orientation="vertical" />
+</LinearLayout>

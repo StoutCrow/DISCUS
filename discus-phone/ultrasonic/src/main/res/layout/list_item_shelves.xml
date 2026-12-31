@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What can be picked for a shelf of the Collection. -->
+<HorizontalScrollView xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:clipToPadding="false"
+    a:paddingHorizontal="16dp"
+    a:paddingTop="8dp"
+    a:scrollbars="none">
+
+    <LinearLayout
+        a:layout_width="wrap_content"
+        a:layout_height="wrap_content">
+
+        <LinearLayout
+            a:id="@+id/shelf_menus"
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content" />
+
+        <com.google.android.material.chip.Chip
+            a:id="@+id/shelf_lent"
+            style="@style/Widget.Material3.Chip.Filter"
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content"
+            a:layout_marginEnd="6dp"
+            a:text="@string/shelf.lent"
+            a:visibility="gone" />
+
+        <com.google.android.material.chip.Chip
+            a:id="@+id/shelf_marking"
+            style="@style/Widget.Material3.Chip.Filter"
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content"
+            a:text="@string/shelf.marking" />
+    </LinearLayout>
+</HorizontalScrollView>

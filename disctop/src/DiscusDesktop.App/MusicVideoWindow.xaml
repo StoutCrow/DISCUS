@@ -1,0 +1,101 @@
+<Window x:Class="DiscusDesktop.App.MusicVideoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Music video" Width="760" Height="640" MinWidth="560" MinHeight="480"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BackdropBrush}" Foreground="{DynamicResource TextFg}"
+        FontFamily="{DynamicResource UiFont}" FontSize="13"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <DockPanel Margin="20">
+        <!-- Header -->
+        <StackPanel x:Name="HeaderPanel" DockPanel.Dock="Top" Margin="0,0,0,14">
+            <TextBlock x:Name="SongTitleText" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="SongSubtitleText" Margin="0,2,0,0" Foreground="{DynamicResource SubtleFg}" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="StatusText" Margin="0,6,0,0" Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <!-- Link configuration -->
+        <StackPanel x:Name="FormPanel" DockPanel.Dock="Top" Margin="0,0,0,14">
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="104"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="Video cut" VerticalAlignment="Center" Foreground="{DynamicResource SubtleFg}"/>
+                <DockPanel Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,6">
+                    <Button x:Name="NewCutButton" DockPanel.Dock="Right" Content="+ Cut" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="NewCutButton_Click"/>
+                    <ComboBox x:Name="CutPicker" SelectionChanged="CutPicker_SelectionChanged" AutomationProperties.Name="Music video cut"/>
+                </DockPanel>
+
+                <TextBlock Grid.Row="1" Text="Local file" VerticalAlignment="Center" Foreground="{DynamicResource SubtleFg}"/>
+                <TextBox x:Name="LocalPathBox" Grid.Row="1" Grid.Column="1" Margin="0,0,8,6" AutomationProperties.Name="Local video file" TextChanged="Inputs_Changed"/>
+                <Button Grid.Row="1" Grid.Column="2" Content="Browse..." Style="{StaticResource Btn}" Margin="0,0,0,6" Click="BrowseButton_Click"/>
+
+                <TextBlock Grid.Row="2" Text="Server URL" VerticalAlignment="Center" Foreground="{DynamicResource SubtleFg}"/>
+                <TextBox x:Name="ServerUrlBox" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,6"
+                         AutomationProperties.Name="Server video URL" TextChanged="Inputs_Changed"/>
+
+                <TextBlock Grid.Row="3" Text="Cut name" VerticalAlignment="Center" Foreground="{DynamicResource SubtleFg}"/>
+                <TextBox x:Name="VideoTitleBox" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,6"
+                         AutomationProperties.Name="Video cut name (optional)"/>
+
+                <TextBlock Grid.Row="4" Text="Source mode" VerticalAlignment="Center" Foreground="{DynamicResource SubtleFg}"/>
+                <StackPanel Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,4,0,0">
+                    <RadioButton x:Name="ModeLocalRadio" Content="Local" Margin="0,0,16,0" Checked="Inputs_Changed"/>
+                    <RadioButton x:Name="ModeServerRadio" Content="Server" Margin="0,0,16,0" Checked="Inputs_Changed"/>
+                    <RadioButton x:Name="ModeBothRadio" Content="Both (Local first)" IsChecked="True" Checked="Inputs_Changed"/>
+                </StackPanel>
+            </Grid>
+
+            <DockPanel Margin="0,4,0,0" LastChildFill="False">
+                <Button x:Name="SaveButton" Content="Save link" Style="{StaticResource Btn}" Click="SaveButton_Click"/>
+                <Button x:Name="PlayVideoButton" Content="Play Video" Style="{StaticResource Btn}" Click="PlayVideoButton_Click"/>
+                <Button x:Name="ExternalButton" Content="Open External" Style="{StaticResource Btn}" Click="ExternalButton_Click"/>
+                <Button x:Name="UnlinkButton" Content="Unlink" Style="{StaticResource Btn}" Click="UnlinkButton_Click"/>
+                <Button DockPanel.Dock="Right" Content="Close" Style="{StaticResource Btn}" Margin="0" IsCancel="True" Click="CloseButton_Click"/>
+            </DockPanel>
+        </StackPanel>
+
+        <!-- Built-in player -->
+        <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" Background="Black">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Stop" Stretch="Uniform"
+                              MediaOpened="Player_MediaOpened" MediaEnded="Player_MediaEnded" MediaFailed="Player_MediaFailed"/>
+                <TextBlock x:Name="EmptyStageText" Text="Save or choose a video source and click Play Video."
+                           Foreground="#FFB8B4AC" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="20"/>
+
+                <Border Grid.Row="1" Background="{DynamicResource BackdropBrush}" Padding="10,8">
+                    <StackPanel>
+                        <DockPanel>
+                            <TextBlock x:Name="ElapsedText" Text="0:00" Foreground="{DynamicResource SubtleFg}" VerticalAlignment="Center" MinWidth="44" Typography.NumeralAlignment="Tabular"/>
+                            <TextBlock x:Name="TotalText" DockPanel.Dock="Right" Text="0:00" Foreground="{DynamicResource SubtleFg}" VerticalAlignment="Center" MinWidth="44" TextAlignment="Right" Typography.NumeralAlignment="Tabular"/>
+                            <Slider x:Name="SeekSlider" Style="{StaticResource Bar}" Margin="8,0" IsEnabled="False"
+                                    AutomationProperties.Name="Seek" ValueChanged="SeekSlider_ValueChanged"/>
+                        </DockPanel>
+                        <DockPanel Margin="0,6,0,0" LastChildFill="False">
+                            <Button x:Name="PlayPauseButton" Content="Play" Style="{StaticResource Btn}" Click="PlayPauseButton_Click" IsEnabled="False"/>
+                            <Button x:Name="StopButton" Content="Stop" Style="{StaticResource Btn}" Click="StopButton_Click" IsEnabled="False"/>
+                            <CheckBox x:Name="SyncLosslessCheck" Content="Sync lossless audio" VerticalAlignment="Center" Margin="12,0,0,0"
+                                      Checked="SyncLossless_Changed" Unchecked="SyncLossless_Changed"/>
+                            <Button x:Name="FullscreenButton" DockPanel.Dock="Right" Content="Fullscreen" Style="{StaticResource Btn}" Margin="0" Click="FullscreenButton_Click"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </DockPanel>
+</Window>

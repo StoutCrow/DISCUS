@@ -1,0 +1,15 @@
+<Window x:Class="DiscusDesktop.App.PromptWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="400" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BackdropBrush}" Foreground="{DynamicResource TextFg}"
+        FontFamily="{DynamicResource UiFont}" FontSize="13">
+    <StackPanel Margin="20">
+        <TextBlock x:Name="Message" TextWrapping="Wrap" Margin="0,0,0,12"/>
+        <TextBox x:Name="Input" AutomationProperties.Name="Name" Margin="0,0,0,16" KeyDown="Input_KeyDown"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="CancelButton" Content="Cancel" Style="{StaticResource Btn}" IsCancel="True"/>
+            <Button x:Name="OkButton" Content="OK" Style="{StaticResource Btn}" IsDefault="True" Margin="0" Click="Ok_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

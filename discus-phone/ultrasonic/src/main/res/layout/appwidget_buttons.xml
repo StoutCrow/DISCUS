@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The buttons of every widget shape, in this order; the painter shows the chosen ones that fit. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="wrap_content"
+    a:layout_height="wrap_content"
+    a:gravity="center_vertical"
+    a:orientation="horizontal">
+
+    <ImageButton
+        a:id="@+id/control_heart"
+        a:layout_width="48dp"
+        a:layout_height="48dp"
+        a:background="@null"
+        a:contentDescription="@string/widget.heart"
+        a:padding="12dp"
+        a:scaleType="fitCenter"
+        a:src="@drawable/widget_ic_heart"
+        a:tint="@color/widget_text"
+        a:visibility="gone" />
+
+    <ImageButton
+        a:id="@+id/control_back"
+        a:layout_width="48dp"
+        a:layout_height="48dp"
+        a:background="@null"
+        a:contentDescription="@string/widget.back"
+        a:padding="12dp"
+        a:scaleType="fitCenter"
+        a:src="@drawable/widget_ic_back"
+        a:tint="@color/widget_text"
+        a:visibility="gone" />
+
+    <ImageButton
+        a:id="@+id/control_previous"
+        a:layout_width="48dp"
+        a:layout_height="48dp"
+        a:background="@null"
+        a:contentDescription="@string/widget_previous"
+        a:padding="12dp"
+        a:scaleType="fitCenter"
+        a:src="@drawable/widget_ic_prev"
+        a:tint="@color/widget_text" />
+
+    <FrameLayout
+        a:layout_width="48dp"
+        a:layout_height="48dp"
+        a:layout_marginHorizontal="4dp">
+
+        <ImageView
+            a:id="@+id/control_play_bg"
+            a:layout_width="match_parent"
+            a:layout_height="match_parent"
+            a:importantForAccessibility="no"
+            a:src="@drawable/widget_play_background"
+            a:tint="@color/widget_accent" />
+
+        <ImageButton
+            a:id="@+id/control_play"
+            a:layout_width="match_parent"
+            a:layout_height="match_parent"
+            a:background="@null"
+            a:contentDescription="@string/widget_play_pause"
+            a:padding="12dp"
+            a:scaleType="fitCenter"
+            a:src="@drawable/widget_ic_play"
+            a:tint="@color/widget_on_accent" />
+    </FrameLayout>
+    <ImageButton
+        a:id="@+id/control_next"
+        a:layout_width="48dp"
+        a:layout_height="48dp"
+        a:background="@null"
+        a:contentDescription="@string/widget_next"
+        a:padding="12dp"
+        a:scaleType="fitCenter"
+        a:src="@drawable/widget_ic_next"
+        a:tint="@color/widget_text" />
+
+    <ImageButton
+        a:id="@+id/control_forward"
+        a:layout_width="48dp"
+        a:layout_height="48dp"
+        a:background="@null"
+        a:contentDescription="@string/widget.forward"
+        a:padding="12dp"
+        a:scaleType="fitCenter"
+        a:src="@drawable/widget_ic_forward"
+        a:tint="@color/widget_text"
+        a:visibility="gone" />
+
+    <ImageButton
+        a:id="@+id/control_shuffle"
+        a:layout_width="48dp"
+        a:layout_height="48dp"
+        a:background="@null"
+        a:contentDescription="@string/widget.shuffle"
+        a:padding="12dp"
+        a:scaleType="fitCenter"
+        a:src="@drawable/widget_ic_shuffle"
+        a:tint="@color/widget_text"
+        a:visibility="gone" />
+</LinearLayout>

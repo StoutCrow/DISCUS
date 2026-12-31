@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Concerts and events -->
+    <string name="diary.title">Concerts and events</string>
+    <string name="diary.name">Name of the event or tour</string>
+    <string name="diary.none">Add the concerts and other events you went to, or are going to.</string>
+    <string name="diary.ahead">Still to come</string>
+    <string name="diary.no_date">Without a date</string>
+    <string name="diary.add">Add a concert or event</string>
+    <string name="diary.edit">Edit the event</string>
+    <string name="diary.kind">What it is</string>
+    <string name="diary.concert">Concert</string>
+    <string name="diary.festival">Festival</string>
+    <string name="diary.show">Show</string>
+    <string name="diary.sport">Sport</string>
+    <string name="diary.other">Other</string>
+    <string name="diary.artist">Artist</string>
+    <string name="diary.date">Date: a day, 2026-05 or 2026</string>
+    <string name="diary.end">Last day, if it took several</string>
+    <string name="diary.venue">Venue</string>
+    <string name="diary.city">City</string>
+    <string name="diary.seat">Seat</string>
+    <string name="diary.price">Price</string>
+    <string name="diary.with">Who went along</string>
+    <string name="diary.notes">Notes</string>
+    <string name="diary.about">About</string>
+    <string name="diary.seat_is">Seat %s</string>
+    <string name="diary.with_is">With %s</string>
+    <string name="diary.songs">Songs played</string>
+    <string name="diary.songs_hint">One song on each line. For a cover, add the artist after a slash: A Cover / Someone Else. Songs below a line with --- are the encore.</string>
+    <string name="diary.no_songs">Type what was played. Songs you have can be played from here.</string>
+    <string name="diary.encore">Encore</string>
+    <string name="diary.play">Play %s</string>
+    <string name="diary.pictures">Tickets and photos</string>
+    <string name="diary.no_pictures">Your pictures stay as they are; the diary keeps small copies.</string>
+    <string name="diary.photo">Photo</string>
+    <string name="diary.ticket">Ticket</string>
+    <string name="diary.caption">Caption</string>
+    <string name="diary.not_synced">Not synced yet</string>
+    <string name="diary.remove">Remove the event</string>
+    <string name="diary.remove_ask">Remove this event with its tickets and photos? Your own pictures stay.</string>
+    <string name="diary.remove_picture">Remove this from the diary? Your own picture stays.</string>
+    <plurals name="n_events">
+        <item quantity="one">%d event</item>
+        <item quantity="other">%d events</item>
+    </plurals>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Android shows while the app opens, one per icon colour. The app sets its own after. -->
+<resources>
+    <attr name="logoRecord" format="color" />
+
+    <style name="Opening.Base" parent="UltrasonicTheme.DayNight">
+        <item name="logoRecord">@color/icon_copper_letter</item>
+    </style>
+
+    <style name="Opening" parent="Opening.Base" />
+
+    <style name="Opening.Blue">
+        <item name="logoRecord">@color/icon_blue_letter</item>
+    </style>
+    <style name="Opening.Red">
+        <item name="logoRecord">@color/icon_red_letter</item>
+    </style>
+    <style name="Opening.Gold">
+        <item name="logoRecord">@color/icon_gold_letter</item>
+    </style>
+    <style name="Opening.Pink">
+        <item name="logoRecord">@color/icon_pink_letter</item>
+    </style>
+    <style name="Opening.Green">
+        <item name="logoRecord">@color/icon_green_letter</item>
+    </style>
+    <style name="Opening.Gray">
+        <item name="logoRecord">@color/icon_gray_letter</item>
+    </style>
+    <style name="Opening.Orange">
+        <item name="logoRecord">@color/icon_orange_letter</item>
+    </style>
+</resources>

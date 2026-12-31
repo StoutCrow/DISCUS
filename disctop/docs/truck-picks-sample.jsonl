@@ -1,0 +1,5 @@
+{"type":"discus-truck","version":1,"device":"11111111-1111-1111-1111-111111111111","name":"PC","count":4}
+{"kind":"playlist","id":"pl-1","name":"Mock Mix","addedAt":1798000000000,"changedAt":1798000000000}
+{"kind":"album","id":"al-1","name":"First Light","artist":"The Mocks","addedAt":1798000100000,"changedAt":1798000100000}
+{"kind":"album","id":"al-2","name":"Second Wind","artist":"The Mocks","addedAt":1798000200000,"changedAt":1798200000000,"removed":true}
+{"kind":"playlist","id":"pl-9","name":"Road + rain","addedAt":1798000300000,"changedAt":1798000300000}

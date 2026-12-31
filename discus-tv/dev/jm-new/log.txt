@@ -1,0 +1,41 @@
+[simple/songs] trial 1 janky 0.67% p50 19 frames 2382 pss 75698->97968
+[simple/songs] trial 2 janky 0.34% p50 19 frames 2376 pss 82895->101846
+[simple/songs] trial 3 janky 2.09% p50 19 frames 2389 pss 82475->91915
+[simple/songs] trial 4 janky 0.71% p50 19 frames 2384 pss 83711->96854
+[simple/songs] trial 5 janky 0.13% p50 19 frames 2377 pss 78486->96998
+plateau batch 1 pss 99523
+plateau batch 2 pss 98966
+plateau batch 3 pss 98678
+plateau batch 4 pss 96926
+plateau batch 5 pss 98258
+[simple/albums] trial 1 janky 60.49% p50 25 frames 2369 pss 96712->97845
+[simple/albums] trial 2 janky 17.85% p50 19 frames 2252 pss 93005->92836
+[simple/albums] trial 3 janky 0.04% p50 19 frames 2250 pss 92454->93000
+[simple/albums] trial 4 janky 0.04% p50 19 frames 2258 pss 88744->92681
+[simple/albums] trial 5 janky 0.44% p50 18 frames 2262 pss 91370->90340
+plateau batch 1 pss 86239
+plateau batch 2 pss 84606
+plateau batch 3 pss 84500
+plateau batch 4 pss 84030
+plateau batch 5 pss 83094
+[complex/songs] trial 1 janky 0.67% p50 20 frames 2374 pss 95235->111514
+[complex/songs] trial 2 janky 0.34% p50 20 frames 2371 pss 94201->115920
+[complex/songs] trial 3 janky 0.64% p50 20 frames 2359 pss 95478->113888
+[complex/songs] trial 4 janky 3.31% p50 20 frames 2357 pss 95397->99441
+[complex/songs] trial 5 janky 0.25% p50 20 frames 2367 pss 95836->111942
+plateau batch 1 pss 96136
+plateau batch 2 pss 96779
+plateau batch 3 pss 95844
+plateau batch 4 pss 95923
+plateau batch 5 pss 96087
+[complex/albums] trial 1 janky 0.04% p50 19 frames 2254 pss 110618->101905
+[complex/albums] trial 2 janky 86.49% p50 21 frames 2279 pss 114368->101815
+[complex/albums] trial 3 janky 99.34% p50 22 frames 2282 pss 110900->102010
+[complex/albums] trial 4 janky 0.09% p50 19 frames 2255 pss 101284->94047
+[complex/albums] trial 5 janky 77.73% p50 26 frames 2277 pss 101562->94564
+plateau batch 1 pss 88708
+plateau batch 2 pss 87354
+plateau batch 3 pss 87308
+plateau batch 4 pss 82204
+plateau batch 5 pss 81255
+ALL DONE

@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/dark_page">
+
+    <FrameLayout
+        android:id="@+id/tv_player_backdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <View
+        android:id="@+id/tv_player_scrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#A60C0C0E"
+        android:visibility="gone" />
+
+<LinearLayout
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:gravity="center_vertical"
+    android:paddingStart="@dimen/tv_side"
+    android:paddingTop="@dimen/tv_edge"
+    android:paddingEnd="@dimen/tv_side"
+    android:paddingBottom="@dimen/tv_edge">
+
+    <FrameLayout
+        android:id="@+id/tv_cover_frame"
+        android:layout_width="256dp"
+        android:layout_height="256dp"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <View
+            android:id="@+id/tv_cover_glow"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <ImageView android:id="@+id/tv_cover"
+            android:layout_width="240dp"
+            android:layout_height="240dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView android:id="@+id/tv_room" style="@style/Tv.Subtle" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+        <TextView android:id="@+id/tv_title" style="@style/Tv.Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" />
+        <TextView android:id="@+id/tv_artist" style="@style/Tv.Text" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:id="@+id/tv_album" style="@style/Tv.Subtle" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView
+            android:id="@+id/tv_edition_badge"
+            style="@style/Tv.Subtle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="#26E3A06B"
+            android:paddingStart="10dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="3dp"
+            android:textColor="#F0E6D2"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <ProgressBar android:id="@+id/tv_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="28dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/tv_focus"
+            android:contentDescription="@string/tv.seek"
+            android:focusable="true"
+            android:max="1000"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:progressTint="@color/dark_accent_fallback" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="8dp" android:paddingEnd="8dp">
+
+            <TextView android:id="@+id/tv_position" style="@style/Tv.Subtle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <TextView android:id="@+id/tv_length" style="@style/Tv.Subtle" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp">
+
+            <ImageButton android:id="@+id/tv_previous" style="@style/Tv.IconButton"
+                android:contentDescription="@string/tv.previous" android:src="@drawable/player_previous" />
+            <ImageButton android:id="@+id/tv_play" style="@style/Tv.IconButton"
+                android:contentDescription="@string/buttons.play" android:src="@drawable/media_start" />
+            <ImageButton android:id="@+id/tv_next" style="@style/Tv.IconButton"
+                android:contentDescription="@string/tv.next" android:src="@drawable/player_next" />
+            <ImageButton android:id="@+id/tv_shuffle" style="@style/Tv.IconButton"
+                android:contentDescription="@string/tv.shuffle" android:src="@drawable/media_shuffle" />
+            <ImageButton android:id="@+id/tv_repeat" style="@style/Tv.IconButton"
+                android:contentDescription="@string/tv.repeat" android:src="@drawable/media_repeat_off" />
+            <TextView android:id="@+id/tv_leave" style="@style/Tv.Button" android:text="@string/tv.room_leave" android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+
+            <TextView android:id="@+id/tv_queue" style="@style/Tv.Button" android:layout_marginEnd="8dp" android:text="@string/tv.queue" />
+            <ImageButton android:id="@+id/tv_heart" style="@style/Tv.IconButton"
+                android:contentDescription="@string/sheet.heart" android:src="@drawable/player_heart" />
+            <ImageButton android:id="@+id/tv_like" style="@style/Tv.IconButton"
+                android:contentDescription="@string/taste.like" android:src="@drawable/taste_like" />
+            <ImageButton android:id="@+id/tv_dislike" style="@style/Tv.IconButton"
+                android:contentDescription="@string/taste.dislike" android:src="@drawable/taste_dislike" />
+            <ImageButton android:id="@+id/tv_more" style="@style/Tv.IconButton"
+                android:contentDescription="@string/tv.more" android:src="@drawable/ic_more_vert" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+
+            <TextView android:id="@+id/tv_full" style="@style/Tv.Button" android:layout_marginEnd="8dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:text="@string/stage.full" />
+            <TextView android:id="@+id/tv_analog" style="@style/Tv.Button" android:layout_marginEnd="8dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:text="@string/stage.analog" />
+            <TextView android:id="@+id/tv_visualizer" style="@style/Tv.Button" android:layout_marginEnd="8dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:text="@string/tv.visualizer" />
+            <TextView android:id="@+id/tv_visual_cycle" style="@style/Tv.Button" android:layout_marginEnd="8dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/tv_lyrics"
+        android:layout_width="240dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="24dp"
+        android:clipToPadding="false"
+        android:paddingTop="96dp"
+        android:descendantFocusability="blocksDescendants"
+        android:focusable="false" />
+</LinearLayout>
+</FrameLayout>

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Something on a shelf that is not music. -->
+<ScrollView xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content">
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:orientation="vertical"
+        a:paddingHorizontal="24dp"
+        a:paddingTop="4dp">
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/title_name_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp"
+            a:hint="@string/title.name">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/title_name"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="textCapWords"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/title_by_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp"
+            a:hint="@string/kind.maker">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/title_by"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="textCapWords"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            a:id="@+id/title_is_tv"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginStart="-8dp"
+            a:text="@string/title.is_tv"
+            a:visibility="gone" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/title_format_box"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp">
+
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                a:id="@+id/title_format"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="textCapWords"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp"
+            a:hint="@string/disc.year">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/title_year"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="number"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/title_barcode_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp"
+            a:hint="@string/disc.barcode"
+            app:endIconContentDescription="@string/scan.title"
+            app:endIconDrawable="@drawable/ic_barcode"
+            app:endIconMode="custom">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/title_barcode"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="number"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/title_look_up"
+            style="@style/Widget.Material3.Button.TextButton"
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content"
+            a:text="@string/kind.look_up" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/title_pages_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp"
+            a:hint="@string/kind.pages">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/title_pages"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="number"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/title_count_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp"
+            a:hint="@string/kind.count">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/title_count"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="number"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <LinearLayout
+            a:id="@+id/title_details"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:orientation="vertical" />
+    </LinearLayout>
+</ScrollView>

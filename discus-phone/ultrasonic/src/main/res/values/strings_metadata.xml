@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="song_info_menu">Info</string>
+    <string name="song_info_lookup">Look up</string>
+    <string name="song_info_close">Close</string>
+    <string name="song_info_intro">Look up this song on MusicBrainz for its exact release date and who worked on it. Nothing is saved.</string>
+    <string name="song_info_not_ready">Song lookup is not set up yet: a contact address for MusicBrainz still has to be chosen. No request was made.</string>
+    <string name="song_info_working">Looking up…</string>
+    <string name="song_info_failed">Lookup failed: %1$s</string>
+    <string name="song_info_none">MusicBrainz has no match for this song.</string>
+    <string name="song_info_pick">Pick the matching song:</string>
+    <string name="song_info_release_date">Release date: %1$s</string>
+    <string name="song_info_first_release">First released: %1$s</string>
+    <string name="song_info_no_dates">No release date on record.</string>
+    <string name="song_info_contributors">Contributors</string>
+    <string name="song_info_no_contributors">No contributors on record.</string>
+    <string name="song_info_via_work">%1$s (%2$s)</string>
+    <string name="song_info_candidate">%1$s · %2$s · %3$s</string>
+    <string name="song_info_covers">Alternate covers</string>
+    <string name="song_info_covers_none">No other covers on the Cover Art Archive.</string>
+    <string name="song_info_covers_choose">Alternate covers (tap one to choose it)</string>
+    <string name="song_info_accept_date">Save release date %1$s</string>
+    <string name="song_info_accept_first">Save first release date %1$s</string>
+    <string name="song_info_accept_credits">Save credits (%1$d)</string>
+    <string name="song_info_save">Save on phone</string>
+    <string name="song_info_saved">Saved on this phone. Pack file: %1$s</string>
+    <string name="song_info_share">Share pack</string>
+    <string name="song_info_nothing_ticked">Tick something to save, or tap a cover.</string>
+</resources>

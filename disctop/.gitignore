@@ -1,0 +1,17 @@
+﻿bin/
+obj/
+.vs/
+*.user
+TestResults/
+logs/
+*.log
+settings.json
+*.bak*
+*.mp3
+*.flac
+*.m4a
+*.ogg
+*.opus
+*.lrc
+!tests/DiscusDesktop.Tests/Assets/tone.opus
+.cache/

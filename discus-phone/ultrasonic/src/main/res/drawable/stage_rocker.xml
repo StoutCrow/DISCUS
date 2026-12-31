@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Analog switch while it is off: its left half is pressed in and the lamp is dark. -->
+<layer-list xmlns:a="http://schemas.android.com/apk/res/android">
+    <item a:width="38dp" a:height="20dp">
+        <shape>
+            <solid a:color="#FF0A0A0B" />
+            <corners a:radius="5dp" />
+            <stroke a:width="1dp" a:color="#40FFFFFF" />
+        </shape>
+    </item>
+    <item a:width="17dp" a:height="16dp" a:gravity="start|center_vertical" a:start="2dp">
+        <shape>
+            <gradient a:angle="0" a:endColor="#FF2A2A2E" a:startColor="#FF17171A" />
+            <corners a:radius="3dp" />
+        </shape>
+    </item>
+    <item a:width="17dp" a:height="16dp" a:gravity="end|center_vertical" a:end="2dp">
+        <shape>
+            <gradient a:angle="0" a:endColor="#FF6B6D74" a:startColor="#FF4A4C52" />
+            <corners a:radius="3dp" />
+        </shape>
+    </item>
+    <item a:width="5dp" a:height="5dp" a:gravity="end|center_vertical" a:end="8dp">
+        <shape a:shape="oval">
+            <solid a:color="#FF2A2A2D" />
+        </shape>
+    </item>
+</layer-list>

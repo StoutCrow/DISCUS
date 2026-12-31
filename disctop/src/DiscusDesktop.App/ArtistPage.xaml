@@ -1,0 +1,75 @@
+<UserControl x:Class="DiscusDesktop.App.ArtistPage"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Foreground="{DynamicResource TextFg}" FontFamily="{DynamicResource UiFont}" FontSize="13">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="24,20,24,12" MaxWidth="720" HorizontalAlignment="Left">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="16,2,0,0">
+                <Button x:Name="BackButton" Content="Back" Style="{StaticResource Btn}" Click="Back_Click" ToolTip="Back (Esc)"/>
+                <Button x:Name="SongsButton" Content="Show songs" Style="{StaticResource Btn}" Margin="0" Click="Songs_Click" Visibility="Collapsed"
+                        ToolTip="Open this artist in the main window"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock x:Name="NameText" FontSize="24" FontWeight="Bold" TextWrapping="Wrap"/>
+                <TextBlock x:Name="AboutText" Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+            </StackPanel>
+        </DockPanel>
+        <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="24,0,24,24" MaxWidth="720" HorizontalAlignment="Left">
+                <DockPanel>
+                    <Button x:Name="RetryButton" DockPanel.Dock="Right" Content="Try again" Style="{StaticResource Btn}" Margin="16,0,0,0" VerticalAlignment="Top"
+                            Click="Retry_Click" Visibility="Collapsed"/>
+                    <TextBlock x:Name="StatusText" Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,0,0,12" AutomationProperties.LiveSetting="Polite">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <Trigger Property="Text" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </DockPanel>
+
+                <!-- Shown until looking artists up online is turned on. -->
+                <StackPanel x:Name="OfferBlock" Visibility="Collapsed">
+                    <TextBlock TextWrapping="Wrap"
+                               Text="Disctop can look up a bio, similar artists and the albums you're missing. It asks MusicBrainz, Wikipedia (with Wikidata) and ListenBrainz, and sends them only the artist's name and the public ids they give back."/>
+                    <Button x:Name="OfferButton" Content="Look artists up online" Style="{StaticResource Btn}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Offer_Click"/>
+                    <TextBlock Text="You can turn it off again in Settings, under Online lookups." Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                </StackPanel>
+
+                <StackPanel x:Name="BioBlock" Margin="0,0,0,24" Visibility="Collapsed">
+                    <TextBlock x:Name="BioText" TextWrapping="Wrap" LineHeight="20"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button x:Name="BioButton" Content="Read more on Wikipedia" Style="{StaticResource Btn}" Click="Bio_Click"/>
+                        <TextBlock Text="Text from Wikipedia, CC BY-SA 4.0" Foreground="{DynamicResource SubtleFg}" FontSize="12" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel x:Name="AlbumBlock" Margin="0,0,0,24" Visibility="Collapsed">
+                    <DockPanel Margin="0,0,0,4">
+                        <Border DockPanel.Dock="Right" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Content="All" Tag="all" GroupName="ArtistReleaseFilter" Style="{StaticResource Segment}" IsChecked="True" Checked="ReleaseFilter_Checked"/>
+                                <RadioButton Content="Albums" Tag="albums" GroupName="ArtistReleaseFilter" Style="{StaticResource Segment}" Checked="ReleaseFilter_Checked"/>
+                                <RadioButton Content="EPs" Tag="eps" GroupName="ArtistReleaseFilter" Style="{StaticResource Segment}" Checked="ReleaseFilter_Checked"/>
+                                <RadioButton Content="Singles" Tag="singles" GroupName="ArtistReleaseFilter" Style="{StaticResource Segment}" Checked="ReleaseFilter_Checked"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="Albums you're missing" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock x:Name="AlbumNote" Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,2,0,8"/>
+                    <StackPanel x:Name="AlbumRows"/>
+                </StackPanel>
+
+                <StackPanel x:Name="SimilarBlock" Visibility="Collapsed">
+                    <TextBlock Text="Similar artists" FontWeight="SemiBold" FontSize="15"/>
+                    <TextBlock x:Name="SimilarNote" Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,2,0,8"/>
+                    <WrapPanel x:Name="SimilarPanel"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

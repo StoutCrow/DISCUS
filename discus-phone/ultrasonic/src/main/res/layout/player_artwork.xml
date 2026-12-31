@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The covers with the visualizer behind them and the lyrics over them. -->
+<org.moire.ultrasonic.view.PlayerArtworkLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:id="@+id/current_playing_album_art_layout"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
+    a:clipChildren="false"
+    a:gravity="center"
+    a:orientation="vertical">
+
+    <!-- Lyrics can lie over the cover (button: Lyrics), which dims behind them. No
+         blur: too slow on low-end phones. PlayerArtworkLayout sizes both. -->
+    <FrameLayout
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:clipChildren="false">
+
+        <!-- The visualizer, only in Complex mode. -->
+        <org.moire.ultrasonic.view.SoundRing
+            a:id="@+id/player_sound_ring"
+            a:layout_width="match_parent"
+            a:layout_height="match_parent"
+            a:importantForAccessibility="no"
+            a:visibility="gone" />
+
+        <androidx.viewpager2.widget.ViewPager2
+            a:id="@+id/current_playing_covers"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content" />
+
+        <androidx.fragment.app.FragmentContainerView
+            a:id="@+id/player_lyrics"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginStart="@dimen/player_cover_margin"
+            a:layout_marginEnd="@dimen/player_cover_margin"
+            a:background="@drawable/player_lyrics_page"
+            a:visibility="gone" />
+    </FrameLayout>
+</org.moire.ultrasonic.view.PlayerArtworkLayout>

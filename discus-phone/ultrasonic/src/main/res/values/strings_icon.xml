@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings.icon_colour">App icon colour</string>
+    <string name="settings.icon_colour_when">The icon on your home screen changes when you leave Discus. You may have to put it there again.</string>
+    <string name="icon_colour.copper">Copper</string>
+    <string name="icon_colour.red">Red</string>
+    <string name="icon_colour.gold">Gold</string>
+    <string name="icon_colour.gray">Gray</string>
+</resources>

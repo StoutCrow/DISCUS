@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Targeting Android 12 or higher -->
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <!--include domain=["file" | "database" | "sharedpref" | "external" | "root"] path="string"/-->
+        <!--exclude domain=["file" | "database" | "sharedpref" | "external" | "root"] path="string"/-->
+        <exclude domain="root"/>
+        <include domain="sharedpref" path="."/>
+        <include domain="database" path="."/>
+        <!-- The user's own ratings, stars, play counts, waiting changes and local playlists.
+             Not rebuildable and holds no password, so it is backed up on purpose. -->
+        <include domain="database" path="discus-overlay"/>
+        <!-- Just a rebuildable cache of SD-card file paths local to this device; also avoids
+             restoring another device's stale volume/media-store ids onto this one. -->
+        <exclude domain="database" path="sd-card-library"/>
+        <exclude domain="database" path="sd-card-library-wal"/>
+        <exclude domain="database" path="sd-card-library-shm"/>
+        <!-- Server list: its passwords are encrypted with a key that never leaves this device,
+             so a copy restored elsewhere couldn't be read anyway. -->
+        <exclude domain="database" path="ultrasonic-database"/>
+        <exclude domain="database" path="ultrasonic-database-wal"/>
+        <exclude domain="database" path="ultrasonic-database-shm"/>
+        <exclude domain="database" path="ultrasonic-database-journal"/>
+    </cloud-backup>
+    <device-transfer>
+        <!-- Specifying nothing here means: Include all: https://developer.android.com/guide/topics/data/autobackup#include-exclude-android-11 -->
+        <!-- No include here on purpose: any include would limit the transfer to what is listed.
+             The overlay database (discus-overlay) is carried because nothing excludes it. -->
+        <exclude domain="database" path="sd-card-library"/>
+        <exclude domain="database" path="sd-card-library-wal"/>
+        <exclude domain="database" path="sd-card-library-shm"/>
+        <!-- Server list: its passwords are encrypted with a key that never leaves this device,
+             so a copy restored elsewhere couldn't be read anyway. -->
+        <exclude domain="database" path="ultrasonic-database"/>
+        <exclude domain="database" path="ultrasonic-database-wal"/>
+        <exclude domain="database" path="ultrasonic-database-shm"/>
+        <exclude domain="database" path="ultrasonic-database-journal"/>
+    </device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One case that faces out. The plank is drawn by ShelfPlanks, in the room under the picture. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:orientation="vertical"
+    a:paddingStart="12dp"
+    a:paddingTop="8dp"
+    a:paddingBottom="12dp"
+    tools:ignore="RtlSymmetry">
+
+    <org.moire.ultrasonic.view.ShelfPicture
+        a:id="@+id/shelf_picture"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:importantForAccessibility="no" />
+
+    <TextView
+        a:id="@+id/shelf_name"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginTop="14dp"
+        a:layout_marginEnd="12dp"
+        a:ellipsize="end"
+        a:singleLine="true"
+        a:textAppearance="?attr/textAppearanceTitleSmall"
+        tools:text="Name" />
+
+    <TextView
+        a:id="@+id/shelf_below"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginEnd="12dp"
+        a:ellipsize="end"
+        a:singleLine="true"
+        a:textAppearance="?attr/textAppearanceBodySmall"
+        a:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="Artist" />
+
+    <TextView
+        a:id="@+id/shelf_note"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginEnd="12dp"
+        a:ellipsize="end"
+        a:maxLines="2"
+        a:textAppearance="?attr/textAppearanceBodySmall"
+        a:textColor="?attr/colorOnSurface"
+        tools:text="You own: CD" />
+</LinearLayout>

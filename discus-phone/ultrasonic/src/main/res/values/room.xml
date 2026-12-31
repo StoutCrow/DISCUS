@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The phone plays the same song as the PC, in step. -->
+    <string name="room.title">Playing with the PC</string>
+    <string name="room.with">Playing with %s</string>
+    <string name="room.leave">Leave</string>
+    <string name="room.channel">Playing with the PC</string>
+    <string name="room.waiting">Getting in step…</string>
+    <string name="room.no_song">This song isn\'t on this phone or its server.</string>
+    <string name="room.error">This song could not be played here.</string>
+    <string name="room.lost">The PC can\'t be reached. Trying again…</string>
+</resources>

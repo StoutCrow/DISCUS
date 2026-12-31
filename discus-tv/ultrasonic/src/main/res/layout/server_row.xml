@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A server: its picture and name, where it is, a check on the one in use, and its menu. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:background="?attr/selectableItemBackground"
+    a:descendantFocusability="blocksDescendants"
+    a:gravity="center_vertical"
+    a:minHeight="72dp"
+    a:orientation="horizontal"
+    a:paddingStart="16dp"
+    a:paddingEnd="4dp">
+
+    <ImageView
+        a:id="@+id/server_image"
+        a:layout_width="40dp"
+        a:layout_height="40dp"
+        a:background="@drawable/circle"
+        a:importantForAccessibility="no"
+        a:padding="8dp"
+        tools:src="@drawable/ic_menu_server" />
+
+    <LinearLayout
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_marginStart="16dp"
+        a:layout_marginEnd="8dp"
+        a:layout_weight="1"
+        a:orientation="vertical"
+        a:paddingVertical="8dp">
+
+        <TextView
+            a:id="@+id/server_name"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:maxLines="1"
+            a:textAppearance="?attr/textAppearanceBodyLarge"
+            a:textColor="?attr/colorOnSurface"
+            tools:text="Server name" />
+
+        <TextView
+            a:id="@+id/server_description"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:maxLines="1"
+            a:textAppearance="?attr/textAppearanceBodyMedium"
+            a:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Server description" />
+    </LinearLayout>
+
+    <ImageView
+        a:id="@+id/server_in_use"
+        a:layout_width="24dp"
+        a:layout_height="24dp"
+        a:layout_marginEnd="8dp"
+        a:contentDescription="@string/server_selector.in_use"
+        a:src="@drawable/ic_check" />
+
+    <ImageButton
+        a:id="@+id/server_menu"
+        a:layout_width="48dp"
+        a:layout_height="48dp"
+        a:background="?attr/selectableItemBackgroundBorderless"
+        a:contentDescription="@string/server_editor.advanced"
+        a:focusable="false"
+        a:scaleType="center"
+        a:src="@drawable/ic_more_vert" />
+</LinearLayout>

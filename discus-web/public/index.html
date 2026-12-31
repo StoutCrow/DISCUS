@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
+<!-- the one place that knows where the app is mounted -->
+<base href="/discus/">
+<!-- Discus Web — Honoring Ultrasonic (GPLv3), preserving human art & original masters. AI-Coded (Claude & Gemini), Human-Backed (Oliver). -->
+<title>Discus</title>
+<meta name="apple-mobile-web-app-title" content="Discus">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#141311">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<form id="login" hidden>
+  <h1><img id="logo" src="icon-dark.svg" alt="" width="40" height="40">Discus</h1>
+  <label>Username <input name="u" autocomplete="username" autocapitalize="none" autocorrect="off" required></label>
+  <label>Password <input name="p" type="password" autocomplete="current-password" required></label>
+  <button class="primary">Sign in</button>
+  <p role="alert" id="loginError"></p>
+</form>
+
+<div id="app" hidden>
+  <header>
+    <button id="back" hidden><span data-icon="back"></span><span id="backTo"></span></button>
+    <div class="titles">
+      <h1 id="title">Home</h1>
+      <a id="gear" href="#settings" aria-label="Settings" data-icon="gear"></a>
+    </div>
+    <nav id="sub" aria-label="Library" hidden></nav>
+  </header>
+  <main id="view"></main>
+  <footer>
+    <div id="mini" hidden>
+      <button id="open" aria-label="Open player"><img id="miniCover" alt=""><span><b id="miniTitle"></b><small id="miniArtist"></small></span></button>
+      <button id="miniPlay" aria-label="Play" data-icon="play"></button>
+      <button data-act="next" aria-label="Next" data-icon="next"></button>
+    </div>
+    <nav id="tabs">
+      <a href="#home" data-place="home"><span data-icon="home"></span>Home</a>
+      <a href="#albums" data-place="library" id="libraryTab"><span data-icon="library"></span>Library</a>
+      <a href="#search" data-place="search"><span data-icon="search"></span>Search</a>
+    </nav>
+  </footer>
+</div>
+
+<section id="player" hidden aria-label="Player">
+  <div id="aura" hidden aria-hidden="true"><i></i><i></i></div>
+  <canvas id="viz" hidden aria-hidden="true"></canvas>
+  <div id="coverGlow" hidden aria-hidden="true"></div>
+  <div class="top">
+    <button id="close" aria-label="Close player" data-icon="down"></button>
+    <div role="tablist">
+      <button role="tab" data-pane="cover">Playing</button>
+      <button role="tab" data-pane="lyrics">Lyrics</button>
+      <button role="tab" data-pane="queue">Up next</button>
+    </div>
+    <button id="more" aria-label="Player menu" data-icon="more"></button>
+  </div>
+  <div id="cover" class="pane"><img id="bigCover" alt=""><div id="stage" hidden></div></div>
+  <div id="lyrics" class="pane" hidden></div>
+  <div id="lyricOffset" hidden></div>
+  <div id="queue" class="pane" hidden></div>
+  <div class="deck">
+    <div class="names">
+      <div><b id="nowTitle"></b><small id="nowArtist"></small><small id="badge" hidden></small></div>
+      <button id="heart" aria-label="Favorite" data-icon="heart"></button>
+    </div>
+    <input id="seek" type="range" min="0" max="1" step="0.1" value="0" aria-label="Position">
+    <div class="times"><span id="pos">0:00</span><span id="len">0:00</span></div>
+    <div class="transport">
+      <button id="shuffle" aria-label="Shuffle" data-icon="shuffle"></button>
+      <button data-act="prev" aria-label="Previous" data-icon="prev"></button>
+      <button id="play" class="primary" aria-label="Play" data-icon="play"></button>
+      <button data-act="next" aria-label="Next" data-icon="next"></button>
+      <button id="repeat" aria-label="Repeat off" data-icon="repeat"></button>
+    </div>
+    <div class="taste">
+      <button id="dislike" aria-label="Dislike" data-icon="dislike"></button>
+      <button id="like" aria-label="Like" data-icon="like"></button>
+    </div>
+  </div>
+</section>
+
+<!-- outside the player: the library opens it too, and nothing inside a hidden section is drawn -->
+<dialog id="menu" aria-label="Menu"></dialog>
+
+<p id="toast" role="status" hidden></p>
+<audio id="audio" preload="auto"></audio>
+</body>
+</html>

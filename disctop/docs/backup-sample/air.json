@@ -1,0 +1,1 @@
+{"stations":[{"name":"Sample Radio","url":"https://radio.example/live"}],"shows":[{"feed":"https://pods.example/feed.xml","title":"Sample Show","speed":1.25}],"progress":[{"feed":"https://pods.example/feed.xml","episode":"ep-1","seconds":120,"played":false}]}

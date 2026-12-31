@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The television screens: dark, large enough to read from the sofa, clear of the TV's edges. -->
+<resources>
+    <dimen name="tv_side">48dp</dimen>
+    <dimen name="tv_edge">27dp</dimen>
+    <dimen name="tv_card">208dp</dimen>
+    <dimen name="tv_gap">16dp</dimen>
+    <dimen name="tv_rail">176dp</dimen>
+    <color name="tv_banner_back">#141311</color>
+
+    <style name="Tv.Text" parent="">
+        <item name="android:textColor">@color/dark_text</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+    <style name="Tv.Subtle" parent="Tv.Text">
+        <item name="android:textColor">@color/dark_subtle</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+    <style name="Tv.Title" parent="Tv.Text">
+        <item name="android:textSize">40sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Tv.Section" parent="Tv.Text">
+        <item name="android:textSize">28sp</item>
+    </style>
+    <style name="Tv.Note" parent="Tv.Subtle">
+        <item name="android:textSize">18sp</item>
+        <item name="android:maxLines">4</item>
+    </style>
+    <style name="Tv.Button" parent="Tv.Text">
+        <item name="android:background">@drawable/tv_focus_button</item>
+        <item name="android:textColor">@color/tv_on_focus</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_marginEnd">12dp</item>
+    </style>
+    <!-- The one main action of a page. -->
+    <style name="Tv.Filled" parent="Tv.Button">
+        <item name="android:background">@drawable/tv_filled</item>
+        <item name="android:textColor">@color/dark_on_accent_fallback</item>
+    </style>
+    <style name="Tv.Rail" parent="Tv.Text">
+        <item name="android:background">@drawable/tv_rail</item>
+        <item name="android:textColor">@color/tv_rail</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
+    </style>
+    <style name="Tv.IconButton" parent="">
+        <item name="android:background">@drawable/tv_focus_button</item>
+        <item name="android:focusable">true</item>
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">@color/tv_on_focus</item>
+    </style>
+    <style name="Tv.Field" parent="Tv.Text">
+        <item name="android:background">@drawable/tv_focus</item>
+        <item name="android:textColorHint">@color/dark_subtle</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_marginBottom">12dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:importantForAutofill">no</item>
+    </style>
+    <dimen name="tv_spine_gap">4dp</dimen>
+    <dimen name="tv_spine_record">40dp</dimen>
+    <dimen name="tv_spine_record_height">170dp</dimen>
+    <dimen name="tv_spine_cd">34dp</dimen>
+    <dimen name="tv_spine_cd_height">150dp</dimen>
+    <dimen name="tv_spine_tape">46dp</dimen>
+    <dimen name="tv_spine_tape_height">140dp</dimen>
+</resources>

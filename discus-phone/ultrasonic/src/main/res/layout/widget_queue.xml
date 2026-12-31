@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:id="@+id/widget_content"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
+    a:background="@drawable/widget_outline"
+    a:clipToOutline="true">
+
+    <include layout="@layout/widget_ground" />
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:orientation="vertical"
+        a:paddingVertical="4dp">
+
+        <TextView
+            a:id="@+id/widget_empty"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:padding="8dp"
+            a:textColor="@color/widget_text_secondary"
+            a:textSize="14sp"
+            a:visibility="gone" />
+
+        <ListView
+            a:id="@+id/widget_scroll"
+            a:layout_width="match_parent"
+            a:layout_height="match_parent"
+            a:divider="@null" />
+
+        <LinearLayout
+            a:id="@+id/widget_rows"
+            a:layout_width="match_parent"
+            a:layout_height="match_parent"
+            a:orientation="vertical"
+            a:visibility="gone" />
+    </LinearLayout>
+</FrameLayout>

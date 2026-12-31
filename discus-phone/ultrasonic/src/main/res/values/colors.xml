@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background_color_black">#000000</color>
+    <color name="selected_menu_dark">#F3F3F3</color>
+    <color name="selected_menu_light">#000000</color>
+
+    <!--
+    Fixed neutral palette (docs: UX-DESIGN.md section 2.1): warm "paper" and "ink". The theme
+    roles in themes.xml use the Simple values; the complex_* colours are the few Complex
+    differences, for views that switch with the mode at run time. Light and dark are separate
+    names (not a values-night copy) so the explicit Light and Dark themes keep their colours
+    whatever the system's night setting is.
+    -->
+    <color name="light_page">#F6F4F0</color>
+    <color name="light_text">#1B1A18</color>
+    <color name="player_heart_on">#E5262B</color>
+    <color name="light_subtle">#5E5A53</color>
+    <color name="light_divider">#DAD6CE</color>
+    <color name="light_hover">#ECE9E3</color>
+    <color name="light_selected">#E3DFD7</color>
+    <color name="light_button">#E7E3DC</color>
+    <color name="light_groove_track">#CFCAC0</color>
+    <color name="light_error">#A8281E</color>
+    <color name="light_disabled">#8A857C</color>
+    <color name="light_ripple">#1F1B1A18</color>
+    <color name="light_complex_surface">#EFECE6</color>
+    <color name="light_complex_hover">#E8E5DE</color>
+    <color name="light_complex_selected">#E1DDD4</color>
+    <color name="light_complex_button">#E6E2DA</color>
+    <!-- Complex accent when there is no cover colour: copper. -->
+    <color name="light_accent_fallback">#8A4A1F</color>
+    <color name="light_on_accent_fallback">#FFFFFF</color>
+
+    <color name="dark_page">#141311</color>
+    <color name="dark_text">#EDEBE6</color>
+    <color name="dark_subtle">#A9A59C</color>
+    <color name="dark_divider">#34322E</color>
+    <color name="dark_hover">#1E1D1A</color>
+    <color name="dark_selected">#2E2C28</color>
+    <color name="dark_button">#262522</color>
+    <color name="dark_groove_track">#46433E</color>
+    <color name="dark_error">#F2B8B0</color>
+    <color name="dark_disabled">#6E6A63</color>
+    <color name="dark_ripple">#1FEDEBE6</color>
+    <color name="dark_complex_page">#121110</color>
+    <color name="dark_complex_surface">#1B1A18</color>
+    <color name="dark_complex_hover">#242321</color>
+    <color name="dark_complex_selected">#2F2D29</color>
+    <color name="dark_complex_button">#2A2926</color>
+    <color name="dark_accent_fallback">#E3A06B</color>
+    <color name="dark_on_accent_fallback">#141311</color>
+</resources>

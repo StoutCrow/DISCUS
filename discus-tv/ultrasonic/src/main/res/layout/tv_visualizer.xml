@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The visual itself is added under the controls in code. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#000000"
+    android:focusable="true"
+    android:focusableInTouchMode="true">
+
+    <LinearLayout android:id="@+id/tv_visual_controls" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="48dp"
+        android:paddingEnd="48dp"
+        android:paddingTop="27dp"
+        android:paddingBottom="27dp">
+
+        <TextView android:id="@+id/tv_visual_name" style="@style/Tv.Section" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:shadowColor="#000000"
+            android:shadowRadius="6" />
+
+        <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+
+        <TextView android:id="@+id/tv_visual_song" style="@style/Tv.Section" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:shadowColor="#000000"
+            android:shadowRadius="6" />
+
+        <TextView android:id="@+id/tv_visual_artist" style="@style/Tv.Subtle" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:shadowColor="#000000"
+            android:shadowRadius="6" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+
+            <ImageButton android:id="@+id/tv_visual_previous" style="@style/Tv.IconButton"
+                android:contentDescription="@string/tv.previous" android:src="@drawable/player_previous" />
+            <ImageButton android:id="@+id/tv_visual_play" style="@style/Tv.IconButton"
+                android:contentDescription="@string/buttons.play" android:src="@drawable/media_start" />
+            <ImageButton android:id="@+id/tv_visual_next" style="@style/Tv.IconButton"
+                android:contentDescription="@string/tv.next" android:src="@drawable/player_next" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

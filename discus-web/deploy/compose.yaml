@@ -1,0 +1,11 @@
+# Serves the app's files to this PC only; Tailscale puts it at /discus. Lives in C:\homeserver\stacks\discus\
+services:
+  discus-web:
+    image: nginx:stable-alpine
+    container_name: discus-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:14534:80"
+    volumes:
+      - ./public:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A playlist: the cover of its first song, its name, then how many songs it has. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    a:layout_width="match_parent"
+    a:layout_height="72dp"
+    a:background="?attr/selectableItemBackground"
+    a:gravity="center_vertical"
+    a:orientation="horizontal"
+    a:paddingStart="16dp"
+    a:paddingEnd="16dp">
+
+    <org.moire.ultrasonic.view.CoverView
+        a:id="@+id/playlist_cover"
+        a:layout_width="56dp"
+        a:layout_height="56dp"
+        a:background="?attr/colorSurfaceContainerHigh"
+        a:importantForAccessibility="no"
+        a:scaleType="centerCrop"
+        app:corner="8dp" />
+
+    <LinearLayout
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_marginStart="12dp"
+        a:layout_weight="1"
+        a:orientation="vertical">
+
+        <TextView
+            a:id="@+id/playlist_name"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:singleLine="true"
+            a:textAppearance="?attr/textAppearanceBodyLarge"
+            a:textColor="?attr/colorOnSurface"
+            tools:text="Name" />
+
+        <TextView
+            a:id="@+id/playlist_details"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:singleLine="true"
+            a:textAppearance="?attr/textAppearanceBodyMedium"
+            a:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="24 songs" />
+    </LinearLayout>
+</LinearLayout>

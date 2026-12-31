@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bottom tabs, accent colour and the Settings rows that replaced the side drawer. -->
+<resources>
+    <string name="swipe.playing_next">Playing next</string>
+    <string name="swipe.added_to_queue">Added to queue</string>
+    <string name="swipe.undo">Undo</string>
+    <string name="queue.item_removed">Removed from queue</string>
+    <string name="sheet.play">Play</string>
+    <string name="sheet.add_to_queue">Add to queue</string>
+    <string name="sheet.more">More</string>
+    <string name="sheet.select">Select</string>
+    <string name="bottom_nav.home">Home</string>
+    <string name="bottom_nav.library">Library</string>
+    <string name="library.sort">Sort</string>
+    <string name="album.none">No album</string>
+    <string name="album.none_page">Songs without an album</string>
+    <string name="playlist.genres">Genre playlists</string>
+    <string name="playlist.genres_more">%1$s and more</string>
+    <string name="sheet.heart">Add a heart</string>
+    <string name="sheet.no_heart">Remove the heart</string>
+    <string name="sheet.rate">Rate</string>
+    <string name="lyrics.online_find">Find lyrics online</string>
+    <string name="playlist.new">New playlist</string>
+    <string name="playlist.create">Create</string>
+    <string name="playlist.created">Created %s</string>
+    <string name="playlist.create_error">Could not create %s</string>
+    <string name="playlist.public">Others on the server can see it</string>
+    <string name="playlist.removed_song">Removed from the playlist</string>
+    <string name="playlist.info_owner">Owner: %s</string>
+    <string name="playlist.info_created">Created: %s</string>
+    <string name="playlist.info_public">Others on the server can see it</string>
+    <string name="playlist.info_private">Only you can see it</string>
+    <string name="server_selector.delete_title">Delete %s?</string>
+    <string name="server_selector.offline_details">Only the music on this phone</string>
+    <string name="server_selector.in_use">In use</string>
+    <string name="downloads.empty">No songs saved on this phone yet. Hold a song or album and choose Download.</string>
+    <string name="downloads.pending">Downloading</string>
+    <string name="downloads.failed">Could not download</string>
+    <string name="downloads.saved">On this phone</string>
+    <string name="downloads.no_network">waiting for a network</string>
+    <string name="downloads.stop_all">Stop all</string>
+    <string name="downloads.stop">Remove from downloads</string>
+    <string name="downloads.retry">Try again</string>
+    <string name="downloads.delete">Delete from this phone</string>
+    <string name="downloads.shuffle">Shuffle</string>
+    <string name="lyrics.online_better">Find word timing online</string>
+    <string name="lyrics.online_no_better">LRCLIB has no better lyrics for this song</string>
+    <string name="lyrics.online_ask_title">Look for lyrics on LRCLIB?</string>
+    <string name="lyrics.online_ask_text">Discus sends the song\'s title, artist, album and length to lrclib.net, a free lyrics site. What it finds is saved on this phone only. Your server and music files stay as they are.</string>
+    <string name="lyrics.online_always">For every song</string>
+    <string name="lyrics.online_once">Just this song</string>
+    <string name="lyrics.online_none">No lyrics for this song on LRCLIB</string>
+    <string name="lyrics.online_failed">Could not reach LRCLIB. Try again later.</string>
+    <string name="settings.lyrics_online_title">Find lyrics online</string>
+    <string name="settings.lyrics_online_on">For every song, with word timing when LRCLIB has it</string>
+    <string name="settings.lyrics_online_ask">Only when I ask</string>
+    <string name="settings.lyrics_online_off">Never</string>
+    <string name="settings.phone_first_title">Play the phone\'s file first</string>
+    <string name="settings.phone_first_summary">When a song is on the server and in the phone\'s music, play it from the phone. It still syncs as the server\'s song.</string>
+    <string name="library.random_albums">Random albums</string>
+    <string name="library.more">More</string>
+    <string name="library_edit.button">Edit</string>
+    <string name="library_edit.title">Library rows</string>
+    <string name="library_edit.reset">Reset</string>
+    <string name="library_edit.drag">Drag to move</string>
+    <string name="settings.accent_title">Accent colour</string>
+    <string name="settings.lyrics_sweep_title">Highlight words as they\'re sung</string>
+    <string name="settings.lyrics_sweep_summary">Off lights the whole current line at once</string>
+    <string name="settings.accent_cover_title">Colours from the cover</string>
+    <string name="settings.accent_cover_summary">The playing song\'s cover tints the player, its lyrics and the mini player; a Library page takes the colour of its own cover</string>
+    <string name="settings.accent_default">Discus</string>
+    <string name="settings.accent_green">Green</string>
+    <string name="settings.accent_blue">Blue</string>
+    <string name="settings.accent_orange">Orange</string>
+    <string name="settings.accent_pink">Pink</string>
+    <string-array name="accentNames">
+        <item>@string/settings.accent_default</item>
+        <item>@string/settings.accent_green</item>
+        <item>@string/settings.accent_blue</item>
+        <item>@string/settings.accent_orange</item>
+        <item>@string/settings.accent_pink</item>
+    </string-array>
+    <string-array name="accentValues" translatable="false">
+        <item>default</item>
+        <item>green</item>
+        <item>blue</item>
+        <item>orange</item>
+        <item>pink</item>
+    </string-array>
+    <string name="widget_description">Now playing with cover, title and controls</string>
+    <string name="widget_nothing_playing">Nothing playing</string>
+    <string name="widget_play_pause">Play or pause</string>
+    <string name="widget_previous">Previous track</string>
+    <string name="widget_next">Next track</string>
+    <string name="widget_open_player">Open player</string>
+    <string name="widget_preview_title">Track title</string>
+    <string name="widget_preview_artist">Artist</string>
+    <string name="settings.power_profile_title">Power profile</string>
+    <string name="settings.power_performance">Performance</string>
+    <string name="settings.power_balanced">Balanced</string>
+    <string name="settings.power_saver">Battery saver</string>
+    <string name="settings.power_auto_title">Automatic battery saver</string>
+    <string name="settings.power_auto_summary">Do less when the battery is low, Android saves power or the phone is hot</string>
+    <string name="settings.power_status_title">In use now</string>
+    <string name="settings.power_reason_chosen">%1$s, your choice</string>
+    <string name="settings.power_reason_system">%1$s, because Android battery saver is on</string>
+    <string name="settings.power_reason_battery">%1$s, because the battery is low</string>
+    <string name="settings.power_reason_thermal">%1$s, because the phone is warm</string>
+    <string-array name="powerProfileNames">
+        <item>@string/settings.power_performance</item>
+        <item>@string/settings.power_balanced</item>
+        <item>@string/settings.power_saver</item>
+    </string-array>
+    <string-array name="powerProfileValues" translatable="false">
+        <item>performance</item>
+        <item>balanced</item>
+        <item>battery_saver</item>
+    </string-array>
+    <string name="settings.swipe_song_right">Swipe a song right</string>
+    <string name="settings.swipe_song_left">Swipe a song left</string>
+    <string name="settings.swipe_mini_player">Swipe the mini player to change song</string>
+    <string name="settings.swipe_cover">Swipe the cover to change song</string>
+    <string name="settings.swipe_off">Nothing</string>
+    <string-array name="swipeActionNames">
+        <item>@string/common.play_next</item>
+        <item>@string/sheet.add_to_queue</item>
+        <item>@string/settings.swipe_star</item>
+        <item>@string/settings.swipe_off</item>
+    </string-array>
+    <string-array name="swipeActionValues" translatable="false">
+        <item>play_next</item>
+        <item>add_to_queue</item>
+        <item>star</item>
+        <item>off</item>
+    </string-array>
+    <string name="settings.swipe_tabs">Swipe between the bottom tabs</string>
+    <string name="settings.swipe_star">Star or unstar</string>
+    <string name="swipe.starred">Starred</string>
+    <string name="swipe.unstarred">Star removed</string>
+    <string name="settings.song_row_covers">Covers on song rows</string>
+    <string name="settings.album_grid_columns">Albums per row in grid view</string>
+    <string name="settings.rich_motion_title">Heavy animations</string>
+    <string name="settings.rich_motion_auto">Automatic</string>
+    <string name="settings.rich_motion_always">On slower phones too</string>
+    <string name="settings.rich_motion_off">Off</string>
+    <string name="settings.rich_motion_on">Running now</string>
+    <string name="settings.rich_motion_simple">Only in Complex mode</string>
+    <string name="settings.rich_motion_android">Not running: animations are turned off in Android</string>
+    <string name="settings.rich_motion_power">Not running: saving power</string>
+    <string name="settings.rich_motion_weak">Not running: this phone has little memory</string>
+    <string-array name="richMotionNames">
+        <item>@string/settings.rich_motion_auto</item>
+        <item>@string/settings.rich_motion_always</item>
+        <item>@string/settings.rich_motion_off</item>
+    </string-array>
+    <string-array name="richMotionValues" translatable="false">
+        <item>auto</item>
+        <item>always</item>
+        <item>off</item>
+    </string-array>
+    <string-array name="albumColumnValues" translatable="false">
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+    <string name="player.up_next">Up next</string>
+    <string name="length.minutes">%d min</string>
+    <string name="length.hours">%d h</string>
+    <string name="player.queue_place">%1$d of %2$d</string>
+    <string name="settings.visualizer_title">Visualizer</string>
+    <string name="settings.visualizer_style_title">Visualizer style</string>
+    <string name="settings.visualizer_bars">Bars</string>
+    <string name="settings.visualizer_pixels">Pixels</string>
+    <string name="settings.visualizer_waves">Waves</string>
+    <string name="settings.visualizer_particles">Particles</string>
+    <string-array name="visualizerStyleNames">
+        <item>@string/settings.visualizer_bars</item>
+        <item>@string/settings.visualizer_pixels</item>
+        <item>@string/settings.visualizer_waves</item>
+        <item>@string/settings.visualizer_particles</item>
+    </string-array>
+    <string-array name="visualizerStyleValues" translatable="false">
+        <item>bars</item>
+        <item>pixels</item>
+        <item>waves</item>
+        <item>particles</item>
+    </string-array>
+    <string name="settings.visualizer_summary">In Complex mode, the music moves around the record</string>
+    <string name="settings.use_hw_offload_held">Not in use while the visualizer is on: the visualizer needs the sound that this keeps from the app</string>
+
+    <string name="search.recent">Recent searches</string>
+    <string name="search.recent_remove">Forget %1$s</string>
+
+    <!-- The pages of the settings and the groups on them. -->
+    <string name="settings.page_look">Look</string>
+    <string name="settings.page_look_summary">Mode, theme, colours, animations, language</string>
+    <string name="settings.page_player">Player and lyrics</string>
+    <string name="settings.page_player_summary">Mini player, song details, words as they\'re sung</string>
+    <string name="settings.page_sound">Playback and sound</string>
+    <string name="settings.page_sound_summary">Equalizer, loudness, fades, headphones, bookmarks</string>
+    <string name="settings.page_library">Library and search</string>
+    <string name="settings.page_library_summary">Song rows, album grid, SD card, search results</string>
+    <string name="settings.page_swipes">Swipes</string>
+    <string name="settings.page_swipes_summary">On songs, covers, tabs and the mini player</string>
+    <string name="settings.page_storage">Downloads and storage</string>
+    <string name="settings.page_storage_summary">Quality, Wi-Fi, space on this phone</string>
+    <string name="settings.page_battery">Battery</string>
+    <string name="settings.page_battery_summary">Power profile and automatic saving</string>
+    <string name="settings.page_sharing">Sharing</string>
+    <string name="settings.page_sharing_summary">Links, greeting, when a link expires</string>
+    <string name="settings.page_advanced">Advanced</string>
+    <string name="settings.page_advanced_summary">Server lists, chat, debug log</string>
+    <string name="settings.keep_screen_on">Keep the screen on</string>
+    <string name="settings.keep_screen_on_summary">While the player is open</string>
+    <string name="settings.group_motion">Movement</string>
+    <string name="settings.group_language">Language</string>
+    <string name="settings.group_lyrics">Lyrics</string>
+    <string name="settings.group_playing">While playing</string>
+    <string name="settings.group_headphones">Headphones and speakers</string>
+    <string name="settings.group_browsing">Browsing</string>
+    <string name="settings.group_search">Search results</string>
+    <string name="settings.group_quality">Highest quality</string>
+    <string name="settings.group_storage">On this phone</string>
+
+    <string name="settings.keep_playing_title">Keep playing</string>
+    <string name="settings.keep_playing_summary">When the queue runs out, similar songs follow</string>
+
+    <string name="speed.title">Playback speed</string>
+    <string name="speed.menu">Playback speed: %1$s</string>
+    <string name="speed.normal">Normal</string>
+    <string name="speed.times">%1$s\u00D7</string>
+
+    <string name="mix.title">Mixes</string>
+    <string name="mix.favourites">Favorites mix</string>
+    <string name="mix.on_repeat">On repeat</string>
+    <string name="mix.rediscover">Rediscover</string>
+    <string name="mix.never_played">Unplayed</string>
+    <string name="mix.favourites_empty">Give songs a star, or a rating of 4 or more, and they play here.</string>
+    <string name="mix.on_repeat_empty">Songs you play more than once in a month show up here.</string>
+    <string name="mix.rediscover_empty">Songs you like but haven\'t played for two months show up here.</string>
+    <string name="mix.never_played_empty">You have played every song in your library.</string>
+
+    <string name="queue.share">Continue on other devices</string>
+    <string name="queue.share_summary">Keeps your queue and your place in it on the server, and offers what another device left there</string>
+    <string name="queue.offer">Continue from %1$s: %2$s</string>
+    <string name="queue.your_pc">your PC</string>
+    <string name="queue.continue">Continue</string>
+    <string name="history.title">Listening stats</string>
+    <string name="history.week">7 days</string>
+    <string name="history.month">30 days</string>
+    <string name="history.year">12 months</string>
+    <string name="history.all">All time</string>
+    <string name="history.listened">Listened</string>
+    <string name="history.none">Nothing played in this time</string>
+    <string name="history.top_artists">Top artists</string>
+    <string name="history.top_songs">Top songs</string>
+    <string name="history.play">Play</string>
+    <string name="history.recent">Recently played</string>
+    <string name="history.clear">Clear</string>
+    <string name="history.devices">Other devices</string>
+    <string name="history.not_shared">This history is only on this phone</string>
+    <string name="history.shared_alone">Shared in %s. No other device there yet</string>
+    <string name="history.shared_with">Together with %s</string>
+    <string name="history.folder_gone">The shared folder can\'t be used. Choose it again</string>
+    <string name="history.share">Share</string>
+    <string name="history.sharing">Change</string>
+    <string name="history.folder">Choose folder</string>
+    <string name="history.stop">Stop sharing</string>
+    <string name="history.share_explained">Choose a folder that an app such as Syncthing keeps the same on your devices, in both directions. Discus puts what you listened to in a file there and shows what you played on the others.</string>
+    <string name="history.parent_folder">You chose the history folder itself, so Discus can only share your listening history. To also get transitions, smart playlists and remixes from Discus Desktop, choose the DiscusEdits folder it is in.</string>
+    <string name="history.stop_explained">If you stop, the file this phone wrote stays in the folder until you delete it.</string>
+    <string name="history.clear_shared_question">Delete the listening history of this phone, also on the devices it is shared with? This can\'t be undone. What you played on other devices and play counts on your server stay.</string>
+    <string name="history.clear_question">Delete the listening history on this phone? This can\'t be undone. Play counts on your server stay.</string>
+    <plurals name="n_plays">
+        <item quantity="one">%d play</item>
+        <item quantity="other">%d plays</item>
+    </plurals>
+</resources>

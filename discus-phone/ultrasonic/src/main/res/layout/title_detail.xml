@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One of the details of a thing on a shelf; its hint says which. -->
+<com.google.android.material.textfield.TextInputLayout
+    xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:layout_marginTop="12dp">
+
+    <com.google.android.material.textfield.TextInputEditText
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:importantForAutofill="no"
+        a:inputType="textCapSentences"
+        a:maxLines="1" />
+</com.google.android.material.textfield.TextInputLayout>

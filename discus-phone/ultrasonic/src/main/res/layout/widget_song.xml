@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:id="@+id/widget_item"
+    a:layout_width="match_parent"
+    a:layout_height="56dp"
+    a:layout_weight="1"
+    a:gravity="center_vertical"
+    a:orientation="horizontal"
+    a:paddingHorizontal="12dp">
+
+    <ImageView
+        a:id="@+id/widget_item_cover"
+        a:layout_width="40dp"
+        a:layout_height="40dp"
+        a:layout_marginEnd="12dp"
+        a:importantForAccessibility="no"
+        a:src="@drawable/widget_no_cover" />
+
+    <LinearLayout
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_weight="1"
+        a:orientation="vertical">
+
+        <TextView
+            a:id="@+id/widget_item_title"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:fontFamily="sans-serif-medium"
+            a:maxLines="1"
+            a:textColor="@color/widget_text"
+            a:textSize="15sp" />
+
+        <TextView
+            a:id="@+id/widget_item_text"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:maxLines="1"
+            a:textColor="@color/widget_text_secondary"
+            a:textSize="13sp" />
+    </LinearLayout>
+</LinearLayout>

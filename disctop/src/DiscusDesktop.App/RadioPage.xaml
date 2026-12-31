@@ -1,0 +1,50 @@
+<UserControl x:Class="DiscusDesktop.App.RadioPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:DiscusDesktop.App"
+             Foreground="{DynamicResource TextFg}" FontFamily="{DynamicResource UiFont}" FontSize="13">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="16,12,16,8">
+            <Button DockPanel.Dock="Right" Content="Add by address..." Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Add_Click"/>
+            <Button DockPanel.Dock="Right" Content="Search" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Search_Click"/>
+            <Grid>
+                <TextBox x:Name="Query" KeyDown="Query_KeyDown" TextChanged="Query_TextChanged" AutomationProperties.Name="Find a station"/>
+                <TextBlock x:Name="QueryHint" Text="Find a station by name or style" Style="{StaticResource Placeholder}"/>
+            </Grid>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="16,0,16,4" MinHeight="32">
+            <Button x:Name="BackButton" DockPanel.Dock="Left" Content="&#x2039;  Saved stations" Style="{StaticResource Btn}" Margin="0,0,12,0" Click="Back_Click"/>
+            <TextBlock x:Name="Heading" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+        <TextBlock x:Name="Status" DockPanel.Dock="Top" Margin="16,0,16,4" Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap"
+                   AutomationProperties.LiveSetting="Polite"/>
+        <Grid>
+            <ListBox x:Name="List" Style="{StaticResource List}" ItemContainerStyle="{StaticResource Row}" Padding="8,0" AutomationProperties.Name="Stations"
+                     MouseDoubleClick="List_MouseDoubleClick" KeyDown="List_KeyDown">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="0,2">
+                            <Button DockPanel.Dock="Right" Content="{Binding Glyph}" Style="{StaticResource IconBtn}" Click="Keep_Click"
+                                    AutomationProperties.Name="{Binding KeepName}" ToolTip="{Binding KeepName}"/>
+                            <Button DockPanel.Dock="Right" Content="&#xE768;" Style="{StaticResource IconBtn}" Click="Play_Click"
+                                    AutomationProperties.Name="{Binding PlayName}" ToolTip="Play"/>
+                            <Border Width="40" Height="40" Margin="0,0,12,0" CornerRadius="{DynamicResource ControlRadius}" ClipToBounds="True"
+                                    Background="{DynamicResource CoverPlaceholderBg}">
+                                <Grid>
+                                    <TextBlock Text="&#x266A;" FontSize="16" Foreground="{DynamicResource SubtleFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <app:AirArt Url="{Binding Station.Art}"/>
+                                </Grid>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Station.Name}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Station.About}" FontSize="12" Foreground="{DynamicResource SubtleFg}" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock x:Name="Empty" MaxWidth="360" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="{DynamicResource SubtleFg}" IsHitTestVisible="False"/>
+        </Grid>
+    </DockPanel>
+</UserControl>

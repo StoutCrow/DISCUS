@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Home: tiles of what was played last, Shuffle all, the mixes in one line, the album shelves and
+  More. In Complex the cover of the first tile tints the top of the page.
+-->
+<androidx.core.widget.NestedScrollView xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent">
+
+        <LinearLayout
+            a:id="@+id/home_content"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:orientation="vertical"
+            a:paddingBottom="16dp">
+
+            <LinearLayout
+                a:id="@+id/home_played"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:orientation="vertical"
+                a:paddingStart="12dp"
+                a:paddingEnd="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/home_shuffle"
+                style="@style/Widget.Material3.Button.Icon"
+                a:layout_width="match_parent"
+                a:layout_height="56dp"
+                a:layout_marginStart="16dp"
+                a:layout_marginTop="4dp"
+                a:layout_marginEnd="16dp"
+                a:text="@string/shuffle.all"
+                app:icon="@drawable/media_shuffle"
+                app:iconGravity="textStart" />
+
+            <HorizontalScrollView
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:layout_marginTop="4dp"
+                a:scrollbars="none">
+
+                <LinearLayout
+                    a:id="@+id/home_mixes"
+                    a:layout_width="wrap_content"
+                    a:layout_height="48dp"
+                    a:orientation="horizontal"
+                    a:paddingStart="6dp"
+                    a:paddingEnd="6dp" />
+            </HorizontalScrollView>
+            <LinearLayout
+                a:id="@+id/library_shelves"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:orientation="vertical" />
+
+            <LinearLayout
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:gravity="center_vertical"
+                a:orientation="horizontal"
+                a:paddingStart="16dp"
+                a:paddingEnd="4dp">
+
+                <TextView
+                    a:layout_width="0dp"
+                    a:layout_height="wrap_content"
+                    a:layout_weight="1"
+                    a:accessibilityHeading="true"
+                    a:text="@string/library.more"
+                    a:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                <com.google.android.material.button.MaterialButton
+                    a:id="@+id/library_edit"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    a:layout_width="wrap_content"
+                    a:layout_height="48dp"
+                    a:text="@string/library_edit.button" />
+            </LinearLayout>
+
+            <LinearLayout
+                a:id="@+id/library_more_rows"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:orientation="vertical"
+                a:paddingStart="12dp"
+                a:paddingEnd="12dp" />
+        </LinearLayout>
+</androidx.core.widget.NestedScrollView>

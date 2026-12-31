@@ -1,0 +1,33 @@
+<Window x:Class="DiscusDesktop.App.AutoDjWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Auto DJ" Width="860" Height="720" MinHeight="360" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BackdropBrush}" Foreground="{DynamicResource TextFg}"
+        FontFamily="{DynamicResource UiFont}" FontSize="13">
+    <DockPanel Margin="24,12,8,16">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,16,0">
+            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"
+                       Text="An endless mix of your own music. Each song is picked to follow the one before in tempo, key and mood, and comes in on the beat where the two allow it. Transitions you made are used as you made them."/>
+            <WrapPanel Margin="0,16,0,0">
+                <Button x:Name="StartButton" Style="{StaticResource Btn}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource OnAccentFg}"
+                        MinWidth="96" Margin="0,0,8,8" Click="Start_Click"/>
+                <Button x:Name="SurpriseButton" Content="Start with any song" Style="{StaticResource Btn}" Margin="0,0,8,8" Click="Surprise_Click"/>
+                <Button x:Name="StopButton" Content="Stop Auto DJ" Style="{StaticResource Btn}" Margin="0,0,8,8" Click="Stop_Click"
+                        ToolTip="The songs that are queued stay"/>
+                <TextBlock Text="Mood" VerticalAlignment="Center" Margin="8,0,8,8" Foreground="{DynamicResource SubtleFg}"/>
+                <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,0,8">
+                    <StackPanel x:Name="AimChoice" Orientation="Horizontal" AutomationProperties.Name="Where the mood goes">
+                        <RadioButton x:Name="Calmer" Content="Calm down" Tag="CalmDown" GroupName="Aim" Style="{StaticResource Segment}" Checked="Aim_Checked"/>
+                        <RadioButton x:Name="Same" Content="Keep it here" Tag="Keep" GroupName="Aim" Style="{StaticResource Segment}" Checked="Aim_Checked"/>
+                        <RadioButton x:Name="Livelier" Content="Build up" Tag="BuildUp" GroupName="Aim" Style="{StaticResource Segment}" Checked="Aim_Checked"/>
+                    </StackPanel>
+                </Border>
+            </WrapPanel>
+            <TextBlock x:Name="Says" TextWrapping="Wrap" Margin="0,4,0,8" AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+        <TextBlock x:Name="Known" DockPanel.Dock="Bottom" Margin="0,12,16,0" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel x:Name="Rows" Margin="0,0,16,0"/>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

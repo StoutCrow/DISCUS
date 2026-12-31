@@ -1,0 +1,29 @@
+<Window x:Class="DiscusDesktop.App.TruckWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Truck list" Width="720" Height="640" MinHeight="360" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BackdropBrush}" Foreground="{DynamicResource TextFg}"
+        FontFamily="{DynamicResource UiFont}" FontSize="13">
+    <DockPanel Margin="24,12,24,16">
+        <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"
+                   Text="Your phone downloads these from your music server on Wi-Fi, so they play without a network."/>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,12,0,0">
+            <Button x:Name="AddButton" Content="Add a playlist  &#x25BE;" AutomationProperties.Name="Add a playlist" Style="{StaticResource Pill}"
+                    Margin="0,0,12,4" Click="Add_Click"/>
+            <TextBlock VerticalAlignment="Center" Margin="0,0,0,4" Foreground="{DynamicResource SubtleFg}"
+                       Text="To add an album, right-click it and choose Add to truck list."/>
+        </WrapPanel>
+        <StackPanel x:Name="SetUp" DockPanel.Dock="Top" Margin="0,12,0,0" Visibility="Collapsed">
+            <TextBlock TextWrapping="Wrap" Text="Your phone cannot see this list yet. Choose the folder you share with it in Settings, Server and offline, under Shared with your phone."/>
+            <Button Content="Open Settings" Style="{StaticResource Btn}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="SetUp_Click"/>
+        </StackPanel>
+        <TextBlock x:Name="StatusText" DockPanel.Dock="Top" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed"
+                   AutomationProperties.LiveSetting="Polite"/>
+        <ScrollViewer Margin="0,12,0,0" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel>
+                <StackPanel x:Name="Phones"/>
+                <StackPanel x:Name="Rows"/>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

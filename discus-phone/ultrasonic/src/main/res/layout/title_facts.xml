@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the user thinks of a movie, show or game, and how far they are with it. -->
+<ScrollView xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content">
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:orientation="vertical"
+        a:paddingHorizontal="24dp"
+        a:paddingTop="16dp">
+
+        <RatingBar
+            a:id="@+id/title_rating"
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content"
+            a:numStars="5"
+            a:progressTint="?attr/colorPrimary"
+            a:secondaryProgressTint="?attr/colorPrimary"
+            a:stepSize="0.5" />
+
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/title_clear_rating"
+            style="@style/Widget.Material3.Button.TextButton"
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content"
+            a:layout_marginStart="-12dp"
+            a:text="@string/title.clear_rating" />
+
+        <com.google.android.material.chip.ChipGroup
+            a:id="@+id/title_status"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="8dp"
+            app:chipSpacingVertical="0dp"
+            app:singleSelection="true" />
+
+        <LinearLayout
+            a:id="@+id/title_date_row"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginStart="-12dp"
+            a:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/title_date"
+                style="@style/Widget.Material3.Button.TextButton"
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content" />
+
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/title_clear_date"
+                style="@style/Widget.Material3.Button.TextButton"
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                a:text="@string/title.clear_date" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:a="http://schemas.android.com/apk/res/android">
+    <item a:state_activated="true">
+        <shape>
+            <solid a:color="?attr/colorSurfaceContainerHighest" />
+            <stroke a:width="2dp" a:color="?attr/colorOnSurface" />
+            <corners a:radius="20dp" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <solid a:color="?attr/colorSurfaceContainerHigh" />
+            <corners a:radius="20dp" />
+        </shape>
+    </item>
+</selector>

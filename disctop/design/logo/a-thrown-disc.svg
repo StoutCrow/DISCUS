@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+  <rect width="64" height="64" rx="12" fill="#1B1A18"/>
+  <!-- a discus in flight: seen at an angle, tilted upwards -->
+  <g transform="rotate(-24 32 32)">
+    <ellipse cx="32" cy="36" rx="25" ry="13" fill="#8A4A1F"/>
+    <ellipse cx="32" cy="31" rx="25" ry="13" fill="#E3A06B"/>
+    <ellipse cx="32" cy="31" rx="14" ry="7" fill="#8A4A1F"/>
+    <ellipse cx="32" cy="30" rx="5.5" ry="2.8" fill="#F6F4F0"/>
+  </g>
+</svg>

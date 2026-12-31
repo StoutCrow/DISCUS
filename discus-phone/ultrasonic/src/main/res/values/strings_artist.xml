@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- About an artist -->
+    <string name="artist.about">About</string>
+    <string name="artist.offer">Look artists up online</string>
+    <string name="artist.offer_text">Discus can show similar artists, the albums you don\'t have, and a bio when Wikipedia allows it. It asks MusicBrainz, Wikipedia (with Wikidata) and ListenBrainz, and sends them only the artist\'s name and the public ids they give back. You can turn it off again in Settings, under Library and search.</string>
+    <string name="artist.turn_on">Turn on</string>
+    <string name="artist.setting_summary">Shows a bio, similar artists and missing albums on artist pages. Only the artist\'s name is sent, to MusicBrainz, Wikipedia and ListenBrainz.</string>
+    <string name="artist.looking">Looking the artist up\u2026</string>
+    <string name="artist.unknown">MusicBrainz has no artist with this name.</string>
+    <string name="artist.failed">MusicBrainz could not be reached, or it is too busy right now.</string>
+    <string name="artist.part_failed">Some of it could not be loaded.</string>
+    <string name="artist.bio_refused">There is no bio yet: Wikipedia doesn\'t serve this app.</string>
+    <string name="artist.retry">Try again</string>
+    <string name="artist.source">Read more on Wikipedia (CC BY-SA 4.0)</string>
+    <string name="artist.no_browser">There is no browser to open it with</string>
+    <string name="artist.similar">Similar artists</string>
+    <string name="artist.similar_others">Not in your library: %s</string>
+    <string name="artist.missing_title">Albums you don\'t have</string>
+    <plurals name="artist.missing">
+        <item quantity="one">%d album you don\'t have</item>
+        <item quantity="other">%d albums you don\'t have</item>
+    </plurals>
+
+    <!-- Why a mix picked a song -->
+    <string name="why.artist">same artist</string>
+    <string name="why.server">similar on the server</string>
+    <string name="why.together">played together</string>
+    <string name="why.genre">also %s</string>
+    <string name="why.close_genre">close genre, %s</string>
+    <string name="why.year">from %s</string>
+
+    <!-- The sound for each speaker -->
+    <string name="output.phone">Phone speaker</string>
+    <string name="output.cable">Headphones or cable</string>
+    <string name="output.usb">USB sound</string>
+    <string name="output.bluetooth">Bluetooth</string>
+    <string name="output.now">Sound for: %s</string>
+    <string name="output.about">Each speaker, cable and pair of headphones keeps its own equalizer. One that is new starts with the sound you have now.</string>
+</resources>

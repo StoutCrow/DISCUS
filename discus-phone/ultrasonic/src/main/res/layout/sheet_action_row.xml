@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="match_parent"
+    a:layout_height="56dp"
+    a:background="?attr/selectableItemBackground"
+    a:gravity="center_vertical"
+    a:orientation="horizontal"
+    a:paddingStart="20dp"
+    a:paddingEnd="20dp">
+
+    <ImageView
+        a:id="@+id/sheet_row_icon"
+        a:layout_width="24dp"
+        a:layout_height="24dp"
+        a:importantForAccessibility="no" />
+
+    <TextView
+        a:id="@+id/sheet_row_label"
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_marginStart="24dp"
+        a:layout_weight="1"
+        a:textAppearance="?attr/textAppearanceBodyLarge" />
+</LinearLayout>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Already copper, so its focus ring is light, with a dark gap under it. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <layer-list>
+            <item>
+                <shape>
+                    <solid android:color="@color/dark_text" />
+                    <corners android:radius="6dp" />
+                </shape>
+            </item>
+            <item android:bottom="3dp" android:left="3dp" android:right="3dp" android:top="3dp">
+                <shape>
+                    <solid android:color="@color/dark_accent_fallback" />
+                    <stroke android:width="2dp" android:color="@color/dark_page" />
+                    <corners android:radius="4dp" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item>
+        <shape>
+            <solid android:color="@color/dark_accent_fallback" />
+            <corners android:radius="6dp" />
+        </shape>
+    </item>
+</selector>

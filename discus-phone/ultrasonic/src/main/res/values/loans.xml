@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lending, and what was paid -->
+    <string name="loan.lend">Lend it out</string>
+    <string name="loan.back">It is back</string>
+    <string name="loan.price">What you paid</string>
+    <string name="loan.who">Who has it</string>
+    <string name="loan.date">Lent on</string>
+    <string name="loan.due">Due back</string>
+    <string name="loan.day">%1$s: %2$s</string>
+    <string name="loan.to">Lent to %s</string>
+    <string name="loan.since">since %s</string>
+    <string name="loan.due_on">due back %s</string>
+    <string name="loan.paid_for">Paid %s</string>
+    <string name="loan.amount">Price</string>
+    <string name="loan.currency">Currency</string>
+    <string name="loan.bought_on">Bought on</string>
+    <string name="loan.remove">Remove</string>
+    <string name="loan.lent">Lent out</string>
+    <string name="loan.is_back">Is %s back?</string>
+    <string name="loan.value">What it cost you</string>
+    <string name="loan.save_list">Save a list</string>
+    <string name="loan.no_prices">No prices yet</string>
+    <string name="loan.value_hint">Add what you paid from the menu of a thing on a shelf. The list is a page for your insurance.</string>
+    <string name="loan.list">Insurance list</string>
+    <string name="loan.list_made">Made %s.</string>
+    <string name="loan.list_bare">%d without a price</string>
+    <string name="loan.list_saved">The list is saved.</string>
+    <string name="loan.list_failed">The list could not be saved.</string>
+    <string name="loan.by">By</string>
+    <string name="loan.count">How many</string>
+    <string name="loan.bought">Bought</string>
+    <string name="loan.paid">Paid</string>
+</resources>

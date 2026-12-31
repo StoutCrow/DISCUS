@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What plays of radio, podcasts and audiobooks. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:id="@+id/air_bar"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:background="?attr/colorSurfaceContainerHigh"
+    a:orientation="vertical"
+    a:paddingStart="16dp"
+    a:paddingTop="8dp"
+    a:paddingEnd="4dp"
+    a:paddingBottom="4dp"
+    a:visibility="gone">
+
+    <TextView
+        a:id="@+id/air_now"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:ellipsize="end"
+        a:maxLines="1"
+        a:textAppearance="?attr/textAppearanceBodyLarge" />
+
+    <TextView
+        a:id="@+id/air_now_details"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:ellipsize="end"
+        a:maxLines="1"
+        a:textAppearance="?attr/textAppearanceBodyMedium"
+        a:textColor="?attr/colorOnSurfaceVariant" />
+
+    <SeekBar
+        a:id="@+id/air_place"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginStart="-16dp"
+        a:paddingTop="8dp"
+        a:paddingBottom="8dp" />
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:gravity="center_vertical">
+
+        <ImageButton
+            a:id="@+id/air_play"
+            a:layout_width="48dp"
+            a:layout_height="48dp"
+            a:background="?attr/selectableItemBackgroundBorderless"
+            a:contentDescription="@string/air.play"
+            a:src="@drawable/media_start"
+            app:tint="?attr/colorOnSurface" />
+        <ImageButton
+            a:id="@+id/air_back"
+            a:layout_width="48dp"
+            a:layout_height="48dp"
+            a:background="?attr/selectableItemBackgroundBorderless"
+            a:contentDescription="@string/air.back"
+            a:src="@drawable/ic_air_back"
+            app:tint="?attr/colorOnSurface" />
+        <ImageButton
+            a:id="@+id/air_on"
+            a:layout_width="48dp"
+            a:layout_height="48dp"
+            a:background="?attr/selectableItemBackgroundBorderless"
+            a:contentDescription="@string/air.on"
+            a:src="@drawable/ic_air_on"
+            app:tint="?attr/colorOnSurface" />
+
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/air_speed"
+            style="@style/Widget.Material3.Button.TextButton"
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content" />
+
+        <Space
+            a:layout_width="0dp"
+            a:layout_height="1dp"
+            a:layout_weight="1" />
+
+        <ImageButton
+            a:id="@+id/air_close"
+            a:layout_width="48dp"
+            a:layout_height="48dp"
+            a:background="?attr/selectableItemBackgroundBorderless"
+            a:contentDescription="@string/air.close"
+            a:src="@drawable/ic_menu_close"
+            app:tint="?attr/colorOnSurface" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,298 @@
+<Window x:Class="DiscusDesktop.App.MetadataWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Edit song info" Width="1200" Height="760" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BackdropBrush}" Foreground="{DynamicResource TextFg}"
+        FontFamily="{DynamicResource UiFont}" FontSize="13">
+    <Window.Resources>
+        <Style x:Key="Head" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource SubtleFg}"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridColumnHeader">
+                        <Grid Background="Transparent">
+                            <ContentPresenter Margin="6,0" VerticalAlignment="Center"/>
+                            <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Width="8" Cursor="SizeWE">
+                                <Thumb.Template>
+                                    <ControlTemplate TargetType="Thumb"><Border Background="Transparent"/></ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Cell" TargetType="DataGridCell">
+            <Setter Property="Foreground" Value="{DynamicResource TextFg}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border x:Name="Bd" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" CornerRadius="4" SnapsToDevicePixels="True">
+                            <ContentPresenter Margin="5,0" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Line" TargetType="DataGridRow">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="MinHeight" Value="32"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource HoverBg}"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource SelectionBg}"/>
+                </Trigger>
+                <DataTrigger Binding="{Binding Editable}" Value="False">
+                    <Setter Property="Opacity" Value="0.6"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="CellText" TargetType="TextBlock">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style x:Key="CellBox" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextFg}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource TextFg}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="Note" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SubtleFg}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="Panel" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource PanelRadius}"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="24,8,24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel x:Name="Bar" Margin="0,0,0,12">
+            <TextBlock x:Name="CountText" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Style="{StaticResource Note}" TextWrapping="NoWrap"/>
+            <Button x:Name="AddButton" Content="Add songs..." Style="{StaticResource Btn}" Click="AddButton_Click"/>
+            <Button x:Name="ToolsButton" Content="Tools  &#x25BE;" Style="{StaticResource Btn}" Click="ToolsButton_Click" AutomationProperties.Name="Tools"/>
+            <Button x:Name="LookupButton" Content="Look up online..." Style="{StaticResource Btn}" Click="LookupButton_Click" ToolTip="Find dates, contributors, lyrics and covers for the song or album"/>
+            <Border/>
+        </DockPanel>
+
+        <!-- one tool at a time, above the songs it works on -->
+        <Border x:Name="ToolPanel" Grid.Row="1" Style="{StaticResource Panel}" Margin="0,0,0,12" Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock x:Name="ToolTitle" FontWeight="SemiBold" FontSize="15"/>
+                <TextBlock x:Name="ToolNote" Style="{StaticResource Note}" Margin="0,2,0,10"/>
+                <WrapPanel x:Name="ToolBody"/>
+                <ListBox x:Name="ToolPreview" Style="{StaticResource List}" MaxHeight="170" Margin="0,2,0,8" Visibility="Collapsed" Focusable="False" AutomationProperties.Name="Rename preview">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource Row}">
+                            <Setter Property="Focusable" Value="False"/>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ToolTip="{Binding Tip}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="28"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding From}" Foreground="{DynamicResource SubtleFg}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Arrow}" Foreground="{DynamicResource SubtleFg}" HorizontalAlignment="Center"/>
+                                <TextBlock Grid.Column="2" Text="{Binding To}" TextTrimming="CharacterEllipsis"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <DockPanel LastChildFill="False" Margin="0,2,0,0">
+                    <Button x:Name="ToolApply" Content="Apply" Style="{StaticResource Btn}" Click="ToolApply_Click"/>
+                    <Button Content="Close tool" Style="{StaticResource Btn}" Click="ToolClose_Click"/>
+                    <TextBlock x:Name="ToolResult" VerticalAlignment="Center" Margin="6,0,0,0" Style="{StaticResource Note}" AutomationProperties.LiveSetting="Polite"/>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <Grid x:Name="EditView" Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="ListColumn" Width="*"/>
+                <ColumnDefinition x:Name="GapColumn" Width="20"/>
+                <ColumnDefinition x:Name="FormColumn" Width="400"/>
+            </Grid.ColumnDefinitions>
+            <DataGrid x:Name="Songs" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" CanUserResizeRows="False"
+                      SelectionMode="Extended" SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="None" Background="Transparent" BorderThickness="0"
+                      ColumnHeaderStyle="{StaticResource Head}" CellStyle="{StaticResource Cell}" RowStyle="{StaticResource Line}" RowHeight="32"
+                      HorizontalScrollBarVisibility="Disabled" SelectionChanged="Songs_SelectionChanged" Sorting="Songs_Sorting" BeginningEdit="Songs_BeginningEdit"
+                      VirtualizingPanel.ScrollUnit="Pixel" SizeChanged="Songs_SizeChanged" AutomationProperties.Name="Songs being edited" KeyDown="Songs_KeyDown">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Width="18" IsReadOnly="True" CanUserSort="False">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid ToolTip="{Binding Error}">
+                                    <Ellipse x:Name="Dot" Width="7" Height="7" Fill="{DynamicResource AccentBrush}" Visibility="{Binding Changed, Converter={StaticResource BoolVis}}"/>
+                                    <TextBlock x:Name="Bang" Text="!" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}" Visibility="Collapsed"/>
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding HasError}" Value="True">
+                                        <Setter TargetName="Bang" Property="Visibility" Value="Visible"/>
+                                        <Setter TargetName="Dot" Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Disc" Width="44" SortMemberPath="disc" Binding="{Binding [disc], UpdateSourceTrigger=LostFocus}" ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellBox}"/>
+                    <DataGridTextColumn Header="Track" Width="50" SortMemberPath="track" Binding="{Binding [track], UpdateSourceTrigger=LostFocus}" ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellBox}"/>
+                    <DataGridTextColumn Header="Title" Width="3*" SortMemberPath="title" Binding="{Binding [title], UpdateSourceTrigger=LostFocus}" ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellBox}"/>
+                    <DataGridTextColumn Header="Artist" Width="2*" SortMemberPath="artist" Binding="{Binding [artist], UpdateSourceTrigger=LostFocus}" ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellBox}"/>
+                    <DataGridTextColumn x:Name="AlbumColumn" Header="Album" Width="2*" SortMemberPath="album" Binding="{Binding [album], UpdateSourceTrigger=LostFocus}" ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellBox}"/>
+                    <DataGridTextColumn x:Name="OwnerColumn" Header="Album artist" Width="2*" SortMemberPath="albumartist" Binding="{Binding [albumartist], UpdateSourceTrigger=LostFocus}" ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellBox}"/>
+                    <DataGridTextColumn x:Name="GenreColumn" Header="Genre" Width="1.3*" SortMemberPath="genre" Binding="{Binding [genre], UpdateSourceTrigger=LostFocus}" ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellBox}"/>
+                    <DataGridTextColumn x:Name="YearColumn" Header="Year" Width="86" SortMemberPath="date" Binding="{Binding [date], UpdateSourceTrigger=LostFocus}" ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellBox}"/>
+                    <DataGridTextColumn x:Name="FileColumn" Header="File" Width="2*" SortMemberPath="file" IsReadOnly="True" Binding="{Binding FileName, Mode=OneWay}" ElementStyle="{StaticResource CellText}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <Border x:Name="FormPanel" Grid.Column="2" Style="{StaticResource Panel}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top">
+                        <Border x:Name="CoverBox" Width="112" Height="112" Background="{DynamicResource CoverPlaceholderBg}" CornerRadius="4" AllowDrop="True" Drop="Cover_Drop"
+                                ToolTip="Drop a picture here">
+                            <Grid>
+                                <TextBlock x:Name="CoverNone" Text="No cover" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource Note}"/>
+                                <Image x:Name="CoverImage" Stretch="Uniform" AutomationProperties.Name="Cover"/>
+                            </Grid>
+                        </Border>
+                        <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="WhoText" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="CoverText" Style="{StaticResource Note}" Margin="0,2,0,8"/>
+                            <WrapPanel>
+                                <Button x:Name="CoverPick" Content="Choose cover..." Style="{StaticResource Btn}" Margin="0,0,6,6" Click="CoverPick_Click"/>
+                                <Button x:Name="CoverMore" Content="&#x2026;" Style="{StaticResource Btn}" Margin="0,0,0,6" Click="CoverMore_Click" AutomationProperties.Name="More for the cover"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </DockPanel>
+                    <WrapPanel x:Name="Tabs" DockPanel.Dock="Top" Margin="-6,14,0,10">
+                        <RadioButton Content="Main" Tag="Main" GroupName="MetaTab" IsChecked="True" Style="{StaticResource Segment}" Checked="Tab_Checked"/>
+                        <RadioButton Content="Credits" Tag="Credits" GroupName="MetaTab" Style="{StaticResource Segment}" Checked="Tab_Checked"/>
+                        <RadioButton Content="More" Tag="More" GroupName="MetaTab" Style="{StaticResource Segment}" Checked="Tab_Checked"/>
+                        <RadioButton Content="Lyrics" Tag="Lyrics" GroupName="MetaTab" Style="{StaticResource Segment}" Checked="Tab_Checked"/>
+                        <RadioButton Content="Other" Tag="Other" GroupName="MetaTab" Style="{StaticResource Segment}" Checked="Tab_Checked"/>
+                    </WrapPanel>
+                    <Grid>
+                        <ScrollViewer x:Name="FormScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
+                            <StackPanel x:Name="Form" Margin="0,0,12,0"/>
+                        </ScrollViewer>
+                        <DockPanel x:Name="LyricsView" Visibility="Collapsed">
+                            <TextBlock x:Name="LyricsNote" DockPanel.Dock="Top" Style="{StaticResource Note}" Margin="0,0,0,8"/>
+                            <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                                <Button x:Name="LyricsFile" Content="Use a file..." Style="{StaticResource Btn}" Click="LyricsFile_Click"/>
+                                <Button x:Name="LyricsTime" Content="Time the lyrics..." Style="{StaticResource Btn}" Click="LyricsTime_Click"/>
+                                <Button x:Name="LyricsMissing" Content="Find missing lyrics..." Style="{StaticResource Btn}" Click="LyricsMissing_Click"/>
+                            </WrapPanel>
+                            <TextBox x:Name="LyricsBox" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" Padding="8" VerticalScrollBarVisibility="Auto"
+                                     TextChanged="LyricsBox_TextChanged" AutomationProperties.Name="Lyrics"/>
+                        </DockPanel>
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <DockPanel x:Name="AddView" Grid.Row="2" Visibility="Collapsed" MaxWidth="820" HorizontalAlignment="Left" Width="820">
+            <TextBlock DockPanel.Dock="Top" Text="Add songs from your music folder" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"/>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <StackPanel x:Name="AddKinds" DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,12,0">
+                    <RadioButton Content="Albums" Tag="album" GroupName="MetaAdd" IsChecked="True" Style="{StaticResource Segment}" Checked="AddKind_Checked"/>
+                    <RadioButton Content="Artists" Tag="artist" GroupName="MetaAdd" Style="{StaticResource Segment}" Checked="AddKind_Checked"/>
+                    <RadioButton Content="Genres" Tag="genre" GroupName="MetaAdd" Style="{StaticResource Segment}" Checked="AddKind_Checked"/>
+                    <RadioButton Content="Songs" Tag="song" GroupName="MetaAdd" Style="{StaticResource Segment}" Checked="AddKind_Checked"/>
+                </StackPanel>
+                <Grid>
+                    <TextBox x:Name="AddSearch" TextChanged="AddSearch_TextChanged" AutomationProperties.Name="Search your music folder"/>
+                    <TextBlock x:Name="AddSearchHint" Text="Search" Style="{StaticResource Placeholder}"/>
+                </Grid>
+            </DockPanel>
+            <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,8,0,0">
+                <Button x:Name="AddChosen" Content="Add selected" Style="{StaticResource Btn}" Click="AddChosen_Click"/>
+                <Button x:Name="AddShown" Content="Add all shown" Style="{StaticResource Btn}" Click="AddShown_Click"/>
+                <Button x:Name="AddCancel" Content="Cancel" Style="{StaticResource Btn}" Click="AddCancel_Click"/>
+                <TextBlock x:Name="AddNote" VerticalAlignment="Center" Margin="6,0,0,0" Style="{StaticResource Note}"/>
+            </DockPanel>
+            <ListBox x:Name="AddList" Style="{StaticResource List}" SelectionMode="Extended" AutomationProperties.Name="Music to add" MouseDoubleClick="AddList_MouseDoubleClick"
+                     SelectionChanged="AddList_SelectionChanged">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource Row}"/>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Margin="12,0,0,0" Foreground="{DynamicResource SubtleFg}"/>
+                            <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Name, Mode=OneWay}"/><Run Text="{Binding By, Mode=OneWay}" Foreground="{DynamicResource SubtleFg}"/></TextBlock>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <!-- what a save will change, or what one could not -->
+        <DockPanel x:Name="ReviewView" Grid.Row="2" Visibility="Collapsed">
+            <TextBlock x:Name="ReviewTitle" DockPanel.Dock="Top" FontSize="15" FontWeight="SemiBold"/>
+            <TextBlock x:Name="ReviewNote" DockPanel.Dock="Top" Style="{StaticResource Note}" Margin="0,2,0,10"/>
+            <ListBox x:Name="ReviewList" Style="{StaticResource List}" AutomationProperties.Name="Changes" Focusable="False">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource Row}">
+                        <Setter Property="Focusable" Value="False"/>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ToolTip="{Binding Tip}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="130"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="28"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Who}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Field}" Foreground="{DynamicResource SubtleFg}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Grid.Column="2" Text="{Binding From}" Foreground="{DynamicResource SubtleFg}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Grid.Column="3" Text="{Binding Arrow}" Foreground="{DynamicResource SubtleFg}" HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Column="4" Text="{Binding To}" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <StackPanel Grid.Row="3" Margin="0,12,0,0">
+            <ProgressBar x:Name="Progress" Height="4" Margin="0,0,0,10" Visibility="Collapsed" Background="{DynamicResource TrackBrush}" Foreground="{DynamicResource ProgressBrush}" BorderThickness="0"/>
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="StopButton" Content="Stop" Style="{StaticResource Btn}" Click="StopButton_Click" Visibility="Collapsed"/>
+                    <Button x:Name="BackButton" Content="Back to editing" Style="{StaticResource Btn}" Click="BackButton_Click" Visibility="Collapsed"/>
+                    <Button x:Name="DiscardButton" Content="Discard changes" Style="{StaticResource Btn}" Click="DiscardButton_Click"/>
+                    <Button x:Name="SaveButton" Content="Save" Style="{StaticResource Btn}" Margin="0" Click="SaveButton_Click" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource OnAccentFg}"/>
+                </StackPanel>
+                <Button x:Name="UndoButton" DockPanel.Dock="Left" Style="{StaticResource Btn}" Click="UndoButton_Click" Visibility="Collapsed"/>
+                <TextBlock x:Name="StatusText" VerticalAlignment="Center" Margin="6,0,12,0" Style="{StaticResource Note}" AutomationProperties.LiveSetting="Polite"/>
+            </DockPanel>
+        </StackPanel>
+    </Grid>
+</Window>

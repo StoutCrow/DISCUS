@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Behind every widget but the square player. -->
+<merge xmlns:a="http://schemas.android.com/apk/res/android">
+
+    <ImageView
+        a:id="@+id/widget_bg"
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:importantForAccessibility="no"
+        a:scaleType="fitXY"
+        a:src="@drawable/widget_background"
+        a:tint="@color/widget_bg" />
+
+    <ImageView
+        a:id="@+id/widget_cover"
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:importantForAccessibility="no"
+        a:scaleType="centerCrop"
+        a:visibility="gone" />
+
+    <ImageView
+        a:id="@+id/widget_shade"
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:importantForAccessibility="no"
+        a:scaleType="fitXY"
+        a:src="@drawable/widget_panel"
+        a:visibility="gone" />
+</merge>

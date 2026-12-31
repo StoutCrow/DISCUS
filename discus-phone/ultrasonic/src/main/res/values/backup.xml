@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup.title">Backup</string>
+    <string name="backup.summary">Likes, playlists, discs, history and settings in one file</string>
+    <string name="backup.save">Back up now</string>
+    <string name="backup.save_shared">Into the folder you share with your other devices</string>
+    <string name="backup.save_file">Into a file you choose</string>
+    <string name="backup.restore">Restore a backup</string>
+    <string name="backup.restore_summary">You see what would change first. Nothing is taken away</string>
+    <string name="backup.undo">Undo last restore</string>
+    <string name="backup.undo_question">This takes back everything the last restore changed.</string>
+    <string name="backup.contents">In a backup</string>
+    <string name="backup.contents_summary">No music, and no passwords or server addresses. Set up the server and paired devices again on a new phone.</string>
+
+    <string name="backup.likes">Hearts, likes and dislikes</string>
+    <string name="backup.ratings">Star ratings</string>
+    <string name="backup.playlists">Playlists on the server</string>
+    <string name="backup.discs">Your discs, movies, games and wish list</string>
+    <string name="backup.plays">Listening history</string>
+    <string name="backup.settings">Look, sound and settings</string>
+
+    <string name="backup.saving">Making the backup…</string>
+    <string name="backup.looking">Looking for backups…</string>
+    <string name="backup.comparing">Comparing with what is here…</string>
+    <string name="backup.restoring">Restoring…</string>
+    <string name="backup.undoing">Undoing…</string>
+
+    <string name="backup.saved">Saved as “%s”.</string>
+    <string name="backup.no_server">Without the likes and playlists on the server: it could not be reached.</string>
+    <string name="backup.other_file">Another file…</string>
+    <string name="backup.preview">Restore from this backup</string>
+    <string name="backup.restore_now">Restore</string>
+    <string name="backup.replace">Where something else is here, use the backup\'s version</string>
+    <string name="backup.nothing">Everything in this backup is already here.</string>
+    <string name="backup.server_away">The likes and playlists for the server have to wait: it can\'t be reached now. Restore this backup once more when it can.</string>
+    <string name="backup.from_desktop">This backup was made by Disctop. Its mixtapes, transitions, smart playlists and own settings can only be put back there.</string>
+    <string name="backup.widgets">Android lets no app put widgets on the home screen. Add yours again: they come up the way they were set.</string>
+    <string name="backup.again">You can undo this on the same page.</string>
+    <string name="backup.undone">The last restore is undone.</string>
+    <string name="backup.not_one">That file is not a backup.</string>
+    <string name="backup.newer">This backup was made by a newer version. Update Discus first.</string>
+    <string name="backup.file_failed">The file or its folder could not be used.</string>
+    <string name="backup.failed">The backup did not work. Nothing was lost.</string>
+
+    <plurals name="backup.count_new">
+        <item quantity="one">%d new</item>
+        <item quantity="other">%d new</item>
+    </plurals>
+    <plurals name="backup.count_other">
+        <item quantity="one">%d different here</item>
+        <item quantity="other">%d different here</item>
+    </plurals>
+    <plurals name="backup.count_settings">
+        <item quantity="one">%d will change</item>
+        <item quantity="other">%d will change</item>
+    </plurals>
+    <plurals name="backup.count_missing">
+        <item quantity="one">%d not found here</item>
+        <item quantity="other">%d not found here</item>
+    </plurals>
+    <plurals name="backup.restored">
+        <item quantity="one">%d thing restored.</item>
+        <item quantity="other">%d things restored.</item>
+    </plurals>
+    <plurals name="backup.not_done">
+        <item quantity="one">%d did not work. Restore the backup once more to try it again.</item>
+        <item quantity="other">%d did not work. Restore the backup once more to try them again.</item>
+    </plurals>
+    <plurals name="backup.undo_left">
+        <item quantity="one">Undone, except for %d change on a server that can\'t be reached now. Try again when it can.</item>
+        <item quantity="other">Undone, except for %d changes on a server that can\'t be reached now. Try again when it can.</item>
+    </plurals>
+</resources>

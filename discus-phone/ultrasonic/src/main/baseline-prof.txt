@@ -1,0 +1,31 @@
+# Baseline profile, written by hand (no benchmark rig): the app and the libraries on the
+# start-up and list-scrolling paths. H = hot (compile), S = startup, P = post startup.
+# AGP packs it into the release APK, R8 maps the names, androidx.profileinstaller applies it.
+HSPLorg/moire/ultrasonic/**;->**(**)**
+Lorg/moire/ultrasonic/**;
+
+HSPLandroidx/recyclerview/**;->**(**)**
+HSPLandroidx/appcompat/**;->**(**)**
+HSPLandroidx/fragment/**;->**(**)**
+HSPLandroidx/navigation/**;->**(**)**
+HSPLandroidx/lifecycle/**;->**(**)**
+HSPLandroidx/room/**;->**(**)**
+HSPLandroidx/preference/**;->**(**)**
+HSPLandroidx/constraintlayout/**;->**(**)**
+HSPLandroidx/drawerlayout/**;->**(**)**
+HSPLandroidx/core/**;->**(**)**
+HSPLandroidx/activity/**;->**(**)**
+HSPLandroidx/swiperefreshlayout/**;->**(**)**
+HSPLcom/google/android/material/**;->**(**)**
+HSPLcom/drakeet/multitype/**;->**(**)**
+HSPLcom/simplecityapps/**;->**(**)**
+HSPLcoil3/**;->**(**)**
+HSPLokio/**;->**(**)**
+HSPLorg/koin/**;->**(**)**
+HSPLkotlinx/coroutines/**;->**(**)**
+HSPLtimber/**;->**(**)**
+Landroidx/**;
+Lcom/google/android/material/**;
+Lcoil3/**;
+Lorg/koin/**;
+Lkotlinx/coroutines/**;

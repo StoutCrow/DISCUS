@@ -1,0 +1,7 @@
+{"type":"discus-title-notes","version":1,"device":"11111111-2222-3333-4444-555555555555","name":"PC"}
+{"kind":"movie","title":"Blade Runner","year":1982,"what":"rating","value":9,"changedAt":1798070400000}
+{"kind":"movie","title":"Blade Runner","year":1982,"what":"status","value":"finished","date":"2026-12-20","changedAt":1798070401000}
+{"kind":"game","title":"Celeste","year":2018,"what":"status","value":"started","changedAt":1798070402000}
+{"kind":"game","title":"Celeste","year":2018,"what":"time","source":"Switch","minutes":750,"changedAt":1798070403000}
+{"kind":"game","title":"Portal 2","what":"time","source":"Playnite","minutes":800,"includes":["Steam"],"changedAt":1798070404000}
+{"kind":"game","title":"Ico","year":2001,"what":"rating","changedAt":1798156800000,"removed":true}

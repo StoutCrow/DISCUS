@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two sliders: how the app looks. -->
+<vector xmlns:a="http://schemas.android.com/apk/res/android"
+    a:width="24dp"
+    a:height="24dp"
+    a:tint="?attr/colorControlNormal"
+    a:viewportWidth="24"
+    a:viewportHeight="24">
+    <path
+        a:fillColor="#FFFFFF"
+        a:pathData="M3,7H11.2A3,3 0,0 0,16.8 7H21V9H16.8A3,3 0,0 1,11.2 9H3ZM3,15H7.2A3,3 0,0 1,12.8 15H21V17H12.8A3,3 0,0 1,7.2 17H3Z" />
+</vector>

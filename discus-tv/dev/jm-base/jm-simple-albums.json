@@ -1,0 +1,174 @@
+{
+    "mode":  "simple",
+    "list":  "albums",
+    "trials":  [
+                   {
+                       "trial":  1,
+                       "gfx":  {
+                                   "frames":  1292,
+                                   "jankyPct":  6.58,
+                                   "p50":  13,
+                                   "p90":  21,
+                                   "p99":  77
+                               },
+                       "memBefore":  {
+                                         "pss":  88974,
+                                         "rss":  137000,
+                                         "Java Heap":  17520,
+                                         "Native Heap":  17677,
+                                         "Code":  21044,
+                                         "Stack":  1052,
+                                         "Graphics":  23008,
+                                         "Private Other":  2688,
+                                         "System":  6030
+                                     },
+                       "memAfter":  {
+                                        "pss":  96793,
+                                        "rss":  148648,
+                                        "Java Heap":  17940,
+                                        "Native Heap":  22765,
+                                        "Code":  21496,
+                                        "Stack":  996,
+                                        "Graphics":  21788,
+                                        "Private Other":  2704,
+                                        "System":  9149
+                                    }
+                   },
+                   {
+                       "trial":  2,
+                       "gfx":  {
+                                   "frames":  1280,
+                                   "jankyPct":  5.62,
+                                   "p50":  14,
+                                   "p90":  22,
+                                   "p99":  77
+                               },
+                       "memBefore":  {
+                                         "pss":  83716,
+                                         "rss":  131772,
+                                         "Java Heap":  17768,
+                                         "Native Heap":  16781,
+                                         "Code":  16400,
+                                         "Stack":  968,
+                                         "Graphics":  23140,
+                                         "Private Other":  2660,
+                                         "System":  6044
+                                     },
+                       "memAfter":  {
+                                        "pss":  91937,
+                                        "rss":  143848,
+                                        "Java Heap":  17752,
+                                        "Native Heap":  22797,
+                                        "Code":  16780,
+                                        "Stack":  1000,
+                                        "Graphics":  21800,
+                                        "Private Other":  2676,
+                                        "System":  9177
+                                    }
+                   },
+                   {
+                       "trial":  3,
+                       "gfx":  {
+                                   "frames":  1234,
+                                   "jankyPct":  6.08,
+                                   "p50":  13,
+                                   "p90":  19,
+                                   "p99":  81
+                               },
+                       "memBefore":  {
+                                         "pss":  89939,
+                                         "rss":  138044,
+                                         "Java Heap":  21964,
+                                         "Native Heap":  19157,
+                                         "Code":  16476,
+                                         "Stack":  976,
+                                         "Graphics":  22676,
+                                         "Private Other":  2660,
+                                         "System":  6075
+                                     },
+                       "memAfter":  {
+                                        "pss":  92188,
+                                        "rss":  144156,
+                                        "Java Heap":  17808,
+                                        "Native Heap":  22950,
+                                        "Code":  16832,
+                                        "Stack":  1008,
+                                        "Graphics":  21744,
+                                        "Private Other":  2688,
+                                        "System":  9204
+                                    }
+                   },
+                   {
+                       "trial":  4,
+                       "gfx":  {
+                                   "frames":  1234,
+                                   "jankyPct":  5.75,
+                                   "p50":  13,
+                                   "p90":  21,
+                                   "p99":  77
+                               },
+                       "memBefore":  {
+                                         "pss":  83744,
+                                         "rss":  131804,
+                                         "Java Heap":  17988,
+                                         "Native Heap":  16533,
+                                         "Code":  16396,
+                                         "Stack":  1028,
+                                         "Graphics":  23100,
+                                         "Private Other":  2680,
+                                         "System":  6064
+                                     },
+                       "memAfter":  {
+                                        "pss":  92265,
+                                        "rss":  144244,
+                                        "Java Heap":  17788,
+                                        "Native Heap":  23314,
+                                        "Code":  16760,
+                                        "Stack":  1016,
+                                        "Graphics":  21816,
+                                        "Private Other":  2428,
+                                        "System":  9189
+                                    }
+                   },
+                   {
+                       "trial":  5,
+                       "gfx":  {
+                                   "frames":  1231,
+                                   "jankyPct":  6.01,
+                                   "p50":  13,
+                                   "p90":  19,
+                                   "p99":  77
+                               },
+                       "memBefore":  {
+                                         "pss":  83835,
+                                         "rss":  131844,
+                                         "Java Heap":  17956,
+                                         "Native Heap":  16797,
+                                         "Code":  16320,
+                                         "Stack":  1028,
+                                         "Graphics":  23088,
+                                         "Private Other":  2672,
+                                         "System":  6019
+                                     },
+                       "memAfter":  {
+                                        "pss":  92405,
+                                        "rss":  144324,
+                                        "Java Heap":  17692,
+                                        "Native Heap":  23478,
+                                        "Code":  16684,
+                                        "Stack":  1020,
+                                        "Graphics":  21736,
+                                        "Private Other":  2680,
+                                        "System":  9161
+                                    }
+                   }
+               ],
+    "plateauPss":  [
+                       94058,
+                       95740,
+                       95505,
+                       95309,
+                       95803
+                   ],
+    "meminfoFull":  "Applications Memory Usage (in Kilobytes):\nUptime: 68060032 Realtime: 68060032\n\n** MEMINFO in pid 28014 [org.moire.discus.debug] **\n                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap\n                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free\n                ------   ------   ------   ------   ------   ------   ------   ------\n  Native Heap    23870    23824        0        9    24376    29856    23843     6012\n  Dalvik Heap    14075    11400        0       25    17580    17176    11032     6144\n Dalvik Other     1764     1468        0        8     2560                           \n        Stack     1040     1040        0        0     1044                           \n       Ashmem      670      404        0        0     1184                           \n      Gfx dev     2636     2636        0        0     2636                           \n    Other dev       41       16       16        0      272                           \n     .so mmap     4530      532     2404        2    19028                           \n    .jar mmap     3050        0     1528        0    14892                           \n    .apk mmap      603        0      172        0     1908                           \n    .ttf mmap      455        0      408        0      540                           \n    .dex mmap    11092       16    11064        0    11608                           \n    .oat mmap     1399        0      588        0     9176                           \n    .art mmap     5495     4180       24       90    15352                           \n   Other mmap      210        4      184        0      692                           \n   EGL mtrack    19128    19128        0        0    19128                           \n      Unknown      602      556        0        1      784                           \n        TOTAL    90795    65204    16388      135   142760    47032    34875    12156\n \n App Summary\n                       Pss(KB)                        Rss(KB)\n                        ------                         ------\n           Java Heap:    15604                          32932\n         Native Heap:    23824                          24376\n                Code:    16732                          57664\n               Stack:     1040                           1044\n            Graphics:    21764                          21764\n       Private Other:     2628\n              System:     9203\n             Unknown:                                    4980\n \n           TOTAL PSS:    90795            TOTAL RSS:   142760       TOTAL SWAP PSS:      135\n \n Objects\n               Views:      283         ViewRootImpl:        2\n         AppContexts:        7           Activities:        1\n              Assets:       18        AssetManagers:        0\n       Local Binders:       32        Proxy Binders:       71\n       Parcel memory:       17         Parcel count:       58\n    Death Recipients:        2      OpenSSL Sockets:        0\n            WebViews:        0\n \n SQL\n         MEMORY_USED:     1857\n  PAGECACHE_OVERFLOW:     1123          MALLOC_SIZE:       46\n \n DATABASES\n      pgsz     dbsz   Lookaside(b)          cache  Dbname\n         4      104            124       11/99/12  /data/user/0/org.moire.discus.debug/no_backup/androidx.work.workdb\n         4        8                         0/0/0    (attached) temp\n         4      104             49         7/38/5  /data/user/0/org.moire.discus.debug/no_backup/androidx.work.workdb (1)\n         4      100             19         0/66/1  /data/user/0/org.moire.discus.debug/databases/ultrasonic-database-meta-0\n         4        8                         0/0/0    (attached) temp\n         4      100            124       105/42/9  /data/user/0/org.moire.discus.debug/databases/ultrasonic-database-meta-0 (1)\n         4       24             23         1/75/2  /data/user/0/org.moire.discus.debug/databases/ultrasonic-database\n         4        8                         0/0/0    (attached) temp\n         4       24             36         4/37/4  /data/user/0/org.moire.discus.debug/databases/ultrasonic-database (1)\n         4      392             65       569/85/4  /data/user/0/org.moire.discus.debug/databases/sd-card-library\n         4        8                         0/0/0    (attached) temp\n         4      392             86         5/38/5  /data/user/0/org.moire.discus.debug/databases/sd-card-library (1)\n         4      132             19         0/66/1  /data/user/0/org.moire.discus.debug/databases/discus-overlay\n         4        8                         0/0/0    (attached) temp\n         4      132             64         3/36/3  /data/user/0/org.moire.discus.debug/databases/discus-overlay (1)"
+}

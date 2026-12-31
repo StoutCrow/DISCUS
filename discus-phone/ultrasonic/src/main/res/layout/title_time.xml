@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How long a game was played in one place. -->
+<ScrollView xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content">
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:orientation="vertical"
+        a:paddingHorizontal="24dp"
+        a:paddingTop="8dp">
+
+        <TextView
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:text="@string/title.play_time_hint"
+            a:textAppearance="?attr/textAppearanceBodyMedium"
+            a:textColor="?attr/colorOnSurfaceVariant" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp"
+            a:hint="@string/title.play_time_where">
+
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                a:id="@+id/title_source"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="textCapWords"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <LinearLayout
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp"
+            a:baselineAligned="false"
+            a:orientation="horizontal">
+            <com.google.android.material.textfield.TextInputLayout
+                a:layout_width="0dp"
+                a:layout_height="wrap_content"
+                a:layout_marginEnd="12dp"
+                a:layout_weight="1"
+                a:hint="@string/title.hours">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    a:id="@+id/title_hours"
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:importantForAutofill="no"
+                    a:inputType="number"
+                    a:maxLength="5"
+                    a:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                a:layout_width="0dp"
+                a:layout_height="wrap_content"
+                a:layout_marginEnd="0dp"
+                a:layout_weight="1"
+                a:hint="@string/title.minutes">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    a:id="@+id/title_minutes"
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:importantForAutofill="no"
+                    a:inputType="number"
+                    a:maxLength="5"
+                    a:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

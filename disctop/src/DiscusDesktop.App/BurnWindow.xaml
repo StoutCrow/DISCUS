@@ -1,0 +1,135 @@
+<Window x:Class="DiscusDesktop.App.BurnWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:DiscusDesktop.App"
+        Title="Burn to CD"
+        Width="720" Height="600" MinWidth="560" MinHeight="480"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BackdropBrush}" Foreground="{DynamicResource TextFg}"
+        FontFamily="{DynamicResource UiFont}" FontSize="13">
+    <DockPanel Margin="24,18,24,20">
+        <!-- Drive & options header -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}"
+                BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="14" Margin="0,0,0,14">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+                    <TextBlock Text="Burner drive" VerticalAlignment="Center" Width="96" Foreground="{DynamicResource SubtleFg}"/>
+                    <Button x:Name="RefreshButton" DockPanel.Dock="Right" Content="Refresh" Style="{StaticResource Btn}"
+                            Margin="8,0,0,0" Click="Refresh_Click"/>
+                    <ComboBox x:Name="DriveBox" MinHeight="32" VerticalContentAlignment="Center"
+                              SelectionChanged="DriveBox_SelectionChanged" AutomationProperties.Name="Burner drive">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </DockPanel>
+
+                <TextBlock x:Name="MediaStatusText" Margin="96,0,0,12" Foreground="{DynamicResource SubtleFg}"
+                           TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+
+                <DockPanel LastChildFill="False">
+                    <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1"
+                            CornerRadius="{DynamicResource ControlRadius}" Padding="2">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="AudioCdRadio" Content="Audio CD (CD players)" GroupName="BurnMode"
+                                         Style="{StaticResource Segment}" IsChecked="True" Checked="Mode_Checked"/>
+                            <RadioButton x:Name="DataCdRadio" Content="Data CD (MP3/FLAC files)" GroupName="BurnMode"
+                                         Style="{StaticResource Segment}" Checked="Mode_Checked"/>
+                        </StackPanel>
+                    </Border>
+                    <CheckBox x:Name="EjectCheck" DockPanel.Dock="Right" Content="Eject when done"
+                              IsChecked="True" VerticalAlignment="Center"/>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Capacity bar -->
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <DockPanel Margin="0,0,0,6">
+                <TextBlock x:Name="CapacityText" DockPanel.Dock="Right" Typography.NumeralAlignment="Tabular"
+                           FontWeight="SemiBold"/>
+                <TextBlock Text="Disc capacity" Foreground="{DynamicResource SubtleFg}"/>
+            </DockPanel>
+            <ProgressBar x:Name="CapacityBar" Height="6" Minimum="0" Maximum="100"
+                         Foreground="{DynamicResource ProgressBrush}" Background="{DynamicResource TrackBrush}"
+                         BorderThickness="0" AutomationProperties.Name="Disc capacity"/>
+            <TextBlock x:Name="WarningText" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+        </StackPanel>
+
+        <!-- Bottom burn progress & actions -->
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+            <Border x:Name="BurnVisualPanel" Visibility="Collapsed"
+                    Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}"
+                    BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="12,10" Margin="0,0,0,10">
+                <DockPanel>
+                    <app:OpticalDiscRing x:Name="BurnDiscRing" DockPanel.Dock="Left" Margin="0,0,14,0"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <DockPanel Margin="0,0,0,4">
+                            <TextBlock x:Name="BurnPercentText" DockPanel.Dock="Right" Text="0%" FontWeight="SemiBold"
+                                       Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource TextFg}"/>
+                            <TextBlock x:Name="BurnPhaseText" Text="Verifying" FontWeight="SemiBold" FontSize="14"
+                                       Foreground="{DynamicResource TextFg}"/>
+                        </DockPanel>
+                        <TextBlock x:Name="BurnPhaseSteps" Text="Verifying  →  Writing  →  Finalizing"
+                                   FontSize="12" Foreground="{DynamicResource SubtleFg}" Margin="0,0,0,4"/>
+                        <Border x:Name="BurnRegisteredBadge" Visibility="Collapsed" HorizontalAlignment="Left"
+                                Background="{DynamicResource SelectionBg}" CornerRadius="4" Padding="8,3" Margin="0,2,0,0">
+                            <TextBlock Text="Registered to Music discs" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextFg}"/>
+                        </Border>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <ProgressBar x:Name="BurnProgressBar" Height="4" Minimum="0" Maximum="1" Margin="0,0,0,8"
+                         Visibility="Collapsed" Foreground="{DynamicResource ProgressBrush}"
+                         Background="{DynamicResource TrackBrush}" BorderThickness="0"
+                         AutomationProperties.Name="Burn progress"/>
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="CancelButton" Content="Close" Style="{StaticResource Btn}" IsCancel="True"
+                            Margin="0,0,8,0" Click="Cancel_Click"/>
+                    <Button x:Name="BurnButton" Content="Burn CD" Style="{StaticResource Btn}" Margin="0"
+                            Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource OnAccentFg}"
+                            Click="Burn_Click"/>
+                </StackPanel>
+                <TextBlock x:Name="StageText" VerticalAlignment="Center" Margin="0,0,12,0"
+                           Foreground="{DynamicResource SubtleFg}" TextTrimming="CharacterEllipsis"
+                           AutomationProperties.LiveSetting="Polite"/>
+            </DockPanel>
+        </StackPanel>
+
+        <!-- Track list & reorder controls -->
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Width="96" Margin="10,0,0,0" VerticalAlignment="Top">
+                <Button x:Name="UpButton" Content="Up" Style="{StaticResource Btn}" Margin="0,0,0,6" Click="Up_Click"/>
+                <Button x:Name="DownButton" Content="Down" Style="{StaticResource Btn}" Margin="0,0,0,6" Click="Down_Click"/>
+                <Button x:Name="RemoveButton" Content="Remove" Style="{StaticResource Btn}" Margin="0" Click="Remove_Click"/>
+            </StackPanel>
+            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}"
+                    BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="4">
+                <ListBox x:Name="TrackList" Style="{StaticResource List}" ItemContainerStyle="{StaticResource Row}"
+                         SelectionChanged="TrackList_SelectionChanged" AutomationProperties.Name="Tracks to burn">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="2,3">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding MetaText}" Margin="12,0,0,0"
+                                           Foreground="{Binding MetaBrush}" VerticalAlignment="Center"
+                                           Typography.NumeralAlignment="Tabular"/>
+                                <TextBlock DockPanel.Dock="Left" Text="{Binding NumberText}" Width="28"
+                                           Foreground="{DynamicResource SubtleFg}" VerticalAlignment="Center"
+                                           Typography.NumeralAlignment="Tabular"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Artist}" FontSize="12" Foreground="{DynamicResource SubtleFg}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+        </DockPanel>
+    </DockPanel>
+</Window>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+    body { margin: 0; padding: 12px; background: #2d2d2d; color: #d8d8d8; font: 12px "Segoe UI", sans-serif; }
+    label { display: block; margin-bottom: 4px; }
+    select { width: 100%; padding: 4px; background: #3d3d3d; color: inherit; border: 1px solid #555; border-radius: 4px; font: inherit; }
+    p { color: #969696; }
+</style>
+</head>
+<body>
+<label for="list">Playlist or mix</label>
+<select id="list" disabled><option>Loading…</option></select>
+<p id="note" hidden>Open Disctop, then click this key again.</p>
+<script>
+window.connectElgatoStreamDeckSocket = (port, uuid, registerEvent, info, actionInfo) => {
+    const { action, payload } = JSON.parse(actionInfo);
+    let chosen = payload.settings?.list;
+    const select = document.getElementById("list");
+    const socket = new WebSocket(`ws://127.0.0.1:${port}`);
+    const send = (message) => socket.send(JSON.stringify(message));
+    socket.onopen = () => {
+        send({ event: registerEvent, uuid });
+        send({ event: "sendToPlugin", action, context: uuid, payload: { want: "lists" } });
+    };
+    socket.onmessage = (e) => {
+        const message = JSON.parse(e.data);
+        if (message.event !== "sendToPropertyInspector") return;
+        const lists = message.payload.lists;
+        document.getElementById("note").hidden = !!lists;
+        select.disabled = !lists;
+        select.replaceChildren(new Option(lists ? "Choose…" : "Disctop is not running", ""));
+        if (!lists) return;
+        for (const [mix, label] of [[true, "Mixes"], [false, "Playlists"]]) {
+            const group = document.createElement("optgroup");
+            group.label = label;
+            group.append(...lists.filter((l) => l.mix === mix).map((l) => new Option(l.name, l.id)));
+            if (group.children.length) select.append(group);
+        }
+        select.value = lists.some((l) => l.id === chosen) ? chosen : "";
+    };
+    select.onchange = () => {
+        chosen = select.value;
+        const name = chosen ? select.selectedOptions[0].text : undefined;
+        send({ event: "setSettings", action, context: uuid, payload: { list: chosen || undefined, name } });
+    };
+};
+</script>
+</body>
+</html>

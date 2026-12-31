@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A list or a genre on the Library screens: a cover from it (or its icon), then its name. -->
+<com.google.android.material.card.MaterialCardView xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="?attr/materialCardViewFilledStyle"
+    a:layout_width="match_parent"
+    a:layout_height="60dp"
+    a:layout_margin="4dp"
+    app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+    app:cardCornerRadius="8dp">
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:gravity="center_vertical"
+        a:orientation="horizontal">
+
+        <FrameLayout
+            a:id="@+id/tile_picture"
+            a:layout_width="60dp"
+            a:layout_height="60dp">
+
+            <ImageView
+                a:id="@+id/tile_icon"
+                a:layout_width="24dp"
+                a:layout_height="24dp"
+                a:layout_gravity="center"
+                a:importantForAccessibility="no"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
+            <ImageView
+                a:id="@+id/tile_cover"
+                a:layout_width="match_parent"
+                a:layout_height="match_parent"
+                a:importantForAccessibility="no"
+                a:scaleType="centerCrop"
+                a:visibility="gone" />
+        </FrameLayout>
+
+        <TextView
+            a:id="@+id/tile_title"
+            a:layout_width="0dp"
+            a:layout_height="wrap_content"
+            a:layout_weight="1"
+            a:ellipsize="end"
+            a:maxLines="2"
+            a:paddingStart="12dp"
+            a:paddingEnd="8dp"
+            a:textAppearance="?attr/textAppearanceTitleSmall" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

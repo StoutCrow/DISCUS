@@ -1,0 +1,92 @@
+# DISCUS
+
+**Music & Physical Media Preservation Suite** — OpenSubsonic / Navidrome & local-library players across **Desktop (Disctop)**, **Android Phone (Discus)**, **Android TV (Discus TV)**, and **Web / iOS Safari PWA (Discus Web)**.
+
+> **Ultrasonic Heritage (GPLv3)** — Built on the 2009 [Ultrasonic](https://gitlab.com/ultrasonic/ultrasonic) Subsonic lineage and licensed under GPLv3.
+> **Human Art & Original Masters** — Designed to preserve physical sleeves, multi-page liner notes, extended human credits, and albums in the artist's intended order.
+> **AI-Coded (Claude & Gemini), Human-Backed (Oliver).**
+
+<p align="center">
+  <img src="docs/posters/discus-hero-poster.jpg" alt="DISCUS Hero Poster" width="46%" />
+  &nbsp;&nbsp;
+  <img src="docs/posters/discus-preservation-poster.jpg" alt="DISCUS Preservation Poster" width="46%" />
+</p>
+
+---
+
+## Trailers (YouTube Showcase)
+
+Pre-rendered 1080p trailers are prepared for YouTube (both **16:9 widescreen** and **9:16 vertical Shorts**):
+
+| Trailer | Format | Duration | Status |
+| :--- | :--- | :--- | :--- |
+| **DISCUS — Physical Media & Analog Preservation Showcase** (`real_video_16x9.mp4` / `real_video_9x16.mp4`) | 1920×1080 & 1080×1920 | 38s | *Ready for YouTube upload* |
+| **DISCUS — Full Feature & Visualizer Tour** (`video_16x9.mp4` / `video_9x16.mp4`) | 1920×1080 & 1080×1920 | 38s | *Ready for YouTube upload* |
+
+See [docs/TRAILERS.md](docs/TRAILERS.md) for YouTube upload titles, descriptions, and metadata. *(Replace these rows with direct YouTube links once published.)*
+
+---
+
+## The Four Platforms
+
+| Folder | App | Platform | Stack |
+| :--- | :--- | :--- | :--- |
+| [`disctop/`](disctop/) | **Disctop** | Windows Desktop | WPF / .NET 10 (C#) |
+| [`discus-phone/`](discus-phone/) | **Discus** | Android Phone | Kotlin / Jetpack & Views (Ultrasonic fork) |
+| [`discus-tv/`](discus-tv/) | **Discus TV** | Android TV | Kotlin / 10-foot Leanback & GLSL Shaders |
+| [`discus-web/`](discus-web/) | **Discus Web** | Self-hosted Web & iOS Safari PWA | Vanilla HTML / CSS / JS + Nginx / Docker |
+
+> **Optional Add-On:** **Discus Downloader** (OrpheusDL GUI integration for Disctop) lives in a separate private repository (`StoutCrow/Discus-Downloader`).
+
+---
+
+## Annotated Screenshots
+
+### Disctop — Simple Mode, Era Analog Decks & Complex Full Player
+![Disctop Modes Annotated](docs/screenshots/disctop-modes-annotated.png)
+
+### Disctop — Physical Media Shelves & Cross-Platform Library
+![Disctop Shelves Annotated](docs/screenshots/disctop-shelves-annotated.png)
+
+### Discus Web (iOS Safari PWA) — Complex Mode & Orbital Grooves
+![Discus Web iOS Annotated](docs/screenshots/discus-web-ios-annotated.png)
+
+### Discus TV — 10-Foot Living-Room Player & Remote Speaker
+![Discus TV Annotated](docs/screenshots/discus-tv-annotated.png)
+
+---
+
+## Core Capabilities Across DISCUS
+
+### 1. Simple & Complex Modes
+- **Simple Mode** (unified across Disctop, Discus Phone, Discus TV, and Discus Web): Clean 0px-corner cover art, static warm-copper accent (`#E3A06B` dark / `#8A4A1F` light), flat background, and clean synced lyrics.
+- **Complex Mode**: Spinning disc / 3D jewel-case flip, waveform seekbar, word-by-word synced lyrics, cover-derived palette glow, and full-screen audio-reactive visualizers including **Orbital Grooves** (plus LCD Pixels, Particles, Ridges, Colour Field, Plasma, Warp, and 5 GLSL shaders on Android TV).
+
+### 2. Era-Dependent Analog Decks & Tactile Animations
+- **Turntable, CD Player, and Cassette Deck** modes with era-appropriate styling, VFD track readouts, animated dual tape reels, and VU meters.
+- **Living Shelf & Case Animations**: Discs fly off the shelf to play, 3D jewel cases spin/flip, and discs settle with physical inertia and specular sheen.
+
+### 3. Physical Media Shelves & Preservation Tools
+- **Release Classification**: Separate views and badges for **Albums**, **EPs**, and **Singles**.
+- **Non-Music Shelves**: Track **Movies & TV**, **Games** (with Steam, local Epic Games, and Xbox Live OpenXBL sync), **Books / Comics / Audiobooks** (with *Not Started / In Progress / Finished* progress), **Board Games**, **Consoles & Tech Hardware**, **Trading Cards**, and custom collections.
+- **All-Format Inspection**: Inspect CDs and jewel cases, vinyl slips, cassette decks, game cases, and hardware photos across all four apps.
+- **Extended Human Credits & Booklets**: Multi-page liner-notes booklet viewer, clickable extended human credits graph, **Artist's Intent** mode, edition badges, A/B version/remaster comparison, and exportable **Preservation Manifests** (`.discusbackup`).
+
+### 4. CD Ripping, Burning, Mixing & Audio Tools (Disctop)
+- **CD Reading & Burning**: Rip audio CDs or burn digital albums/incomplete-album completions onto physical CD-Rs with matching track layout and disc identity.
+- **Mixtapes & Remix Studio**: Unified Playlists/Mixtapes, Auto DJ (tempo/key/mood matching), custom track transitions, 4-lane Remix Studio, and audio filters (including retro answering-machine 300–3,400 Hz / 8 kHz Lo-Fi styling).
+- **Multi-Room & Remote Control**: Pair Discus Phone and Discus TV over LAN/Tailscale for queue handoff, remote control, and synchronized multi-room speaker playback with per-room latency calibration.
+
+---
+
+## Building & Running
+
+- **Disctop (`disctop/`)**: Requires .NET 10 SDK on Windows. Run `dotnet test` (with `tools/DiscusDesktop.MockServer` on port `5216`) or package with `tools/install/package.ps1`. See [disctop/README.md](disctop/README.md).
+- **Discus Phone (`discus-phone/`)** & **Discus TV (`discus-tv/`)**: Standard Android Gradle builds (`./gradlew assembleDebug`).
+- **Discus Web (`discus-web/`)**: Zero-build static PWA served under `/discus` alongside Navidrome (`/music`). See [discus-web/README.md](discus-web/README.md).
+
+---
+
+## License
+
+Licensed under the **GNU General Public License v3.0 (GPLv3)** — see [LICENSE](LICENSE).

@@ -1,0 +1,114 @@
+/*
+ * TvLibrary.kt
+ * Copyright (C) 2009-2026 Ultrasonic developers
+ *
+ * Distributed under terms of the GNU GPLv3 license.
+ */
+
+package org.moire.ultrasonic.tv
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.moire.ultrasonic.api.subsonic.models.AlbumListType
+import org.moire.ultrasonic.data.ActiveServerProvider
+import org.moire.ultrasonic.domain.Album
+import org.moire.ultrasonic.domain.ArtistOrIndex
+import org.moire.ultrasonic.domain.Genre
+import org.moire.ultrasonic.domain.MusicDirectory
+import org.moire.ultrasonic.domain.Playlist
+import org.moire.ultrasonic.domain.SearchCriteria
+import org.moire.ultrasonic.domain.SearchResult
+import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.service.MusicServiceFactory
+
+/** The server's lists, whether it is browsed by tags or by folders. All calls may throw. */
+class TvLibrary(
+    private val services: MusicServiceFactory,
+    private val activeServer: ActiveServerProvider
+) {
+    val byTags get() = activeServer.shouldUseId3Tags()
+
+    private suspend fun <T> ask(call: () -> T): T = withContext(Dispatchers.IO) { call() }
+
+    suspend fun artists(): List<ArtistOrIndex> = ask {
+        val service = services.getMusicService()
+        if (byTags) service.getArtists(false) else service.getIndexes(null, false)
+    }
+
+    suspend fun albumsOf(artist: ArtistOrIndex): List<MusicDirectory.Child> = ask {
+        val service = services.getMusicService()
+        if (byTags) {
+            service.getAlbumsOfArtist(artist.id, artist.name, false)
+        } else {
+            service.getMusicDirectory(artist.id, artist.name, false).getChildren()
+        }
+    }
+
+    /** The artist's other albums; folders have no way to ask. */
+    suspend fun moreBy(artistId: String, name: String?): List<Album> = ask {
+        if (byTags) {
+            services.getMusicService().getAlbumsOfArtist(artistId, name, false)
+        } else {
+            emptyList()
+        }
+    }
+
+    /** What is in an album or folder: songs, or with folders also more folders. */
+    suspend fun contentsOf(entry: MusicDirectory.Child): List<MusicDirectory.Child> = ask {
+        val service = services.getMusicService()
+        val name = entry.title ?: entry.album
+        if (byTags) {
+            service.getAlbumAsDir(entry.id, name, false).getChildren()
+        } else {
+            service.getMusicDirectory(entry.id, name, false).getChildren()
+        }
+    }
+
+    suspend fun allAlbums(): List<Album> = ask {
+        val service = services.getMusicService()
+        val all = ArrayList<Album>()
+        do {
+            val type = AlbumListType.SORTED_BY_NAME
+            val page = if (byTags) {
+                service.getAlbumList2(type, PAGE, all.size, null, null)
+            } else {
+                service.getAlbumList(type, PAGE, all.size, null)
+            }
+            all += page
+        } while (page.size == PAGE && all.size < MOST)
+        all
+    }
+
+    suspend fun genres(): List<Genre> = ask { services.getMusicService().getGenres(false) }
+
+    suspend fun songsOfGenre(genre: String): List<Track> = ask {
+        services.getMusicService().getSongsByGenre(genre, PAGE, 0).getTracks()
+    }
+
+    suspend fun favorites(): List<Track> = ask {
+        val service = services.getMusicService()
+        (if (byTags) service.getStarred2() else service.getStarred()).songs
+    }
+
+    suspend fun randomSongs(): List<Track> = ask {
+        services.getMusicService().getRandomSongs(FOUND_SONGS).getTracks()
+    }
+
+    suspend fun playlists(): List<Playlist> = ask { services.getMusicService().getPlaylists(true) }
+
+    suspend fun songsOf(playlist: Playlist): List<Track> = ask {
+        services.getMusicService().getPlaylist(playlist.id, playlist.name).getTracks()
+    }
+
+    suspend fun search(query: String): SearchResult = ask {
+        services.getMusicService().search(SearchCriteria(query, FOUND, FOUND, FOUND_SONGS))
+            ?: SearchResult()
+    }
+
+    private companion object {
+        const val PAGE = 500
+        const val MOST = 5000
+        const val FOUND = 20
+        const val FOUND_SONGS = 50
+    }
+}

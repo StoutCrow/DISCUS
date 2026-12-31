@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Movies and games on a disc, and Steam games, on the Discs page. -->
+    <string name="title.music">Music</string>
+    <string name="title.movies">Movies &amp; TV</string>
+    <string name="title.games">Games</string>
+    <string name="title.steam" translatable="false">Steam</string>
+    <string name="title.add">Add</string>
+    <string name="title.add_movie">Add a movie or show</string>
+    <string name="title.add_game">Add a game</string>
+    <string name="title.edit_movie">Edit the movie or show</string>
+    <string name="title.edit_game">Edit the game</string>
+    <string name="title.name">Title</string>
+    <string name="title.format">Format</string>
+    <string name="title.machine">Console</string>
+    <string name="title.no_movies">Add the movies and shows you own on disc or tape.</string>
+    <string name="title.no_games">Add the games you own on disc or cartridge.</string>
+    <string name="title.no_store">No app can open the Steam store.</string>
+    <string name="title.all">All</string>
+    <string name="title.only_movies">Movies</string>
+    <string name="title.only_tv">TV shows</string>
+    <string name="title.is_tv">It is a TV show</string>
+    <string name="title.rate">Rating and status</string>
+    <string name="title.clear_rating">Clear the rating</string>
+    <string name="title.stars">\u2605 %s</string>
+    <string name="title.want_to_watch">Want to watch</string>
+    <string name="title.watching">Watching</string>
+    <string name="title.watched">Watched</string>
+    <string name="title.want_to_play">Want to play</string>
+    <string name="title.playing">Playing</string>
+    <string name="title.finished">Finished</string>
+    <string name="title.stopped">Stopped</string>
+    <string name="title.add_date">Add a date</string>
+    <string name="title.clear_date">Clear the date</string>
+    <string name="title.play_time">Play time</string>
+    <string name="title.play_time_where">Played on</string>
+    <string name="title.hours">Hours</string>
+    <string name="title.minutes">Minutes</string>
+    <string name="title.play_time_hint">All the time you played it there. Leave it empty to remove it.</string>
+    <string name="title.time_includes">%1$s, with %2$s in it</string>
+    <string name="title.playtime_total">Total: %s</string>
+    <string name="title.open_store">Open in the Steam store</string>
+    <string name="progress.label">Progress</string>
+    <string name="progress.all">All</string>
+    <string name="progress.not_started">Not started</string>
+    <string name="progress.in_progress">In progress</string>
+    <string name="progress.finished">Finished</string>
+    <string name="shelf.lent">Lent</string>
+    <string name="year.media_summary">Year in Media</string>
+    <string name="year.media_counts">%1$d finished \u00B7 %2$d in progress</string>
+    <plurals name="n_movies">
+        <item quantity="one">%d movie or show</item>
+        <item quantity="other">%d movies and shows</item>
+    </plurals>
+    <plurals name="n_games">
+        <item quantity="one">%d game</item>
+        <item quantity="other">%d games</item>
+    </plurals>
+</resources>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="8dp"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/tv_focus"
+    android:focusable="true"
+    android:stateListAnimator="@animator/tv_grow"
+    android:orientation="vertical"
+    android:padding="8dp">
+
+    <ImageView android:id="@+id/tv_card_cover"
+        android:layout_width="@dimen/tv_card"
+        android:layout_height="@dimen/tv_card"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+
+    <TextView android:id="@+id/tv_card_name" style="@style/Tv.Text"
+        android:layout_width="@dimen/tv_card"
+        android:layout_height="wrap_content" />
+
+    <TextView android:id="@+id/tv_card_under" style="@style/Tv.Subtle"
+        android:layout_width="@dimen/tv_card"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/tv_release_badge"
+        style="@style/Tv.Subtle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:background="#2668B8E8"
+        android:paddingStart="8dp"
+        android:paddingTop="2dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="2dp"
+        android:textColor="#9CD4F6"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tv_card_badge"
+        style="@style/Tv.Subtle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:background="#26E3A06B"
+        android:paddingStart="8dp"
+        android:paddingTop="2dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="2dp"
+        android:text="@string/tv.pulled_today"
+        android:textColor="#E3A06B"
+        android:textSize="12sp"
+        android:visibility="gone" />
+</LinearLayout>

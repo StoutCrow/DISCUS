@@ -1,0 +1,22 @@
+# .NET / Windows
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+
+# Android / Gradle
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+.idea/
+
+# Node / Web
+node_modules/
+.DS_Store
+Thumbs.db

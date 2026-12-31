@@ -1,0 +1,38 @@
+{
+  "subsonic-response": {
+    "status": "ok",
+    "version": "1.16.1",
+    "type": "navidrome",
+    "openSubsonic": true,
+    "lyricsList": {
+      "structuredLyrics": [
+        {
+          "kind": "main",
+          "lang": "eng",
+          "synced": true,
+          "line": [ { "start": 1000, "end": 1800, "value": "Hello" } ],
+          "agents": [ { "id": "lead", "role": "main", "name": "Lead" } ],
+          "cueLine": [
+            {
+              "index": 0,
+              "agentId": "lead",
+              "start": 1000,
+              "end": 1800,
+              "value": "Hello",
+              "cue": [
+                { "start": 1000, "end": 1400, "value": "He", "byteStart": 0, "byteEnd": 1 },
+                { "start": 1400, "end": 1800, "value": "llo", "byteStart": 2, "byteEnd": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "translation",
+          "lang": "deu",
+          "synced": true,
+          "line": [ { "start": 1000, "value": "Hallo" } ]
+        }
+      ]
+    }
+  }
+}

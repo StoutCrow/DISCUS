@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    a:id="@+id/containing_layout"
+    a:layout_width="match_parent"
+    a:layout_height="80dp"
+    a:gravity="center_vertical"
+    a:orientation="horizontal"
+    a:paddingStart="16dp"
+    a:paddingEnd="8dp">
+
+    <org.moire.ultrasonic.view.CoverView
+        a:id="@+id/cover_art"
+        a:layout_width="64dp"
+        a:layout_height="64dp"
+        a:importantForAccessibility="no"
+        a:scaleType="centerCrop"
+        a:src="@drawable/unknown_album"
+        app:corner="8dp" />
+
+    <LinearLayout
+        a:id="@+id/row_album_details"
+        a:layout_width="0dp"
+        a:layout_height="match_parent"
+        a:layout_weight="1"
+        a:background="?attr/selectableItemBackground"
+        a:gravity="center_vertical"
+        a:orientation="vertical"
+        a:paddingStart="12dp"
+        a:paddingEnd="8dp">
+
+        <TextView
+            a:id="@+id/album_title"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:singleLine="true"
+            a:textAppearance="?attr/textAppearanceBodyLarge"
+            a:textColor="?attr/colorOnSurface"
+            tools:text="TITLE" />
+
+        <TextView
+            a:id="@+id/album_artist"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:singleLine="true"
+            a:textAppearance="?attr/textAppearanceBodyMedium"
+            a:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="ARTIST" />
+    </LinearLayout>
+
+    <ImageView
+        a:id="@+id/album_star"
+        a:layout_width="48dp"
+        a:layout_height="48dp"
+        a:background="?attr/selectableItemBackgroundBorderless"
+        a:contentDescription="@string/download.menu_star"
+        a:padding="12dp"
+        a:src="@drawable/rating_star_hollow" />
+</LinearLayout>

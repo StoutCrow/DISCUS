@@ -1,0 +1,125 @@
+<Window x:Class="DiscusDesktop.App.HomeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:DiscusDesktop.App"
+        Title="Home" Width="960" Height="640" ShowInTaskbar="False"
+        Background="{DynamicResource BackdropBrush}" Foreground="{DynamicResource TextFg}"
+        FontFamily="{DynamicResource UiFont}" FontSize="13">
+    <Window.Resources>
+        <!-- Primary accent action pill for Shuffle all -->
+        <Style x:Key="HomePrimaryPill" TargetType="Button" BasedOn="{StaticResource Btn}">
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource OnAccentFg}"/>
+            <Setter Property="app:Motion.Tactile" Value="Button"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="18" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="HomeSecondaryPill" TargetType="Button" BasedOn="{StaticResource Btn}">
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="app:Motion.Tactile" Value="Button"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1"
+                                CornerRadius="18" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ButtonHoverBg}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- A cover with two lines under it, framed as a uniform square in the responsive grid. -->
+        <DataTemplate x:Key="Tile">
+            <Button Style="{StaticResource MenuBtn}" Padding="8" Margin="0,0,0,4" Click="Tile_Click" ContextMenuOpening="Tile_Menu" ToolTip="{Binding Spoken}"
+                    AutomationProperties.Name="{Binding Spoken}" HorizontalContentAlignment="Stretch" app:Motion.Tactile="Card">
+                <StackPanel>
+                    <Border CornerRadius="{DynamicResource ControlRadius}" ClipToBounds="True"
+                            Background="{DynamicResource CoverPlaceholderBg}"
+                            Height="{Binding ActualWidth, RelativeSource={RelativeSource Self}}">
+                        <Grid>
+                            <Image app:DefaultCover.Subject="{Binding Cover}" app:DefaultCover.Pixels="300" Stretch="UniformToFill" IsHitTestVisible="False"/>
+                            <app:CoverImage Subject="{Binding Cover}" Pixels="300" Stretch="UniformToFill"/>
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{Binding Name}" Margin="0,8,0,0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Byline}" FontSize="12" Foreground="{DynamicResource SubtleFg}" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+    </Window.Resources>
+    <ScrollViewer x:Name="HomeScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False" SizeChanged="HomeScroll_SizeChanged">
+        <StackPanel Margin="24,14,24,44">
+            <WrapPanel>
+                <Button Style="{StaticResource HomePrimaryPill}" Margin="0,0,8,8" Click="Shuffle_Click" AutomationProperties.Name="Shuffle all">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8B1;" FontFamily="{StaticResource IconFont}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="Shuffle all" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="MixesLink" AutomationProperties.Name="Mixes" Style="{StaticResource HomeSecondaryPill}" Margin="0,0,8,8" Click="Mixes_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8AB;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <TextBlock Text="Mixes &#x25BE;" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="StatsLink" AutomationProperties.Name="Listening stats" Style="{StaticResource HomeSecondaryPill}" Margin="0,0,8,8" Click="Stats_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE9D2;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <TextBlock Text="Listening stats" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="YearLink" AutomationProperties.Name="Year in music" Style="{StaticResource HomeSecondaryPill}" Margin="0,0,8,8" Click="Year_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE787;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <TextBlock Text="Year in music" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </WrapPanel>
+
+            <TextBlock x:Name="RecentTitle" Text="Recently played" FontSize="15" FontWeight="SemiBold" Margin="0,16,0,8"/>
+            <TextBlock x:Name="RecentEmpty" Text="Songs you play show up here." Foreground="{DynamicResource SubtleFg}" Visibility="Collapsed"/>
+            <ItemsControl x:Name="Recent" ItemTemplate="{StaticResource Tile}" Margin="-8,0" AutomationProperties.Name="Recently played">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="{Binding GridColumns, RelativeSource={RelativeSource AncestorType=Window}}" VerticalAlignment="Top"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+
+            <TextBlock x:Name="AlbumsTitle" Text="Albums" FontSize="15" FontWeight="SemiBold" Margin="0,24,0,8"/>
+            <TextBlock x:Name="AlbumsEmpty" Text="Add a music folder or connect to a server to fill your library."
+                       Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Visibility="Collapsed"/>
+            <ItemsControl x:Name="Albums" ItemTemplate="{StaticResource Tile}" Margin="-8,0" AutomationProperties.Name="Albums">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="{Binding GridColumns, RelativeSource={RelativeSource AncestorType=Window}}" VerticalAlignment="Top"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

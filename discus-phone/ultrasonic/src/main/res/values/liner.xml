@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The address for lookups -->
+    <string name="lookup.contact_title">Contact address for lookups</string>
+    <string name="lookup.contact_about">MusicBrainz and Wikipedia ask every app for an address where they can reach the person using it. Bios, song info and liner notes need it. It stays on this phone and in no backup, and goes only to those two with each lookup.</string>
+    <string name="lookup.contact_hint">Email address</string>
+    <string name="lookup.contact_none">Not set, so bios, song info and liner notes are off</string>
+
+    <!-- Liner notes of an album -->
+    <string name="liner.title">Liner notes</string>
+    <string name="liner.looking">Looking the album up\u2026</string>
+    <string name="liner.none">MusicBrainz has no album with exactly this name by this artist.</string>
+    <string name="liner.failed">MusicBrainz or Wikipedia could not be reached, or is too busy right now. Try again later.</string>
+    <string name="liner.first">First released: %s</string>
+    <string name="liner.edition">This edition: %s</string>
+    <string name="liner.label">Label: %s</string>
+    <string name="liner.credits">Credits</string>
+    <string name="liner.no_credits">MusicBrainz has no credits for this album.</string>
+    <string name="liner.tracks">%1$s (%2$s)</string>
+    <string name="liner.story">The story</string>
+    <string name="liner.source">Credits from MusicBrainz, pictures from the Cover Art Archive</string>
+</resources>

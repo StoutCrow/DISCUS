@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="match_parent"
+    a:layout_height="48dp"
+    a:background="?attr/selectableItemBackground"
+    a:gravity="center_vertical"
+    a:orientation="horizontal"
+    a:paddingStart="16dp"
+    a:paddingEnd="4dp">
+
+    <TextView
+        a:id="@+id/recent_query"
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_weight="1"
+        a:ellipsize="end"
+        a:maxLines="1"
+        a:textAppearance="?attr/textAppearanceBodyLarge" />
+
+    <ImageButton
+        a:id="@+id/recent_remove"
+        a:layout_width="48dp"
+        a:layout_height="48dp"
+        a:background="?attr/selectableItemBackgroundBorderless"
+        a:scaleType="center"
+        a:src="@drawable/ic_menu_close"
+        app:tint="?attr/colorOnSurfaceVariant" />
+</LinearLayout>

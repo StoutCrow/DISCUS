@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A song on a real disc; the first one of a side has the side's name above it. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:orientation="vertical">
+
+    <TextView
+        a:id="@+id/disc_song_side"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:accessibilityHeading="true"
+        a:paddingHorizontal="16dp"
+        a:paddingTop="16dp"
+        a:paddingBottom="4dp"
+        a:textAppearance="?attr/textAppearanceTitleSmall" />
+
+    <LinearLayout
+        a:id="@+id/disc_song_row"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:background="?attr/selectableItemBackground"
+        a:gravity="center_vertical"
+        a:minHeight="52dp"
+        a:orientation="horizontal"
+        a:paddingHorizontal="16dp">
+
+        <TextView
+            a:id="@+id/disc_song_title"
+            a:layout_width="0dp"
+            a:layout_height="wrap_content"
+            a:layout_weight="1"
+            a:ellipsize="end"
+            a:maxLines="2"
+            a:textAppearance="?attr/textAppearanceBodyLarge"
+            a:textColor="@color/disc_song" />
+
+        <TextView
+            a:id="@+id/disc_song_time"
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content"
+            a:layout_marginStart="16dp"
+            a:fontFeatureSettings="tnum"
+            a:textAppearance="?attr/textAppearanceBodyMedium"
+            a:textColor="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+</LinearLayout>

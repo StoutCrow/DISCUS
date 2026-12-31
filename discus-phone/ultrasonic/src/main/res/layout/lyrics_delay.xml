@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How late the lyrics come on the speaker in use. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:orientation="vertical"
+    a:paddingBottom="16dp">
+
+    <TextView
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:paddingStart="20dp"
+        a:paddingTop="16dp"
+        a:paddingEnd="20dp"
+        a:paddingBottom="8dp"
+        a:text="@string/lyrics.delay_title"
+        a:textAppearance="?attr/textAppearanceTitleLarge" />
+
+    <TextView
+        a:id="@+id/lyrics_delay_output"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:paddingStart="20dp"
+        a:paddingEnd="20dp"
+        a:textAppearance="?attr/textAppearanceBodyLarge" />
+
+    <TextView
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:paddingStart="20dp"
+        a:paddingEnd="20dp"
+        a:text="@string/lyrics.delay_about"
+        a:textAppearance="?attr/textAppearanceBodyMedium"
+        a:textColor="?attr/colorOnSurfaceVariant" />
+
+    <TextView
+        a:id="@+id/lyrics_delay_value"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:paddingStart="20dp"
+        a:paddingTop="12dp"
+        a:paddingEnd="20dp"
+        a:textAppearance="?attr/textAppearanceTitleMedium" />
+
+    <com.google.android.material.slider.Slider
+        a:id="@+id/lyrics_delay_slider"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginStart="8dp"
+        a:layout_marginEnd="8dp"
+        a:contentDescription="@string/lyrics.delay_title"
+        app:tickVisible="false" />
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:paddingStart="20dp"
+        a:paddingEnd="20dp">
+
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/lyrics_delay_minus"
+            style="@style/Widget.Material3.Button.TonalButton"
+            a:layout_width="0dp"
+            a:layout_height="wrap_content"
+            a:layout_marginEnd="8dp"
+            a:layout_weight="1"
+            a:text="@string/lyrics.delay_minus" />
+
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/lyrics_delay_plus"
+            style="@style/Widget.Material3.Button.TonalButton"
+            a:layout_width="0dp"
+            a:layout_height="wrap_content"
+            a:layout_weight="1"
+            a:text="@string/lyrics.delay_plus" />
+    </LinearLayout>
+</LinearLayout>

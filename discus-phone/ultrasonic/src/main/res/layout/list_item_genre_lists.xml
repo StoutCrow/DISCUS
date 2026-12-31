@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- All playlists of single genres: covers of three behind each other, then their names. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="match_parent"
+    a:layout_height="72dp"
+    a:background="?attr/selectableItemBackground"
+    a:gravity="center_vertical"
+    a:orientation="horizontal"
+    a:paddingStart="16dp"
+    a:paddingEnd="16dp">
+
+    <FrameLayout
+        a:layout_width="@dimen/list_cover"
+        a:layout_height="@dimen/list_cover">
+
+        <org.moire.ultrasonic.view.CoverView
+            a:id="@+id/genres_back"
+            a:layout_width="40dp"
+            a:layout_height="40dp"
+            a:layout_gravity="end|center_vertical"
+            a:alpha="0.45"
+            a:background="?attr/colorSurfaceContainerHigh"
+            a:importantForAccessibility="no"
+            a:scaleType="centerCrop"
+            app:corner="6dp" />
+
+        <org.moire.ultrasonic.view.CoverView
+            a:id="@+id/genres_middle"
+            a:layout_width="44dp"
+            a:layout_height="44dp"
+            a:layout_gravity="center"
+            a:alpha="0.7"
+            a:background="?attr/colorSurfaceContainerHigh"
+            a:importantForAccessibility="no"
+            a:scaleType="centerCrop"
+            app:corner="6dp" />
+
+        <org.moire.ultrasonic.view.CoverView
+            a:id="@+id/genres_front"
+            a:layout_width="48dp"
+            a:layout_height="48dp"
+            a:layout_gravity="start|center_vertical"
+            a:background="?attr/colorSurfaceContainerHigh"
+            a:importantForAccessibility="no"
+            a:scaleType="centerCrop"
+            app:corner="6dp" />
+    </FrameLayout>
+
+    <LinearLayout
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_marginStart="12dp"
+        a:layout_weight="1"
+        a:orientation="vertical">
+
+        <TextView
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:text="@string/playlist.genres"
+            a:textAppearance="?attr/textAppearanceBodyLarge"
+            a:textColor="?attr/colorOnSurface" />
+
+        <TextView
+            a:id="@+id/genres_names"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:singleLine="true"
+            a:textAppearance="?attr/textAppearanceBodyMedium"
+            a:textColor="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
+    <ImageView
+        a:layout_width="24dp"
+        a:layout_height="24dp"
+        a:layout_marginStart="8dp"
+        a:importantForAccessibility="no"
+        a:src="@drawable/ic_chevron_end"
+        app:tint="?attr/colorOnSurfaceVariant" />
+</LinearLayout>

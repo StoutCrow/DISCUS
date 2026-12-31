@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:id="@+id/widget_content"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
+    a:background="@drawable/widget_outline"
+    a:clipToOutline="true">
+
+    <include layout="@layout/widget_ground" />
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:gravity="center_vertical"
+        a:orientation="vertical"
+        a:paddingHorizontal="16dp"
+        a:paddingVertical="8dp">
+
+        <TextView
+            a:id="@+id/widget_before"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:fontFamily="sans-serif"
+            a:maxLines="1"
+            a:paddingVertical="2dp"
+            a:textColor="@color/widget_text"
+            a:textSize="18sp" />
+
+        <TextView
+            a:id="@+id/widget_line"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:fontFamily="sans-serif-medium"
+            a:maxLines="3"
+            a:paddingVertical="2dp"
+            a:textColor="@color/widget_text"
+            a:textSize="18sp" />
+
+        <TextView
+            a:id="@+id/widget_after"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:fontFamily="sans-serif"
+            a:maxLines="1"
+            a:paddingVertical="2dp"
+            a:textColor="@color/widget_text"
+            a:textSize="18sp" />
+    </LinearLayout>
+</FrameLayout>

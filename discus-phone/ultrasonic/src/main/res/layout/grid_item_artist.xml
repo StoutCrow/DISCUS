@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One artist in the grid of Complex mode: a round picture, the name and the album count. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:id="@+id/containing_layout"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:background="?attr/selectableItemBackground"
+    a:clickable="true"
+    a:focusable="true"
+    a:gravity="center_horizontal"
+    a:orientation="vertical"
+    a:padding="8dp">
+
+    <TextView
+        a:id="@+id/row_section"
+        a:layout_width="0dp"
+        a:layout_height="0dp"
+        a:visibility="gone" />
+
+    <org.moire.ultrasonic.view.CoverView
+        a:id="@+id/cover_art"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:adjustViewBounds="false"
+        a:importantForAccessibility="no"
+        a:scaleType="centerCrop"
+        app:corner="1000dp" />
+
+    <TextView
+        a:id="@+id/row_artist_name"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginTop="8dp"
+        a:ellipsize="end"
+        a:gravity="center_horizontal"
+        a:maxLines="1"
+        a:textAppearance="?attr/textAppearanceTitleSmall" />
+
+    <TextView
+        a:id="@+id/row_artist_albums"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:gravity="center_horizontal"
+        a:maxLines="1"
+        a:textAppearance="?attr/textAppearanceBodySmall"
+        a:textColor="?attr/colorOnSurfaceVariant" />
+</LinearLayout>

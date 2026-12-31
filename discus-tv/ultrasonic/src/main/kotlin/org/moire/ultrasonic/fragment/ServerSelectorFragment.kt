@@ -1,0 +1,132 @@
+package org.moire.ultrasonic.fragment
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ListView
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.koin.android.ext.android.inject
+import org.koin.androidx.viewmodel.ext.android.viewModel
+import org.moire.ultrasonic.R
+import org.moire.ultrasonic.adapters.ServerRowAdapter
+import org.moire.ultrasonic.data.ActiveServerProvider
+import org.moire.ultrasonic.data.ServerSetting
+import org.moire.ultrasonic.model.ServerSettingsModel
+import org.moire.ultrasonic.service.DownloadManager
+import org.moire.ultrasonic.sync.CapabilityChecker
+import org.moire.ultrasonic.util.UiUtil
+import timber.log.Timber
+
+/**
+ * Displays the list of configured servers, they can be selected or edited
+ */
+class ServerSelectorFragment : Fragment() {
+
+    private var listView: ListView? = null
+    private val serverSettingsModel: ServerSettingsModel by viewModel()
+    private val activeServerProvider: ActiveServerProvider by inject()
+    private val capabilityChecker: CapabilityChecker by inject()
+    private val downloadManager: DownloadManager by inject()
+    private var serverRowAdapter: ServerRowAdapter? = null
+
+    @Override
+    override fun onCreate(savedInstanceState: Bundle?) {
+        UiUtil.applyTheme(this.context)
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? = inflater.inflate(R.layout.server_selector, container, false)
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        FragmentTitle.setTitle(this, R.string.server_selector_label)
+
+        listView = view.findViewById(R.id.server_list)
+        serverRowAdapter = ServerRowAdapter(
+            view.context,
+            arrayOf(),
+            serverSettingsModel,
+            activeServerProvider,
+            ::deleteServerById,
+            ::editServerByIndex
+        )
+
+        listView?.adapter = serverRowAdapter
+
+        listView?.onItemClickListener = AdapterView.OnItemClickListener { parent, _, position, _ ->
+            val server = parent.getItemAtPosition(position) as ServerSetting
+            activeServerProvider.setActiveServerById(server.id)
+            // Once a day at most, off the main thread: what the chosen server supports.
+            capabilityChecker.checkInBackground(server.id)
+            findNavController().popBackStack(R.id.mainFragment, false)
+        }
+
+        val fab = view.findViewById<FloatingActionButton>(R.id.server_add_fab)
+        fab.setOnClickListener {
+            editServerByIndex(-1)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val serverList = serverSettingsModel.getServerList()
+        serverList.observe(
+            this
+        ) { t ->
+            serverRowAdapter!!.setData(t.toTypedArray())
+        }
+    }
+
+    /**
+     * This Callback handles the deletion of a Server Setting
+     */
+    private fun deleteServerById(id: Int) {
+        val name = serverRowAdapter?.nameOf(id).orEmpty()
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(R.string.server_selector_delete_title, name))
+            .setMessage(R.string.server_selector_delete_confirmation)
+            .setPositiveButton(R.string.common_delete) { dialog, _ ->
+                dialog.dismiss()
+
+                // Get the id of the current active server
+                val activeServerId = activeServerProvider.getSelectedServerId()
+
+                // If the currently active server is deleted, go offline
+                lifecycleScope.launch {
+                    if (id == activeServerId) activeServerProvider.clearSelectedServer().join()
+                    downloadManager.cancelForServer(id)
+                    serverSettingsModel.deleteItemById(id)
+                    withContext(Dispatchers.IO) {
+                        activeServerProvider.deleteMetaDatabase(id)
+                    }
+                    Timber.i("Server deleted, id: $id")
+                }
+            }
+            .setNegativeButton(R.string.common_cancel) { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    /**
+     * Starts the Edit Server Fragment to edit the details of a server
+     */
+    private fun editServerByIndex(index: Int) {
+        val action = ServerSelectorFragmentDirections.toEditServer(index)
+        findNavController().navigate(action)
+    }
+}

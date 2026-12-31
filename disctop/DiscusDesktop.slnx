@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DiscusDesktop.App/DiscusDesktop.App.csproj" />
+    <Project Path="src/DiscusDesktop.Core/DiscusDesktop.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DiscusDesktop.Tests/DiscusDesktop.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/DiscusDesktop.MockServer/DiscusDesktop.MockServer.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:a="http://schemas.android.com/apk/res/android">
+    <item
+        a:id="@+id/menu_view"
+        a:title="@string/view.title" />
+    <item
+        a:id="@+id/menu_speed"
+        a:title="@string/speed.title" />
+    <item
+        a:id="@+id/menu_practice"
+        a:title="@string/practice.title" />
+    <item
+        a:id="@+id/menu_play_music_video"
+        a:title="Play music video" />
+    <item
+        a:id="@+id/menu_lyrics_delay"
+        a:title="@string/lyrics.delay_title" />
+    <item
+        a:id="@+id/menu_queue_save"
+        a:title="@string/download.menu_save" />
+    <item
+        a:id="@+id/menu_queue_share"
+        a:title="@string/download.share_playlist" />
+    <item
+        a:id="@+id/menu_queue_clear"
+        a:title="@string/download.menu_clear_playlist" />
+    <!-- Hidden unless the server offers a jukebox. -->
+    <item
+        a:id="@+id/menu_item_jukebox"
+        a:title="@string/jukebox" />
+</menu>

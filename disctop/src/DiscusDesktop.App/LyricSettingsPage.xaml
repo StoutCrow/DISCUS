@@ -1,0 +1,19 @@
+<UserControl x:Class="DiscusDesktop.App.LyricSettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <Border Background="{DynamicResource BackdropBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="8" Height="170"
+                ClipToBounds="True" AutomationProperties.Name="Preview of the lyrics">
+            <ListBox x:Name="Preview" Style="{StaticResource LyricList}" ItemContainerStyle="{StaticResource LyricItem}" ItemTemplate="{StaticResource LyricRowTemplate}"
+                     VirtualizingPanel.IsVirtualizing="False" ScrollViewer.CanContentScroll="False" Padding="10,64" IsHitTestVisible="False" Focusable="False"/>
+        </Border>
+
+        <StackPanel x:Name="Main" Margin="0,8,0,0"/>
+        <Expander x:Name="MoreOptions" Header="More" Margin="0,16,0,0" Foreground="{DynamicResource TextFg}">
+            <StackPanel x:Name="Rest"/>
+        </Expander>
+        <TextBlock x:Name="SimpleNote" Text="Simple mode never blurs lines." Foreground="{DynamicResource SubtleFg}"
+                   TextWrapping="Wrap" Margin="0,12,0,0"/>
+        <Button Content="Use the start values" Style="{StaticResource Btn}" HorizontalAlignment="Left" Margin="0,16,0,0" Click="StartValues_Click"/>
+    </StackPanel>
+</UserControl>

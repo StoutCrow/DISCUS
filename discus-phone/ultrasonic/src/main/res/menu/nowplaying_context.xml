@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:a="http://schemas.android.com/apk/res/android">
+
+    <item
+        a:id="@+id/menu_show_artist"
+        a:title="@string/download.menu_show_artist"/>
+    <item
+        a:id="@+id/menu_show_album"
+        a:title="@string/download.menu_show_album"/>
+    <item
+        a:id="@+id/menu_lyrics"
+        a:title="@string/download.menu_lyrics"/>
+    <item
+        a:id="@+id/menu_shuffle"
+        a:title="@string/download.menu_shuffle"/>
+    <item
+        a:id="@+id/menu_item_start_mix"
+        a:title="@string/mix.start"/>
+    <item
+        a:id="@+id/menu_mix_more"
+        a:title="@string/mix.more"/>
+    <item
+        a:id="@+id/menu_mix_less"
+        a:title="@string/mix.less"/>
+
+</menu>

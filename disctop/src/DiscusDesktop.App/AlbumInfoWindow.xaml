@@ -1,0 +1,59 @@
+<Window x:Class="DiscusDesktop.App.AlbumInfoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Album info" Width="660" Height="680" MinHeight="480" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BackdropBrush}" Foreground="{DynamicResource TextFg}"
+        FontFamily="{DynamicResource UiFont}" FontSize="13">
+    <DockPanel Margin="24,20,24,20">
+        <TextBlock x:Name="AlbumText" DockPanel.Dock="Top" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="StatusText" DockPanel.Dock="Top" Margin="0,4,0,12" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"/>
+
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0" LastChildFill="False">
+            <Button x:Name="UndoButton" DockPanel.Dock="Left" Content="Undo last save" Style="{StaticResource Btn}" Click="UndoButton_Click" Visibility="Collapsed"/>
+            <Button DockPanel.Dock="Right" Content="Close" Style="{StaticResource Btn}" Margin="0" IsCancel="True" Click="CloseButton_Click"/>
+            <Button x:Name="SaveButton" DockPanel.Dock="Right" Content="Save ticked" Style="{StaticResource Btn}" Click="SaveButton_Click" IsEnabled="False"/>
+        </DockPanel>
+
+        <StackPanel DockPanel.Dock="Top">
+            <CheckBox x:Name="LyricsCheck" Content="Add synced lyrics where a song has none" Margin="0,0,0,6"/>
+            <CheckBox x:Name="DateCheck" Content="Add release dates where missing" Margin="0,0,0,6"/>
+            <CheckBox x:Name="CreditsCheck" Content="Add contributors where missing" Margin="0,0,0,6"/>
+            <DockPanel Margin="0,0,0,6">
+                <CheckBox x:Name="RenameCheck" Content="Rename the album to" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox x:Name="AlbumBox" AutomationProperties.Name="New album name"/>
+            </DockPanel>
+            <TextBlock Text="Cover for every ticked song" FontWeight="SemiBold" Margin="0,8,0,0"/>
+            <ListBox x:Name="Covers" Style="{StaticResource List}" Margin="0,4,0,12" MaxHeight="156" AutomationProperties.Name="Covers">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource Row}"/>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Width="100">
+                            <Border Width="100" Height="100" Background="{DynamicResource CoverPlaceholderBg}">
+                                <Image Source="{Binding Image}" Stretch="Uniform"/>
+                            </Border>
+                            <TextBlock Text="{Binding Caption}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Caption}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </StackPanel>
+
+        <ListBox x:Name="Songs" Style="{StaticResource List}" AutomationProperties.Name="Songs on this album" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Margin="0,2">
+                        <CheckBox IsChecked="{Binding Include}" Content="{Binding Title}"/>
+                        <TextBlock Text="{Binding Found}" Margin="28,2,0,0" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</Window>

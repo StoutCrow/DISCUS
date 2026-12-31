@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage.group">Analog mode and full screen</string>
+    <string name="stage.analog">Analog</string>
+    <string name="stage.analog_title">Analog mode</string>
+    <string name="stage.analog_summary">The player is a machine that plays the song</string>
+    <string name="stage.era_dependent">Era-dependent analog</string>
+    <string name="stage.era_dependent_summary">Auto-select Vinyl (pre-1982), Cassette (1982–1992), CD (1993+), or Cassette/CD-R for mixtapes</string>
+    <string name="stage.look">Machine</string>
+    <string name="stage.after">Go full screen by itself</string>
+    <string name="stage.awake">Keep the screen on in full screen</string>
+    <string name="stage.awake_summary">While music plays or the phone charges</string>
+    <string name="stage.clock">Show the time</string>
+    <string name="stage.details">Show the album and the place in the queue</string>
+    <string name="stage.lyrics">Show lyrics</string>
+    <string name="stage.quality">Show the sound quality</string>
+    <string name="stage.next">Show the next song</string>
+    <string name="stage.up_next">Next: %s</string>
+    <string name="stage.repeat">Repeat</string>
+    <string name="stage.queue">Queue</string>
+    <string name="stage.more">More</string>
+    <string name="stage.full">Full screen</string>
+    <string name="stage.exit">Leave full screen</string>
+    <string-array name="stageAfterNames">
+        <item>After 15 seconds</item>
+        <item>After 30 seconds</item>
+        <item>After 1 minute</item>
+        <item>After 2 minutes</item>
+        <item>After 5 minutes</item>
+        <item>Never</item>
+    </string-array>
+    <string-array name="stageAfterValues" translatable="false">
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+        <item>120</item>
+        <item>300</item>
+        <item>0</item>
+    </string-array>
+</resources>

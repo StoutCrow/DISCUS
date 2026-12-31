@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/dark_page"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="480dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/tv_edge"
+        android:paddingBottom="@dimen/tv_edge">
+
+        <TextView style="@style/Tv.Title" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingBottom="16dp"
+            android:text="@string/tv.sign_in_title" />
+
+        <EditText android:id="@+id/tv_address" style="@style/Tv.Field"
+            android:hint="@string/tv.address_hint"
+            android:imeOptions="actionNext|flagNoExtractUi"
+            android:importantForAutofill="no"
+            android:inputType="textUri" />
+
+        <EditText android:id="@+id/tv_user" style="@style/Tv.Field"
+            android:hint="@string/tv.user"
+            android:imeOptions="actionNext|flagNoExtractUi"
+            android:importantForAutofill="no"
+            android:inputType="textNoSuggestions" />
+
+        <EditText android:id="@+id/tv_password" style="@style/Tv.Field"
+            android:hint="@string/tv.password"
+            android:imeOptions="actionDone|flagNoExtractUi"
+            android:importantForAutofill="no"
+            android:inputType="textPassword" />
+
+        <TextView android:id="@+id/tv_sign_in" style="@style/Tv.Filled" android:text="@string/tv.sign_in" />
+
+        <TextView android:id="@+id/tv_note" style="@style/Tv.Note" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="16dp"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

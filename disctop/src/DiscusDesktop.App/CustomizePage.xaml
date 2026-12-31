@@ -1,0 +1,31 @@
+<UserControl x:Class="DiscusDesktop.App.CustomizePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Text="Accent color" FontWeight="SemiBold" FontSize="15"/>
+        <TextBlock Text="Used for the play button, the progress bar and the current song. It is made darker or lighter when needed to stay readable."
+                   Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap"/>
+        <WrapPanel x:Name="AccentPanel" Margin="0,8,0,0"/>
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+            <TextBlock Text="Own color" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBox x:Name="HexBox" Width="96" MaxLength="7" AutomationProperties.Name="Own accent color as six hex digits"/>
+        </StackPanel>
+        <TextBlock x:Name="HexHint" Text="Six hex digits, for example #2868C7" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"/>
+
+        <TextBlock Text="Turntable" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,0"/>
+        <TextBlock Text="Shows in Analog mode with Vinyl." Foreground="{DynamicResource SubtleFg}"/>
+        <WrapPanel x:Name="FinishPanel" Margin="0,8,0,0"/>
+        <TextBlock Text="Record" FontWeight="SemiBold" Margin="0,16,0,0"/>
+        <WrapPanel x:Name="RecordPanel" Margin="0,8,0,0"/>
+
+        <TextBlock Text="Sidebar" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,0"/>
+        <TextBlock Text="Library, Add music folder and Settings always show." Foreground="{DynamicResource SubtleFg}"/>
+        <WrapPanel x:Name="SidebarPanel"/>
+
+        <TextBlock Text="Library sections" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,0"/>
+        <WrapPanel x:Name="TabPanel"/>
+
+        <Button x:Name="ResetButton" Content="Reset to defaults" Style="{DynamicResource Btn}" HorizontalAlignment="Left" Margin="0,24,0,0"
+                ToolTip="Accent color, turntable, record, app icon, sidebar and library sections" Click="Reset_Click"/>
+    </StackPanel>
+</UserControl>

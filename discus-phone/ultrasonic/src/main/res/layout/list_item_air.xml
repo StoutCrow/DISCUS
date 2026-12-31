@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A station, a podcast or an episode, with one thing to do beside it. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:background="?attr/selectableItemBackground"
+    a:gravity="center_vertical"
+    a:minHeight="72dp"
+    a:orientation="horizontal"
+    a:paddingStart="16dp"
+    a:paddingTop="8dp"
+    a:paddingEnd="4dp"
+    a:paddingBottom="8dp">
+
+    <org.moire.ultrasonic.view.CoverView
+        a:id="@+id/air_art"
+        a:layout_width="56dp"
+        a:layout_height="56dp"
+        a:layout_marginEnd="12dp"
+        a:background="?attr/colorSurfaceContainerHigh"
+        a:importantForAccessibility="no"
+        a:scaleType="centerCrop"
+        app:corner="8dp" />
+
+    <LinearLayout
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_weight="1"
+        a:orientation="vertical">
+
+        <TextView
+            a:id="@+id/air_name"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:maxLines="2"
+            a:textAppearance="?attr/textAppearanceBodyLarge"
+            a:textColor="?attr/colorOnSurface" />
+
+        <TextView
+            a:id="@+id/air_details"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:maxLines="1"
+            a:textAppearance="?attr/textAppearanceBodyMedium"
+            a:textColor="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
+    <ImageButton
+        a:id="@+id/air_action"
+        a:layout_width="48dp"
+        a:layout_height="48dp"
+        a:background="?attr/selectableItemBackgroundBorderless"
+        app:tint="?attr/colorOnSurfaceVariant" />
+</LinearLayout>

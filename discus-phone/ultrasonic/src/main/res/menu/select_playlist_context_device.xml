@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android" >
+
+    <item
+        android:id="@+id/playlist_menu_play_now"
+        android:title="@string/common.play_now"/>
+    <item
+        android:id="@+id/playlist_menu_play_shuffled"
+        android:title="@string/common.play_shuffled"/>
+    <item
+        android:id="@+id/playlist_menu_start_mix"
+        android:title="@string/mix.start"/>
+    <item
+        android:id="@+id/playlist_menu_export"
+        android:title="@string/playlist.export"/>
+    <item
+        android:id="@+id/playlist_menu_link"
+        android:title="@string/playlist.link"/>
+    <item
+        android:id="@+id/playlist_menu_undo_push"
+        android:title="@string/playlist.undo_push"/>
+    <item
+        android:id="@+id/playlist_menu_delete_local"
+        android:title="@string/common.delete"/>
+
+</menu>

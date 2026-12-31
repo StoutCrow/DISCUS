@@ -1,0 +1,4 @@
+{"type":"discus-belongings","version":1,"device":"11111111-2222-3333-4444-555555555555","name":"Phone"}
+{"what":"paid","kind":"disc","format":"record","artist":"Example Band","title":"Example Album","amount":"1.00","currency":"USD","date":"2000-01-01","changedAt":1798000000000}
+{"what":"loan","kind":"movie","format":"bluray","title":"Example Movie","year":1999,"who":"Person A","date":"2000-01-02","due":"2000-02-02","changedAt":1798000000001}
+{"what":"loan","kind":"item","format":"Example stamps","title":"Example stamp","changedAt":1798000000002,"removed":true}

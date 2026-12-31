@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content">
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:orientation="vertical"
+        a:paddingHorizontal="24dp"
+        a:paddingTop="12dp">
+
+        <TextView
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:text="@string/poster.explained"
+            a:textAppearance="?attr/textAppearanceBodyMedium" />
+
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/poster_site"
+            style="@style/Widget.Material3.Button.TextButton"
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content"
+            a:layout_marginStart="-12dp"
+            a:text="@string/poster.site" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/poster_token_field"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:hint="@string/poster.token"
+            app:helperText="@string/poster.token_help">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/poster_token"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="textPassword"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <include
+            layout="@layout/tmdb_credit"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="16dp" />
+    </LinearLayout>
+</ScrollView>

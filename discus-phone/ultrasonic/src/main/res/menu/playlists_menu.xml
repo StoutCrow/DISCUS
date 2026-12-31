@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu
+    xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        a:id="@+id/playlist_new"
+        a:icon="@drawable/ic_menu_add"
+        app:showAsAction="always"
+        a:title="@string/playlist.new"/>
+
+    <item
+        a:id="@+id/playlist_import"
+        app:showAsAction="never"
+        a:title="@string/playlist.import"/>
+
+    <item
+        a:id="@+id/playlist_mixtapes"
+        app:showAsAction="never"
+        a:title="Mixtapes"/>
+
+    <item
+        a:id="@+id/playlist_auto_dj"
+        app:showAsAction="never"
+        a:title="Auto DJ"/>
+
+</menu>

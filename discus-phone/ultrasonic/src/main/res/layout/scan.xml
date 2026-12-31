@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the camera sees, over what is known of the disc in front of it. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:id="@+id/scan_page"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
+    a:background="?attr/colorSurface"
+    a:orientation="vertical">
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="56dp"
+        a:gravity="center_vertical"
+        a:orientation="horizontal"
+        a:paddingHorizontal="4dp">
+
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/scan_close"
+            style="@style/Widget.Material3.Button.IconButton"
+            a:layout_width="48dp"
+            a:layout_height="48dp"
+            a:contentDescription="@string/scan.close"
+            app:icon="@drawable/ic_menu_close" />
+
+        <TextView
+            a:layout_width="0dp"
+            a:layout_height="wrap_content"
+            a:layout_marginStart="8dp"
+            a:layout_weight="1"
+            a:accessibilityHeading="true"
+            a:text="@string/scan.title"
+            a:textAppearance="?attr/textAppearanceTitleLarge" />
+
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/scan_light"
+            style="@style/Widget.Material3.Button.TextButton"
+            a:layout_width="wrap_content"
+            a:layout_height="48dp"
+            a:checkable="true"
+            a:text="@string/scan.light" />
+    </LinearLayout>
+
+    <FrameLayout
+        a:layout_width="match_parent"
+        a:layout_height="0dp"
+        a:layout_weight="1"
+        a:clipChildren="true">
+
+        <TextureView
+            a:id="@+id/scan_picture"
+            a:layout_width="match_parent"
+            a:layout_height="match_parent"
+            a:importantForAccessibility="no" />
+
+        <View
+            a:layout_width="280dp"
+            a:layout_height="140dp"
+            a:layout_gravity="center"
+            a:background="@drawable/scan_frame" />
+    </FrameLayout>
+
+    <androidx.core.widget.NestedScrollView
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content">
+
+        <LinearLayout
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:orientation="vertical"
+            a:padding="16dp">
+
+            <TextView
+                a:id="@+id/scan_text"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:accessibilityLiveRegion="polite"
+                a:text="@string/scan.hint"
+                a:textAppearance="?attr/textAppearanceBodyLarge"
+                a:textColor="?attr/colorOnSurfaceVariant" />
+
+            <LinearLayout
+                a:id="@+id/scan_results"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:orientation="vertical" />
+
+            <com.google.android.material.button.MaterialButton
+                a:id="@+id/scan_next"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:layout_marginTop="8dp"
+                a:minHeight="48dp"
+                a:text="@string/scan.next"
+                a:visibility="gone" />
+
+            <LinearLayout
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    a:id="@+id/scan_type"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    a:layout_width="0dp"
+                    a:layout_height="wrap_content"
+                    a:layout_weight="1"
+                    a:minHeight="48dp"
+                    a:text="@string/scan.type" />
+
+                <com.google.android.material.button.MaterialButton
+                    a:id="@+id/scan_name"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    a:layout_width="0dp"
+                    a:layout_height="wrap_content"
+                    a:layout_weight="1"
+                    a:minHeight="48dp"
+                    a:text="@string/scan.name" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

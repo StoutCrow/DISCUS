@@ -1,0 +1,99 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+                    xmlns:app="clr-namespace:DiscusDesktop.App">
+    <!-- Simple: the whole ordinary player. Large artwork in the now-playing panel, thumbnails in rows, neutral surfaces.
+         The cover's colour (ThemeManager.SetAccent) reaches only AccentBrush and ProgressBrush: the play button, the current-row
+         marker and the progress fill. Buttons and badges stay neutral. The Complex mode builds on these tokens (Complex.xaml). -->
+    <SolidColorBrush x:Key="LogoAccent" Color="#FF9A4E1F"/>
+    <SolidColorBrush x:Key="BackdropBrush" Color="#FFF6F4F0"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFF0EDE7"/>
+    <SolidColorBrush x:Key="TextFg" Color="#FF1B1A18"/>
+    <SolidColorBrush x:Key="SubtleFg" Color="#FF5E5A53"/>
+    <SolidColorBrush x:Key="DividerBrush" Color="#FFDAD6CE"/>
+    <SolidColorBrush x:Key="HoverBg" Color="#FFE8E4DD"/>
+    <SolidColorBrush x:Key="SelectionBg" Color="#FFE1DDD4"/>
+    <SolidColorBrush x:Key="ButtonBg" Color="#FFE7E3DC"/>
+    <SolidColorBrush x:Key="ButtonHoverBg" Color="#FFDAD6CE"/>
+    <SolidColorBrush x:Key="FieldBg" Color="#FFFDFCFA"/>
+    <SolidColorBrush x:Key="HeartBrush" Color="#FFE5262B"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF8A4A1F"/>
+    <SolidColorBrush x:Key="OnAccentFg" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="ProgressBrush" Color="#FF1B1A18"/>
+    <SolidColorBrush x:Key="TrackBrush" Color="#FFCFCAC0"/>
+    <SolidColorBrush x:Key="CoverPlaceholderBg" Color="#FFE7E3DC"/>
+    <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <CornerRadius x:Key="ControlRadius">6</CornerRadius>
+    <CornerRadius x:Key="CheckRadius">6</CornerRadius>
+    <SolidColorBrush x:Key="CheckTickBrush" Color="#FFF0EDE7"/> <!-- the surface colour: the tick is cut out of the filled box -->
+    <CornerRadius x:Key="PanelRadius">8</CornerRadius>
+    <CornerRadius x:Key="CoverRadius">0</CornerRadius>
+    <sys:Double x:Key="CoverSize">252</sys:Double>
+    <Thickness x:Key="CoverMargin">0</Thickness>
+    <sys:Double x:Key="MiniCoverSize">48</sys:Double>
+    <Visibility x:Key="NowCoverVisibility">Visible</Visibility>
+
+    <!-- Now-playing card and play button: Complex.xaml centres and enlarges them. -->
+    <HorizontalAlignment x:Key="NowCoverAlign">Left</HorizontalAlignment>
+    <HorizontalAlignment x:Key="NowTextAlign">Stretch</HorizontalAlignment>
+    <TextAlignment x:Key="NowArtistAlign">Left</TextAlignment>
+    <FontWeight x:Key="NowTitleWeight">SemiBold</FontWeight>
+    <sys:Double x:Key="NowTitleSize">17</sys:Double>
+    <sys:Double x:Key="PlaySize">44</sys:Double>
+    <CornerRadius x:Key="PlayRadius">22</CornerRadius>
+    <SolidColorBrush x:Key="DiscRingBrush" Color="#00000000"/>
+    <Visibility x:Key="CoverGlyphVisibility">Visible</Visibility>
+
+    <sys:Double x:Key="LyricSize">22</sys:Double>
+    <TextAlignment x:Key="LyricAlignment">Center</TextAlignment>
+    <Thickness x:Key="LyricPadding">0,6</Thickness>
+    <!-- Lyrics (LyricDress brings the choices from Settings): large type; the current line is full colour and bold, the rest quiet. -->
+    <Style x:Key="LyricText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource LyricSize}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="TextAlignment" Value="{DynamicResource LyricAlignment}"/>
+        <Setter Property="Foreground" Value="{DynamicResource LyricQuiet}"/>
+        <Setter Property="Padding" Value="{DynamicResource LyricPadding}"/>
+        <Setter Property="TextOptions.TextHintingMode" Value="Animated"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="Foreground" Value="{DynamicResource LyricLit}"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Thumbnail, title over artist and album, heart, length, source as plain text. -->
+    <DataTemplate x:Key="TrackRow">
+        <Grid Margin="0,3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="22"/>
+                <ColumnDefinition Width="22"/>
+                <ColumnDefinition Width="48"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="10" Foreground="{DynamicResource AccentBrush}"
+                       VerticalAlignment="Center" Visibility="{Binding IsCurrent, Converter={StaticResource BoolVis}}"/>
+            <Border Grid.Column="1" Width="40" Height="40" CornerRadius="4" Background="{DynamicResource CoverPlaceholderBg}" Margin="0,0,12,0" ClipToBounds="True">
+                <Grid>
+                    <Image app:DefaultCover.Subject="{Binding}" app:DefaultCover.Pixels="96" Stretch="UniformToFill" IsHitTestVisible="False"/>
+                    <app:CoverImage Subject="{Binding}" Pixels="96" Stretch="UniformToFill"/>
+                </Grid>
+            </Border>
+            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource SubtleFg}" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+            <TextBlock Grid.Column="3" Text="{Binding StarText}" Foreground="{DynamicResource HeartBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="4" Text="&#xE896;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{DynamicResource SubtleFg}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" ToolTip="Available offline"
+                       Visibility="{Binding IsOffline, Converter={StaticResource BoolVis}}"/>
+            <TextBlock Grid.Column="5" Text="{Binding DurationText}" Foreground="{DynamicResource SubtleFg}" HorizontalAlignment="Right"
+                       VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" Margin="0,0,12,0"/>
+            <TextBlock Grid.Column="6" Text="{Binding SourceLabel}" Foreground="{DynamicResource SubtleFg}" FontSize="12" VerticalAlignment="Center" Width="56" Visibility="{DynamicResource SourceVisibility}"/>
+        </Grid>
+    </DataTemplate>
+</ResourceDictionary>

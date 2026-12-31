@@ -1,0 +1,408 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using DiscusDesktop.Core;
+
+namespace DiscusDesktop.App;
+
+// Complex mode's full player: it slides up over the page, takes the disc and the lyrics with it, and has its own round buttons
+// (lyrics, visualizer, full screen, hide controls). The bar at the bottom stays as its controls.
+public partial class MainWindow
+{
+    private const double AutoCycleSeconds = 20;
+
+    private bool _full, _controlsHidden, _fullLyrics = true, _lyricsWasChecked, _turntableWallClosingHooked;
+    private int _slide;
+    private (WindowStyle Style, ResizeMode Resize, WindowState State)? _beforeFullScreen;
+    private System.Windows.Threading.DispatcherTimer? _cycle;
+    private TurntableWallWindow? _turntableWall;
+    private Button? _concertButton;
+    private DiaryEvent? _concertMatch;
+
+    private void OpenFullPlayer_Click(object sender, RoutedEventArgs e) => OpenFullPlayer();
+
+    private void MiniCover_MouseLeftButtonUp(object sender, MouseButtonEventArgs e) => OpenFullPlayer();
+
+    private void OpenFullPlayer()
+    {
+        if (AirActive)
+            return; // it is made for a song
+        CloseVisuals();
+        if (App.Settings.AnalogMode)
+            OpenMachine();
+        if (_full || _machineOpen || !ThemeManager.Profile.Effects || _playback.Queue.Count == 0)
+            return;
+        _full = true;
+        _lyricsWasChecked = LyricsTab.IsChecked == true;
+
+        RightPanel.Children.Remove(NowCard);
+        FullNow.Children.Add(NowCard);
+        PanelViews.Children.Remove(LyricsView);
+        FullLyrics.Children.Add(LyricsView);
+        NowCard.Margin = new Thickness(0);
+        NowExtra.Visibility = Visibility.Visible;
+        NowSong.HorizontalAlignment = HorizontalAlignment.Center;
+        // the title centres under the disc: the Analog switch beside it pushed it off the middle (View has Analog)
+        NowSwitch.Visibility = Visibility.Collapsed;
+        ApplyBarExtras(); // like, dislike and favorite are under the disc already
+
+        FullPlayer.Visibility = Visibility.Visible;
+        ApplyFullLayout();
+        UpdateUpNext();
+        UpdateConcertIndicator();
+        _stage?.BeginDiscMorph();
+        Slide(open: true);
+        FullCollapseButton.Focus();
+    }
+
+    private void CloseFullPlayer(bool animate = true)
+    {
+        CloseVisuals(animate);
+        CloseMachine();
+        if (!_full)
+            return;
+        _full = false;
+        ShowControls(true);
+        SideBar.Visibility = PageHeader.Visibility = PageTabs.Visibility = PageContent.Visibility = Visibility.Visible;
+        ApplyPages(); // a page that was open stays in front of the library
+        if (animate)
+            Slide(open: false);
+        else
+            PutBack();
+    }
+
+    private void Slide(bool open)
+    {
+        var token = ++_slide;
+        FullPlayer.SetResourceReference(Panel.BackgroundProperty, "BackdropBrush"); // opaque while it moves over the page
+        var height = Math.Max(1, ActualHeight);
+        var time = Motion.ShouldAnimate(this) ? TimeSpan.FromMilliseconds(240) : TimeSpan.Zero;
+        var slide = new DoubleAnimation(open ? height : 0, open ? 0 : height, time)
+        {
+            EasingFunction = open ? Motion.QuintOut : Motion.CubicInOut,
+        };
+        Timeline.SetDesiredFrameRate(slide, 60);
+        if (time > TimeSpan.Zero)
+            Motion.CacheDuring(FullPlayer, slide);
+        slide.Completed += (_, _) =>
+        {
+            if (token != _slide)
+                return;
+            if (!open)
+            {
+                PutBack();
+                return;
+            }
+            SideBar.Visibility = PageHeader.Visibility = PageTabs.Visibility = PageContent.Visibility = NowPane.Visibility = Visibility.Hidden;
+            if (_shownPage is not null)
+                PageLayer.Visibility = Visibility.Hidden; // Home must not show through; ApplyPages brings it back
+            FullPlayer.Background = Brushes.Transparent; // the visualizer shows through
+        };
+        FullSlide.BeginAnimation(TranslateTransform.YProperty, slide);
+    }
+
+    /// <summary>The disc and the lyrics go back to the right-hand panel.</summary>
+    private void PutBack()
+    {
+        _slide++;
+        FullPlayer.Visibility = Visibility.Collapsed;
+        FullSlide.BeginAnimation(TranslateTransform.YProperty, null);
+        if (NowCard.Parent != FullNow)
+            return;
+        FullNow.Children.Remove(NowCard);
+        RightPanel.Children.Insert(0, NowCard);
+        NowExtra.Visibility = Visibility.Collapsed;
+        NowSong.ClearValue(HorizontalAlignmentProperty);
+        NowSwitch.Visibility = ThemeManager.Profile.Effects ? Visibility.Visible : Visibility.Collapsed;
+        ApplyBarExtras();
+        FullLyrics.Children.Remove(LyricsView);
+        PanelViews.Children.Add(LyricsView);
+        NowCard.ClearValue(MarginProperty);
+        NowCard.Margin = new Thickness(0, 0, 8, 12);
+        CoverHost.SetResourceReference(WidthProperty, "CoverSize");
+        CoverHost.SetResourceReference(HeightProperty, "CoverSize");
+        (_lyricsWasChecked ? LyricsTab : QueueTab).IsChecked = true;
+        ApplyRightPanel();
+        LyricsList.ItemsSource = null; // rebuilt at the panel's text size
+        LyricsList.ItemsSource = _lyricRows;
+        _stage?.LyricsChanged();
+    }
+
+    /// <summary>Disc on the left, lyrics on the right (or the disc alone in the middle).</summary>
+    private void ApplyFullLayout()
+    {
+        NowCard.Visibility = Visibility.Visible;
+        LyricsView.Visibility = _fullLyrics ? Visibility.Visible : Visibility.Collapsed;
+        QueueView.Visibility = ClearQueueButton.Visibility = Visibility.Visible;
+        (_fullLyrics ? LyricsTab : QueueTab).IsChecked = true;
+        LyricsButton.Opacity = _fullLyrics ? 1 : 0.55;
+        AutomationProperties.SetName(LyricsButton, _fullLyrics ? "Hide lyrics" : "Show lyrics");
+        Grid.SetColumnSpan(FullLeft, _fullLyrics ? 1 : 2);
+        FullLyrics.Visibility = _fullLyrics ? Visibility.Visible : Visibility.Collapsed;
+        if (_fullLyrics)
+            EnsureLyrics(_playback.Current);
+        FitFullCover();
+        LyricsList.ItemsSource = null; // rebuilt at this size
+        LyricsList.ItemsSource = _lyricRows;
+        _stage?.LyricsChanged();
+    }
+
+    private void FitFullCover()
+    {
+        if (!_full)
+            return;
+        var height = FullPlayer.ActualHeight > 0 ? FullPlayer.ActualHeight : ActualHeight - 130;
+        var width = (FullPlayer.ActualWidth > 0 ? FullPlayer.ActualWidth : ActualWidth) * 0.4;
+        CoverHost.Width = CoverHost.Height = Math.Clamp(Math.Min(height - 315, width - 40), 120, 460);
+    }
+
+    private void FullPlayer_SizeChanged(object sender, SizeChangedEventArgs e) => FitFullCover();
+
+    /// <summary>What Next would play, also under repeat-one.</summary>
+    private Track? NextUp => _playback.Repeat != RepeatMode.One ? _playback.UpNext
+        : _playback.Index >= 0 && _playback.Index + 1 < _playback.Queue.Count ? _playback.Queue[_playback.Index + 1] : null;
+
+    private void UpdateUpNext()
+    {
+        var next = NextUp;
+        UpNextCard.Visibility = next is null ? Visibility.Collapsed : Visibility.Visible;
+        UpNextCard.DataContext = next;
+        UpdateConcertIndicator();
+    }
+
+    private void UpdateConcertIndicator()
+    {
+        var current = _playback.Current;
+        _concertMatch = current is null ? null : Diary.FindConcertsForSong(current.Title, current.Artist).FirstOrDefault();
+        if (_concertMatch is null)
+        {
+            if (_concertButton is not null)
+                _concertButton.Visibility = Visibility.Collapsed;
+            return;
+        }
+        if (_concertButton is null)
+        {
+            _concertButton = new Button
+            {
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Padding = new Thickness(8, 2, 8, 2),
+                Margin = new Thickness(0, 6, 0, 0),
+                FontSize = 12,
+                Cursor = Cursors.Hand,
+                HorizontalAlignment = HorizontalAlignment.Center,
+            };
+            _concertButton.SetResourceReference(Control.ForegroundProperty, "SubtleFg");
+            _concertButton.Click += ConcertButton_Click;
+            NowExtra.Children.Add(_concertButton);
+        }
+        _concertButton.Content = $"From your {_concertMatch.Name} setlist";
+        _concertButton.Visibility = Visibility.Visible;
+    }
+
+    private void ConcertButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_concertMatch is not { } match)
+            return;
+        CloseFullPlayer(animate: false);
+        var diary = _pages.Find(p => p.Source is DiaryWindow)?.Source as DiaryWindow ?? new DiaryWindow(this);
+        ShowPage(diary);
+        diary.Open(match.Id);
+    }
+
+    internal void OpenTurntableWall()
+    {
+        if (_turntableWall is not null)
+        {
+            if (_turntableWall.WindowState == WindowState.Minimized)
+                _turntableWall.WindowState = WindowState.Maximized;
+            _turntableWall.Activate();
+            return;
+        }
+        if (!_turntableWallClosingHooked)
+        {
+            _turntableWallClosingHooked = true;
+            Closing += (_, e) =>
+            {
+                if (!e.Cancel)
+                    _turntableWall?.Close();
+            };
+        }
+        _turntableWall = new TurntableWallWindow(this);
+        _turntableWall.Closed += (_, _) => _turntableWall = null;
+        _turntableWall.Show();
+    }
+
+    internal (Track? Track, PlaybackState State, TimeSpan Position, TimeSpan Duration, ImageSource? Cover, string? Lyric) TurntableWallState()
+    {
+        string? lyric = null;
+        if (_lyrics is { Synced: true } lyrics && _playback.State != PlaybackState.Stopped)
+        {
+            var index = LyricLookup.IndexAt(lyrics.Lines, _playback.Position - TimeSpan.FromMilliseconds(App.Settings.Lyrics.OffsetMs));
+            if (index >= 0 && index < lyrics.Lines.Count)
+                lyric = lyrics.Lines[index].Text;
+        }
+        return (_playback.Current, _playback.State, _playback.Position, _playback.Duration, CoverImage.Source, lyric);
+    }
+
+    private void UpNextCard_Click(object sender, RoutedEventArgs e) => RunAsync(_playback.NextAsync);
+
+    private void CollapseButton_Click(object sender, RoutedEventArgs e) => CloseFullPlayer();
+
+    private void LyricsButton_Click(object sender, RoutedEventArgs e)
+    {
+        _fullLyrics = !_fullLyrics;
+        ApplyFullLayout();
+    }
+
+    // ---- hide controls, full screen ----
+
+    private void HideControlsButton_Click(object sender, RoutedEventArgs e) => ShowControls(_controlsHidden);
+
+    private void ShowControls(bool show)
+    {
+        _controlsHidden = !show;
+        FullButtons.Visibility = show ? Visibility.Visible : Visibility.Hidden;
+        MiniPlayer.Visibility = show && _playback.Queue.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        HideControlsButton.Content = show ? "\uED1A" : "\uE7B3"; // eye with a line through it, or plain eye
+        HideControlsButton.Opacity = show ? 1 : 0.4;
+        var name = show ? "Hide controls" : "Show controls";
+        AutomationProperties.SetName(HideControlsButton, name);
+        HideControlsButton.ToolTip = show ? name : $"{name} (Esc)";
+    }
+
+    private void FullScreenButton_Click(object sender, RoutedEventArgs e) => SetFullScreen(_beforeFullScreen is null);
+
+    /// <summary>A borderless window over the whole screen, and back to what it was.</summary>
+    private void SetFullScreen(bool on)
+    {
+        if (on == _beforeFullScreen is not null)
+            return;
+        if (on)
+        {
+            _beforeFullScreen = (WindowStyle, ResizeMode, WindowState);
+            WindowState = WindowState.Normal; // an already maximised window would keep the taskbar showing
+            WindowStyle = WindowStyle.None;
+            ResizeMode = ResizeMode.NoResize;
+            WindowState = WindowState.Maximized;
+        }
+        else
+        {
+            var (style, resize, state) = _beforeFullScreen!.Value;
+            _beforeFullScreen = null;
+            WindowState = WindowState.Normal;
+            WindowStyle = style;
+            ResizeMode = resize;
+            WindowState = state;
+        }
+        FullScreenButton.Content = on ? "\uE73F" : "\uE740";
+        AutomationProperties.SetName(FullScreenButton, on ? "Leave full screen" : "Full screen");
+        FullScreenButton.ToolTip = on ? "Leave full screen (Esc)" : "Full screen";
+    }
+
+    // ---- visualizer ----
+
+    private void VisualizerButton_Click(object sender, RoutedEventArgs e)
+    {
+        var s = App.Settings;
+        var items = new List<(string Text, Action Run)>
+        {
+            ("     Full-screen visualizer  V", OpenVisuals),
+            (Ticked(s.VisualizerOn, "Show behind the player"), () => SaveVisualizer(() => s.VisualizerOn = !s.VisualizerOn)),
+        };
+        items.AddRange(VisualizerPresets.Available(EffectsReduced).Select(p =>
+            (Ticked(s.VisualizerOn && s.Visualizer == p, Visualizer.Name(p)),
+                (Action)(() => SaveVisualizer(() => (s.Visualizer, s.VisualizerOn) = (p, true))))));
+        items.Add(("Previous preset  [", () => StepPreset(-1)));
+        items.Add(("Next preset  ]", () => StepPreset(1)));
+        items.Add((Ticked(s.VisualizerAutoCycle, "Auto-cycle presets  \\"), ToggleAutoCycle));
+        ShowMenu(VisualizerButton, items);
+    }
+
+    private bool EffectsReduced => _stage?.PresetsOff ?? App.Settings.ReducedEffects;
+
+    private static string Ticked(bool on, string text) => (on ? "✓  " : "     ") + text;
+
+    private void StepPreset(int by)
+    {
+        SaveVisualizer(() =>
+        {
+            App.Settings.Visualizer = VisualizerPresets.Step(App.Settings.Visualizer, by, EffectsReduced);
+            App.Settings.VisualizerOn = true;
+        });
+    }
+
+    private void ToggleAutoCycle()
+    {
+        SaveVisualizer(() => App.Settings.VisualizerAutoCycle = !App.Settings.VisualizerAutoCycle);
+        ApplyAutoCycle();
+    }
+
+    private void SaveVisualizer(Action change)
+    {
+        change();
+        if (App.SaveSettings() is { } error)
+            ConnectionStatus.Text = error;
+    }
+
+    private void ApplyAutoCycle()
+    {
+        if (_cycle is null)
+        {
+            _cycle = new() { Interval = TimeSpan.FromSeconds(AutoCycleSeconds) };
+            _cycle.Tick += (_, _) =>
+            {
+                if (App.Settings.VisualizerOn && _playback.State == PlaybackState.Playing && WindowState != WindowState.Minimized)
+                    StepPreset(1);
+            };
+        }
+        _cycle.IsEnabled = ThemeManager.Profile.Effects && App.Settings.VisualizerAutoCycle;
+    }
+
+    /// <summary>[ and ] step through the presets, \ toggles auto-cycle, Esc backs out of hidden controls, full screen and the full
+    /// player in that order. Complex only, and never while typing.</summary>
+    private bool ComplexKey(Key key)
+    {
+        if (!ThemeManager.Profile.Effects || TypingInField || Keyboard.Modifiers != ModifierKeys.None)
+            return false;
+        switch (key)
+        {
+            case Key.OemOpenBrackets:
+                StepPreset(-1);
+                return true;
+            case Key.OemCloseBrackets:
+                StepPreset(1);
+                return true;
+            case Key.OemPipe or Key.OemBackslash:
+                ToggleAutoCycle();
+                return true;
+            case Key.Escape when _controlsHidden:
+                ShowControls(true);
+                return true;
+            case Key.Escape when _beforeFullScreen is not null:
+                SetFullScreen(false);
+                return true;
+            case Key.Escape when _full:
+                CloseFullPlayer();
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>Everything of the full player that Simple must not keep.</summary>
+    private void ApplyFullPlayerMode()
+    {
+        var effects = ThemeManager.Profile.Effects;
+        ApplyBarExtras();
+        if (!effects)
+        {
+            CloseFullPlayer(animate: false);
+            SetFullScreen(false);
+            }
+        ApplyAutoCycle();
+    }
+}

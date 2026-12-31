@@ -1,0 +1,22 @@
+<Window x:Class="DiscusDesktop.App.FlickPairWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Pair a phone" Width="400" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BackdropBrush}" Foreground="{DynamicResource TextFg}"
+        FontFamily="{DynamicResource UiFont}" FontSize="13">
+    <StackPanel Margin="24,20">
+        <TextBlock Text="In Discus on your phone, scan this code. Both need to be on the same network." TextWrapping="Wrap" Margin="0,0,0,16"/>
+        <!-- black on white in every theme: cameras expect it -->
+        <Border Background="White" HorizontalAlignment="Center">
+            <Image x:Name="Code" RenderOptions.BitmapScalingMode="NearestNeighbor" Stretch="Uniform" AutomationProperties.Name="Pairing code"/>
+        </Border>
+        <TextBlock x:Name="Time" HorizontalAlignment="Center" Margin="0,12,0,0" Foreground="{DynamicResource SubtleFg}"
+                   Typography.NumeralAlignment="Tabular"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="NewButton" Content="New code" Style="{StaticResource Btn}" Click="New_Click" Visibility="Collapsed"/>
+            <Button x:Name="CopyButton" Content="Copy link" Style="{StaticResource Btn}" Click="Copy_Click"
+                    ToolTip="For a phone that cannot scan: send the link to it and open it there. It works once."/>
+            <Button Content="Close" Style="{StaticResource Btn}" IsCancel="True" Margin="0"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Car mode: everything large enough to hit without looking twice. -->
+<resources xmlns:a="http://schemas.android.com/apk/res/android">
+    <string name="car.title">Car mode</string>
+    <string name="car.close">Close car mode</string>
+    <string name="car.no_song">Nothing in the queue</string>
+    <string name="car.wake">Show the buttons</string>
+    <string name="car.group">Car mode</string>
+    <string name="car.look_vinyl">Vinyl</string>
+    <string name="car.look_cd">CD</string>
+    <string name="car.look_cassette">Cassette</string>
+    <string name="car.dream">Full screen player while charging</string>
+    <string name="car.dream_summary">Pick Discus as the screen saver in Android\'s settings</string>
+    <string name="car.dream_none">This phone has no screen saver settings</string>
+    <string name="car.offer">In the car?</string>
+    <string name="car.cable_title">When a headphone cable is plugged in</string>
+    <string name="car.cable_offer">Offer car mode</string>
+    <string name="car.cable_open">Open car mode</string>
+    <string name="car.cable_nothing">Do nothing</string>
+    <string-array name="carCableNames">
+        <item>@string/car.cable_offer</item>
+        <item>@string/car.cable_open</item>
+        <item>@string/car.cable_nothing</item>
+    </string-array>
+    <string-array name="carCableValues" translatable="false">
+        <item>offer</item>
+        <item>open</item>
+        <item>nothing</item>
+    </string-array>
+
+    <string-array name="carLookNames">
+        <item>@string/car.look_vinyl</item>
+        <item>@string/car.look_cd</item>
+        <item>@string/car.look_cassette</item>
+    </string-array>
+    <string-array name="carLookValues" translatable="false">
+        <item>vinyl</item>
+        <item>cd</item>
+        <item>cassette</item>
+    </string-array>
+
+    <dimen name="car_button">132dp</dimen>
+    <dimen name="car_tile">88dp</dimen>
+
+    <style name="CarButton" parent="Widget.Material3.Button.IconButton">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="iconSize">88dp</item>
+        <item name="iconTint">@android:color/white</item>
+        <item name="iconGravity">textStart</item>
+    </style>
+
+    <style name="CarButton.Play">
+        <item name="backgroundTint">@android:color/white</item>
+        <item name="iconTint">@android:color/black</item>
+        <item name="cornerRadius">66dp</item>
+    </style>
+
+
+    <style name="CarTile" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingLeft">4dp</item>
+        <item name="android:paddingRight">4dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textSize">17sp</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="iconGravity">textTop</item>
+        <item name="iconSize">34dp</item>
+        <item name="iconPadding">2dp</item>
+    </style>
+</resources>

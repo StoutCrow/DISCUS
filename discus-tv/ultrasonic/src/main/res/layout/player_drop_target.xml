@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A device the cover can be dropped on (CoverLift). Activated while the cover is over it. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="wrap_content"
+    a:layout_height="wrap_content"
+    a:layout_margin="8dp"
+    a:background="@drawable/player_drop_target"
+    a:gravity="center"
+    a:minHeight="64dp"
+    a:orientation="horizontal"
+    a:paddingStart="20dp"
+    a:paddingEnd="24dp">
+
+    <ImageView
+        a:layout_width="24dp"
+        a:layout_height="24dp"
+        a:layout_marginEnd="12dp"
+        a:importantForAccessibility="no"
+        app:srcCompat="@drawable/ic_computer"
+        app:tint="?attr/colorOnSurface" />
+
+    <TextView
+        a:id="@+id/drop_target_name"
+        a:layout_width="wrap_content"
+        a:layout_height="wrap_content"
+        a:ellipsize="end"
+        a:maxWidth="200dp"
+        a:maxLines="1"
+        a:textAppearance="?attr/textAppearanceTitleMedium"
+        a:textColor="?attr/colorOnSurface" />
+</LinearLayout>

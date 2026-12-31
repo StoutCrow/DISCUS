@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DON'T CONVERT TO ConstraintLayout! We have been there and it was slower than LinearLayout :) -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    a:id="@+id/song_layout"
+    a:layout_width="match_parent"
+    a:layout_height="64dp"
+    a:gravity="center_vertical"
+    a:orientation="horizontal"
+    a:paddingStart="16dp"
+    a:paddingEnd="4dp">
+
+    <ImageView
+        a:id="@+id/song_drag"
+        a:layout_width="40dp"
+        a:layout_height="match_parent"
+        a:focusable="false"
+        a:importantForAccessibility="no"
+        a:paddingEnd="8dp"
+        a:src="@drawable/ic_drag_vertical"
+        a:visibility="gone" />
+
+    <CheckedTextView
+        a:id="@+id/song_check"
+        a:layout_width="44dp"
+        a:layout_height="match_parent"
+        a:checkMark="@drawable/btn_check_custom"
+        a:contentDescription="@string/track.select"
+        a:gravity="center_vertical"
+        a:paddingEnd="4dp"
+        a:visibility="gone" />
+
+    <org.moire.ultrasonic.view.CoverView
+        a:id="@+id/song_cover"
+        a:layout_width="48dp"
+        a:layout_height="48dp"
+        a:importantForAccessibility="no"
+        a:scaleType="centerCrop"
+        a:visibility="gone"
+        app:corner="6dp" />
+
+    <!-- On an album page, in place of the cover every song shares. -->
+    <TextView
+        a:id="@+id/song_number"
+        a:layout_width="28dp"
+        a:layout_height="wrap_content"
+        a:gravity="center_horizontal"
+        a:maxLines="1"
+        a:textAppearance="?attr/textAppearanceBodyMedium"
+        a:textColor="?attr/colorOnSurfaceVariant"
+        a:visibility="gone"
+        tools:text="12" />
+
+    <LinearLayout
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_marginStart="12dp"
+        a:layout_marginEnd="8dp"
+        a:layout_weight="1"
+        a:orientation="vertical">
+
+        <LinearLayout
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:orientation="horizontal">
+
+            <TextView
+                a:id="@+id/song_track"
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                a:paddingEnd="6dp"
+                a:textAppearance="?attr/textAppearanceBodyLarge"
+                a:textColor="?attr/colorOnSurfaceVariant"
+                a:visibility="gone"
+                tools:text="0/1" />
+
+            <TextView
+                a:id="@+id/song_title"
+                a:layout_width="0dp"
+                a:layout_height="wrap_content"
+                a:layout_weight="1"
+                a:drawablePadding="4dp"
+                a:ellipsize="end"
+                a:singleLine="true"
+                a:textAppearance="?attr/textAppearanceBodyLarge"
+                a:textColor="?attr/colorOnSurface"
+                tools:ignore="NestedWeights"
+                tools:text="Title" />
+        </LinearLayout>
+
+        <TextView
+            a:id="@+id/song_artist"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:ellipsize="end"
+            a:singleLine="true"
+            a:textAppearance="?attr/textAppearanceBodyMedium"
+            a:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Artist" />
+    </LinearLayout>
+
+    <ImageView
+        a:id="@+id/song_status_image"
+        a:layout_width="wrap_content"
+        a:layout_height="wrap_content"
+        a:layout_marginEnd="8dp"
+        a:importantForAccessibility="no"
+        a:visibility="gone"
+        app:tint="?attr/colorOnSurfaceVariant" />
+
+    <!-- Inflated only for a track that is downloading: most rows never need it. -->
+    <ViewStub
+        a:id="@+id/song_status_progress_stub"
+        a:layout_width="wrap_content"
+        a:layout_height="wrap_content"
+        a:layout_marginEnd="8dp"
+        a:inflatedId="@+id/song_status_progress"
+        a:layout="@layout/list_item_track_progress" />
+
+    <TextView
+        a:id="@+id/song_duration"
+        a:layout_width="wrap_content"
+        a:layout_height="wrap_content"
+        a:layout_marginEnd="8dp"
+        a:singleLine="true"
+        a:textAppearance="?attr/textAppearanceBodyMedium"
+        a:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="00:00" />
+
+    <ImageView
+        a:id="@+id/song_star"
+        a:layout_width="32dp"
+        a:layout_height="48dp"
+        a:background="?attr/selectableItemBackgroundBorderless"
+        a:contentDescription="@string/download.menu_star"
+        a:focusable="false"
+        a:padding="6dp"
+        a:scaleType="fitCenter"
+        a:src="@drawable/rating_star_5" />
+
+    <ImageView
+        a:id="@+id/song_more"
+        a:layout_width="40dp"
+        a:layout_height="48dp"
+        a:background="?attr/selectableItemBackgroundBorderless"
+        a:contentDescription="@string/library.more"
+        a:focusable="false"
+        a:scaleType="center"
+        a:src="@drawable/ic_more_vert"
+        app:tint="?attr/colorOnSurfaceVariant" />
+
+</LinearLayout>

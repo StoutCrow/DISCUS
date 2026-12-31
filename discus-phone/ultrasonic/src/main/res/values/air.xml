@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Radio and podcasts -->
+    <string name="air.title">Radio and podcasts</string>
+    <string name="air.radio">Radio</string>
+    <string name="air.podcasts">Podcasts</string>
+    <string name="air.find_station">Find a station, such as jazz or news</string>
+    <string name="air.find_show">Find a podcast</string>
+    <string name="air.add">Add by address</string>
+    <string name="air.add_station">The address of the station: a stream, .pls or .m3u</string>
+    <string name="air.add_show">The address of the podcast\'s feed</string>
+    <string name="air.add_it">Add</string>
+    <string name="air.saved">Saved stations</string>
+    <string name="air.yours">Your podcasts</string>
+    <string name="air.found">Found for \u201C%s\u201D</string>
+    <string name="air.no_stations">No saved stations yet. Find one above, then tap its heart to keep it.</string>
+    <string name="air.no_shows">No podcasts yet. Find one above, then tap Subscribe on its page.</string>
+    <string name="air.nothing">Nothing found. Try another word.</string>
+    <string name="air.no_episodes">This feed has no episodes to play.</string>
+    <string name="air.searching">Searching\u2026</string>
+    <string name="air.reading">Reading the feed\u2026</string>
+    <string name="air.failed">That could not be reached. Try again later.</string>
+    <string name="air.failed_kept">The feed could not be reached. This is the last list.</string>
+    <string name="air.no_feed">That address has no podcast feed.</string>
+    <string name="air.no_stream">That address has no stream this app can play.</string>
+    <string name="air.not_web">An address starts with http or https.</string>
+    <string name="air.save_station">Save %s</string>
+    <string name="air.drop_station">Remove %s from the saved stations</string>
+    <string name="air.subscribe">Subscribe</string>
+    <string name="air.unsubscribe">Unsubscribe</string>
+    <string name="air.mark_played">Mark %s as played</string>
+    <string name="air.mark_new">Mark %s as not played</string>
+    <string name="air.min_left">%d min left</string>
+    <string name="air.min">%d min</string>
+    <string name="air.played">Played</string>
+    <string name="air.waiting">Connecting\u2026</string>
+    <string name="air.stopped">It stopped. Tap play to try again.</string>
+    <string name="air.play">Play or pause</string>
+    <string name="air.back">15 seconds back</string>
+    <string name="air.on">30 seconds on</string>
+    <string name="air.speed">Speed</string>
+    <string name="air.close">Close</string>
+    <plurals name="air.episodes">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
+</resources>

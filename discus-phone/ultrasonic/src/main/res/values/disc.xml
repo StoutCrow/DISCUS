@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Owned discs and the wish list, and the barcode scanner that fills them. -->
+    <string name="view_records">Records</string>
+    <string name="view_cds">CDs</string>
+    <string name="view_tapes">Tapes</string>
+    <string name="disc.title">Discs</string>
+    <string name="disc.record">Record</string>
+    <string name="disc.cd">CD</string>
+    <string name="disc.tape">Tape</string>
+    <string name="disc.owned_title">Owned</string>
+    <string name="disc.wanted_title">Wish list</string>
+    <string name="disc.none_owned">Scan the barcode on a record, CD or tape, and it shows up here.</string>
+    <string name="disc.none_wanted">Discs you want go here. Scan one in a shop to see if you already have it.</string>
+    <string name="disc.not_shared">Only on this phone. To share them with Disctop, pick a folder in Listening stats.</string>
+    <string name="disc.which">Which album is it?</string>
+    <string name="disc.album">Album</string>
+    <string name="disc.artist">Artist</string>
+    <string name="disc.year">Year</string>
+    <string name="disc.barcode">Barcode</string>
+    <string name="disc.check">Check</string>
+    <string name="disc.own">I own it</string>
+    <string name="disc.want">I want it</string>
+    <string name="disc.owned">You own it: %s</string>
+    <string name="disc.wanted">On your wish list: %s</string>
+    <string name="disc.not_owned">You don\'t have it</string>
+    <string name="disc.not_saved">That could not be saved. Try again.</string>
+    <string name="disc.add_album">Add to my discs</string>
+    <string name="album_more_by_artist">More by this artist</string>
+    <string name="disc.open">Open the album</string>
+    <string name="disc.edit">Edit</string>
+    <string name="disc.remove_owned">I don\'t own it any more</string>
+    <string name="disc.remove_wanted">Take off the wish list</string>
+    <string name="scan.title">Scan a barcode</string>
+    <string name="scan.close">Close</string>
+    <string name="scan.light">Light</string>
+    <string name="scan.hint">Hold the barcode in the frame.</string>
+    <string name="scan.next">Scan the next one</string>
+    <string name="scan.type">Type the number</string>
+    <string name="scan.name">Find by name</string>
+    <string name="scan.several">%s is on more than one album. Pick yours.</string>
+    <string name="scan.unknown">%s is not known yet, so Discus can\'t tell if you have it. Find it by name; next time the barcode is enough.</string>
+    <string name="scan.wrong_number">That is not a whole barcode. Check the digits.</string>
+    <string name="scan.no_camera">Discus may not use the camera. You can allow it in Android\'s settings, or type the number.</string>
+    <string name="scan.camera_failed">The camera can\'t be used now. You can type the number.</string>
+    <string name="disc.play">Play it on your own player</string>
+    <string name="disc.play_close">Close</string>
+    <string name="disc.play_songs">Songs</string>
+    <string name="disc.side">Side %s</string>
+    <string name="disc.number">Disc %d</string>
+    <string name="disc.song_of">%1$s \u00b7 %2$d of %3$d</string>
+    <string name="disc.start_hint">Discus makes no sound here: it follows your player with the lyrics and counts what you hear. Tap a song when you hear its first note.</string>
+    <string name="disc.start_next_hint">The side is over. Turn the disc over, and tap the song when you hear its first note.</string>
+    <string name="disc.finished_hint">That was the last side. Tap a song to play the disc again.</string>
+    <string name="disc.slept">The phone was asleep, so Discus stopped following. Tap a line you hear, or a song that starts.</string>
+    <string name="disc.start_song">Start %s</string>
+    <string name="disc.earlier">The lyrics are ahead: 1 second back</string>
+    <string name="disc.later">The lyrics are behind: 1 second on</string>
+    <string name="disc.next_now">Next song starts now</string>
+    <string name="disc.end_side">The side ends here</string>
+    <string name="disc.end_disc">This disc ends here</string>
+    <string name="disc.forget_sides">Forget where the sides end</string>
+    <string name="disc.no_songs">The songs of this album can\'t be loaded now.</string>
+    <plurals name="n_records">
+        <item quantity="one">%d record</item>
+        <item quantity="other">%d records</item>
+    </plurals>
+    <plurals name="n_cds">
+        <item quantity="one">%d CD</item>
+        <item quantity="other">%d CDs</item>
+    </plurals>
+    <plurals name="n_tapes">
+        <item quantity="one">%d tape</item>
+        <item quantity="other">%d tapes</item>
+    </plurals>
+</resources>

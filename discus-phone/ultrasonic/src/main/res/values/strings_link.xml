@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sending the queue to Discus Desktop and back over the home network. -->
+<resources>
+    <string name="link.title">Send songs to a PC</string>
+    <string name="link.summary_none">Drag the cover up in the player to go on listening there</string>
+    <string name="link.summary_some">Paired with %s</string>
+    <string name="link.explained">In Discus Desktop, open Settings and choose Pair a phone. Then point this phone\'s camera at the code on the screen, or copy the link there and paste it here.\n\nBoth have to be on the same home network, with Discus open.</string>
+    <string name="link.hint">Pairing link</string>
+    <string name="link.pair">Pair</string>
+    <string name="link.add">Pair another</string>
+    <string name="link.remove">Unpair</string>
+    <string name="link.remove_question">Unpair %s? Songs can\'t go there any more until you pair it again.</string>
+    <string name="link.bad">This is not a pairing link from Discus Desktop, or it leads outside your home network</string>
+    <string name="link.question">Pair with %s? It can then play songs on this phone, and this phone on it. Only say yes if you just asked for this on your PC.</string>
+    <string name="link.waiting">Now say yes on %s</string>
+    <string name="link.paired">Paired with %s. In the player, drag the cover up to send what plays</string>
+    <string name="link.declined">%s said no</string>
+    <string name="link.expired">This code no longer works. Ask Discus Desktop for a new one</string>
+    <string name="link.unreachable">%s did not answer. Are both on the same home network?</string>
+    <string name="link.not_kept">This phone could not store the pairing safely, so it was not kept</string>
+    <string name="link.send">Send to %s</string>
+    <string name="link.sending">Sending to %s…</string>
+    <string name="link.sent">Now on %s</string>
+    <string name="link.sent_some">Now on %s, without the songs it doesn\'t have</string>
+    <string name="link.not_found">%s doesn\'t have this song</string>
+    <string name="link.failed">%s could not play it</string>
+    <string name="link.no_answer">%s did not answer, so it goes on here</string>
+    <string name="link.nothing">Nothing is playing</string>
+    <string name="link.taken">Playing the queue from %s</string>
+</resources>

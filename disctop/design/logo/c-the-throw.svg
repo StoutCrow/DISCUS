@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+  <rect width="64" height="64" rx="12" fill="#8A4A1F"/>
+  <!-- the throw: a disc leaving the sweep of the arm, the trail thickening towards it -->
+  <path d="M7 54 C9 36 18 22 34 14 L48 33 C32 35 18 42 7 54 Z" fill="#E3A06B"/>
+  <g transform="rotate(34 42 23)">
+    <ellipse cx="42" cy="23" rx="17" ry="11.5" fill="#F6F4F0"/>
+    <ellipse cx="42" cy="23" rx="7" ry="4.5" fill="#1B1A18"/>
+    <ellipse cx="42" cy="23" rx="2.5" ry="1.6" fill="#F6F4F0"/>
+  </g>
+</svg>

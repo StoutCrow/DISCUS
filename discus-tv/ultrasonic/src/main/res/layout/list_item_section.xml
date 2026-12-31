@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:baselineAligned="false"
+    a:gravity="center_vertical"
+    a:minHeight="56dp"
+    a:orientation="horizontal"
+    a:paddingStart="16dp"
+    a:paddingTop="8dp"
+    a:paddingEnd="8dp">
+
+    <LinearLayout
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_weight="1"
+        a:orientation="vertical">
+
+        <TextView
+            a:id="@+id/section_title"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:accessibilityHeading="true"
+            a:textAppearance="?attr/textAppearanceTitleMedium" />
+
+        <TextView
+            a:id="@+id/section_details"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:textAppearance="?attr/textAppearanceBodyMedium"
+            a:textColor="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        a:id="@+id/section_action"
+        style="@style/Widget.Material3.Button.TextButton"
+        a:layout_width="wrap_content"
+        a:layout_height="wrap_content" />
+</LinearLayout>

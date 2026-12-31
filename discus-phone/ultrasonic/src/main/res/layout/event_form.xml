@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A concert or another event. -->
+<ScrollView xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content">
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:orientation="vertical"
+        a:paddingHorizontal="24dp"
+        a:paddingTop="4dp">
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="8dp"
+            a:hint="@string/diary.kind">
+
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                a:id="@+id/event_kind"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="none"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/event_artist_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="8dp"
+            a:hint="@string/diary.artist">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/event_artist"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="textCapWords"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/event_title_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="8dp"
+            a:hint="@string/diary.name">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/event_title"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="textCapWords"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/event_date_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="8dp"
+            a:hint="@string/diary.date"
+            app:endIconContentDescription="@string/title.add_date"
+            app:endIconDrawable="@drawable/ic_calendar"
+            app:endIconMode="custom">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/event_date"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="date"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/event_end_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="8dp"
+            a:hint="@string/diary.end"
+            app:endIconContentDescription="@string/title.add_date"
+            app:endIconDrawable="@drawable/ic_calendar"
+            app:endIconMode="custom">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/event_end"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="date"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/event_venue_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="8dp"
+            a:hint="@string/diary.venue">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/event_venue"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="textCapWords"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/event_city_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="8dp"
+            a:hint="@string/diary.city">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/event_city"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="textCapWords"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/event_seat_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="8dp"
+            a:hint="@string/diary.seat">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/event_seat"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="textCapWords"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/event_price_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="8dp"
+            a:hint="@string/diary.price">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/event_price"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="text"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/event_with_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="8dp"
+            a:hint="@string/diary.with">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/event_with"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="textCapWords"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <RatingBar
+            a:id="@+id/event_rating"
+            a:layout_width="wrap_content"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="8dp"
+            a:contentDescription="@string/shelf.rating"
+            a:numStars="5"
+            a:stepSize="0.5" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/event_notes_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="8dp"
+            a:hint="@string/diary.notes">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/event_notes"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="textCapSentences|textMultiLine"
+                a:maxLines="6" />
+        </com.google.android.material.textfield.TextInputLayout>
+    </LinearLayout>
+</ScrollView>

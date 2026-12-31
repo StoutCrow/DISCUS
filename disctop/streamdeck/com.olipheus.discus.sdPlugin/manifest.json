@@ -1,0 +1,153 @@
+{
+    "Name":  "Disctop",
+    "Version":  "1.0.0.0",
+    "Author":  "OliPheus",
+    "Description":  "Keys for the Disctop music player on this PC.",
+    "UUID":  "com.olipheus.discus",
+    "Category":  "Disctop",
+    "CategoryIcon":  "imgs/playlist",
+    "Icon":  "imgs/plugin",
+    "CodePath":  "plugin.js",
+    "Nodejs":  {
+                   "Version":  "24"
+               },
+    "SDKVersion":  2,
+    "Software":  {
+                     "MinimumVersion":  "7.1"
+                 },
+    "OS":  [
+               {
+                   "Platform":  "windows",
+                   "MinimumVersion":  "10"
+               }
+           ],
+    "Actions":  [
+                    {
+                        "UUID":  "com.olipheus.discus.playpause",
+                        "Name":  "Play or pause",
+                        "Icon":  "imgs/playPause",
+                        "States":  [
+                                       {
+                                           "Image":  "imgs/playPause-key"
+                                       }
+                                   ],
+                        "Controllers":  [
+                                            "Keypad"
+                                        ],
+                        "DisableAutomaticStates":  true
+                    },
+                    {
+                        "UUID":  "com.olipheus.discus.next",
+                        "Name":  "Next song",
+                        "Icon":  "imgs/next",
+                        "States":  [
+                                       {
+                                           "Image":  "imgs/next-key"
+                                       }
+                                   ],
+                        "Controllers":  [
+                                            "Keypad"
+                                        ],
+                        "DisableAutomaticStates":  true
+                    },
+                    {
+                        "UUID":  "com.olipheus.discus.previous",
+                        "Name":  "Previous song",
+                        "Icon":  "imgs/previous",
+                        "States":  [
+                                       {
+                                           "Image":  "imgs/previous-key"
+                                       }
+                                   ],
+                        "Controllers":  [
+                                            "Keypad"
+                                        ],
+                        "DisableAutomaticStates":  true
+                    },
+                    {
+                        "UUID":  "com.olipheus.discus.volumeup",
+                        "Name":  "Volume up",
+                        "Icon":  "imgs/volumeUp",
+                        "States":  [
+                                       {
+                                           "Image":  "imgs/volumeUp-key"
+                                       }
+                                   ],
+                        "Controllers":  [
+                                            "Keypad"
+                                        ],
+                        "DisableAutomaticStates":  true
+                    },
+                    {
+                        "UUID":  "com.olipheus.discus.volumedown",
+                        "Name":  "Volume down",
+                        "Icon":  "imgs/volumeDown",
+                        "States":  [
+                                       {
+                                           "Image":  "imgs/volumeDown-key"
+                                       }
+                                   ],
+                        "Controllers":  [
+                                            "Keypad"
+                                        ],
+                        "DisableAutomaticStates":  true
+                    },
+                    {
+                        "UUID":  "com.olipheus.discus.shuffle",
+                        "Name":  "Shuffle",
+                        "Icon":  "imgs/shuffle",
+                        "States":  [
+                                       {
+                                           "Image":  "imgs/shuffle-key"
+                                       }
+                                   ],
+                        "Controllers":  [
+                                            "Keypad"
+                                        ],
+                        "DisableAutomaticStates":  true
+                    },
+                    {
+                        "UUID":  "com.olipheus.discus.repeat",
+                        "Name":  "Repeat",
+                        "Icon":  "imgs/repeat",
+                        "States":  [
+                                       {
+                                           "Image":  "imgs/repeat-key"
+                                       }
+                                   ],
+                        "Controllers":  [
+                                            "Keypad"
+                                        ],
+                        "DisableAutomaticStates":  true
+                    },
+                    {
+                        "UUID":  "com.olipheus.discus.star",
+                        "Name":  "Star this song",
+                        "Icon":  "imgs/star",
+                        "States":  [
+                                       {
+                                           "Image":  "imgs/star-key"
+                                       }
+                                   ],
+                        "Controllers":  [
+                                            "Keypad"
+                                        ],
+                        "DisableAutomaticStates":  true
+                    },
+                    {
+                        "UUID":  "com.olipheus.discus.playlist",
+                        "Name":  "Play a playlist or mix",
+                        "Icon":  "imgs/playlist",
+                        "States":  [
+                                       {
+                                           "Image":  "imgs/playlist-key"
+                                       }
+                                   ],
+                        "Controllers":  [
+                                            "Keypad"
+                                        ],
+                        "DisableAutomaticStates":  true,
+                        "PropertyInspectorPath":  "ui/playlist.html"
+                    }
+                ]
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The action toolbar sits under the list, not over it, so the last row stays reachable. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:id="@+id/track_collection_root"
+    a:layout_width="fill_parent"
+    a:layout_height="fill_parent"
+    a:orientation="vertical">
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="0dp"
+        a:layout_weight="1"
+        a:orientation="vertical">
+        <include layout="@layout/list_parts_empty_view" />
+        <include layout="@layout/list_parts_recycler" />
+    </LinearLayout>
+
+    <include
+        layout="@layout/track_buttons"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content" />
+
+</LinearLayout>

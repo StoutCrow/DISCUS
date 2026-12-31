@@ -1,0 +1,484 @@
+{
+    "device":  "SM-A115A",
+    "android":  "12",
+    "when":  "2026-12-20T12:56:32",
+    "brightness":  "100",
+    "airplane":  "0",
+    "charging":  "  AC powered: true;   USB powered: false;   Wireless powered: false",
+    "apps":  {
+                 "discus":  {
+                                "package":  "org.moire.discus.debug",
+                                "versionName":  "4.9.0",
+                                "lastUpdate":  "2026-12-20 12:47:42",
+                                "compile":  "[org.moire.discus.debug] path: /data/app/~~8mzvAn69Mcsvvt8AOeRmwQ==/org.moire.discus.debug-UpY5kAXXRxgyTgg3mpA2mQ==/base.apk arm: [status=speed-profile] [reason=cmdline]",
+                                "apkBytes":  [
+                                                 {
+                                                     "file":  "base.apk",
+                                                     "bytes":  5379481
+                                                 }
+                                             ],
+                                "apkTotalBytes":  5379481,
+                                "thermalBefore":  {
+                                                      "thermalStatus":  0,
+                                                      "batteryC":  30.4,
+                                                      "batteryPct":  100
+                                                  },
+                                "cold":  {
+                                             "n":  8,
+                                             "min":  771,
+                                             "median":  801,
+                                             "max":  829,
+                                             "all":  [
+                                                         782,
+                                                         771,
+                                                         785,
+                                                         829,
+                                                         799,
+                                                         803,
+                                                         809,
+                                                         805
+                                                     ]
+                                         },
+                                "coldWait":  {
+                                                 "n":  8,
+                                                 "min":  779,
+                                                 "median":  808,
+                                                 "max":  845,
+                                                 "all":  [
+                                                             787,
+                                                             779,
+                                                             792,
+                                                             845,
+                                                             803,
+                                                             815,
+                                                             819,
+                                                             813
+                                                         ]
+                                             },
+                                "coldStates":  "COLD,COLD,COLD,COLD,COLD,COLD,COLD,COLD",
+                                "warm":  {
+                                             "n":  8,
+                                             "min":  96,
+                                             "median":  102,
+                                             "max":  108,
+                                             "all":  [
+                                                         105,
+                                                         102,
+                                                         108,
+                                                         96,
+                                                         102,
+                                                         102,
+                                                         97,
+                                                         100
+                                                     ]
+                                         },
+                                "warmStates":  "HOT,HOT,HOT,HOT,HOT,HOT,HOT,HOT",
+                                "idleMem":  {
+                                                "pssKb":  80960,
+                                                "rssKb":  127620
+                                            },
+                                "gfx":  {
+                                            "frames":  2332,
+                                            "janky":  2053,
+                                            "jankyPct":  88.04,
+                                            "p50":  27,
+                                            "p90":  31,
+                                            "p95":  32,
+                                            "p99":  34
+                                        },
+                                "afterScrollMem":  {
+                                                       "pssKb":  141718,
+                                                       "rssKb":  194600
+                                                   },
+                                "thermalAfter":  {
+                                                     "thermalStatus":  0,
+                                                     "batteryC":  30.2,
+                                                     "batteryPct":  100
+                                                 }
+                            },
+                 "ultrasonic":  {
+                                    "package":  "org.moire.ultrasonic",
+                                    "versionName":  "4.8.0",
+                                    "lastUpdate":  "2026-12-19 15:10:13",
+                                    "compile":  "[org.moire.ultrasonic] path: /data/app/~~g3KgB-tpb5q5CnMgiZVRyg==/org.moire.ultrasonic-kw7apokwDZ4EWfxdUhNFgA==/base.apk arm: [status=extract] [reason=post-boot]",
+                                    "apkBytes":  [
+                                                     {
+                                                         "file":  "base.apk",
+                                                         "bytes":  5725005
+                                                     },
+                                                     {
+                                                         "file":  "split_config.xhdpi.apk",
+                                                         "bytes":  58622
+                                                     }
+                                                 ],
+                                    "apkTotalBytes":  5783627,
+                                    "thermalBefore":  {
+                                                          "thermalStatus":  0,
+                                                          "batteryC":  30.1,
+                                                          "batteryPct":  100
+                                                      },
+                                    "cold":  {
+                                                 "n":  8,
+                                                 "min":  1910,
+                                                 "median":  1968,
+                                                 "max":  2096,
+                                                 "all":  [
+                                                             2096,
+                                                             1910,
+                                                             1932,
+                                                             1966,
+                                                             1993,
+                                                             1929,
+                                                             1970,
+                                                             1976
+                                                         ]
+                                             },
+                                    "coldWait":  {
+                                                     "n":  8,
+                                                     "min":  1915,
+                                                     "median":  1977,
+                                                     "max":  2100,
+                                                     "all":  [
+                                                                 2100,
+                                                                 1915,
+                                                                 1936,
+                                                                 1972,
+                                                                 2013,
+                                                                 1951,
+                                                                 1982,
+                                                                 1984
+                                                             ]
+                                                 },
+                                    "coldStates":  "COLD,COLD,COLD,COLD,COLD,COLD,COLD,COLD",
+                                    "warm":  {
+                                                 "n":  8,
+                                                 "min":  114,
+                                                 "median":  121.5,
+                                                 "max":  139,
+                                                 "all":  [
+                                                             131,
+                                                             119,
+                                                             114,
+                                                             134,
+                                                             114,
+                                                             139,
+                                                             116,
+                                                             124
+                                                         ]
+                                             },
+                                    "warmStates":  "HOT,HOT,HOT,HOT,HOT,HOT,HOT,HOT",
+                                    "idleMem":  {
+                                                    "pssKb":  52784,
+                                                    "rssKb":  100896
+                                                },
+                                    "gfx":  {
+                                                "frames":  1844,
+                                                "janky":  28,
+                                                "jankyPct":  1.52,
+                                                "p50":  13,
+                                                "p90":  22,
+                                                "p95":  23,
+                                                "p99":  26
+                                            },
+                                    "afterScrollMem":  {
+                                                           "pssKb":  58961,
+                                                           "rssKb":  111456
+                                                       },
+                                    "thermalAfter":  {
+                                                         "thermalStatus":  0,
+                                                         "batteryC":  30.2,
+                                                         "batteryPct":  100
+                                                     }
+                                },
+                 "symfonium":  {
+                                   "package":  "app.symfonik.music.player",
+                                   "versionName":  "16.0.0",
+                                   "lastUpdate":  "2026-12-18 21:36:26",
+                                   "compile":  "[app.symfonik.music.player] path: /data/app/~~gQm2rKn7i41RmWxqb-XPKA==/app.symfonik.music.player-DYcqLTbbtltFsaCnm19WFA==/base.apk arm: [status=extract] [reason=post-boot]",
+                                   "apkBytes":  [
+                                                    {
+                                                        "file":  "base.apk",
+                                                        "bytes":  31184278
+                                                    },
+                                                    {
+                                                        "file":  "split_config.armeabi_v7a.apk",
+                                                        "bytes":  7541903
+                                                    }
+                                                ],
+                                   "apkTotalBytes":  38726181,
+                                   "thermalBefore":  {
+                                                         "thermalStatus":  0,
+                                                         "batteryC":  30.2,
+                                                         "batteryPct":  100
+                                                     },
+                                   "cold":  {
+                                                "n":  8,
+                                                "min":  3895,
+                                                "median":  3963.5,
+                                                "max":  4010,
+                                                "all":  [
+                                                            4010,
+                                                            4001,
+                                                            3988,
+                                                            3941,
+                                                            3946,
+                                                            3981,
+                                                            3913,
+                                                            3895
+                                                        ]
+                                            },
+                                   "coldWait":  {
+                                                    "n":  8,
+                                                    "min":  3900,
+                                                    "median":  3968.5,
+                                                    "max":  4017,
+                                                    "all":  [
+                                                                4017,
+                                                                4005,
+                                                                3996,
+                                                                3948,
+                                                                3950,
+                                                                3987,
+                                                                3920,
+                                                                3900
+                                                            ]
+                                                },
+                                   "coldStates":  "COLD,COLD,COLD,COLD,COLD,COLD,COLD,COLD",
+                                   "warm":  {
+                                                "n":  8,
+                                                "min":  129,
+                                                "median":  134.5,
+                                                "max":  187,
+                                                "all":  [
+                                                            158,
+                                                            149,
+                                                            134,
+                                                            187,
+                                                            131,
+                                                            129,
+                                                            134,
+                                                            135
+                                                        ]
+                                            },
+                                   "warmStates":  "HOT,HOT,HOT,HOT,HOT,HOT,HOT,HOT",
+                                   "idleMem":  {
+                                                   "pssKb":  109351,
+                                                   "rssKb":  165964
+                                               },
+                                   "gfx":  {
+                                               "frames":  433,
+                                               "janky":  150,
+                                               "jankyPct":  34.64,
+                                               "p50":  20,
+                                               "p90":  69,
+                                               "p95":  97,
+                                               "p99":  125
+                                           },
+                                   "afterScrollMem":  {
+                                                          "pssKb":  117500,
+                                                          "rssKb":  179088
+                                                      },
+                                   "thermalAfter":  {
+                                                        "thermalStatus":  0,
+                                                        "batteryC":  30.6,
+                                                        "batteryPct":  100
+                                                    }
+                               },
+                 "jellyfin":  {
+                                  "package":  "org.jellyfin.mobile",
+                                  "versionName":  "2.7.3",
+                                  "lastUpdate":  "2026-12-19 12:27:19",
+                                  "compile":  "[org.jellyfin.mobile] path: /data/app/~~T9C0umixWcaVG7seXLIN2Q==/org.jellyfin.mobile-jigfA4tTCH4z6E73WLS3lQ==/base.apk arm: [status=speed-profile] [reason=adcp]",
+                                  "apkBytes":  [
+                                                   {
+                                                       "file":  "base.apk",
+                                                       "bytes":  11972257
+                                                   },
+                                                   {
+                                                       "file":  "split_config.armeabi_v7a.apk",
+                                                       "bytes":  1417533
+                                                   },
+                                                   {
+                                                       "file":  "split_config.xhdpi.apk",
+                                                       "bytes":  177598
+                                                   }
+                                               ],
+                                  "apkTotalBytes":  13567388,
+                                  "thermalBefore":  {
+                                                        "thermalStatus":  0,
+                                                        "batteryC":  30.4,
+                                                        "batteryPct":  100
+                                                    },
+                                  "cold":  {
+                                               "n":  8,
+                                               "min":  604,
+                                               "median":  628,
+                                               "max":  974,
+                                               "all":  [
+                                                           974,
+                                                           653,
+                                                           615,
+                                                           612,
+                                                           604,
+                                                           637,
+                                                           633,
+                                                           623
+                                                       ]
+                                           },
+                                  "coldWait":  {
+                                                   "n":  8,
+                                                   "min":  611,
+                                                   "median":  636,
+                                                   "max":  978,
+                                                   "all":  [
+                                                               978,
+                                                               660,
+                                                               620,
+                                                               615,
+                                                               611,
+                                                               645,
+                                                               644,
+                                                               628
+                                                           ]
+                                               },
+                                  "coldStates":  "COLD,COLD,COLD,COLD,COLD,COLD,COLD,COLD",
+                                  "warm":  {
+                                               "n":  8,
+                                               "min":  89,
+                                               "median":  92.5,
+                                               "max":  111,
+                                               "all":  [
+                                                           93,
+                                                           89,
+                                                           91,
+                                                           96,
+                                                           111,
+                                                           89,
+                                                           100,
+                                                           92
+                                                       ]
+                                           },
+                                  "warmStates":  "HOT,HOT,HOT,HOT,HOT,HOT,HOT,HOT",
+                                  "idleMem":  {
+                                                  "pssKb":  77192,
+                                                  "rssKb":  135544
+                                              },
+                                  "gfx":  {
+                                              "frames":  0,
+                                              "janky":  0,
+                                              "jankyPct":  0,
+                                              "p50":  4950,
+                                              "p90":  4950,
+                                              "p95":  4950,
+                                              "p99":  4950
+                                          },
+                                  "afterScrollMem":  {
+                                                         "pssKb":  87468,
+                                                         "rssKb":  145292
+                                                     },
+                                  "thermalAfter":  {
+                                                       "thermalStatus":  0,
+                                                       "batteryC":  30,
+                                                       "batteryPct":  100
+                                                   }
+                              },
+                 "ytmusic":  {
+                                 "package":  "com.google.android.apps.youtube.music",
+                                 "versionName":  "9.50.51",
+                                 "lastUpdate":  "2026-12-19 11:23:47",
+                                 "compile":  "[com.google.android.apps.youtube.music] path: /data/app/~~HdjMHBDGU9Qp4wO2nqUbHg==/com.google.android.apps.youtube.music-d_cHvcOMYBQ7-LiOGSSw8g==/base.apk arm: [status=speed-profile] [reason=install-dm]",
+                                 "apkBytes":  [
+                                                  {
+                                                      "file":  "base.apk",
+                                                      "bytes":  70111936
+                                                  },
+                                                  {
+                                                      "file":  "split_config.en.apk",
+                                                      "bytes":  315602
+                                                  },
+                                                  {
+                                                      "file":  "split_config.xhdpi.apk",
+                                                      "bytes":  492063
+                                                  }
+                                              ],
+                                 "apkTotalBytes":  70919601,
+                                 "thermalBefore":  {
+                                                       "thermalStatus":  0,
+                                                       "batteryC":  30,
+                                                       "batteryPct":  100
+                                                   },
+                                 "cold":  {
+                                              "n":  8,
+                                              "min":  1716,
+                                              "median":  1814.5,
+                                              "max":  2485,
+                                              "all":  [
+                                                          2485,
+                                                          1737,
+                                                          1716,
+                                                          1783,
+                                                          1864,
+                                                          1835,
+                                                          1794,
+                                                          1850
+                                                      ]
+                                          },
+                                 "coldWait":  {
+                                                  "n":  8,
+                                                  "min":  1722,
+                                                  "median":  1818.5,
+                                                  "max":  2491,
+                                                  "all":  [
+                                                              2491,
+                                                              1742,
+                                                              1722,
+                                                              1794,
+                                                              1867,
+                                                              1839,
+                                                              1798,
+                                                              1855
+                                                          ]
+                                              },
+                                 "coldStates":  "COLD,COLD,COLD,COLD,COLD,COLD,COLD,COLD",
+                                 "warm":  {
+                                              "n":  8,
+                                              "min":  112,
+                                              "median":  142.5,
+                                              "max":  195,
+                                              "all":  [
+                                                          195,
+                                                          165,
+                                                          112,
+                                                          128,
+                                                          144,
+                                                          141,
+                                                          128,
+                                                          147
+                                                      ]
+                                          },
+                                 "warmStates":  "HOT,HOT,HOT,HOT,HOT,HOT,HOT,HOT",
+                                 "idleMem":  {
+                                                 "pssKb":  103692,
+                                                 "rssKb":  158872
+                                             },
+                                 "gfx":  {
+                                             "frames":  734,
+                                             "janky":  25,
+                                             "jankyPct":  3.41,
+                                             "p50":  6,
+                                             "p90":  12,
+                                             "p95":  23,
+                                             "p99":  30
+                                         },
+                                 "afterScrollMem":  {
+                                                        "pssKb":  115708,
+                                                        "rssKb":  174836
+                                                    },
+                                 "thermalAfter":  {
+                                                      "thermalStatus":  0,
+                                                      "batteryC":  29.9,
+                                                      "batteryPct":  100
+                                                  }
+                             }
+             }
+}

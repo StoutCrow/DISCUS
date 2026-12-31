@@ -1,0 +1,26 @@
+{
+  "type": "discus-truck-status",
+  "version": 1,
+  "device": "22222222-2222-2222-2222-222222222222",
+  "name": "Pixel 9",
+  "checkedAt": 1798100000000,
+  "state": "full",
+  "totalBytes": 412000000,
+  "freeBytes": 1050000000,
+  "needBytes": 380000000,
+  "items": [
+    {
+      "kind": "playlist", "id": "pl-1", "name": "Mock Mix", "changedAt": 1798000000000,
+      "songs": 24, "ready": 22, "skippedCount": 2, "bytes": 260000000, "readAt": 1798100000000
+    },
+    {
+      "kind": "album", "id": "al-1", "name": "First Light", "artist": "The Mocks", "changedAt": 1798000100000,
+      "songs": 12, "ready": 9, "bytes": 110000000, "readAt": 1798100000000,
+      "failedCount": 1, "failed": [{ "title": "Lost Song", "artist": "The Mocks", "reason": "notFound" }]
+    },
+    {
+      "kind": "album", "id": "al-2", "name": "Second Wind", "artist": "The Mocks", "changedAt": 1798000200000,
+      "songs": 10, "ready": 10, "bytes": 90000000, "readAt": 1798100000000
+    }
+  ]
+}

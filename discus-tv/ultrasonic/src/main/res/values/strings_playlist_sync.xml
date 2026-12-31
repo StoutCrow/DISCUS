@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playlist.import">Import playlist file</string>
+    <string name="playlist.export">Export as M3U8</string>
+    <string name="playlist.link">Link to server playlist</string>
+    <string name="playlist.undo_push">Undo last server change</string>
+    <string name="playlist.import_result">%1$d of %2$d songs found on this device.</string>
+    <string name="playlist.import_missing">%1$d not found.</string>
+    <string name="playlist.import_review">%1$d need checking and are left out.</string>
+    <string name="playlist.import_streams">%1$d web streams were skipped.</string>
+    <string name="playlist.import_rules">Try folder match</string>
+    <string name="playlist.import_rules_line">Folder %1$s is read as %2$s.</string>
+    <string name="playlist.import_save">Import</string>
+    <string name="playlist.imported">Imported %1$s</string>
+    <string name="playlist.import_failed">Could not read that file.</string>
+    <string name="playlist.exported">Saved %1$s</string>
+    <string name="playlist.export_failed">Could not save the file.</string>
+    <string name="playlist.link_title">Link %1$s</string>
+    <string name="playlist.link_message">After syncing: %1$d added, %2$d removed. %3$d songs are only on this device and stay here.</string>
+    <string name="playlist.link_nothing">Both lists already match. Link them?</string>
+    <string name="playlist.link_confirm">Link</string>
+    <string name="playlist.link_none_found">No playlist named %1$s on the server. Create it from this one?</string>
+    <string name="playlist.link_create">Create</string>
+    <string name="playlist.link_queued">Queued. It is sent when the server is reachable.</string>
+    <string name="playlist.link_failed">Could not reach the server.</string>
+    <string name="playlist.link_nothing_to_send">None of these songs exist on the server.</string>
+    <string name="playlist.undo_done">Queued: the server playlist goes back to its earlier version.</string>
+    <string name="playlist.undo_none">Nothing to undo.</string>
+</resources>

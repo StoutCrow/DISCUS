@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shelf.show">Show</string>
+    <string name="shelf.look">View</string>
+    <string name="shelf.sort">Order</string>
+    <string name="shelf.fronts">Fronts</string>
+    <string name="shelf.spines">Spines</string>
+    <string name="shelf.list">List</string>
+    <string name="shelf.all_albums">All albums</string>
+    <string name="shelf.mine">Only mine</string>
+    <string name="shelf.on_disc">On disc</string>
+    <string name="shelf.all_formats">All formats</string>
+    <string name="shelf.records">Records</string>
+    <string name="shelf.cds">CDs</string>
+    <string name="shelf.tapes">Tapes</string>
+    <string name="shelf.by_name">A to Z</string>
+    <string name="shelf.genre">Genre</string>
+    <string name="shelf.rating">My rating</string>
+    <string name="shelf.no_year">Year unknown</string>
+    <string name="shelf.no_genre">No genre</string>
+    <string name="shelf.not_rated">Not rated</string>
+    <string name="shelf.not_played">No play time</string>
+    <string name="shelf.decade">%ds</string>
+    <string name="shelf.marking">Mark what I own</string>
+    <string name="shelf.marking_hint">Tap an album to mark that you own it, or to take the mark off.</string>
+    <string name="shelf.marking_pick">Tap an album to say what you own of it.</string>
+    <string name="shelf.loading">Loading your albums\u2026</string>
+    <string name="shelf.part">Not all albums could be loaded.</string>
+    <string name="shelf.owned">You own: %s</string>
+    <string name="shelf.wanted">Wanted: %s</string>
+    <string name="shelf.missing">Not in your library</string>
+    <string name="shelf.disc_and_steam">%1$s on disc or cartridge, %2$d on Steam</string>
+    <string name="shelf.played">%s played in all</string>
+    <string name="shelf.play">Play the album</string>
+    <string name="shelf.own_record">I own the record</string>
+    <string name="shelf.own_cd">I own the CD</string>
+    <string name="shelf.own_tape">I own the tape</string>
+    <string name="shelf.disown_record">I don\'t own the record</string>
+    <string name="shelf.disown_cd">I don\'t own the CD</string>
+    <string name="shelf.disown_tape">I don\'t own the tape</string>
+    <string name="shelf.want_record">I want the record</string>
+    <string name="shelf.want_cd">I want the CD</string>
+    <string name="shelf.want_tape">I want the tape</string>
+    <plurals name="n_shelf_albums">
+        <item quantity="one">%d album</item>
+        <item quantity="other">%d albums</item>
+    </plurals>
+    <plurals name="n_only_movies">
+        <item quantity="one">%d movie</item>
+        <item quantity="other">%d movies</item>
+    </plurals>
+    <plurals name="n_shows">
+        <item quantity="one">%d show</item>
+        <item quantity="other">%d shows</item>
+    </plurals>
+</resources>

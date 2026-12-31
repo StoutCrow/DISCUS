@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:layout_marginTop="24dp"
+    a:orientation="vertical">
+
+    <TextView
+        a:id="@+id/widget_option_title"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:accessibilityHeading="true"
+        a:textAppearance="?attr/textAppearanceTitleMedium" />
+
+    <com.google.android.material.chip.ChipGroup
+        a:id="@+id/widget_option_values"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginTop="8dp"
+        app:chipSpacingVertical="0dp" />
+</LinearLayout>

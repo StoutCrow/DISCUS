@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/dark_page"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/tv_gap"
+    android:paddingTop="@dimen/tv_edge"
+    android:paddingEnd="@dimen/tv_side">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:paddingBottom="16dp">
+
+        <ImageView android:id="@+id/tv_cover"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_marginEnd="20dp"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+
+        <TextView android:id="@+id/tv_title" style="@style/Tv.Title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <LinearLayout android:id="@+id/tv_actions" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone">
+
+            <TextView android:id="@+id/tv_play_all" style="@style/Tv.Filled" android:text="@string/tv.play" />
+            <TextView android:id="@+id/tv_shuffle" style="@style/Tv.Button" android:text="@string/tv.shuffle" />
+            <TextView android:id="@+id/tv_download" style="@style/Tv.Button" android:layout_marginEnd="0dp" android:text="@string/tv.download" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <HorizontalScrollView android:id="@+id/tv_filters_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:paddingBottom="8dp"
+        android:visibility="gone">
+
+        <LinearLayout android:id="@+id/tv_filters" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </HorizontalScrollView>
+
+    <TextView android:id="@+id/tv_note" style="@style/Tv.Note" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/tv_items"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingTop="16dp"
+        android:paddingStart="16dp"
+        android:paddingBottom="@dimen/tv_edge" />
+</LinearLayout>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How far a book is. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:orientation="vertical"
+    a:paddingHorizontal="24dp"
+    a:paddingTop="4dp">
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/title_page_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp"
+            a:hint="@string/kind.page">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/title_page"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="number"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            a:id="@+id/title_last_page_box"
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:layout_marginTop="12dp"
+            a:hint="@string/kind.last_page">
+
+            <com.google.android.material.textfield.TextInputEditText
+                a:id="@+id/title_last_page"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:importantForAutofill="no"
+                a:inputType="number"
+                a:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.checkbox.MaterialCheckBox
+        a:id="@+id/title_percent"
+        a:layout_width="match_parent"
+        a:layout_height="wrap_content"
+        a:layout_marginStart="-8dp"
+        a:text="@string/kind.in_percent" />
+</LinearLayout>

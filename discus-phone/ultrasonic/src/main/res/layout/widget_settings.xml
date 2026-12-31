@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:id="@+id/widget_page"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
+    a:background="?attr/colorSurface"
+    a:orientation="vertical">
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="56dp"
+        a:gravity="center_vertical"
+        a:orientation="horizontal"
+        a:paddingStart="16dp"
+        a:paddingEnd="4dp">
+
+        <TextView
+            a:id="@+id/widget_name"
+            a:layout_width="0dp"
+            a:layout_height="wrap_content"
+            a:layout_weight="1"
+            a:accessibilityHeading="true"
+            a:text="@string/widget.title"
+            a:textAppearance="?attr/textAppearanceTitleLarge" />
+
+        <com.google.android.material.button.MaterialButton
+            a:id="@+id/widget_done"
+            style="@style/Widget.Material3.Button.TextButton"
+            a:layout_width="wrap_content"
+            a:layout_height="48dp"
+            a:text="@string/widget.done" />
+    </LinearLayout>
+
+    <ScrollView
+        a:layout_width="match_parent"
+        a:layout_height="match_parent"
+        a:clipToPadding="false"
+        a:paddingBottom="24dp"
+        a:scrollbarStyle="outsideOverlay">
+
+        <LinearLayout
+            a:layout_width="match_parent"
+            a:layout_height="wrap_content"
+            a:orientation="vertical"
+            a:paddingHorizontal="16dp">
+
+            <FrameLayout
+                a:id="@+id/widget_preview"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:background="?attr/colorSurfaceContainerHighest"
+                a:minHeight="96dp"
+                a:paddingHorizontal="8dp"
+                a:paddingVertical="16dp" />
+
+            <TextView
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:accessibilityHeading="true"
+                a:layout_marginTop="24dp"
+                a:text="@string/widget.background"
+                a:textAppearance="?attr/textAppearanceTitleMedium" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                a:id="@+id/widget_background"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:layout_marginTop="8dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    a:id="@+id/widget_theme"
+                    style="?attr/materialButtonOutlinedStyle"
+                    a:layout_width="0dp"
+                    a:layout_height="48dp"
+                    a:layout_weight="1"
+                    a:paddingHorizontal="4dp"
+                    a:text="@string/widget.background_theme"
+                    a:textColor="@color/segment_text"
+                    app:backgroundTint="@color/segment_fill" />
+
+                <com.google.android.material.button.MaterialButton
+                    a:id="@+id/widget_colour"
+                    style="?attr/materialButtonOutlinedStyle"
+                    a:layout_width="0dp"
+                    a:layout_height="48dp"
+                    a:layout_weight="1"
+                    a:paddingHorizontal="4dp"
+                    a:text="@string/widget.background_colour"
+                    a:textColor="@color/segment_text"
+                    app:backgroundTint="@color/segment_fill" />
+
+                <com.google.android.material.button.MaterialButton
+                    a:id="@+id/widget_picture"
+                    style="?attr/materialButtonOutlinedStyle"
+                    a:layout_width="0dp"
+                    a:layout_height="48dp"
+                    a:layout_weight="1"
+                    a:paddingHorizontal="4dp"
+                    a:text="@string/widget.background_cover"
+                    a:textColor="@color/segment_text"
+                    app:backgroundTint="@color/segment_fill" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <LinearLayout
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:layout_marginTop="16dp"
+                a:orientation="horizontal">
+
+                <TextView
+                    a:id="@+id/widget_clear_title"
+                    a:layout_width="0dp"
+                    a:layout_height="wrap_content"
+                    a:layout_weight="1"
+                    a:text="@string/widget.clear"
+                    a:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                <TextView
+                    a:id="@+id/widget_clear_value"
+                    a:layout_width="wrap_content"
+                    a:layout_height="wrap_content"
+                    a:textAppearance="?attr/textAppearanceBodyMedium"
+                    a:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+
+            <com.google.android.material.slider.Slider
+                a:id="@+id/widget_clear"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:contentDescription="@string/widget.clear"
+                a:stepSize="10"
+                a:valueFrom="0"
+                a:valueTo="80"
+                app:labelBehavior="gone"
+                app:tickVisible="false" />
+
+            <LinearLayout
+                a:id="@+id/widget_options"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:orientation="vertical" />
+
+            <LinearLayout
+                a:id="@+id/widget_button_group"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:orientation="vertical">
+
+                <TextView
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:accessibilityHeading="true"
+                    a:layout_marginTop="24dp"
+                    a:text="@string/widget.buttons"
+                    a:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                <TextView
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:text="@string/widget.buttons_hint"
+                    a:textAppearance="?attr/textAppearanceBodyMedium"
+                    a:textColor="?attr/colorOnSurfaceVariant" />
+
+                <com.google.android.material.chip.ChipGroup
+                    a:id="@+id/widget_buttons"
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:layout_marginTop="8dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                a:id="@+id/widget_line_group"
+                a:layout_width="match_parent"
+                a:layout_height="wrap_content"
+                a:orientation="vertical">
+
+                <TextView
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:accessibilityHeading="true"
+                    a:layout_marginTop="24dp"
+                    a:text="@string/widget.lines"
+                    a:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    a:id="@+id/widget_syncing"
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:minHeight="56dp"
+                    a:text="@string/widget.syncing"
+                    a:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    a:id="@+id/widget_lyrics"
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:minHeight="56dp"
+                    a:text="@string/widget.lyrics"
+                    a:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                <TextView
+                    a:layout_width="match_parent"
+                    a:layout_height="wrap_content"
+                    a:text="@string/widget.lyrics_hint"
+                    a:textAppearance="?attr/textAppearanceBodyMedium"
+                    a:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

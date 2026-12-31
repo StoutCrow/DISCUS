@@ -1,0 +1,46 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="Concentus" Version="2.2.3" />
+    <PackageReference Include="Concentus.OggFile" Version="1.0.7" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Assets\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DiscusDesktop.Core\DiscusDesktop.Core.csproj" />
+    <!-- The real player is tested against the mock server's WAV. -->
+    <Compile Include="..\..\src\DiscusDesktop.App\NAudioPlayer.cs" Link="NAudioPlayer.cs" />
+    <Compile Include="..\..\src\DiscusDesktop.App\AudioEngine.cs" Link="AudioEngine.cs" />
+    <Compile Include="..\..\src\DiscusDesktop.App\PracticeAudio.cs" Link="PracticeAudio.cs" />
+    <Compile Include="..\..\src\DiscusDesktop.App\SoundOutput.cs" Link="SoundOutput.cs" />
+    <Compile Include="..\..\src\DiscusDesktop.App\OpusWaveStream.cs" Link="OpusWaveStream.cs" />
+    <Compile Include="..\..\src\DiscusDesktop.App\RemixAudio.cs" Link="RemixAudio.cs" />
+    <Compile Include="..\..\src\DiscusDesktop.App\Effects\AudioLevels.cs" Link="AudioLevels.cs" />
+    <Compile Include="..\..\src\DiscusDesktop.App\RecycleBin.cs" Link="RecycleBin.cs" />
+    <Compile Include="..\..\tools\visuals\Hlsl.cs" Link="Hlsl.cs" />
+    <Compile Include="..\..\src\DiscusDesktop.App\LoudnessReader.cs" Link="LoudnessReader.cs" />
+  </ItemGroup>
+
+</Project>
+
+
+

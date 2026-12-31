@@ -1,0 +1,380 @@
+<Window x:Class="DiscusDesktop.App.TitleWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:DiscusDesktop.App"
+        Title="Add a movie" Width="640" Height="680" MinHeight="420" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BackdropBrush}" Foreground="{DynamicResource TextFg}"
+        FontFamily="{DynamicResource UiFont}" FontSize="13">
+    <DockPanel Margin="24,12,24,16">
+        <StackPanel DockPanel.Dock="Bottom" MaxWidth="560" HorizontalAlignment="Left">
+            <TextBlock x:Name="Status" TextWrapping="Wrap" Margin="0,12,0,0" Foreground="{DynamicResource SubtleFg}" AutomationProperties.LiveSetting="Polite"/>
+            <WrapPanel Margin="0,12,0,0">
+                <Button x:Name="SaveButton" Content="Add" Style="{StaticResource Btn}" Background="{DynamicResource AccentBrush}"
+                        Foreground="{DynamicResource OnAccentFg}" Click="Save_Click" IsEnabled="False"/>
+                <Button x:Name="StoreButton" Content="Open in the Steam store" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Store_Click" Visibility="Collapsed"/>
+                <Button x:Name="PlayOwnButton" Content="Play it on my own player" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="PlayOwn_Click" Visibility="Collapsed"/>
+                <Button x:Name="GetButton" Content="Find it in Get music" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Get_Click" Visibility="Collapsed"/>
+                <Button x:Name="RemoveButton" Content="Remove" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Remove_Click" Visibility="Collapsed"/>
+            </WrapPanel>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel x:Name="Fieldset" MaxWidth="560" HorizontalAlignment="Left">
+                <TextBlock x:Name="About" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}" Margin="0,0,0,12"/>
+
+                <!-- its picture, or what kind of thing it is: TitleWindow.Picture.cs -->
+                <StackPanel x:Name="PicturePart" Orientation="Horizontal" Margin="0,0,0,16">
+                    <Border Width="128" Height="128" Background="#FF2A2926" BorderBrush="#66FFFFFF" BorderThickness="1">
+                        <Grid>
+                            <Path x:Name="PictureIcon" Width="52" Height="52" Stretch="Uniform" Stroke="#FFD8D4CB" StrokeThickness="2"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <app:CoverImage x:Name="PictureCover" Pixels="300" Stretch="UniformToFill"/>
+                            <Border x:Name="PictureBack" Background="#FFF6F5F2" Visibility="Collapsed"><app:AirArt x:Name="PictureArt" Stretch="Uniform" AutomationProperties.Name="Picture"/></Border>
+                        </Grid>
+                    </Border>
+                    <StackPanel Margin="16,0,0,0" MaxWidth="400" VerticalAlignment="Center">
+                        <TextBlock x:Name="PictureFacts" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button x:Name="PhotoButton" Content="Use my own photo..." Style="{StaticResource Btn}" Margin="0,0,8,0" Click="Photo_Click"/>
+                            <Button x:Name="PhotoRemove" Content="Take my photo off" Style="{StaticResource Btn}" Margin="0" Click="PhotoRemove_Click"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="PictureCredit" TextWrapping="Wrap" FontSize="12" Margin="0,8,0,0" Foreground="{DynamicResource SubtleFg}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel x:Name="ListenPart" Margin="0,0,0,16" Visibility="Collapsed">
+                    <Button x:Name="ListenButton" Style="{StaticResource Btn}" HorizontalAlignment="Left" Click="Listen_Click"/>
+                    <TextBlock x:Name="ListenText" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"/>
+                </StackPanel>
+                <app:TitleVideo x:Name="VideoPart"/>
+
+                <StackPanel x:Name="OwnedPart">
+                <!-- first, as it stays the same while a shelf is typed in -->
+                <Border x:Name="SecondBox" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}"
+                        Padding="2" Margin="0,0,0,12" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="IsFirst" GroupName="TitleKind" Style="{StaticResource Segment}" Checked="Second_Changed"/>
+                        <RadioButton x:Name="IsSecond" GroupName="TitleKind" Style="{StaticResource Segment}" Checked="Second_Changed"/>
+                    </StackPanel>
+                </Border>
+                <StackPanel x:Name="FormatPart" Margin="0,0,0,12">
+                    <TextBlock x:Name="FormatLabel"/>
+                    <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}"
+                            Padding="2" Margin="0,4,0,0" HorizontalAlignment="Left">
+                        <WrapPanel x:Name="Formats"/>
+                    </Border>
+                </StackPanel>
+                <StackPanel x:Name="TypedPart" Margin="0,0,0,12">
+                    <TextBlock x:Name="TypedLabel"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <TextBox x:Name="TypedBox" Width="240" MaxLength="60" VerticalContentAlignment="Center" TextChanged="Field_Changed"/>
+                        <Button x:Name="OfferedButton" Content="Choose &#x25BE;" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Offered_Click"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel x:Name="BarcodePart" Margin="0,0,0,12">
+                    <TextBlock x:Name="BarcodeLabel"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <TextBox x:Name="BarcodeBox" Width="240" MaxLength="24" VerticalContentAlignment="Center" TextChanged="Field_Changed" KeyDown="Barcode_KeyDown"/>
+                        <Button x:Name="BarcodeLookUp" Content="Look up" AutomationProperties.Name="Look up this number" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="BarcodeLookUp_Click"/>
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock x:Name="TitleLabel" Text="Title"/>
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <TextBox x:Name="TitleBox" Width="360" MaxLength="200" AutomationProperties.Name="Title" VerticalContentAlignment="Center"
+                             TextChanged="Field_Changed" KeyDown="Title_KeyDown"/>
+                    <Button x:Name="TitleLookUp" Content="Look up" AutomationProperties.Name="Look up this title" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="LookUp_Click"/>
+                </StackPanel>
+                <TextBlock x:Name="LookUpStatus" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource SubtleFg}" AutomationProperties.LiveSetting="Polite"/>
+                <ListBox x:Name="Matches" Style="{StaticResource List}" AutomationProperties.Name="Titles found" MaxHeight="138"
+                         Margin="0,8,0,0" Visibility="Collapsed" SelectionChanged="Match_Selected">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,3">
+                                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding About}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SubtleFg}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <TextBlock x:Name="LibraryCredit" Margin="0,8,0,0" Visibility="Collapsed" Foreground="{DynamicResource SubtleFg}">Books and covers from <Hyperlink Click="OpenLibrary_Click" Foreground="{DynamicResource TextFg}">Open Library</Hyperlink></TextBlock>
+                <StackPanel x:Name="ByPart">
+                    <TextBlock x:Name="ByLabel" Margin="0,12,0,4"/>
+                    <TextBox x:Name="ByBox" Width="360" HorizontalAlignment="Left" MaxLength="200" TextChanged="Field_Changed"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <StackPanel Margin="0,0,24,0">
+                        <TextBlock Text="Year it came out" Margin="0,0,0,4"/>
+                        <TextBox x:Name="YearBox" Width="80" HorizontalAlignment="Left" MaxLength="4" AutomationProperties.Name="Year it came out" TextChanged="Field_Changed"/>
+                    </StackPanel>
+                    <StackPanel x:Name="PagesPart" Margin="0,0,24,0">
+                        <TextBlock Text="Pages" Margin="0,0,0,4"/>
+                        <TextBox x:Name="PagesBox" Width="80" HorizontalAlignment="Left" MaxLength="5" AutomationProperties.Name="Pages" TextChanged="Field_Changed"/>
+                    </StackPanel>
+                    <StackPanel x:Name="CountPart">
+                        <TextBlock Text="How many you have" Margin="0,0,0,4"/>
+                        <TextBox x:Name="CountBox" Width="80" HorizontalAlignment="Left" MaxLength="5" AutomationProperties.Name="How many you have" TextChanged="Field_Changed"/>
+                    </StackPanel>
+                </StackPanel>
+                <!-- what any kind can have: TitleWindow.Details.cs -->
+                <StackPanel x:Name="DetailsPart">
+                    <StackPanel x:Name="EditionPart" Orientation="Horizontal" Margin="0,12,0,0">
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Edition" Margin="0,0,0,4"/>
+                            <TextBox x:Name="EditionBox" Width="200" MaxLength="120" AutomationProperties.Name="Edition" ToolTip="Such as Full Screen, Director's Cut or copied" TextChanged="Field_Changed"/>
+                        </StackPanel>
+                        <StackPanel x:Name="AkaPart">
+                            <TextBlock Text="Also called" Margin="0,0,0,4"/>
+                            <TextBox x:Name="AkaBox" Width="200" MaxLength="200" AutomationProperties.Name="Also called" ToolTip="Another title it goes by, such as Leon" TextChanged="Field_Changed"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <StackPanel x:Name="GenrePart" Margin="0,0,24,0">
+                            <TextBlock Text="Genre" Margin="0,0,0,4"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBox x:Name="GenreBox" Width="200" MaxLength="200" AutomationProperties.Name="Genre" ToolTip="Several with commas, such as Comedy, Drama" TextChanged="Field_Changed"/>
+                                <Button x:Name="GenreChoose" Content="&#x25BE;" AutomationProperties.Name="Choose a genre" Style="{StaticResource Btn}" Margin="4,0,0,0" Click="GenreChoose_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Where it is kept" Margin="0,0,0,4"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBox x:Name="KeptBox" Width="120" MaxLength="120" AutomationProperties.Name="Where it is kept" ToolTip="Such as a box or shelf number" TextChanged="Field_Changed"/>
+                                <Button x:Name="KeptChoose" Content="&#x25BE;" AutomationProperties.Name="Choose where it is kept" Style="{StaticResource Btn}" Margin="4,0,0,0" Click="KeptChoose_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel x:Name="MovieExtraPart" Margin="0,12,0,0" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Episode / Season" Margin="0,0,0,4"/>
+                                <TextBox x:Name="EpisodeProgressBox" Width="120" MaxLength="40" AutomationProperties.Name="Episode or season" ToolTip="Such as S02E04" TextChanged="Field_Changed"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Cast" Margin="0,0,0,4"/>
+                                <TextBox x:Name="CastBox" Width="320" MaxLength="300" AutomationProperties.Name="Cast" ToolTip="Comma-separated names" TextChanged="Field_Changed"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <WrapPanel x:Name="CreditsChips" Margin="0,6,0,0"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Special features" Margin="0,0,0,4"/>
+                                <TextBox x:Name="SpecialFeaturesBox" Width="220" MaxLength="300" AutomationProperties.Name="Special features" ToolTip="Commentary, deleted scenes, booklet" TextChanged="Field_Changed"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Disc art / packaging" Margin="0,0,0,4"/>
+                                <TextBox x:Name="DiscArtBox" Width="220" MaxLength="300" AutomationProperties.Name="Disc art" ToolTip="Steelbook, slipcover, picture disc" TextChanged="Field_Changed"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel x:Name="BookSeriesPart" Orientation="Horizontal" Margin="0,12,0,0" Visibility="Collapsed">
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Series" Margin="0,0,0,4"/>
+                            <TextBox x:Name="SeriesBox" Width="240" MaxLength="160" AutomationProperties.Name="Series" ToolTip="Series or universe name for grouping" TextChanged="Field_Changed"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Volume / Issue" Margin="0,0,0,4"/>
+                            <TextBox x:Name="VolumeBox" Width="100" MaxLength="40" AutomationProperties.Name="Volume or issue" ToolTip="Such as 1 or Vol. 3" TextChanged="Field_Changed"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel x:Name="SynopsisPart" Margin="0,12,0,0">
+                        <TextBlock Text="Synopsis" Margin="0,0,0,4"/>
+                        <TextBox x:Name="SynopsisBox" Width="470" HorizontalAlignment="Left" MinHeight="54" MaxLength="2000" TextWrapping="Wrap" AcceptsReturn="False"
+                                 VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Synopsis" TextChanged="Field_Changed"/>
+                    </StackPanel>
+                </StackPanel>
+                <!-- only a disc has these: TitleWindow.Disc.cs -->
+                <StackPanel x:Name="DiscPart" Margin="0,12,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Label" Margin="0,0,0,4"/>
+                            <TextBox x:Name="LabelBox" Width="200" MaxLength="120" AutomationProperties.Name="Label" TextChanged="DiscCredit_Changed"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Catalog number" Margin="0,0,0,4"/>
+                            <TextBox x:Name="CatalogBox" Width="200" MaxLength="80" AutomationProperties.Name="Catalog number" ToolTip="On the spine or the label, such as SHVL 804" TextChanged="Field_Changed"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Producer" Margin="0,0,0,4"/>
+                            <TextBox x:Name="ProducerBox" Width="220" MaxLength="200" AutomationProperties.Name="Producer" ToolTip="Comma-separated names" TextChanged="DiscCredit_Changed"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Mastering engineer" Margin="0,0,0,4"/>
+                            <TextBox x:Name="MasteringEngineerBox" Width="220" MaxLength="200" AutomationProperties.Name="Mastering engineer" ToolTip="Comma-separated names" TextChanged="DiscCredit_Changed"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Mixing engineer" Margin="0,0,0,4"/>
+                            <TextBox x:Name="MixingEngineerBox" Width="220" MaxLength="200" AutomationProperties.Name="Mixing engineer" ToolTip="Comma-separated names" TextChanged="DiscCredit_Changed"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Cover artist" Margin="0,0,0,4"/>
+                            <TextBox x:Name="CoverArtistBox" Width="220" MaxLength="200" AutomationProperties.Name="Cover artist" ToolTip="Comma-separated names" TextChanged="DiscCredit_Changed"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Photographer" Margin="0,0,0,4"/>
+                            <TextBox x:Name="PhotographerBox" Width="220" MaxLength="200" AutomationProperties.Name="Photographer" ToolTip="Comma-separated names" TextChanged="DiscCredit_Changed"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Recording studio" Margin="0,0,0,4"/>
+                            <TextBox x:Name="StudioBox" Width="220" MaxLength="200" AutomationProperties.Name="Recording studio" ToolTip="Comma-separated studio names" TextChanged="DiscCredit_Changed"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Pressing plant" Margin="0,0,0,4"/>
+                            <TextBox x:Name="PressingPlantBox" Width="220" MaxLength="160" AutomationProperties.Name="Pressing plant" TextChanged="DiscCredit_Changed"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Matrix / runout" Margin="0,0,0,4"/>
+                            <TextBox x:Name="MatrixRunoutBox" Width="220" MaxLength="200" AutomationProperties.Name="Matrix or runout" ToolTip="Etched runout / stamper code" TextChanged="Field_Changed"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <WrapPanel x:Name="DiscCreditsChips" Margin="0,8,0,0"/>
+                    <TextBlock Text="Release notes" Margin="0,10,0,4"/>
+                    <TextBox x:Name="ReleaseNotesBox" Width="470" HorizontalAlignment="Left" MinHeight="44" MaxHeight="140" MaxLength="2000" TextWrapping="Wrap" AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Release notes" TextChanged="Field_Changed"/>
+                    <StackPanel x:Name="BookletPart" Margin="0,12,0,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Booklet &amp; gatefold scans" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <Button x:Name="AddBookletPagesButton" Content="Add pages..." Style="{StaticResource Btn}" Click="AddBookletPages_Click"/>
+                            <Button x:Name="ClearBookletPagesButton" Content="Remove all" Style="{StaticResource Btn}" Margin="8,0,0,0" Visibility="Collapsed" Click="ClearBookletPages_Click"/>
+                        </StackPanel>
+                        <WrapPanel x:Name="BookletThumbnails" Margin="0,8,0,0"/>
+                    </StackPanel>
+                    <TextBlock Text="Tracks, one on each line" Margin="0,12,0,4"/>
+                    <TextBox x:Name="TracksBox" Width="470" HorizontalAlignment="Left" MinHeight="54" MaxHeight="220" MaxLength="12000" TextWrapping="Wrap" AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Tracks, one on each line"/>
+                </StackPanel>
+                <StackPanel x:Name="PlayPart" Orientation="Horizontal" Margin="0,12,0,0">
+                    <StackPanel Margin="0,0,24,0">
+                        <TextBlock Text="Players" Margin="0,0,0,4"/>
+                        <TextBox x:Name="PlayersBox" Width="120" MaxLength="40" AutomationProperties.Name="Players" ToolTip="Such as 2 to 4"/>
+                    </StackPanel>
+                    <StackPanel x:Name="LengthPart">
+                        <TextBlock Text="How long a game takes" Margin="0,0,0,4"/>
+                        <TextBox x:Name="LengthBox" Width="160" HorizontalAlignment="Left" MaxLength="40" AutomationProperties.Name="How long a game takes" ToolTip="Such as 60 to 90 min"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel x:Name="ModelPart" Orientation="Horizontal" Margin="0,12,0,0">
+                    <StackPanel Margin="0,0,24,0">
+                        <TextBlock Text="Model number" Margin="0,0,0,4"/>
+                        <TextBox x:Name="ModelBox" Width="120" MaxLength="80" AutomationProperties.Name="Model number" ToolTip="Such as SCPH-70012"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,24,0">
+                        <TextBlock Text="Color" Margin="0,0,0,4"/>
+                        <TextBox x:Name="ColorBox" Width="120" MaxLength="60" AutomationProperties.Name="Color"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Works with or runs" Margin="0,0,0,4"/>
+                        <TextBox x:Name="PlatformBox" Width="200" MaxLength="120" AutomationProperties.Name="Works with or runs" ToolTip="Such as PlayStation 2 or Android 2.1"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel x:Name="DevicePart" Margin="0,12,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Storage" Margin="0,0,0,4"/>
+                            <TextBox x:Name="StorageBox" Width="120" MaxLength="60" AutomationProperties.Name="Storage" ToolTip="Such as 128 GB"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Battery health" Margin="0,0,0,4"/>
+                            <TextBox x:Name="BatteryBox" Width="120" MaxLength="60" AutomationProperties.Name="Battery health" ToolTip="Such as 83% or needs a new one"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Warranty" Margin="0,0,0,4"/>
+                            <TextBox x:Name="WarrantyBox" Width="180" MaxLength="80" AutomationProperties.Name="Warranty" ToolTip="Such as Until 2027-05 or AppleCare+"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Paired / Connected to" Margin="0,0,0,4"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBox x:Name="PairedToBox" Width="220" MaxLength="160" AutomationProperties.Name="Paired or connected to" ToolTip="Another device this connects to"/>
+                                <Button x:Name="PairedChoose" Content="&#x25BE;" AutomationProperties.Name="Choose paired device" Style="{StaticResource Btn}" Margin="4,0,0,0" Click="PairedChoose_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Category icon" Margin="0,0,0,4"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBox x:Name="IconCategoryBox" Width="110" MaxLength="30" AutomationProperties.Name="Category icon" ToolTip="Optional custom icon (phone, audio, console...)"/>
+                                <Button x:Name="IconCategoryChoose" Content="&#x25BE;" AutomationProperties.Name="Choose category icon" Style="{StaticResource Btn}" Margin="4,0,0,0" Click="IconCategoryChoose_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock Text="Condition" Margin="0,12,0,4"/>
+                <TextBox x:Name="ConditionBox" Width="470" HorizontalAlignment="Left" MaxLength="120" AutomationProperties.Name="Condition" ToolTip="Such as like new, no case or cracked screen"/>
+                <TextBlock Text="Notes" Margin="0,12,0,4"/>
+                <TextBox x:Name="NoteBox" Width="470" HorizontalAlignment="Left" MinHeight="54" MaxLength="4000" TextWrapping="Wrap" AcceptsReturn="True"
+                         VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Notes"/>
+
+                <!-- who has it and what it cost: TitleWindow.Lending.cs -->
+                <TextBlock x:Name="PaidLabel" Text="What you paid" Margin="0,24,0,4"/>
+                <StackPanel Orientation="Horizontal">
+                    <TextBox x:Name="AmountBox" Width="120" MaxLength="15" AutomationProperties.Name="What you paid" TextChanged="Field_Changed"/>
+                    <TextBox x:Name="CurrencyBox" Width="56" MaxLength="3" Margin="8,0,16,0" AutomationProperties.Name="Currency" ToolTip="Three letters, such as USD" TextChanged="Field_Changed"/>
+                    <TextBlock Text="bought on" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBox x:Name="BoughtBox" Width="120" MaxLength="20" AutomationProperties.Name="Bought on" TextChanged="Field_Changed"/>
+                </StackPanel>
+                <TextBlock Text="Lent to" Margin="0,16,0,4"/>
+                <StackPanel Orientation="Horizontal">
+                    <TextBox x:Name="LentToBox" Width="240" MaxLength="100" AutomationProperties.Name="Lent to" TextChanged="Field_Changed"/>
+                    <Button x:Name="ReturnedButton" Content="It is back" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Returned_Click"/>
+                </StackPanel>
+                <StackPanel x:Name="LoanDays" Orientation="Horizontal" Margin="0,8,0,0">
+                    <TextBlock Text="on" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBox x:Name="LentOnBox" Width="120" MaxLength="20" AutomationProperties.Name="Lent on" TextChanged="Field_Changed"/>
+                    <TextBlock Text="due back" VerticalAlignment="Center" Margin="16,0,8,0"/>
+                    <TextBox x:Name="DueBox" Width="120" MaxLength="20" AutomationProperties.Name="Due back" TextChanged="Field_Changed"/>
+                </StackPanel>
+                </StackPanel>
+
+                <StackPanel x:Name="RatingPart">
+                <TextBlock Text="My rating" Margin="0,16,0,4"/>
+                <Button x:Name="RatingButton" Style="{StaticResource Btn}" HorizontalAlignment="Left" Click="Rating_Click"/>
+                </StackPanel>
+
+                <StackPanel x:Name="StatusPart">
+                <TextBlock Text="Status" Margin="0,16,0,4"/>
+                <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}"
+                        Padding="2" HorizontalAlignment="Left">
+                    <StackPanel x:Name="StatusChoices" Orientation="Horizontal"/>
+                </Border>
+                <StackPanel x:Name="DayPart" Orientation="Horizontal" Margin="0,8,0,0">
+                    <TextBlock x:Name="DayLabel" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBox x:Name="DayBox" Width="120" MaxLength="20" VerticalContentAlignment="Center" TextChanged="Field_Changed"/>
+                    <Button Content="Today" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Today_Click"/>
+                </StackPanel>
+
+                </StackPanel>
+
+                <StackPanel x:Name="PlacePart">
+                    <TextBlock Text="How far you are"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="InPages" Content="Page" GroupName="TitlePlace" Style="{StaticResource Segment}" Checked="Second_Changed"/>
+                                <RadioButton x:Name="InPercent" Content="Percent" GroupName="TitlePlace" Style="{StaticResource Segment}" Checked="Second_Changed"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBox x:Name="PlaceBox" Width="80" MaxLength="5" VerticalContentAlignment="Center" AutomationProperties.Name="How far you are" TextChanged="Field_Changed"/>
+                    </StackPanel>
+                    <ProgressBar x:Name="BookProgressBar" Height="6" Width="220" HorizontalAlignment="Left" Margin="0,8,0,0" Maximum="100" Visibility="Collapsed"/>
+                </StackPanel>
+
+                <StackPanel x:Name="TimePart" Margin="0,16,0,0">
+                    <TextBlock Text="Play time"/>
+                    <TextBlock Text="Type the hours each place shows, such as Xbox or Epic Games. They are added up with Steam, and time you mark as included is counted once."
+                               TextWrapping="Wrap" MaxWidth="470" HorizontalAlignment="Left" Margin="0,4,0,4" Foreground="{DynamicResource SubtleFg}"/>
+                    <StackPanel x:Name="Times"/>
+                    <TextBlock x:Name="Total" Margin="0,4,0,8" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
+                    <Button Content="Add a play time" Style="{StaticResource Btn}" HorizontalAlignment="Left" Click="AddTime_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

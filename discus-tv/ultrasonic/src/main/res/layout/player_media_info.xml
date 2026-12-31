@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The song on the player: title, artist and album with the heart and the song's menu beside
+     them, then the stars. -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:id="@+id/player_song"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:layout_marginStart="28dp"
+    a:layout_marginEnd="28dp"
+    a:clipChildren="false">
+
+    <!-- Only above the queue, where the large cover is gone. -->
+    <org.moire.ultrasonic.view.RoundedCoverView
+        a:id="@+id/player_small_cover"
+        a:layout_width="72dp"
+        a:layout_height="72dp"
+        a:contentDescription="@string/albumArt"
+        a:scaleType="fitCenter"
+        a:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        a:id="@+id/current_playing_song"
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_marginStart="14dp"
+        a:layout_marginEnd="12dp"
+        a:ellipsize="marquee"
+        a:singleLine="true"
+        a:textAppearance="?attr/textAppearanceTitleLarge"
+        a:textStyle="bold"
+        a:textColor="?attr/colorOnSurface"
+        app:layout_constraintEnd_toStartOf="@+id/song_rating_heart"
+        app:layout_constraintStart_toEndOf="@+id/player_small_cover"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_goneMarginStart="0dp" />
+
+    <TextView
+        a:id="@+id/current_playing_artist"
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_marginStart="14dp"
+        a:layout_marginEnd="12dp"
+        a:layout_marginTop="3dp"
+        a:ellipsize="end"
+        a:singleLine="true"
+        a:textAppearance="?attr/textAppearanceBodyLarge"
+        a:textColor="?attr/colorOnSurface"
+        app:layout_constraintEnd_toStartOf="@+id/song_rating_heart"
+        app:layout_constraintStart_toEndOf="@+id/player_small_cover"
+        app:layout_constraintTop_toBottomOf="@+id/current_playing_song"
+        app:layout_goneMarginStart="0dp" />
+
+    <TextView
+        a:id="@+id/current_playing_album"
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_marginStart="14dp"
+        a:layout_marginEnd="12dp"
+        a:layout_marginTop="3dp"
+        a:ellipsize="end"
+        a:singleLine="true"
+        a:textAppearance="?attr/textAppearanceBodyMedium"
+        a:textColor="@color/player_muted"
+        app:layout_constraintEnd_toStartOf="@+id/song_rating_heart"
+        app:layout_constraintStart_toEndOf="@+id/player_small_cover"
+        app:layout_constraintTop_toBottomOf="@+id/current_playing_artist"
+        app:layout_goneMarginStart="0dp" />
+
+    <androidx.constraintlayout.widget.Barrier
+        a:id="@+id/player_song_end"
+        a:layout_width="wrap_content"
+        a:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="player_small_cover,current_playing_artist,current_playing_album" />
+
+    <ImageView
+        a:id="@+id/song_rating_heart"
+        a:layout_width="40dp"
+        a:layout_height="40dp"
+        a:layout_marginEnd="10dp"
+        a:background="@drawable/player_soft_button"
+        a:contentDescription="@string/download.menu_star"
+        a:padding="10dp"
+        a:scaleType="fitCenter"
+        a:src="@drawable/player_heart"
+        app:layout_constraintBottom_toBottomOf="@+id/current_playing_artist"
+        app:layout_constraintEnd_toStartOf="@+id/button_song_menu"
+        app:layout_constraintTop_toTopOf="@+id/current_playing_song" />
+
+    <ImageView
+        a:id="@+id/button_song_menu"
+        a:layout_width="40dp"
+        a:layout_height="40dp"
+        a:background="@drawable/player_soft_button"
+        a:contentDescription="@string/player.song_menu"
+        a:padding="9dp"
+        a:scaleType="fitCenter"
+        a:src="@drawable/player_more"
+        app:layout_constraintBottom_toBottomOf="@+id/song_rating_heart"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/song_rating_heart" />
+
+    <!-- The first star's own margin sticks out, so that the star lines up with the text. -->
+    <LinearLayout
+        a:id="@+id/song_rating"
+        a:layout_width="wrap_content"
+        a:layout_height="wrap_content"
+        a:layout_marginStart="-8dp"
+        a:orientation="horizontal"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/player_song_end">
+
+        <ImageView
+            a:id="@+id/song_five_star_1"
+            a:layout_width="36dp"
+            a:layout_height="36dp"
+            a:background="?attr/selectableItemBackgroundBorderless"
+            a:importantForAccessibility="no"
+            a:padding="7dp"
+            a:scaleType="fitCenter"
+            a:src="@drawable/player_star" />
+
+        <ImageView
+            a:id="@+id/song_five_star_2"
+            a:layout_width="36dp"
+            a:layout_height="36dp"
+            a:background="?attr/selectableItemBackgroundBorderless"
+            a:importantForAccessibility="no"
+            a:padding="7dp"
+            a:scaleType="fitCenter"
+            a:src="@drawable/player_star" />
+
+        <ImageView
+            a:id="@+id/song_five_star_3"
+            a:layout_width="36dp"
+            a:layout_height="36dp"
+            a:background="?attr/selectableItemBackgroundBorderless"
+            a:importantForAccessibility="no"
+            a:padding="7dp"
+            a:scaleType="fitCenter"
+            a:src="@drawable/player_star" />
+
+        <ImageView
+            a:id="@+id/song_five_star_4"
+            a:layout_width="36dp"
+            a:layout_height="36dp"
+            a:background="?attr/selectableItemBackgroundBorderless"
+            a:importantForAccessibility="no"
+            a:padding="7dp"
+            a:scaleType="fitCenter"
+            a:src="@drawable/player_star" />
+
+        <ImageView
+            a:id="@+id/song_five_star_5"
+            a:layout_width="36dp"
+            a:layout_height="36dp"
+            a:background="?attr/selectableItemBackgroundBorderless"
+            a:importantForAccessibility="no"
+            a:padding="7dp"
+            a:scaleType="fitCenter"
+            a:src="@drawable/player_star" />
+    </LinearLayout>
+
+    <!-- Under the heart and the menu; away while the song has a heart, which counts for more. -->
+    <ImageView
+        a:id="@+id/song_like"
+        a:layout_width="40dp"
+        a:layout_height="40dp"
+        a:background="@drawable/player_soft_button"
+        a:contentDescription="@string/taste.like"
+        a:padding="10dp"
+        a:scaleType="fitCenter"
+        a:src="@drawable/taste_like"
+        app:layout_constraintBottom_toBottomOf="@+id/song_rating"
+        app:layout_constraintEnd_toEndOf="@+id/song_rating_heart"
+        app:layout_constraintTop_toTopOf="@+id/song_rating" />
+
+    <ImageView
+        a:id="@+id/song_dislike"
+        a:layout_width="40dp"
+        a:layout_height="40dp"
+        a:background="@drawable/player_soft_button"
+        a:contentDescription="@string/taste.dislike"
+        a:padding="10dp"
+        a:scaleType="fitCenter"
+        a:src="@drawable/taste_dislike"
+        app:layout_constraintBottom_toBottomOf="@+id/song_rating"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/song_rating" />
+
+    <TextView
+        a:id="@+id/current_sleep_timer"
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:ellipsize="end"
+        a:singleLine="true"
+        a:textAppearance="?attr/textAppearanceBodySmall"
+        a:textColor="?attr/colorOnSurface"
+        a:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/song_rating" />
+</androidx.constraintlayout.widget.ConstraintLayout>

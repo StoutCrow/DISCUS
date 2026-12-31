@@ -1,0 +1,6 @@
+{"type":"discus-watch","version":1,"device":"11111111-2222-3333-4444-555555555555","name":"PC"}
+{"kind":"movie","title":"Blade Runner","year":1982,"seconds":2710,"of":7020,"changedAt":1798070400000}
+{"kind":"movie","title":"Fargo, season 1","year":2014,"episode":"s1e3","of":3180,"watched":true,"changedAt":1798070401000}
+{"kind":"movie","title":"Fargo, season 1","year":2014,"episode":"s1e4","seconds":1200,"of":3205,"changedAt":1798070402000}
+{"kind":"movie","title":"Dune","year":2021,"seconds":300,"of":9330,"watched":true,"changedAt":1798070403000}
+{"kind":"movie","title":"Fargo, season 1","year":2014,"episode":"pilot","changedAt":1798070404000,"removed":true}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CheckedTextView xmlns:a="http://schemas.android.com/apk/res/android"
+    a:id="@android:id/text1"
+    a:layout_width="match_parent"
+    a:layout_height="wrap_content"
+    a:drawableEnd="?android:attr/listChoiceIndicatorSingle"
+    a:drawablePadding="16dp"
+    a:gravity="center_vertical"
+    a:minHeight="56dp"
+    a:paddingStart="24dp"
+    a:paddingTop="8dp"
+    a:paddingEnd="16dp"
+    a:paddingBottom="8dp"
+    a:textAppearance="?attr/textAppearanceBodyLarge"
+    a:textColor="?attr/colorOnSurface" />

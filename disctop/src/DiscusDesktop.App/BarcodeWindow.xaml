@@ -1,0 +1,65 @@
+<Window x:Class="DiscusDesktop.App.BarcodeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Scan a barcode" Width="640" Height="640" MinHeight="420" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BackdropBrush}" Foreground="{DynamicResource TextFg}"
+        FontFamily="{DynamicResource UiFont}" FontSize="13">
+    <DockPanel Margin="24,12,24,16">
+        <StackPanel DockPanel.Dock="Bottom" MaxWidth="560" HorizontalAlignment="Left">
+            <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}"
+                    Padding="2" Margin="0,8,0,0" HorizontalAlignment="Left">
+                <StackPanel x:Name="Formats" Orientation="Horizontal">
+                    <RadioButton Content="Record" Tag="record" GroupName="DiscFormat" Style="{StaticResource Segment}" Checked="Format_Checked"/>
+                    <RadioButton Content="CD" Tag="cd" GroupName="DiscFormat" Style="{StaticResource Segment}" Checked="Format_Checked" IsChecked="True"/>
+                    <RadioButton Content="Tape" Tag="tape" GroupName="DiscFormat" Style="{StaticResource Segment}" Checked="Format_Checked"/>
+                </StackPanel>
+            </Border>
+            <TextBlock x:Name="Already" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed"/>
+            <WrapPanel Margin="0,16,0,0">
+                <Button x:Name="SaveButton" Content="Add to my discs" Style="{StaticResource Btn}" Background="{DynamicResource AccentBrush}"
+                        Foreground="{DynamicResource OnAccentFg}" Click="Save_Click" IsEnabled="False"/>
+                <Button x:Name="WishButton" Content="Add to wish list" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Wish_Click"
+                        IsEnabled="False"/>
+                <Button x:Name="ClearButton" Content="Clear" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Clear_Click"/>
+            </WrapPanel>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel MaxWidth="560" HorizontalAlignment="Left">
+            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}" Margin="0,0,0,12"
+                       Text="Add a record, CD, tape or book you own. Scan it with a USB scanner, or type the number under the bars and press Enter. Disctop sends only that number, to MusicBrainz or, for a book, to Open Library. You can also fill in the fields yourself, or add to your wish list a disc you want."/>
+
+            <TextBlock Text="Barcode"/>
+            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                <TextBox x:Name="BarcodeBox" Width="240" MaxLength="20" AutomationProperties.Name="Barcode" VerticalContentAlignment="Center"
+                         KeyDown="Barcode_KeyDown"/>
+                <Button Content="Look up" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="LookUp_Click"/>
+            </StackPanel>
+            <TextBlock x:Name="Status" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource SubtleFg}" AutomationProperties.LiveSetting="Polite"/>
+
+            <ListBox x:Name="Matches" Style="{StaticResource List}" AutomationProperties.Name="Releases with this barcode" MaxHeight="130"
+                     Margin="0,8,0,0" Visibility="Collapsed" SelectionChanged="Match_Selected">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,3">
+                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Detail}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SubtleFg}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <TextBlock Text="Artist" Margin="0,16,0,4"/>
+            <TextBox x:Name="ArtistBox" AutomationProperties.Name="Artist" TextChanged="Field_Changed"/>
+            <TextBlock Text="Album" Margin="0,12,0,4"/>
+            <TextBox x:Name="AlbumBox" AutomationProperties.Name="Album" TextChanged="Field_Changed"/>
+            <TextBlock Text="Year it first came out" Margin="0,12,0,4"/>
+            <TextBox x:Name="YearBox" Width="80" HorizontalAlignment="Left" MaxLength="4" AutomationProperties.Name="Year it first came out"/>
+
+            <TextBlock Text="Offline scanning" FontSize="15" FontWeight="SemiBold" Margin="0,24,0,4"/>
+            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"
+                       Text="So your phone knows a disc in a shop with no signal. Sends the artist and album of each disc you own or want to MusicBrainz, about one a second."/>
+            <Button x:Name="BarcodesButton" Content="Get barcodes" Style="{StaticResource Btn}" Margin="0,8,0,0" HorizontalAlignment="Left" Click="Barcodes_Click"/>
+            <TextBlock x:Name="BarcodesStatus" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource SubtleFg}" AutomationProperties.LiveSetting="Polite"/>        </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

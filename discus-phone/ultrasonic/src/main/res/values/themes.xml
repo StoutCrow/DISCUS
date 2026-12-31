@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="CleanSearchStyle" parent="Widget.AppCompat.SearchView">
+        <item name="queryBackground">@null</item>
+        <item name="submitBackground">@null</item>
+    </style>
+
+    <style name="SettingsTheme" parent="PreferenceThemeOverlay">
+        <item name="switchPreferenceCompatStyle">@style/SettingsSwitch</item>
+    </style>
+
+    <style name="SettingsSwitch" parent="Preference.SwitchPreferenceCompat.Material">
+        <item name="android:widgetLayout">@layout/preference_switch</item>
+    </style>
+
+    <!-- Here we define some basic attributes that are the same for each theme -->
+    <style name="UltrasonicTheme.Base" parent="">
+        <item name="searchViewStyle">@style/CleanSearchStyle</item>
+        <item name="preferenceTheme">@style/SettingsTheme</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <!--
+    Fixed neutral palettes (docs: UX-DESIGN.md section 2.1), not the wallpaper colours.
+    "Match my phone" lays the dynamic colours over these at run time (UiUtil.applyTheme).
+    -->
+    <style name="UltrasonicTheme.Palette.Light" parent="Theme.Material3.Light">
+        <item name="colorPrimary">@color/light_text</item>
+        <item name="colorOnPrimary">@color/light_page</item>
+        <item name="colorPrimaryContainer">@color/light_selected</item>
+        <item name="colorOnPrimaryContainer">@color/light_text</item>
+        <item name="colorPrimaryInverse">@color/light_page</item>
+        <item name="colorSecondary">@color/light_subtle</item>
+        <item name="colorOnSecondary">@color/light_page</item>
+        <item name="colorSecondaryContainer">@color/light_selected</item>
+        <item name="colorOnSecondaryContainer">@color/light_text</item>
+        <!-- No third colour: the playing track is the only coloured thing. -->
+        <item name="colorTertiary">@color/light_text</item>
+        <item name="colorOnTertiary">@color/light_page</item>
+        <item name="colorTertiaryContainer">@color/light_selected</item>
+        <item name="colorOnTertiaryContainer">@color/light_text</item>
+        <item name="colorError">@color/light_error</item>
+        <item name="colorOnError">@color/light_page</item>
+        <item name="colorErrorContainer">@color/light_selected</item>
+        <item name="colorOnErrorContainer">@color/light_error</item>
+        <item name="android:colorBackground">@color/light_page</item>
+        <item name="colorOnBackground">@color/light_text</item>
+        <item name="colorSurface">@color/light_page</item>
+        <item name="colorOnSurface">@color/light_text</item>
+        <item name="colorSurfaceVariant">@color/light_button</item>
+        <item name="colorOnSurfaceVariant">@color/light_subtle</item>
+        <item name="colorSurfaceInverse">@color/light_text</item>
+        <item name="colorOnSurfaceInverse">@color/light_page</item>
+        <item name="colorSurfaceBright">@color/light_page</item>
+        <item name="colorSurfaceDim">@color/light_selected</item>
+        <item name="colorSurfaceContainerLowest">@color/light_page</item>
+        <item name="colorSurfaceContainerLow">@color/light_page</item>
+        <item name="colorSurfaceContainer">@color/light_hover</item>
+        <item name="colorSurfaceContainerHigh">@color/light_button</item>
+        <!-- The choices in Settings. -->
+        <item name="colorBackgroundFloating">@color/light_button</item>
+        <item name="colorSurfaceContainerHighest">@color/light_selected</item>
+        <!-- Field strokes need 3:1; hairline dividers are decorative. -->
+        <item name="colorOutline">@color/light_disabled</item>
+        <item name="colorOutlineVariant">@color/light_divider</item>
+        <item name="colorControlNormal">?attr/colorOnSurface</item>
+        <item name="colorControlHighlight">@color/light_ripple</item>
+        <item name="grooveTrackColor">@color/light_groove_track</item>
+        <item name="groovePlayedColor">@color/light_text</item>
+        <item name="accentFallbackColor">@color/light_accent_fallback</item>
+        <item name="onAccentFallbackColor">@color/light_on_accent_fallback</item>
+        <item name="complexPageColor">@color/light_page</item>
+        <item name="complexSurfaceColor">@color/light_complex_surface</item>
+        <item name="complexHoverColor">@color/light_complex_hover</item>
+        <item name="complexSelectedColor">@color/light_complex_selected</item>
+        <item name="complexButtonColor">@color/light_complex_button</item>
+        <item name="disabledTextColor">@color/light_disabled</item>
+    </style>
+    <style name="UltrasonicTheme.Palette.Dark" parent="Theme.Material3.Dark">
+        <item name="colorPrimary">@color/dark_text</item>
+        <item name="colorOnPrimary">@color/dark_page</item>
+        <item name="colorPrimaryContainer">@color/dark_selected</item>
+        <item name="colorOnPrimaryContainer">@color/dark_text</item>
+        <item name="colorPrimaryInverse">@color/dark_page</item>
+        <item name="colorSecondary">@color/dark_subtle</item>
+        <item name="colorOnSecondary">@color/dark_page</item>
+        <item name="colorSecondaryContainer">@color/dark_selected</item>
+        <item name="colorOnSecondaryContainer">@color/dark_text</item>
+        <!-- No third colour: the playing track is the only coloured thing. -->
+        <item name="colorTertiary">@color/dark_text</item>
+        <item name="colorOnTertiary">@color/dark_page</item>
+        <item name="colorTertiaryContainer">@color/dark_selected</item>
+        <item name="colorOnTertiaryContainer">@color/dark_text</item>
+        <item name="colorError">@color/dark_error</item>
+        <item name="colorOnError">@color/dark_page</item>
+        <item name="colorErrorContainer">@color/dark_selected</item>
+        <item name="colorOnErrorContainer">@color/dark_error</item>
+        <item name="android:colorBackground">@color/dark_page</item>
+        <item name="colorOnBackground">@color/dark_text</item>
+        <item name="colorSurface">@color/dark_page</item>
+        <item name="colorOnSurface">@color/dark_text</item>
+        <item name="colorSurfaceVariant">@color/dark_button</item>
+        <item name="colorOnSurfaceVariant">@color/dark_subtle</item>
+        <item name="colorSurfaceInverse">@color/dark_text</item>
+        <item name="colorOnSurfaceInverse">@color/dark_page</item>
+        <item name="colorSurfaceBright">@color/dark_page</item>
+        <item name="colorSurfaceDim">@color/dark_selected</item>
+        <item name="colorSurfaceContainerLowest">@color/dark_page</item>
+        <item name="colorSurfaceContainerLow">@color/dark_page</item>
+        <item name="colorSurfaceContainer">@color/dark_hover</item>
+        <item name="colorSurfaceContainerHigh">@color/dark_button</item>
+        <item name="colorBackgroundFloating">@color/dark_button</item>
+        <item name="colorSurfaceContainerHighest">@color/dark_selected</item>
+        <!-- Field strokes need 3:1; hairline dividers are decorative. -->
+        <item name="colorOutline">@color/dark_disabled</item>
+        <item name="colorOutlineVariant">@color/dark_divider</item>
+        <item name="colorControlNormal">?attr/colorOnSurface</item>
+        <item name="colorControlHighlight">@color/dark_ripple</item>
+        <item name="grooveTrackColor">@color/dark_groove_track</item>
+        <item name="groovePlayedColor">@color/dark_text</item>
+        <item name="accentFallbackColor">@color/dark_accent_fallback</item>
+        <item name="onAccentFallbackColor">@color/dark_on_accent_fallback</item>
+        <item name="complexPageColor">@color/dark_complex_page</item>
+        <item name="complexSurfaceColor">@color/dark_complex_surface</item>
+        <item name="complexHoverColor">@color/dark_complex_hover</item>
+        <item name="complexSelectedColor">@color/dark_complex_selected</item>
+        <item name="complexButtonColor">@color/dark_complex_button</item>
+        <item name="disabledTextColor">@color/dark_disabled</item>
+    </style>
+    <!-- The day & night theme. There is a night specific override in the values-night folder -->
+    <style name="UltrasonicTheme.DayNight" parent="UltrasonicTheme.Palette.Light" />
+
+    <style name="UltrasonicTheme.Black" parent="UltrasonicTheme.Palette.Dark">
+        <item name="colorPrimaryDark">?attr/backgroundColor</item>
+        <item name="android:colorBackground">@color/background_color_black</item>
+        <item name="colorSurface">@color/background_color_black</item>
+        <item name="colorSurfaceContainerLowest">@color/background_color_black</item>
+        <item name="colorSurfaceContainerLow">@color/background_color_black</item>
+    </style>
+
+    <style name="UltrasonicTheme.Black.Bare">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="UltrasonicTheme.Dark" parent="UltrasonicTheme.Palette.Dark">
+        <item name="colorPrimaryDark">?attr/colorSurface</item>
+    </style>
+
+    <style name="UltrasonicTheme.Light" parent="UltrasonicTheme.Palette.Light" />
+
+    <!-- A page of its own beside the main screen; the chosen theme goes over it. -->
+    <style name="UltrasonicTheme.DayNight.Bare">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+</resources>

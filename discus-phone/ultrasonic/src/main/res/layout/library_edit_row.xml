@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One row of the Library edit list: drag handle, the row's icon and name, on/off. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    a:layout_width="match_parent"
+    a:layout_height="56dp"
+    a:gravity="center_vertical"
+    a:orientation="horizontal"
+    a:paddingStart="8dp"
+    a:paddingEnd="8dp">
+
+    <ImageView
+        a:id="@+id/edit_row_handle"
+        a:layout_width="40dp"
+        a:layout_height="48dp"
+        a:contentDescription="@string/library_edit.drag"
+        a:scaleType="center"
+        a:src="@drawable/ic_drag_vertical"
+        app:tint="?attr/colorOnSurfaceVariant" />
+
+    <TextView
+        a:id="@+id/edit_row_title"
+        a:layout_width="0dp"
+        a:layout_height="wrap_content"
+        a:layout_weight="1"
+        a:drawablePadding="16dp"
+        a:textAppearance="?attr/textAppearanceBodyLarge"
+        app:drawableTint="?attr/colorOnSurfaceVariant" />
+
+    <com.google.android.material.checkbox.MaterialCheckBox
+        a:id="@+id/edit_row_shown"
+        a:layout_width="wrap_content"
+        a:layout_height="wrap_content" />
+</LinearLayout>

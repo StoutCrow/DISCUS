@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The cover or the queue on the left, the song and its controls on the right. -->
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    a:layout_width="match_parent"
+    a:layout_height="match_parent"
+    a:clipChildren="false"
+    a:orientation="vertical">
+
+    <include layout="@layout/player_handle" />
+
+    <LinearLayout
+        a:layout_width="match_parent"
+        a:layout_height="0dp"
+        a:layout_weight="1"
+        a:baselineAligned="false"
+        a:clipChildren="false"
+        a:orientation="horizontal">
+
+        <ViewFlipper
+            a:id="@+id/current_playing_playlist_flipper"
+            a:layout_width="0dp"
+            a:layout_height="match_parent"
+            a:layout_marginBottom="12dp"
+            a:layout_weight="1"
+            a:clipChildren="false">
+
+            <include layout="@layout/player_artwork" />
+
+            <include
+                a:id="@+id/playlist"
+                layout="@layout/current_playlist" />
+        </ViewFlipper>
+
+        <LinearLayout
+            a:layout_width="0dp"
+            a:layout_height="match_parent"
+            a:layout_weight="1"
+            a:gravity="center_vertical"
+            a:orientation="vertical">
+
+            <include layout="@layout/player_media_info" />
+
+            <include layout="@layout/player_slider" />
+
+            <include layout="@layout/media_buttons" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,13 @@
+<Window x:Class="DiscusDesktop.App.RoomsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Line up the rooms" Width="440" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BackdropBrush}" Foreground="{DynamicResource TextFg}"
+        FontFamily="{DynamicResource UiFont}" FontSize="13">
+    <StackPanel Margin="24,20">
+        <TextBlock TextWrapping="Wrap"
+                   Text="Speakers, above all Bluetooth ones and TVs, sound a little late. If you hear an echo, move the late one to the left until it is gone."/>
+        <StackPanel x:Name="Places" Margin="0,16,0,0"/>
+        <Button Content="Close" Style="{StaticResource Btn}" IsCancel="True" HorizontalAlignment="Right" Margin="0,8,0,0"/>
+    </StackPanel>
+</Window>
