@@ -16,7 +16,7 @@
   <img src="docs/posters/3d/discus-orbital-grooves-poster.png" alt="DISCUS Orbital Grooves Poster (3D & Real App Assets)" width="23%" />
 </p>
 
-> *Rendered deterministically (no AI image generation) from DISCUS's own procedural analog hardware art, SVG logo, 3D CSS/Canvas lighting, and copyright-free demo-library screenshots. Concept poster drafts are also archived in [`docs/posters/`](docs/posters/).*
+> *Rendered deterministically (no AI image generation) from DISCUS's own procedural analog hardware art, SVG logo, 3D CSS/Canvas lighting, and copyright-free demo-library screenshots. Concept poster drafts are also archived in [`docs/posters/`](docs/posters/), and procedural PBR **3D `.glb` models** of the turntable, CD jewel case, cassette deck, and walnut shelf are in [`docs/3d-assets/`](docs/3d-assets/).*
 
 ---
 
