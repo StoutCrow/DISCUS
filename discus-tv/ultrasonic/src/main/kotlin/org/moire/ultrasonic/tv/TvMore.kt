@@ -11,6 +11,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import java.time.LocalDate
@@ -18,14 +20,18 @@ import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.koin.android.ext.android.getKoin
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.data.overlay.PlayRow
 import org.moire.ultrasonic.domain.ArtistOrIndex
 import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.PodcastsChannel
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.model.ArtistAbout
+import org.moire.ultrasonic.model.ArtistAboutModel
 import org.moire.ultrasonic.service.AutoDj
 import org.moire.ultrasonic.service.AutoDjConfig
 import org.moire.ultrasonic.service.AutoDjRequest
@@ -62,8 +68,16 @@ class TvArtist(host: TvActivity, private val artist: ArtistOrIndex) : TvScreen(h
                 card(row, alike.name, null, cover(alike.song)) { open(alike) }
             }
         )
+        val about = host.layoutInflater.inflate(R.layout.tv_shelf_card, shelves, false)
+        about.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            marginStart = host.resources.getDimensionPixelSize(R.dimen.tv_gap)
+            marginEnd = host.resources.getDimensionPixelSize(R.dimen.tv_side)
+        }
+        about.isVisible = false
+        shelves.addView(about)
         load(note) {
             val albums = host.library.albumsOf(artist)
+            tell(about, albums.mapNotNull { it.title ?: it.album })
             showAlbums(albums.filterNot { it is Track && !it.isDirectory })
             if (albums.isEmpty()) note.setText(R.string.tv_empty_list)
             shuffle.setOnClickListener {
@@ -77,6 +91,33 @@ class TvArtist(host: TvActivity, private val artist: ArtistOrIndex) : TvScreen(h
             mix.setOnClickListener { play((top + similar).shuffled()) }
             showAlike(alike(similar))
         }
+    }
+
+    /** Who they are, from MusicBrainz and Wikipedia, once that is turned on. */
+    private fun tell(row: View, titles: List<String>) {
+        val model = host.getKoin().get<ArtistAboutModel>()
+        val watch = Observer<ArtistAbout?> { said ->
+            row.isVisible = said != null
+            if (said == null) return@Observer
+            val name = if (said.isOn) R.string.artist_about else R.string.artist_offer
+            row.findViewById<TextView>(R.id.tv_shelf_item_title).text = text(name)
+            row.findViewById<TextView>(R.id.tv_shelf_item_subtitle).text = if (said.isOn) {
+                val missing = said.missing.takeIf { it.isNotEmpty() }?.joinToString { it.title }
+                    ?.let { "${text(R.string.artist_missing_title)}: $it" }
+                val others = said.others.takeIf { it.isNotEmpty() }?.joinToString()
+                    ?.let { host.getString(R.string.artist_similar_others, it) }
+                listOfNotNull(said.who.ifBlank { null }, said.bio?.text, missing, others, said.note?.let(::text))
+                    .joinToString("\n\n")
+            } else {
+                text(R.string.artist_offer_text)
+            }
+            row.setOnClickListener { if (!said.isOn) model.turnOn() else if (said.failed) model.load() }
+        }
+        row.findViewById<View>(R.id.tv_shelf_item_lending).isVisible = false
+        row.findViewById<View>(R.id.tv_shelf_item_status).isVisible = false
+        model.about.observeForever(watch)
+        scope.coroutineContext.job.invokeOnCompletion { model.about.removeObserver(watch) }
+        model.show(artist.name, titles)
     }
 
     private class Alike(val id: String, val name: String, val song: Track)

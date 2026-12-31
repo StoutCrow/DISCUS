@@ -21,6 +21,7 @@ import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.fragment.PlaybackSpeedDialog
 import org.moire.ultrasonic.fragment.SleepTimerDialog
 import org.moire.ultrasonic.lyrics.LyricsDelay
+import org.moire.ultrasonic.lyrics.LyricsDoc
 import org.moire.ultrasonic.service.DownloadState
 import org.moire.ultrasonic.service.Mark
 import org.moire.ultrasonic.service.QueueInsertionMode
@@ -30,7 +31,12 @@ import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.view.TasteButtons
 
 /** What can be done with [song]: held OK, the Menu key, or "More" on the player. */
-fun TvScreen.songMenu(song: Track, playing: Boolean = false, changed: () -> Unit = {}) {
+fun TvScreen.songMenu(
+    song: Track,
+    playing: Boolean = false,
+    lyrics: (() -> LyricsDoc)? = null,
+    changed: () -> Unit = {}
+) {
     val actions = ArrayList<Pair<String, () -> Unit>>()
     fun add(label: Int, act: () -> Unit) = actions.add(text(label) to act)
 
@@ -82,6 +88,7 @@ fun TvScreen.songMenu(song: Track, playing: Boolean = false, changed: () -> Unit
             PlaybackSpeedDialog.show(host, speed) { host.lifecycleScope.launch { host.playback.setSpeed(it) } }
         }
         add(R.string.lyrics_delay_title) { lyricsTiming() }
+        lyrics?.let { add(R.string.tv_practice) { practice(it) } }
     }
 
     menu(song.title, actions)

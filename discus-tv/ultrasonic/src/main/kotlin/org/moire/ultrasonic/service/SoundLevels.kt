@@ -171,6 +171,6 @@ class ListeningRenderersFactory(context: Context) : DefaultRenderersFactory(cont
     ): AudioSink = DefaultAudioSink.Builder(context)
         .setEnableFloatOutput(enableFloatOutput)
         .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParameters)
-        .setAudioProcessors(arrayOf(TeeAudioProcessor(SoundLevels)))
+        .setAudioProcessors(arrayOf(VocalsProcessor(), TeeAudioProcessor(SoundLevels)))
         .build()
 }

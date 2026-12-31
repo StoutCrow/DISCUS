@@ -293,7 +293,7 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
         like.setOnClickListener { song?.let { toggleMark(it, Mark.LIKE) } }
         dislike.setOnClickListener { song?.let { toggleMark(it, Mark.DISLIKE) } }
         view.findViewById<View>(R.id.tv_more).setOnClickListener {
-            song?.let { songMenu(it, playing = true, changed = ::showMarks) }
+            song?.let { songMenu(it, playing = true, lyrics = { doc }, changed = ::showMarks) }
         }
         // Left and right on the bar move through the song.
         bar.setOnKeyListener { _, key, event ->

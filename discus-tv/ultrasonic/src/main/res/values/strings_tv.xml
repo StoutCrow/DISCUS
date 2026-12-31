@@ -230,4 +230,14 @@
         <item quantity="one">%1$d song</item>
         <item quantity="other">%1$d songs</item>
     </plurals>
+    <string name="tv.practice">Sing and practice</string>
+    <string name="tv.practice_vocals">Vocals: %1$d %%</string>
+    <string name="tv.practice_vocals_title">Vocals</string>
+    <string name="tv.practice_key">Key: %1$s</string>
+    <string name="tv.practice_key_title">Key, in half tones</string>
+    <string name="tv.practice_line">Repeat this line</string>
+    <string name="tv.practice_stop">Stop repeating %1$s</string>
+    <string name="tv.practice_end">End practice</string>
+    <string name="tv.practice_no_line">No timed line is sung here</string>
+    <string name="tv.practice_mono">Sing and practice: this song has no stereo to take the vocals out of</string>
 </resources>
