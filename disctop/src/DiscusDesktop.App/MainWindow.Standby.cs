@@ -32,6 +32,7 @@ public partial class MainWindow
     {
         var canRender = CanRender;
         _stage?.Suspend(!canRender || _visualsOpen);
+        ApplyBehind(); // the visualizer behind the player stops and goes on with the stage
         if (_visualView is not null)
         {
             if (canRender && (_visualsOpen || _visualLayer?.Visibility == Visibility.Visible))
