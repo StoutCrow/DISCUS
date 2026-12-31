@@ -319,8 +319,9 @@ fun TvScreen.songList(
     row.findViewById<TextView>(R.id.tv_song_title).text = song.title
     // On an album's page the page itself says what the release is.
     val labels = if (art) ReleaseLabels.of(song) else ReleaseLabels.versions(song.title)
+    // The label comes first, because a long line loses its end.
     row.findViewById<TextView>(R.id.tv_song_artist).text =
-        listOfNotNull(SongText.artists(song.artist), ReleaseLabels.text(labels))
+        listOfNotNull(ReleaseLabels.text(labels), SongText.artists(song.artist))
             .filter { it.isNotBlank() }.joinToString(" \u00B7 ")
     row.findViewById<TextView>(R.id.tv_song_time).text = clock((song.duration ?: 0) * MS)
     row.setOnClickListener { play(songs(), at = position) }

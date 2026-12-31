@@ -563,8 +563,8 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
             null,
             song.title,
             listOfNotNull(
-                SongText.artists(song.artist),
                 ReleaseLabels.text(ReleaseLabels.of(song)),
+                SongText.artists(song.artist),
                 state.takeIf {
                     it != "pinned" &&
                         it != "done"

@@ -72,9 +72,9 @@ class TvQueue(host: TvActivity) : TvScreen(host) {
         row.findViewById<TextView>(R.id.tv_song_title).text = data.title
         row.findViewById<TextView>(R.id.tv_song_artist).text =
             listOfNotNull(
+                ReleaseLabels.text(ReleaseLabels.of(track)),
                 SongText.artists(data.artist?.toString()),
-                track.album,
-                ReleaseLabels.text(ReleaseLabels.of(track))
+                track.album
             )
                 .filter { it.isNotBlank() }.joinToString(" \u00B7 ")
         row.findViewById<TextView>(R.id.tv_song_time).text =
