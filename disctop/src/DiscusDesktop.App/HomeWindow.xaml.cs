@@ -21,6 +21,11 @@ public partial class HomeWindow : Window
     private sealed record Tile(string Name, string Byline, object? Cover, Track? Song, LibraryGroup? Album)
     {
         public string Spoken => Byline.Length > 0 ? $"{Name}, {Byline}" : Name;
+        public override string ToString() => Spoken; // what a screen reader says of the tile itself
+
+        /// <summary>What it is (EP, Remaster and so on) before who made it.</summary>
+        public static string By(string labels, string? artist) =>
+            string.Join(" \u00B7 ", new[] { labels, TrackFormat.FormatDisplayArtist(artist) }.Where(x => !string.IsNullOrEmpty(x)));
     }
 
     private readonly MainWindow _main;
@@ -72,7 +77,7 @@ public partial class HomeWindow : Window
             var songs = await _main.RecentSongsAsync(MaxFetch);
             if (_closed || load != _load)
                 return;
-            _allRecent = songs.Select(t => new Tile(t.Title, TrackFormat.FormatDisplayArtist(t.Artist), t, t, null)).ToList();
+            _allRecent = songs.Select(t => new Tile(t.Title, Tile.By(t.LabelText, t.Artist), t, t, null)).ToList();
             RecentEmpty.Visibility = songs.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
             // newest first is the server's to say; without one, by name
@@ -83,7 +88,7 @@ public partial class HomeWindow : Window
             if (_closed || load != _load)
                 return;
             AlbumsTitle.Text = newest ? "Recently added" : "Albums";
-            _allAlbums = found.Groups.Take(MaxFetch).Select(g => new Tile(g.Name, TrackFormat.FormatDisplayArtist(g.Artist), g.Cover, null, g)).ToList();
+            _allAlbums = found.Groups.Take(MaxFetch).Select(g => new Tile(g.Name, Tile.By(g.ReleaseBadge, g.Artist), g.Cover, null, g)).ToList();
             AlbumsEmpty.Visibility = found.Groups.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             ApplyGridCounts();
         }
