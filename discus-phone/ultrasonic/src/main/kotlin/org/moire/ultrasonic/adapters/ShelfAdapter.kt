@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
+import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.SongText
 
 /** Album covers of [coverDp] on a Library shelf. */
@@ -62,7 +63,8 @@ class ShelfAdapter(
         val album = albums[position]
         val (name, below) = SongText.albumLines(holder.itemView.resources, album)
         holder.album.text = name
-        holder.artist.text = below
+        // What it is comes first, because a long line loses its end.
+        holder.artist.text = SongText.line(ReleaseLabels.of(album).text, below)
         // Decode near the shown size, not the full cover.
         val px = coverPx(holder.cover)
         imageLoaderProvider.getImageLoader().loadImage(
