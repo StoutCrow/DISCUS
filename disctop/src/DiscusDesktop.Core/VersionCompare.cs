@@ -46,22 +46,17 @@ public static partial class VersionCompare
     public static VersionKind Classify(Track track)
     {
         ArgumentNullException.ThrowIfNull(track);
-        var text = $"{track.Title} {track.Album} {track.PlaybackUri}";
-        if (ContainsAny(text, "vinyl rip", "vinyl", "needledrop", "lp rip"))
+        if (ContainsAny($"{track.Title} {track.Album} {track.PlaybackUri}", "vinyl rip", "needledrop", "lp rip"))
             return VersionKind.VinylRip;
-        if (ContainsAny(text, "live at", "live in", "(live", "[live", "- live", "concert"))
-            return VersionKind.Live;
-        if (ContainsAny(text, "acoustic", "unplugged"))
-            return VersionKind.Acoustic;
-        if (ContainsAny(text, "demo", "rough mix", "early take"))
-            return VersionKind.Demo;
-        if (ContainsAny(text, "remaster", "reissue", "anniversary"))
-            return VersionKind.Remaster;
-        if (ContainsAny(text, "deluxe", "expanded", "special edition", "collector"))
-            return VersionKind.Deluxe;
-        if (ContainsAny(text, "radio edit", "remix", "alternate", "mono mix", "stereo mix"))
-            return VersionKind.Alternate;
-        return VersionKind.Original;
+        // the same words the labels go by, so "Demon Days" is no demo
+        var labels = ReleaseLabels.Versions(track.Title).Concat(ReleaseLabels.Release(track.Album).Labels).ToHashSet();
+        return labels.Contains("Live") ? VersionKind.Live
+            : labels.Contains("Acoustic") ? VersionKind.Acoustic
+            : labels.Contains("Demo") ? VersionKind.Demo
+            : labels.Contains("Remaster") || labels.Contains("Reissue") || labels.Contains("Anniversary") ? VersionKind.Remaster
+            : labels.Contains("Deluxe") || labels.Contains("Expanded") || labels.Contains("Special edition") ? VersionKind.Deluxe
+            : labels.Overlaps(["Remix", "Radio edit", "Single version", "Extended", "Mono", "Alternate version", "Re-recorded", "Sped up", "Slowed", "Lo-fi", "Instrumental", "Karaoke", "Cover"]) ? VersionKind.Alternate
+            : VersionKind.Original;
     }
 
     public static string KindLabel(VersionKind kind) => kind switch

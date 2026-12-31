@@ -326,13 +326,13 @@ public partial class MainWindow
 
     private static string Ticked(bool on, string text) => (on ? "✓  " : "     ") + text;
 
-    private void StepPreset(int by)
+    private void StepPreset(int by, bool picked = true)
     {
         SaveVisualizer(() =>
         {
             App.Settings.Visualizer = VisualizerPresets.Step(App.Settings.Visualizer, by, EffectsReduced);
             App.Settings.VisualizerOn = true;
-        });
+        }, picked);
     }
 
     private void ToggleAutoCycle()
@@ -341,10 +341,10 @@ public partial class MainWindow
         ApplyAutoCycle();
     }
 
-    private void SaveVisualizer(Action change)
+    private void SaveVisualizer(Action change, bool picked = true)
     {
         change();
-        if (App.Settings.VisualizerOn)
+        if (App.Settings.VisualizerOn && picked) // auto-cycle keeps what a slow PC has settled on
             _stage?.ResetPerformanceThrottle();
         if (App.SaveSettings() is { } error)
             ConnectionStatus.Text = error;
@@ -358,7 +358,7 @@ public partial class MainWindow
             _cycle.Tick += (_, _) =>
             {
                 if (App.Settings.VisualizerOn && _playback.State == PlaybackState.Playing && WindowState != WindowState.Minimized)
-                    StepPreset(1);
+                    StepPreset(1, picked: false);
             };
         }
         _cycle.IsEnabled = ThemeManager.Profile.Effects && App.Settings.VisualizerAutoCycle;

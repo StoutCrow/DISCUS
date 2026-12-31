@@ -81,7 +81,16 @@
                     </Grid>
                 </Border>
                 <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                    <TextBlock x:Name="Title" Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <Grid HorizontalAlignment="Left">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="Title" Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <Border x:Name="Labels" Grid.Column="1" Style="{StaticResource Badge}" Margin="8,0,0,0">
+                            <TextBlock Text="{Binding LabelText}" FontSize="10" Foreground="{DynamicResource SubtleFg}"/>
+                        </Border>
+                    </Grid>
                     <DockPanel>
                         <Border x:Name="Format" Style="{StaticResource Badge}" Margin="0,0,6,0">
                             <TextBlock Text="{Binding Format}" FontSize="10" Foreground="{DynamicResource SubtleFg}"/>
@@ -99,6 +108,9 @@
             </Grid>
         </Grid>
         <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding LabelText}" Value="">
+                <Setter TargetName="Labels" Property="Visibility" Value="Collapsed"/>
+            </DataTrigger>
             <DataTrigger Binding="{Binding Format}" Value="{x:Null}">
                 <Setter TargetName="Format" Property="Visibility" Value="Collapsed"/>
             </DataTrigger>

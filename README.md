@@ -4,7 +4,7 @@
 
 > **Ultrasonic Heritage (GPLv3)** — Built on the 2009 [Ultrasonic](https://gitlab.com/ultrasonic/ultrasonic) Subsonic lineage and licensed under GPLv3.
 > **Human Art & Original Masters** — Designed to preserve physical sleeves, multi-page liner notes, extended human credits, and albums in the artist's intended order.
-> **AI-Coded (Claude & Gemini), Human-Backed (Oliver).**
+> **AI-Coded (Claude & Gemini), Human-Backed.**
 
 <p align="center">
   <img src="docs/posters/3d/discus-hero-poster.png" alt="DISCUS Hero Poster (3D & Real App Assets)" width="23%" />
@@ -79,7 +79,7 @@ See [docs/TRAILERS.md](docs/TRAILERS.md) for YouTube upload titles, descriptions
 - **Living Shelf & Case Animations**: Discs fly off the shelf to play, 3D jewel cases spin/flip, and discs settle with physical inertia and specular sheen.
 
 ### 3. Physical Media Shelves & Preservation Tools
-- **Release Classification**: Separate views and badges for **Albums**, **EPs**, and **Singles**.
+- **Type labels** (Disctop): Songs and albums say what they are: **Album**, **EP**, **Single**, **Live**, **Compilation**, **Soundtrack**, **Remaster**, **Deluxe**, **Remix**, **Demo** and more. A label comes from the file's tag, the words in the name or the length of the release, and is left out when none of them tell. Albums, EPs and Singles can be listed apart.
 - **Non-Music Shelves**: Track **Movies & TV**, **Games** (with Steam, local Epic Games, and Xbox Live OpenXBL sync), **Books / Comics / Audiobooks** (with *Not Started / In Progress / Finished* progress), **Board Games**, **Consoles & Tech Hardware**, **Trading Cards**, and custom collections.
 - **All-Format Inspection**: Inspect CDs and jewel cases, vinyl slips, cassette decks, game cases, and hardware photos across all four apps.
 - **Extended Human Credits & Booklets**: Multi-page liner-notes booklet viewer, clickable extended human credits graph, **Artist's Intent** mode, edition badges, A/B version/remaster comparison, and exportable **Preservation Manifests** (`.discusbackup`).
@@ -88,6 +88,17 @@ See [docs/TRAILERS.md](docs/TRAILERS.md) for YouTube upload titles, descriptions
 - **CD Reading & Burning**: Rip audio CDs or burn digital albums/incomplete-album completions onto physical CD-Rs with matching track layout and disc identity.
 - **Mixtapes & Remix Studio**: Unified Playlists/Mixtapes, Auto DJ (tempo/key/mood matching), custom track transitions, 4-lane Remix Studio, and audio filters (including retro answering-machine 300–3,400 Hz / 8 kHz Lo-Fi styling).
 - **Multi-Room & Remote Control**: Pair Discus Phone and Discus TV over LAN/Tailscale for queue handoff, remote control, and synchronized multi-room speaker playback with per-room latency calibration.
+
+---
+
+## Download
+
+[**DISCUS 1.0.0**](https://github.com/StoutCrow/DISCUS/releases/tag/v1.0.0) has two downloads:
+
+- **Disctop for Windows (64-bit)**: needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). Unzip it and run `install.ps1`, or start `app\DiscusDesktop.App.exe` without installing.
+- **Discus for Android phones (Android 8 or newer)**: open the `.apk` on the phone and allow the install.
+
+The TV and web apps are built from their folders here.
 
 ---
 

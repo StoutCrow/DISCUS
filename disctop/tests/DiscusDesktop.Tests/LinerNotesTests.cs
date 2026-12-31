@@ -90,7 +90,7 @@ public sealed class LinerNotesTests : IDisposable
         var web = new Web(Answers);
         var notes = (await new LinerStore(_folder).LookUpAsync(Client(web), "Nobody", "Records", 2, 0, default)).Found;
         Assert.False(notes.Found);
-        Assert.Equal(["musicbrainz.org", "api.deezer.com"], web.Asked.Select(a => new Uri(a).Host)); // Deezer is asked too
+        Assert.Equal(["musicbrainz.org", "api.discogs.com", "api.deezer.com"], web.Asked.Select(a => new Uri(a).Host)); // the others are asked too
         Assert.False(new LinerStore(_folder).Kept("Nobody", "Records")!.Found);
     }
 

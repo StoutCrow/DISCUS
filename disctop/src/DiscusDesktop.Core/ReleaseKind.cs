@@ -7,39 +7,19 @@ public enum ReleaseKind
     Single,
     Live,
     Compilation,
+    Soundtrack,
+    Remix,
+    Demo,
+    Mixtape,
+    Unknown, // nothing says what it is
 }
 
-/// <summary>Classifies music releases using release-type metadata when present, with a track-count / duration fallback.</summary>
+/// <summary>What sort of release something is, how that is written, and the filters. The rules are in <see cref="ReleaseLabels"/>.</summary>
 public static class ReleaseClassifier
 {
-    public static ReleaseKind Classify(string? releaseType, int trackCount, TimeSpan totalDuration, string? title = null)
-    {
-        if (!string.IsNullOrWhiteSpace(releaseType))
-        {
-            var normalized = releaseType.Trim().ToLowerInvariant();
-            if (normalized.Contains("live"))
-                return ReleaseKind.Live;
-            if (normalized.Contains("compilation"))
-                return ReleaseKind.Compilation;
-            if (ContainsWord(normalized, "ep"))
-                return ReleaseKind.EP;
-            if (normalized.Contains("single"))
-                return ReleaseKind.Single;
-            if (normalized.Contains("album"))
-                return ReleaseKind.Album;
-        }
-
-        if (trackCount is >= 1 and <= 2)
-            return ReleaseKind.Single;
-        if (trackCount is >= 3 and <= 6)
-            return ReleaseKind.EP;
-        if (trackCount == 0 && totalDuration > TimeSpan.Zero && totalDuration < TimeSpan.FromMinutes(30))
-            return ReleaseKind.EP;
-        if (trackCount >= 7)
-            return ReleaseKind.Album;
-
-        return ReleaseKind.Album;
-    }
+    /// <param name="trackCount">Songs on the whole release, not how many of them are in the library; 0 when not known.</param>
+    public static ReleaseKind Classify(string? releaseType, int trackCount, TimeSpan totalDuration, string? title = null) =>
+        ReleaseLabels.Release(title, releaseType, trackCount, totalDuration).Kind;
 
     public static string Badge(ReleaseKind kind) => kind switch
     {
@@ -47,6 +27,11 @@ public static class ReleaseClassifier
         ReleaseKind.Single => "Single",
         ReleaseKind.Live => "Live",
         ReleaseKind.Compilation => "Compilation",
+        ReleaseKind.Soundtrack => "Soundtrack",
+        ReleaseKind.Remix => "Remix",
+        ReleaseKind.Demo => "Demo",
+        ReleaseKind.Mixtape => "Mixtape",
+        ReleaseKind.Album => "Album",
         _ => "",
     };
 
@@ -54,26 +39,11 @@ public static class ReleaseClassifier
         (filter ?? "").Trim().ToLowerInvariant() switch
         {
             "" or "all" => true,
-            "album" or "albums" => kind == ReleaseKind.Album,
+            "album" or "albums" => kind is not (ReleaseKind.EP or ReleaseKind.Single), // live albums, soundtracks and what nothing is known of too
             "ep" or "eps" => kind == ReleaseKind.EP,
             "single" or "singles" => kind == ReleaseKind.Single,
             "live" => kind == ReleaseKind.Live,
             "compilation" or "compilations" => kind == ReleaseKind.Compilation,
             _ => true,
         };
-
-    private static bool ContainsWord(string text, string word)
-    {
-        var idx = 0;
-        while ((idx = text.IndexOf(word, idx, StringComparison.Ordinal)) >= 0)
-        {
-            var beforeOk = idx == 0 || !char.IsLetterOrDigit(text[idx - 1]);
-            var afterIdx = idx + word.Length;
-            var afterOk = afterIdx == text.Length || !char.IsLetterOrDigit(text[afterIdx]);
-            if (beforeOk && afterOk)
-                return true;
-            idx = afterIdx;
-        }
-        return false;
-    }
 }

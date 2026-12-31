@@ -119,7 +119,7 @@ class MusicBrainzClient(
     private fun escape(value: String) = value.replace("\\", "\\\\").replace("\"", "\\\"")
 
     companion object {
-        /** Oliver must replace this with a real contact before any live use. */
+        /** Replace this with a real contact before any live use. */
         const val CONTACT_PLACEHOLDER = "contact-placeholder"
         const val MAX_CANDIDATES = 5
         private const val HTTP_NOT_FOUND = 404

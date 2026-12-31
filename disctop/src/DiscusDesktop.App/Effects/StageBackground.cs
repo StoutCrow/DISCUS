@@ -12,7 +12,7 @@ internal sealed class StageBackground : FrameworkElement
 {
     private const int BlobCount = 6;
 
-    private const double SoftScale = 0.25;
+    private const double SoftScale = 0.25, SimpleScale = 0.5; // the sharp presets at half the size, a quarter of the pixels, when drawing is slow
 
     private readonly DrawingVisual _soft = new() { CacheMode = new BitmapCache(SoftScale) };
     private readonly DrawingVisual _sharp = new();
@@ -68,12 +68,14 @@ internal sealed class StageBackground : FrameworkElement
     /// costs more than a screen refresh on a laptop's graphics, so while nothing moves (paused, or reduced effects) the picture is
     /// left alone once a change has settled.</summary>
     public void Draw(double dt, SpectrumAnalyzer spectrum, IReadOnlyList<(byte R, byte G, byte B)> palette, bool dark, bool playing,
-        VisualizerPreset? preset, bool moving)
+        VisualizerPreset? preset, bool moving, bool simple = false)
     {
         var w = ActualWidth;
         var h = ActualHeight;
         if (w < 8 || h < 8)
             return;
+        if (simple != _sharp.CacheMode is not null)
+            _sharp.CacheMode = simple ? new BitmapCache(SimpleScale) : null;
         var state = HashCode.Combine(w, h, dark, preset, palette[0], palette[1 % palette.Count], palette[2 % palette.Count], palette[3 % palette.Count]);
         if (moving || (playing && preset is not null) || state != _drawn || !_coloursReady)
             _settle = Settle;

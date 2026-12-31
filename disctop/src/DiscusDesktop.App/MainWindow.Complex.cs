@@ -28,6 +28,8 @@ public partial class MainWindow
         var effects = ThemeManager.Profile.Effects;
         SeekSlider.Style = (Style)FindResource(effects ? "WaveBar" : "Bar");
         NowBadge.Visibility = MiniBadge.Visibility = Visibility.Collapsed;
+        NowLabelsText.Text = track?.LabelText ?? "";
+        NowLabels.Visibility = NowLabelsText.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         WaveformBar.SetLevels(SeekSlider, null);
 
         UpdateFallbackCovers(track, effects);
@@ -277,7 +279,8 @@ public partial class MainWindow
         var count = $"{_shown.Count} {(_shown.Count == 1 ? "song" : "songs")}";
         // artist, then the year when an album's songs agree on one, then how many
         var year = group.Kind == GroupKind.Album && _shown.Where(t => t.Year > 0).Select(t => t.Year).Distinct().ToList() is [var only] ? $"{only} \u00B7 " : "";
-        AlbumSubtitle.Text = (artists.Count == 1 ? $"{artists[0]} \u00B7 " : "") + year + count;
+        var labels = group.Kind == GroupKind.Album && LibraryService.ReleaseOf(group.Name, _shown) is { Labels.Count: > 0 } look ? $"{ReleaseLabels.Text(look.Labels)} \u00B7 " : "";
+        AlbumSubtitle.Text = (artists.Count == 1 ? $"{artists[0]} \u00B7 " : "") + year + labels + count;
         UpdateAlbumPlay();
 
         // a glow from this cover's colour at the top, fading out

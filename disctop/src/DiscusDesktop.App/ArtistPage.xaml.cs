@@ -195,7 +195,7 @@ public partial class ArtistPage : UserControl
             if (AddOns.GetMusic is not null)
                 row.Children.Add(get);
             row.Children.Add(year);
-            if (album.Kind is ReleaseKind.EP or ReleaseKind.Single)
+            if (ReleaseClassifier.Badge(album.Kind) is { Length: > 0 } label)
             {
                 var badge = new Border
                 {
@@ -204,7 +204,7 @@ public partial class ArtistPage : UserControl
                     CornerRadius = new CornerRadius(4),
                     BorderThickness = new Thickness(1),
                     VerticalAlignment = VerticalAlignment.Center,
-                    Child = new TextBlock { Text = ReleaseClassifier.Badge(album.Kind), FontSize = 11, FontWeight = FontWeights.SemiBold },
+                    Child = new TextBlock { Text = label, FontSize = 11, FontWeight = FontWeights.SemiBold },
                 };
                 badge.SetResourceReference(Border.BorderBrushProperty, "DividerBrush");
                 row.Children.Add(badge);

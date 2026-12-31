@@ -46,11 +46,11 @@ into a folder that Syncthing already syncs to the PC. The desktop watches that f
 - Cons: needs Syncthing set up for that one folder; two copies of the file exist until the
   desktop archives the old one.
 
-**What Oliver would have to add for A (nothing has been changed):** today's `music` folder is
-one-way, PROXIMA to ERIDANI, so it cannot carry edits back. A second, separate Syncthing folder
-is needed that syncs phone to Proxima:
+**What would have to be added for A (nothing has been changed):** today's `music` folder is
+one-way, PC to server, so it cannot carry edits back. A second, separate Syncthing folder
+is needed that syncs phone to PC:
 - a new folder on the phone, for example the app's `DiscusEdits` folder, set to **Send & Receive**;
-- the same folder on Proxima, also **Send & Receive**, which the desktop watches. The listening
+- the same folder on the PC, also **Send & Receive**, which the desktop watches. The listening
   history of the PC goes back to the phone through it (see `shared-history.md`);
 - the phone folder must be reachable by the Syncthing Android app. The app's own external files
   directory (`Android/data/<app id>/files/DiscusEdits`) is often blocked on newer Android, so
