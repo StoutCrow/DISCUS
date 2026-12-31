@@ -16,6 +16,14 @@
   <img src="docs/posters/3d/discus-orbital-grooves-poster.png" alt="DISCUS Orbital Grooves Poster (3D & Real App Assets)" width="23%" />
 </p>
 
+<p align="center">
+  <img src="docs/posters/discus-visualizers-poster.png" alt="DISCUS poster: the seven visualizers" width="30%" />
+  &nbsp;
+  <img src="docs/posters/discus-type-labels-poster.png" alt="DISCUS poster: type labels" width="30%" />
+  &nbsp;
+  <img src="docs/posters/discus-lyrics-poster.png" alt="DISCUS poster: synced lyrics" width="30%" />
+</p>
+
 > *Rendered deterministically (no AI image generation) from DISCUS's own procedural analog hardware art, SVG logo, 3D CSS/Canvas lighting, and copyright-free demo-library screenshots. Concept poster drafts are archived in [`docs/posters/`](docs/posters/), and CC0 3D models with studio-lit promotional annotated renders are in [`docs/3d-assets/`](docs/3d-assets/).*
 
 ---
