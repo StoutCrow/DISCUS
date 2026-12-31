@@ -8,6 +8,7 @@ import { offerFile } from "./give.js";
 import { buildMix, songKey, genreWords, normalize, SIZE } from "./mix.js";
 import { createDeck, MACHINES, FINISHES, RECORDS } from "./analog.js";
 import { createVisualizer, chosen, VISUALIZERS, ACCENTS, COVER_STYLES, DECK_STYLES, INTENSITIES, VIZ_QUALITIES } from "./visualizer.js";
+import { CLIENT, SPEEDS, SLEEPS, handoffOffer, handoffSave, fromLrclib, lessLike, listening, plainBio } from "./play.js";
 import { createSound, levelsAt, placeholder } from "./sound.js";
 
 // Same origin as Navidrome, so no server address lives in the code.
@@ -164,14 +165,14 @@ async function mark(song, pressed) {
 
 function press(kind) {
   const song = current();
-  if (!song) return;
+  if (!song || song.radio) return;
   marking = marking.then(() => mark(song, kind)).catch(e => toast(e.message)).then(() => { saveQueue(); storeMarks(); drawMarks(); });
 }
 
 /* ---------- queue and playback ---------- */
 
 let queue = [], order = [], index = -1; // order keeps the unshuffled list
-let shuffle = false, repeat = "off", queueIsMix = false, navDir = 0, prevSongId = null;
+let shuffle = false, repeat = "off", queueIsMix = false, autoDj = false, navDir = 0, prevSongId = null;
 let listened = 0, lastTime = 0, lastAt = 0, scrobbled = false;
 const current = () => queue[index];
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -183,10 +184,10 @@ const PLAYABLE = {
 const native = song => !!(PLAYABLE[song.suffix] && audio.canPlayType(PLAYABLE[song.suffix]));
 const streamParams = song => (native(song) ? { id: song.id, format: "raw" } : { id: song.id, format: "mp3", maxBitRate: 320 });
 const streamUrl = song =>
-  saved.songUrl(song.id) || url("stream", native(song) ? streamParams(song) : { ...streamParams(song), estimateContentLength: true });
+  song.radio || saved.songUrl(song.id) || url("stream", native(song) ? streamParams(song) : { ...streamParams(song), estimateContentLength: true });
 
 // only what the player reads, and the unshuffled order as positions, so a long queue fits in storage
-const KEPT = ["id", "title", "artist", "album", "suffix", "duration", "coverArt", "starred", "size", "albumId", "artistId", "genre", "year", "bitRate", "bitDepth", "samplingRate", "track", "discNumber", "comment", "edition"];
+const KEPT = ["id", "title", "artist", "album", "suffix", "duration", "coverArt", "starred", "size", "albumId", "artistId", "genre", "year", "bitRate", "bitDepth", "samplingRate", "track", "discNumber", "comment", "edition", "userRating", "playCount", "radio"];
 const slim = song => Object.fromEntries(KEPT.map(k => [k, song[k]]));
 
 const PULLED_TTL = 24 * 60 * 60 * 1000;
@@ -206,8 +207,9 @@ function saveQueue() {
   const at = new Map(queue.map((song, i) => [song, i]));
   store.set("queue", {
     songs: queue.map(slim),
-    order: order.map(song => at.get(song)), index, shuffle, repeat, isMix: queueIsMix,
+    order: order.map(song => at.get(song)), index, shuffle, repeat, isMix: queueIsMix, autoDj,
   });
+  handOver(1000);
 }
 
 // Stays synchronous up to play(): iOS only allows the next song to start on a locked screen that way.
@@ -220,9 +222,9 @@ function load(i, start = true, dir = 0) {
   scrobbled = false;
   audio.src = streamUrl(song);
   if (start) {
-    markPulledToday(song);
+    if (!song.radio) markPulledToday(song);
     audio.play().catch(e => e.name === "NotAllowedError" && toast("Tap play to start."));
-    api("scrobble", { id: song.id, submission: false }).catch(() => {});
+    if (!song.radio) api("scrobble", { id: song.id, submission: false }).catch(() => {});
   }
   saveQueue();
   drawSong();
@@ -230,7 +232,7 @@ function load(i, start = true, dir = 0) {
 
 function playSongs(songs, at = 0, mix = false) {
   if (!songs.length) return toast("Nothing to play here.");
-  queueIsMix = false;
+  queueIsMix = autoDj = false;
   const list = artistIntent() ? originalReleaseOrder(songs) : songs.slice();
   if (artistIntent() && songs[at]) at = Math.max(0, list.indexOf(songs[at]));
   order = list;
@@ -278,16 +280,23 @@ function toggleShuffle() {
 
 const length = () => (Number.isFinite(audio.duration) && audio.duration) || current()?.duration || 0;
 
-audio.addEventListener("ended", () => next(true));
+audio.addEventListener("ended", () => {
+  if (sleep.at !== "end") return next(true);
+  setSleep("");
+  const i = nextIndex(index, queue.length, repeat === "one" ? "off" : repeat, false);
+  if (i >= 0) load(i, false, 1); // ready for the morning, not playing
+});
 audio.addEventListener("timeupdate", () => {
   const song = current();
   if (!song) return;
   // a locked phone reports rarely: a long step counts if that much time really passed, a seek does not
   const step = audio.currentTime - lastTime, now = performance.now();
-  if (step > 0 && step <= (now - lastAt) / 1000 + 1) listened += step;
+  if (step > 0 && step <= ((now - lastAt) / 1000) * audio.playbackRate + 1) listened += step;
   lastTime = audio.currentTime;
   lastAt = now;
-  if (!scrobbled && listened >= Math.min(240, (song.duration || length()) / 2)) {
+  if (typeof sleep.at === "number" && Date.now() >= sleep.at) { setSleep(""); audio.pause(); toast("Sleep timer: paused."); }
+  if (!song.radio) refill();
+  if (!song.radio && !scrobbled && listened >= Math.min(240, (song.duration || length()) / 2)) {
     scrobbled = true;
     const time = Date.now();
     api("scrobble", { id: song.id, time, submission: true })
@@ -303,6 +312,80 @@ audio.addEventListener("playing", animate);
 audio.addEventListener("play", animate);
 for (const event of ["loadedmetadata", "seeked", "play", "pause"]) audio.addEventListener(event, position);
 audio.addEventListener("error", () => audio.getAttribute("src") && toast("This song can't be played."));
+
+/* ---------- sleep, speed and songs that follow on ---------- */
+
+const sleep = { at: null, chosen: "" };
+function setSleep(v) {
+  sleep.chosen = v;
+  sleep.at = v === "end" ? "end" : v ? Date.now() + v * 60000 : null;
+}
+const sleepText = () => (sleep.at === "end" ? "End of song" : sleep.at ? `${Math.max(1, Math.ceil((sleep.at - Date.now()) / 60000))} min left` : "Off");
+
+// the pitch stays (preservesPitch is on by itself); back to normal when the app is closed, as on the PC
+function setSpeed(v) {
+  audio.defaultPlaybackRate = audio.playbackRate = v;
+  position();
+}
+
+/**
+ * Keep playing and Auto DJ: more songs like the last few. They are fetched before the last song ends, because a locked
+ * iPhone only lets the next song start at once.
+ */
+let refilling = false, refilledFor = null;
+async function refill() {
+  const left = queue.length - index - 1;
+  const due = autoDj ? left < 4 : (store.get("keepPlaying") ?? true) && !left && repeat === "off" && length() - audio.currentTime < 60;
+  const song = current();
+  if (!due || refilling || refilledFor === song || !navigator.onLine) return;
+  refilling = true;
+  refilledFor = song;
+  const had = queue;
+  const seeds = queue.slice(Math.max(0, index - 2), index + 1).filter(s => !s.radio).reverse();
+  const picks = await pickMix(seeds, new Set(queue.map(songKey))).catch(() => null);
+  refilling = false;
+  if (!picks?.length || queue !== had || current() !== song) return;
+  enqueue(picks.slice(0, 10), false, true);
+}
+
+/* ---------- carry on from another device (docs/queue-handoff.md) ---------- */
+
+let handTimer = 0, handing = Promise.resolve(), handRead = false;
+function handOver(wait) {
+  clearTimeout(handTimer);
+  if (!auth || !handRead || !(store.get("shareQueue") ?? true)) return;
+  handTimer = setTimeout(() => {
+    if (audio.paused && !listened) return; // a queue only brought back at the start is not news
+    const what = handoffSave(queue, index, audio.currentTime);
+    if (!what) return;
+    const body = new URLSearchParams({ u: auth.u, t: auth.t, s: auth.s, v: "1.16.1", c: CLIENT, f: "json", current: what.ids[what.index], position: what.position });
+    for (const id of what.ids) body.append("id", id);
+    handing = handing.then(() => fetch(`${API}/rest/savePlayQueue`, { method: "POST", body, keepalive: body.toString().length < 60000 })).catch(() => {});
+  }, wait);
+}
+setInterval(() => !audio.paused && handOver(0), 20000);
+audio.addEventListener("pause", () => handOver(1000));
+
+async function readHandoff() {
+  if (!auth || !(store.get("shareQueue") ?? true)) return;
+  const saved = (await ask("getPlayQueue"))?.playQueue;
+  handRead = true;
+  if (!audio.paused) return;
+  const offer = handoffOffer(saved, { answered: store.get("handoffAnswered"), song: current(), position: audio.currentTime });
+  const bar = $("handoff");
+  bar.hidden = !offer;
+  if (!offer) return;
+  const done = () => { store.set("handoffAnswered", offer.changed); bar.hidden = true; };
+  bar.replaceChildren(
+    h("span", {}, h("b", {}, offer.songs[offer.index].title), h("small", {}, `Continue from ${offer.from}`)),
+    h("button", { className: "primary", onclick: () => {
+      done();
+      playSongs(offer.songs, offer.index);
+      audio.addEventListener("loadedmetadata", () => { audio.currentTime = offer.position; }, { once: true });
+    } }, "Continue"),
+    h("button", { className: "quiet", onclick: done }, "Dismiss"));
+}
+document.addEventListener("visibilitychange", () => !document.hidden && audio.paused && readHandoff());
 
 /* ---------- mixes (mix.js picks; here the songs are gathered) ---------- */
 
@@ -420,7 +503,7 @@ if (navigator.audioSession) navigator.audioSession.type = "playback";
 function position() {
   const duration = length();
   if (!session?.setPositionState || !duration) return;
-  try { session.setPositionState({ duration, position: Math.min(audio.currentTime, duration), playbackRate: 1 }); } catch {}
+  try { session.setPositionState({ duration, position: Math.min(audio.currentTime, duration), playbackRate: audio.playbackRate }); } catch {}
 }
 
 if (session) {
@@ -736,6 +819,11 @@ function openMenu() {
     pickRow("Accent", accentsNow(), accentMode() === "album" && !complex ? "copper" : accentMode(), v => { store.set("accent", v); applyAccent(); drawLook(); }),
     h("label", { className: "item" }, h("span", {}, "Artist's Intent"), intentBox),
     song && lyricTimingRow(song, "item lyric-menu-row"),
+    song && !song.radio && pickRow("Speed", SPEEDS.map(v => [String(v), `${v}×`]), String(audio.playbackRate), v => setSpeed(Number(v))),
+    song && pickRow(`Sleep timer${sleep.at ? ` · ${sleepText()}` : ""}`, SLEEPS, sleep.chosen, v => { setSleep(v); openMenu(); }),
+    song && h("button", { className: "item", onclick: () => { menu.close(); full(complex && !analogOn() && vizMode() !== "off" && !reduced() ? "visual" : "stage"); } }, "Full screen"),
+    song && !song.radio && menuAction("Rate…", () => rateMenu(song), song.userRating ? RATING[song.userRating] : ""),
+    song && !song.radio && h("button", { className: "item", onclick: () => { menu.close(); startAutoDj(song); } }, autoDj ? "Restart Auto DJ from this song" : "Start Auto DJ"),
     song && h("button", { className: "item", onclick: () => openPlaylistPicker(song) }, "Add to playlist…"),
     song && h("button", { className: "item", onclick: () => { menu.close(); startMix([song], song.title); } }, "Start a mix from this song"),
     song?.albumId && go("Go to album", `#album/${encodeURIComponent(song.albumId)}`),
@@ -791,6 +879,27 @@ function showNewPlaylistForm(song, onBack) {
   input.focus();
 }
 
+function playlistMenu(p) {
+  const again = () => { seen.delete("#playlists"); route(true); };
+  const attempt = async (what, then) => { try { await what(); then(); } catch (e) { toast(e.message); } };
+  showMenu(p.name, [
+    menuAction("Rename…", () => {
+      const input = h("input", { type: "text", value: p.name, required: true });
+      $("menu").replaceChildren(h("p", { className: "menu-title" }, h("b", {}, "Rename playlist")),
+        h("form", { className: "menu-form", onsubmit: e => {
+          e.preventDefault();
+          const name = input.value.trim();
+          if (name) attempt(() => api("updatePlaylist", { playlistId: p.id, name }), () => { $("menu").close(); again(); });
+        } }, input, h("button", { className: "primary" }, "Rename")),
+        menuButton("Cancel", () => {}));
+      input.select();
+    }),
+    p.entry?.length > 0 && menuButton("Move or remove songs…", () => { location.hash = `#arrange/${encodeURIComponent(p.id)}`; }),
+    menuButton("Delete…", () => confirm(`Delete the playlist “${p.name}”? Its songs stay in the library.`)
+      && attempt(() => api("deletePlaylist", { id: p.id }), () => { seen.delete("#playlists"); location.hash = "#playlists"; })),
+  ]);
+}
+
 async function openPlaylistPicker(song) {
   const menu = $("menu");
   menu.replaceChildren(
@@ -829,12 +938,62 @@ async function openPlaylistPicker(song) {
   );
 }
 
+const RATING = ["No rating", "1 star", "2 stars", "3 stars", "4 stars", "5 stars"];
+function rateMenu(song) {
+  showMenu(`Rate “${song.title}”`, [5, 4, 3, 2, 1, 0].map(n => menuButton(RATING[n], async () => {
+    try {
+      await api("setRating", { id: song.id, rating: n });
+      for (const s of [song, ...queue]) if (s.id === song.id) s.userRating = n;
+      saveQueue();
+      toast(n ? `Rated ${RATING[n]}.` : "Rating removed.");
+    } catch (e) { toast(e.message); }
+  }, (song.userRating || 0) === n ? "✓" : "")));
+}
+
+/** The rest of the queue moves towards a song, or away from it. */
+async function steer(song, more) {
+  const at = current(), had = queue, before = queue.slice(0, index + 1), coming = queue.slice(index + 1);
+  const stay = more ? [] : lessLike(coming, song);
+  const exclude = new Set([...before, ...coming, song].map(songKey));
+  toast(more ? `Looking for songs like ${song.title}…` : `Moving away from ${song.title}…`);
+  const picks = more || stay.length < 10 ? await pickMix([more ? song : before.at(-1)], exclude).catch(() => null) : [];
+  if (current() !== at || queue !== had) return;
+  if (!picks) return toast("Can't reach the server.");
+  const added = more ? picks : lessLike(picks, song);
+  if (more && !added.length) return toast("Your library has too few other songs for that, so the mix stays.");
+  queue = [...before, ...stay, ...added].slice(0, before.length + SIZE);
+  order = queue.slice();
+  shuffle = false;
+  saveQueue();
+  drawModes();
+  drawQueue();
+  toast(more ? `The rest is now closer to ${song.title}.` : `The rest now moves away from ${song.title}.`);
+}
+
+async function startAutoDj(song) {
+  if (current()?.id !== song.id) playSongs([{ ...song }]);
+  autoDj = true;
+  queueIsMix = true;
+  queue = queue.slice(0, index + 1);
+  order = queue.slice();
+  refilledFor = null;
+  saveQueue();
+  toast(`Auto DJ from ${song.title}.`);
+  refill();
+}
+
+const songExtras = song => song.radio ? [] : [
+  menuAction("Rate…", () => rateMenu(song), song.userRating ? RATING[song.userRating] : ""),
+  menuButton("Start Auto DJ", () => startAutoDj(song)),
+];
+
 function songMenu(song) {
   showMenu(song.title, [
     menuButton("Play next", () => enqueue([song], true)),
     menuButton("Add to queue", () => enqueue([song], false)),
     menuAction("Add to playlist…", () => openPlaylistPicker(song)),
     menuButton("Start a mix", () => startMix([song], song.title)),
+    ...songExtras(song),
     song.albumId && menuButton("Go to album", () => goTo(`#album/${encodeURIComponent(song.albumId)}`)),
     song.artistId && menuButton("Go to artist", () => goTo(`#artist/${encodeURIComponent(song.artistId)}`)),
   ]);
@@ -895,8 +1054,11 @@ function queueMenu(at) {
     at < queue.length - 1 && menuButton("Move down", () => moveQueueItem(at, at + 1)),
     menuAction("Add to playlist…", () => openPlaylistPicker(song)),
     menuButton("Start a mix", () => startMix([song], song.title)),
+    ...songExtras(song),
     song.albumId && menuButton("Go to album", () => goTo(`#album/${encodeURIComponent(song.albumId)}`)),
     song.artistId && menuButton("Go to artist", () => goTo(`#artist/${encodeURIComponent(song.artistId)}`)),
+    queueIsMix && menuButton("More like this", () => steer(song, true)),
+    queueIsMix && menuButton("Less like this", () => steer(song, false)),
     menuButton("Remove from queue", () => removeQueueItem(at)),
   ]);
 }
@@ -971,6 +1133,19 @@ function itemMenu(el) {
     if (held && !$("menu").contains(e.target)) { e.preventDefault(); e.stopPropagation(); }
     held = false;
   }, true);
+}
+
+const LYRIC_FONTS = [["", "Plain"], ["serif", "Serif"], ["typewriter", "Typewriter"]];
+const LYRIC_SIZES = [70, 85, 100, 115, 130, 145, 160].map(n => [String(n), `${n}%`]);
+const LYRIC_ALIGNS = [["", "Automatic"], ["left", "Left"], ["center", "Center"]];
+const LYRIC_LINES = [["", "All"], ["1", "1"], ["3", "3"], ["5", "5"]];
+function applyLyricStyle() {
+  const box = $("lyrics");
+  box.style.setProperty("--lyric-size", (Number(store.get("lyricSize")) || 100) / 100);
+  for (const [key, name] of [["lyricFont", "font"], ["lyricAlign", "align"], ["lyricLines", "lines"], ["lyricGlow", "glow"]]) {
+    const v = store.get(key);
+    if (v || v === false) box.dataset[name] = v; else delete box.dataset[name];
+  }
 }
 
 function applyTheme() {
@@ -1128,7 +1303,7 @@ function animate() {
     rows[i]?.classList.add("on");
     for (let k = 0; k < rows.length; k++) {
       const dist = i >= 0 ? Math.abs(k - i) : 99;
-      if (dist === 1 || dist === 2) rows[k].dataset.near = String(dist);
+      if (dist <= 2) rows[k].dataset.near = String(dist);
       else delete rows[k].dataset.near;
     }
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1156,6 +1331,64 @@ window.addEventListener("focus", () => {
   if (!$("player").hidden) { drawPlaying(); drawLook(); }
 });
 
+/* ---------- full screen: the machine, the cover or the visualizer, with what Settings lets it show ---------- */
+
+const FULL_AFTER = [["0", "Never"], ["15", "15 seconds"], ["30", "30 seconds"], ["60", "1 minute"], ["120", "2 minutes"], ["300", "5 minutes"]];
+const shows = key => store.get(key) ?? true;
+let fullTick = 0, touched = Date.now(), screenOn = null;
+
+function full(kind) {
+  const player = $("player");
+  if (!kind) {
+    if (!player.dataset.full) return;
+    delete player.dataset.full;
+    clearInterval(fullTick);
+    $("full").hidden = true;
+    screenOn?.release().catch(() => {});
+    screenOn = null;
+    touched = Date.now();
+    return;
+  }
+  if (player.hidden) showPlayer(true);
+  showPane("cover");
+  if (!lyricsFor && shows("fullLyrics")) loadLyrics();
+  player.dataset.full = kind;
+  $("full").hidden = false;
+  drawFull();
+  clearInterval(fullTick);
+  fullTick = setInterval(drawFull, 500);
+  navigator.wakeLock?.request("screen").then(lock => { if (player.dataset.full) screenOn = lock; else lock.release(); }).catch(() => {});
+}
+
+function drawFull() {
+  const song = current();
+  if (!song) return full(null);
+  if (shows("fullLyrics") && lyricsFor !== song.id) loadLyrics();
+  const put = (id, text) => { $(id).hidden = !text; if ($(id).textContent !== text) $(id).textContent = text || ""; };
+  put("fullClock", shows("fullClock") && new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
+  put("fullTitle", shows("fullDetails") && song.title);
+  put("fullArtist", shows("fullDetails") && [song.artist, song.album].filter(Boolean).join(" · "));
+  const at = lyrics.synced && lyricsFor === song.id ? lineAt(lyrics.lines, audio.currentTime + lyricOffset(song.id)) : -1;
+  put("fullLine", shows("fullLyrics") && lyrics.lines[at]?.text);
+  put("fullQuality", shows("fullQuality") && [song.suffix?.toUpperCase(), detail(song)].filter(Boolean).join(" · "));
+  put("fullNext", shows("fullNext") && queue[index + 1] && `Next: ${queue[index + 1].title}`);
+}
+
+for (const event of ["pointerdown", "keydown"]) document.addEventListener(event, e => {
+  touched = Date.now();
+  if (!$("player").dataset.full) return;
+  e.preventDefault();
+  e.stopPropagation();
+  // the tap that wakes it must not also press what lies under it
+  if (event === "pointerdown") window.addEventListener("click", c => { c.preventDefault(); c.stopPropagation(); }, { capture: true, once: true });
+  full(null);
+}, true);
+setInterval(() => {
+  const after = Number(store.get("fullAfter") || 0);
+  if (after && !audio.paused && !$("player").hidden && !$("player").dataset.full && !$("menu").open && !document.hidden && Date.now() - touched > after * 1000)
+    full("stage");
+}, 1000);
+
 function showPane(name) {
   pane = name;
   $("player").dataset.pane = name;
@@ -1167,6 +1400,7 @@ function showPane(name) {
 }
 
 function showPlayer(open) {
+  if (!open) full(null);
   $("player").hidden = !open;
   $("app").inert = open;
   if (open) { drawTime(); drawLook(); showPane(pane); }
@@ -1206,7 +1440,15 @@ function playFromSleeve(songs, mix, art) {
 /* ---------- offline songs ---------- */
 
 async function fetchLyrics(song) {
-  return (await api("getLyricsBySongId", { id: song.id, enhanced: true })).lyricsList?.structuredLyrics || [];
+  if (song.radio) return [];
+  const ours = (await api("getLyricsBySongId", { id: song.id, enhanced: true })).lyricsList?.structuredLyrics || [];
+  if (!store.get("onlineLyrics") || ours.some(l => l.synced)) return ours;
+  // off until it is turned on in Settings: this is the one thing that leaves for another site
+  const q = new URLSearchParams({ track_name: song.title || "", artist_name: song.artist || "", album_name: song.album || "", duration: Math.round(song.duration || 0) });
+  const found = await fetch(`https://lrclib.net/api/get?${q}`, { signal: AbortSignal.timeout(8000), referrerPolicy: "no-referrer" })
+    .then(res => (res.ok ? res.json() : null)).catch(() => null);
+  const theirs = fromLrclib(found);
+  return theirs.length ? theirs : ours;
 }
 
 const FROM = {
@@ -1495,6 +1737,22 @@ const savedSongs = (set, remove) => collection(saved.songsOf(set.key), { art: se
 let albumSort = "newest", albumRelease = "all", searchText = "", drawn = 0, shown = null;
 const seen = new Map(); // pages already drawn, so Back returns to the same list at the same place
 
+/** One album to put on: at random from those not heard for longest. */
+async function spinTonight() {
+  try {
+    const albums = await albumList({ type: "random", size: 60 });
+    const waited = a => (a.played ? Date.parse(a.played) : 0);
+    const pool = albums.sort((a, b) => waited(a) - waited(b)).slice(0, 20);
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (!pick) return toast("No albums on the server yet.");
+    showMenu("Spin tonight", [
+      h("div", { className: "spin-pick" }, artImage(pick, 300, false), h("b", {}, pick.name), h("small", {}, [pick.artist, pick.year].filter(Boolean).join(" · "))),
+      menuButton("Play", () => albumSongs(pick.id, songs => playSongs(songs))),
+      menuAction("Another one", spinTonight),
+    ]);
+  } catch (e) { toast(e.message); }
+}
+
 // A disc played from the shelf goes on the machine of its kind, as on the PC.
 function playOnMachine(songs, kind) {
   if (!songs.length) return toast("Nothing to play here.");
@@ -1567,6 +1825,11 @@ const views = {
       newest.length && h("h2", {}, "Mixes"),
       newest.length && h("ul", { className: "rows" }, HOME_MIXES.map(([name, nothing, gather]) =>
         h("li", {}, h("button", { onclick: () => homeMix(name, nothing, gather) }, h("span", {}, name))))),
+      newest.length && h("ul", { className: "rows" }, [
+        h("li", {}, h("button", { onclick: spinTonight }, h("span", {}, "Spin tonight"))),
+        h("li", {}, h("a", { href: "#wall" }, h("span", {}, "Turntable wall"))),
+        h("li", {}, h("a", { href: "#listening" }, h("span", {}, "Listening stats"))),
+      ]),
       offline && h("a", { className: "row edge", href: "#saved" }, "Saved offline"),
     ].filter(Boolean)];
   },
@@ -1637,7 +1900,17 @@ const views = {
     };
     const pills = releasePills(filter, v => { filter = v; draw(); });
     draw();
-    return [a.name, [all.length ? h("div", { className: "tools" }, pills) : null, area].filter(Boolean)];
+    // filled in when it arrives; the server only has it when it is set up to ask Last.fm or the like
+    const about = h("div");
+    ask("getArtistInfo2", { id, count: 12 }).then(r => {
+      const info = r?.artistInfo2, bio = plainBio(info?.biography), like = (info?.similarArtist || []).filter(x => x.id && x.albumCount !== 0);
+      about.replaceChildren(...[
+        bio && h("h2", {}, "About"), bio && h("p", { className: "bio" }, bio),
+        like.length && h("h2", {}, "Similar artists"),
+        like.length && rows(like, x => `#artist/${encodeURIComponent(x.id)}`, x => x.name, () => ""),
+      ].filter(Boolean));
+    });
+    return [a.name, [all.length ? h("div", { className: "tools" }, pills) : null, area, about].filter(Boolean)];
   },
 
   async genres() {
@@ -1686,7 +1959,92 @@ const views = {
       if (!set || !e.unreachable) throw e;
       return [set.name, savedSongs(set)];
     }
-    return [p.name, p.entry?.length ? collection(p.entry, { art: p, key: [`playlist/${p.id}`, p.name], name: p.name }) : [empty("This playlist is empty.")]];
+    const mine = !p.owner || p.owner.toLowerCase() === auth.u.toLowerCase();
+    const edit = mine && h("button", { onclick: () => playlistMenu(p) }, "Edit");
+    return [p.name, p.entry?.length ? collection(p.entry, { art: p, key: [`playlist/${p.id}`, p.name], name: p.name, extra: edit })
+      : [empty("This playlist is empty."), edit && h("div", { className: "bar" }, edit)]];
+  },
+
+  /** Move or take out a playlist's songs; nothing changes on the server until Save. */
+  async arrange(id) {
+    const p = (await api("getPlaylist", { id })).playlist;
+    const songs = [...(p.entry || [])];
+    const list = h("ol", { className: "songs queue-list" });
+    const paint = () => list.replaceChildren(...songs.map((song, i) => {
+      const act = (name, label, disabled, run) => {
+        const b = h("button", { type: "button", className: "q-btn", disabled, onclick: () => { run(); save.disabled = false; paint(); } });
+        b.setAttribute("aria-label", `${label}: ${song.title}`);
+        icon(b, name);
+        return b;
+      };
+      const move = to => songs.splice(to, 0, ...songs.splice(i, 1));
+      return h("li", {}, h("div", { className: "song-play" }, h("img", { src: cover(song, 80), alt: "", loading: "lazy" }), h("span", {}, h("b", {}, song.title), h("small", {}, song.artist || ""))),
+        h("div", { className: "q-acts" }, act("up", "Move up", !i, () => move(i - 1)), act("arrowDown", "Move down", i === songs.length - 1, () => move(i + 1)), act("close", "Take out", false, () => songs.splice(i, 1))));
+    }));
+    const save = h("button", { className: "primary", disabled: true, onclick: async () => {
+      save.disabled = true;
+      try {
+        // an empty list can't be written in one go, so its songs are taken out instead
+        if (songs.length) await api("createPlaylist", { playlistId: id, songId: songs.map(s => s.id) });
+        else await api("updatePlaylist", { playlistId: id, songIndexToRemove: p.entry.map((_, i) => i) });
+        seen.delete("#playlists");
+        seen.delete(`#playlist/${encodeURIComponent(id)}`);
+        toast("Playlist saved.");
+        location.hash = `#playlist/${encodeURIComponent(id)}`;
+      } catch (e) { toast(e.message); save.disabled = false; }
+    } }, "Save");
+    paint();
+    return [p.name, [h("div", { className: "bar" }, save), list]];
+  },
+
+  /** Disctop's turntable wall: records turning, one tap from playing. */
+  async wall() {
+    const albums = await albumList({ type: "random", size: 40 });
+    return ["Turntable wall", [
+      h("div", { className: "bar" }, h("button", { onclick: () => route(true) }, "Another 40")),
+      albums.length ? h("div", { className: "wall" }, albums.map((a, i) => {
+        const b = h("button", { onclick: () => albumSongs(a.id, songs => playOnMachine(songs, "record")) }, h("span", { className: "platter" }, artImage(a, 160)), h("small", {}, a.name));
+        b.setAttribute("aria-label", `Play ${a.name} by ${a.artist || "unknown artist"}`);
+        b.style.setProperty("--turn", `${-(i % 7) * 0.3}s`);
+        return b;
+      })) : emptyLibrary(),
+    ]];
+  },
+
+  async listening() {
+    const albums = [];
+    for (let page = [null]; page.length; ) {
+      page = await albumList({ type: "frequent", size: 500, offset: albums.length });
+      albums.push(...page);
+      if (page.length < 500 || !page.at(-1).playCount) break;
+    }
+    const top = albums.filter(a => a.playCount).slice(0, 40);
+    const songs = (await Promise.all(top.map(a => ask("getAlbum", { id: a.id })))).flatMap(r => r?.album.song || []);
+    const s = listening(albums, songs);
+    if (!s.plays) return ["Listening stats", [empty("Nothing has been played yet. Plays from every device signed in as you are counted.")]];
+    return ["Listening stats", [
+      h("p", { className: "stat-line" }, h("b", {}, s.plays.toLocaleString()), ` plays of songs from ${count(s.heard, "album")}`),
+      h("h2", {}, "Songs"), h("ul", { className: "rows" }, s.songs.map(x => h("li", {}, h("button", { onclick: () => playSongs(s.songs, s.songs.indexOf(x)) }, h("span", {}, h("b", {}, x.title), h("small", {}, x.artist || "")), h("small", {}, count(x.playCount, "play")))))),
+      h("h2", {}, "Albums"), albumGrid(s.albums),
+      h("h2", {}, "Artists"), rows(s.artists.filter(a => a.id), a => `#artist/${encodeURIComponent(a.id)}`, a => a.name, a => count(a.plays, "play")),
+    ]];
+  },
+
+  async radio() {
+    const stations = (await api("getInternetRadioStations")).internetRadioStations?.internetRadioStation || [];
+    const play = i => playSongs(stations.map(s => ({ id: `radio-${s.id}`, title: s.name, artist: "Radio", radio: s.streamUrl })), i);
+    const name = h("input", { type: "text", placeholder: "Name", required: true }), address = h("input", { type: "url", placeholder: "https://…", required: true });
+    const form = h("form", { className: "menu-form", onsubmit: async e => {
+      e.preventDefault();
+      try { await api("createInternetRadioStation", { name: name.value.trim(), streamUrl: address.value.trim() }); route(true); }
+      catch (ex) { toast(ex.message); }
+    } }, h("h2", {}, "Add a station"), name, address, h("button", { className: "primary" }, "Add"));
+    return ["Radio", [
+      stations.length ? h("ul", { className: "rows" }, stations.map((s, i) => h("li", {}, h("button", { onclick: () => play(i) }, h("span", {}, h("b", {}, s.name)),
+        location.protocol === "https:" && s.streamUrl.startsWith("http:") ? h("small", {}, "Not from a secure page") : h("small", {}, "")))))
+        : empty("No stations yet. They are kept on your server, so every device sees them."),
+      form,
+    ]];
   },
 
   async saved(key) {
@@ -1729,7 +2087,11 @@ const views = {
         type: "checkbox", checked: artistIntent(),
         onchange: e => setArtistIntent(e.target.checked),
       })),
-      h("p", { className: "muted" }, "Prefers original release track order and surfaces original master indicators."),
+      toggleRow("Keep playing", "keepPlaying", () => {}, true),
+      h("p", { className: "muted" }, "Adds similar songs when the queue runs out."),
+      toggleRow("Continue on other devices", "shareQueue", on => on && readHandoff(), true),
+      h("p", { className: "muted" }, "Keeps the queue and your place in it on the server, for Disctop and the phone app signed in as you."),
+      h("p", { className: "muted" }, "Artist's Intent prefers original release track order and surfaces original master indicators."),
       h("h2", {}, "Player look"),
       h("p", { className: "muted" }, "Simple is the plain player. Complex adds the visualizer, moving colours, lyrics that light up word by word and the Analog machines."),
       segment("Player look", [["simple", "Simple"], ["complex", "Complex"]], lookMode(), v => { setLook(v); route(true); }),
@@ -1749,6 +2111,19 @@ const views = {
       lookMode() === "complex" && h("p", { className: "muted" }, "Shows in Analog mode with Vinyl."),
       ...(lookMode() === "complex" ? [["finish", "Finish", FINISHES], ["record", "Record", RECORDS]] : []).map(([key, text, options]) =>
         choice(text, key, options, store.get(key) || "", () => { drawDeck(); drawTime(); })),
+      h("h2", {}, "Lyrics"),
+      toggleRow("Find lyrics online", "onlineLyrics", () => { lyricsFor = null; }),
+      h("p", { className: "muted" }, "Off until you turn it on. Then a song without timed lyrics on your server is looked up at LRCLIB, which gets its title, artist, album and length."),
+      choice("Text size", "lyricSize", LYRIC_SIZES, String(store.get("lyricSize") || 100), applyLyricStyle),
+      choice("Font", "lyricFont", LYRIC_FONTS, store.get("lyricFont") || "", applyLyricStyle),
+      choice("Side", "lyricAlign", LYRIC_ALIGNS, store.get("lyricAlign") || "", applyLyricStyle),
+      choice("Lines shown", "lyricLines", LYRIC_LINES, store.get("lyricLines") || "", applyLyricStyle),
+      lookMode() === "complex" && toggleRow("Glow", "lyricGlow", applyLyricStyle, true),
+      h("h2", {}, "Full screen"),
+      choice("By itself, after", "fullAfter", FULL_AFTER, store.get("fullAfter") || "0"),
+      h("p", { className: "muted" }, "While music plays with the player open. Tap anywhere to leave it."),
+      ...[["Clock", "fullClock"], ["Title and artist", "fullDetails"], ["Lyrics", "fullLyrics"], ["Sound quality", "fullQuality"], ["Next song", "fullNext"]]
+        .map(([text, key]) => toggleRow(text, key, () => {}, true)),
       h("h2", {}, "Origins & Credits"),
       h("div", { className: "origins-panel" },
         h("p", {}, h("strong", {}, "Ultrasonic Heritage (GPLv3)"), " — Honoring the 2009 Ultrasonic Subsonic client and its open-source GPLv3 lineage."),
@@ -1798,8 +2173,8 @@ const views = {
 
 /* ---------- places and moving between them ---------- */
 
-const LIBRARY = { songs: "Songs", albums: "Albums", discs: "Discs", diary: "Concerts", artists: "Artists", genres: "Genres", hearted: "Favorites", random: "Random", playlists: "Playlists" };
-const FRESH = ["home", "hearted", "saved", "settings", "title", "disc", "lend", "loans", "diary", "event", "stats"]; // asked again each time
+const LIBRARY = { songs: "Songs", albums: "Albums", discs: "Discs", diary: "Concerts", artists: "Artists", genres: "Genres", hearted: "Favorites", random: "Random", playlists: "Playlists", radio: "Radio" };
+const FRESH = ["arrange", "wall", "listening", "radio", "home", "hearted", "saved", "settings", "title", "disc", "lend", "loans", "diary", "event", "stats"]; // asked again each time
 $("sub").append(...Object.entries(LIBRARY).map(([name, text]) => h("a", { href: `#${name}` }, text)));
 
 let place = "home"; // which of the three tabs is lit: a page opened from one keeps it
@@ -1960,10 +2335,12 @@ async function start() {
   if (!offline) await marked; // a shuffle must know the dislikes; offline, the stored ones serve
   if (last?.songs?.length && !current()) {
     ({ songs: queue, index, shuffle, repeat } = last);
+    autoDj = !!last.autoDj;
     queueIsMix = !!last.isMix;
     order = last.order.map(i => queue[i]).filter(Boolean);
     load(index, false);
   }
+  readHandoff();
   route();
 }
 
@@ -2045,6 +2422,7 @@ document.querySelectorAll("#tabs a, #sub a, #gear").forEach(a => (a.onclick = ()
 document.addEventListener("keydown", e => e.key === "Escape" && !$("menu").open && showPlayer(false));
 
 applyTheme();
+applyLyricStyle();
 if (store.get("libtab")) $("libraryTab").setAttribute("href", `#${store.get("libtab")}`);
 drawDeck();
 showPane("cover");

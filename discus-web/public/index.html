@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; media-src 'self' blob: https:; connect-src 'self' blob: https://lrclib.net; base-uri 'self'; object-src 'none'; form-action 'self'">
 <!-- the one place that knows where the app is mounted -->
 <base href="/discus/">
 <!-- Discus Web — Honoring Ultrasonic (GPLv3), preserving human art & original masters. AI-Coded (Claude & Gemini), Human-Backed (Oliver). -->
@@ -37,6 +37,7 @@
   </header>
   <main id="view"></main>
   <footer>
+    <div id="handoff" role="status" hidden></div>
     <div id="mini" hidden>
       <button id="open" aria-label="Open player"><img id="miniCover" alt=""><span><b id="miniTitle"></b><small id="miniArtist"></small></span></button>
       <button id="miniPlay" aria-label="Play" data-icon="play"></button>
@@ -67,6 +68,10 @@
   <div id="lyrics" class="pane" hidden></div>
   <div id="lyricOffset" hidden></div>
   <div id="queue" class="pane" hidden></div>
+  <div id="full" hidden>
+    <time id="fullClock"></time>
+    <div><p id="fullLine"></p><b id="fullTitle"></b><small id="fullArtist"></small><small id="fullQuality"></small><small id="fullNext"></small></div>
+  </div>
   <div class="deck">
     <div class="names">
       <div><b id="nowTitle"></b><small id="nowArtist"></small><small id="badge" hidden></small></div>
