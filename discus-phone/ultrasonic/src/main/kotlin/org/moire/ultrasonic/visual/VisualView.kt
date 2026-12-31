@@ -8,6 +8,7 @@
 package org.moire.ultrasonic.visual
 
 import android.animation.ValueAnimator
+import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -17,7 +18,6 @@ import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
 import android.widget.RelativeLayout
-import androidx.core.app.ActivityManagerCompat
 import androidx.core.content.getSystemService
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.scale
@@ -34,9 +34,8 @@ private const val WIDE_PX = 32
 
 /** The visuals need OpenGL ES 3. */
 fun canVisualize(context: Context): Boolean {
-    val manager = context.getSystemService<android.app.ActivityManager>() ?: return false
-    return manager.deviceConfigurationInfo.reqGlEsVersion >= 0x30000 &&
-        !ActivityManagerCompat.isLowRamDevice(manager)
+    val manager = context.getSystemService<ActivityManager>() ?: return false
+    return manager.deviceConfigurationInfo.reqGlEsVersion >= 0x30000
 }
 
 /** What a visual takes from a song: its [cover] and four colours that show on black. */
