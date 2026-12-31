@@ -17,8 +17,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/posters/discus-visualizers-poster.png" alt="DISCUS poster: the seven visualizers" width="30%" />
+  <img src="docs/posters/discus-every-screen-poster.png" alt="DISCUS poster: one song in all four apps" width="30%" />
   &nbsp;
+  <img src="docs/posters/discus-nine-visualizers-poster.png" alt="DISCUS poster: the nine visualizers" width="30%" />
+</p>
+
+<p align="center">
   <img src="docs/posters/discus-type-labels-poster.png" alt="DISCUS poster: type labels" width="30%" />
   &nbsp;
   <img src="docs/posters/discus-lyrics-poster.png" alt="DISCUS poster: synced lyrics" width="30%" />
