@@ -1199,7 +1199,7 @@ function drawQueue(scroll = true) {
         },
           h("img", { src: cover(song, 80), alt: "", loading: "lazy", decoding: "async" }),
           h("span", {},
-            h("b", {}, song.title, labelBadges(songLabels(song))),
+            h("b", { className: "labeled" }, h("span", {}, song.title), labelBadges(songLabels(song))),
             h("small", {}, [song.artist, fmt(song.duration)].filter(Boolean).join(" · "))));
         main.dataset.song = song.id;
         main.song = song;
@@ -1637,7 +1637,7 @@ function songList(songs, onPick, nowAt) {
       onclick: () => onPick(songs, i),
     },
       h("img", { src: cover(song, 80), alt: "", loading: "lazy", decoding: "async" }),
-      h("span", {}, h("b", {}, song.title, labelBadges(one ? versions(song.title) : songLabels(song))), h("small", {}, [song.artist, song.album].filter(Boolean).join(" · "))),
+      h("span", {}, h("b", { className: "labeled" }, h("span", {}, song.title), labelBadges(one ? versions(song.title) : songLabels(song))), h("small", {}, [song.artist, song.album].filter(Boolean).join(" · "))),
       h("time", {}, fmt(song.duration)));
     button.dataset.song = song.id;
     button.song = song;
