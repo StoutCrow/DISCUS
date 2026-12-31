@@ -278,10 +278,8 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
         view.findViewById<View>(R.id.tv_queue).setOnClickListener { host.push(TvQueue(host)) }
         view.findViewById<View>(R.id.tv_full).setOnClickListener { openStage(analog = false) }
         view.findViewById<View>(R.id.tv_analog).setOnClickListener { openStage(analog = true) }
-        view.findViewById<View>(R.id.tv_visualizer).apply {
-            isVisible = canVisualize(host)
-            setOnClickListener { host.push(TvVisualizer(host)) }
-        }
+        view.findViewById<View>(R.id.tv_visualizer)
+            .setOnClickListener { host.push(TvVisualizer(host)) }
         visualCycle.setOnClickListener {
             TvStyleSettings.stepVisual(1)
             applyStyleMode()
@@ -471,6 +469,7 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
         backdropView.isVisible = visualReady
         scrimView.isVisible = visualReady
         visualCycle.isVisible = complex && canVisualize(host)
+        view.findViewById<View>(R.id.tv_visualizer).isVisible = visualCycle.isVisible
         view.findViewById<View>(R.id.tv_analog).isVisible = TvStyleSettings.allowAnalogDecks
         updateVisualCycleLabel()
         if (visualReady) {

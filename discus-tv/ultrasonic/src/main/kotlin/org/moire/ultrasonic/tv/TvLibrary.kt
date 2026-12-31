@@ -7,6 +7,7 @@
 
 package org.moire.ultrasonic.tv
 
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -151,8 +152,14 @@ class TvLibrary(
         if (it is Track && !it.isDirectory) listOf(it) else contentsOf(it).filterIsInstance<Track>()
     }.filterNot { it.isDirectory }
 
+    /** A server without podcasts answers with an error of its own, which is no lost connection. */
     suspend fun podcasts(): List<PodcastsChannel> = ask {
-        services.getMusicService().getPodcastsChannels(true)
+        try {
+            services.getMusicService().getPodcastsChannels(true)
+        } catch (error: IOException) {
+            if (error.javaClass != IOException::class.java) throw error
+            emptyList()
+        }
     }
 
     suspend fun episodesOf(channel: PodcastsChannel): List<Track> = ask {

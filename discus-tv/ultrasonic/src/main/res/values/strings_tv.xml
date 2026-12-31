@@ -220,7 +220,7 @@
     <string name="tv.year_of">Year in music: %1$d</string>
     <string name="tv.year_choose">Year</string>
     <string name="tv.year_empty">Nothing played yet. What you play from now on is counted here.</string>
-    <string name="tv.year_sum">%1$d plays, %2$d hours, %3$d artists, on %4$d days</string>
+    <string name="tv.year_sum">%1$d plays, %2$d h, %3$d artists, %4$d days</string>
     <string name="tv.screen_saver">Screen saver</string>
     <plurals name="tv.plays">
         <item quantity="one">%1$d play</item>
