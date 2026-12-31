@@ -32,6 +32,7 @@ import org.moire.ultrasonic.domain.ArtistOrIndex
 import org.moire.ultrasonic.domain.Genre
 import org.moire.ultrasonic.domain.Identifiable
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.util.toTrack
 import org.moire.ultrasonic.view.analog.AnalogLook
@@ -187,7 +188,7 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
         } else {
             view.setBackgroundColor(host.getColor(R.color.tv_page))
         }
-        val visible = found.filter { releaseFilter.matches(ReleaseKind.of(it)) }
+        val visible = found.filter { releaseFilter.matches(ReleaseLabels.of(it).kind) }
         note.isVisible = visible.isEmpty()
         when (AlbumsView.chosen) {
             AlbumsView.COVERS -> grid(
@@ -278,7 +279,7 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
             val art = spine.findViewById<ImageView>(R.id.tv_spine_art)
             cover(album)(art)
             val name = album.title ?: album.album ?: album.name
-            val releaseTag = ReleaseKind.of(album).badgeLabel?.let { "[$it]" }
+            val releaseTag = ReleaseLabels.of(album).text?.let { "[$it]" }
             val by = SongText.artists(album.artist)
             val label = spine.findViewById<TextView>(R.id.tv_spine_name)
             label.text = listOfNotNull(name, releaseTag, by).filter { it.isNotBlank() }.joinToString(" \u00B7 ")
@@ -323,7 +324,7 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
         val art = row.findViewById<ImageView>(R.id.tv_song_art)
         art.isVisible = true
         cover(album)(art)
-        val release = ReleaseKind.of(album).badgeLabel
+        val release = ReleaseLabels.of(album).text
         val yearText = SongText.year(album.year)?.toString()
         fill(
             row,
@@ -545,6 +546,7 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
             song.title,
             listOfNotNull(
                 SongText.artists(song.artist),
+                ReleaseLabels.text(ReleaseLabels.of(song)),
                 state.takeIf {
                     it != "pinned" &&
                         it != "done"

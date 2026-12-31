@@ -11,6 +11,7 @@ import java.util.Locale
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Track
+import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.view.analog.AnalogLook
 
@@ -60,6 +61,16 @@ data class DiscDetail(
 
 /** Builds [DiscDetail] from an album, its tracks, and TV style/analog context, and matches releases by credit. */
 object DiscDetails {
+    private val PRESSINGS = setOf(
+        "Remaster",
+        "Reissue",
+        "Deluxe",
+        "Expanded",
+        "Anniversary",
+        "Special edition",
+        "Re-recorded",
+        "Vinyl rip"
+    )
     private const val SECONDS_PER_MINUTE = 60
     private val losslessFormats = setOf("FLAC", "ALAC", "WAV", "AIFF", "DSD", "DFF", "DSF")
 
@@ -138,12 +149,7 @@ object DiscDetails {
         }.filterNotNull().filter { it.isNotBlank() }
 
         val extracted = extractExplicitCredits(sources)
-        val editionTag = TvEditionTags.extract(
-            album.title,
-            album.album,
-            album.name,
-            songs.firstOrNull()?.album
-        )
+        val editionTag = ReleaseLabels.of(album).labels.filter { it in PRESSINGS }.let(ReleaseLabels::text)
 
         val pressingValue = extracted[CreditRole.PRESSING] ?: when {
             burnedCdr -> "Burned CD-R"
@@ -234,7 +240,7 @@ object DiscDetails {
     ): List<BookletPage> {
         val rawPages = mutableListOf<Pair<String, String>>()
 
-        val releaseKind = ReleaseKind.of(album, songs).label
+        val releaseKind = ReleaseLabels.of(album).text
         val overviewLines = listOfNotNull(
             SongText.artists(album.artist).takeIf { it.isNotBlank() },
             listOfNotNull(SongText.year(year)?.toString(), album.genre?.takeIf { it.isNotBlank() }, releaseKind)

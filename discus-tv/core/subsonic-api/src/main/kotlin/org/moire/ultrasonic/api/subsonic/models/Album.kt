@@ -19,6 +19,7 @@ data class Album(
     val year: Int = 0,
     val genre: String = "",
     val playCount: Int = 0,
+    val releaseTypes: List<String> = emptyList(),
     @JsonProperty("song") val songList: List<MusicDirectoryChild> = emptyList(),
     @JsonProperty("starred") val starredDate: String = ""
 )

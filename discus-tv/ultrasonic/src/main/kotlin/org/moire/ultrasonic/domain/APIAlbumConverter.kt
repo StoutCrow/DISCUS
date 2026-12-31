@@ -12,6 +12,8 @@
 package org.moire.ultrasonic.domain
 
 import org.moire.ultrasonic.api.subsonic.models.Album
+import org.moire.ultrasonic.util.ReleaseTypes
+
 typealias DomainAlbum = org.moire.ultrasonic.domain.Album
 
 fun Album.toDomainEntity(serverId: Int): DomainAlbum = Album(
@@ -28,7 +30,7 @@ fun Album.toDomainEntity(serverId: Int): DomainAlbum = Album(
     year = this@toDomainEntity.year,
     genre = this@toDomainEntity.genre,
     starred = this@toDomainEntity.starredDate.isNotEmpty()
-)
+).also { ReleaseTypes.remember(id, releaseTypes) }
 
 fun Album.toMusicDirectoryDomainEntity(serverId: Int): MusicDirectory = MusicDirectory().apply {
     addAll(this@toMusicDirectoryDomainEntity.songList.map { it.toTrackEntity(serverId) })

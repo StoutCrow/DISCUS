@@ -79,43 +79,6 @@ enum class TvAccentTheme(val key: String, val label: Int, val overlay: Int) {
     }
 }
 
-/** Extracts edition, remaster, and master tags from album or track titles. */
-object TvEditionTags {
-    private val bracketed = Regex("""[\(\[]([^()\[\]]+)[\)\]]""")
-    private val keywords = listOf(
-        "remaster", "deluxe", "edition", "anniversary", "expanded",
-        "reissue", "original", "master", "mono", "stereo", "bonus",
-        "collector", "special", "acoustic", "live", "import", "uncut",
-        "director", "24-bit", "24bit", "hi-res", "hires", "sacd", "mfsl", "vinyl"
-    )
-
-    fun extract(vararg titles: String?): String? {
-        val found = LinkedHashSet<String>()
-        for (title in titles) {
-            if (title.isNullOrBlank()) continue
-            for (match in bracketed.findAll(title)) {
-                val inner = match.groupValues[1].trim()
-                val lower = inner.lowercase()
-                if (keywords.any { it in lower }) {
-                    found += inner
-                }
-            }
-        }
-        return found.takeIf { it.isNotEmpty() }?.joinToString(" · ")
-    }
-
-    fun badgeText(
-        isComplex: Boolean,
-        artistIntent: Boolean,
-        vararg titles: String?
-    ): String? {
-        if (!isComplex) return null
-        val edition = extract(*titles)
-        val intent = if (artistIntent) "Artist's Intent" else null
-        return listOfNotNull(edition, intent).takeIf { it.isNotEmpty() }?.joinToString(" · ")
-    }
-}
-
 /**
  * Persisted TV player style preferences. Defaults to [TvUiMode.SIMPLE] so the minimal TV UI
  * is preserved unless the user opts into Complex mode.

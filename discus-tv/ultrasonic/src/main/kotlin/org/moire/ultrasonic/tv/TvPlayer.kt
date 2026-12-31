@@ -51,6 +51,7 @@ import org.moire.ultrasonic.tv.visual.TvVisualPalette
 import org.moire.ultrasonic.tv.visual.TvVisualizer
 import org.moire.ultrasonic.tv.visual.Visual
 import org.moire.ultrasonic.tv.visual.canVisualize
+import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.util.StageSettings
 import org.moire.ultrasonic.util.toTrack
@@ -496,12 +497,9 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
     }
 
     private fun updateEditionBadge() {
-        val badge = TvEditionTags.badgeText(
-            TvStyleSettings.isComplex,
-            TvStyleSettings.artistIntent,
-            song?.album,
-            song?.title
-        )
+        val labels = song?.let(ReleaseLabels::of).orEmpty() +
+            listOfNotNull(text(R.string.tv_artist_intent).takeIf { TvStyleSettings.artistIntent })
+        val badge = ReleaseLabels.text(labels)
         editionBadge.text = badge
         editionBadge.isVisible = badge != null
         if (badge != null) {

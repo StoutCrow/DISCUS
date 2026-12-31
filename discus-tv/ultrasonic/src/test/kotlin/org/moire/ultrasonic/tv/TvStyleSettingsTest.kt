@@ -205,17 +205,4 @@ class TvStyleSettingsTest {
         TvStyleSettings.artistIntent = true
         TvStyleSettings.preferredAlbumOrder(tracks).map { it.id } shouldBeEqualTo listOf("2", "1", "3")
     }
-
-    @Test
-    fun `edition tags extract remaster and deluxe markers in complex mode`() {
-        TvEditionTags.extract("Kind of Blue (2011 Remaster)") shouldBeEqualTo "2011 Remaster"
-        TvEditionTags.extract("OK Computer [Deluxe Edition] (Original Master)") shouldBeEqualTo
-            "Deluxe Edition · Original Master"
-        TvEditionTags.extract("Abbey Road").shouldBeNull()
-
-        TvEditionTags.badgeText(isComplex = false, artistIntent = true, "OK Computer (Remastered)")
-            .shouldBeNull()
-        TvEditionTags.badgeText(isComplex = true, artistIntent = true, "OK Computer (Remastered)") shouldBeEqualTo
-            "Remastered · Artist's Intent"
-    }
 }

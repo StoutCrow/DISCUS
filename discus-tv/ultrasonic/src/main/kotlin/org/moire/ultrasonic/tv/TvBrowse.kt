@@ -32,6 +32,7 @@ import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.service.Mix
 import org.moire.ultrasonic.service.QueueInsertionMode
+import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.SongText
 import timber.log.Timber
 
@@ -66,7 +67,7 @@ fun TvScreen.albumCard(view: View, album: MusicDirectory.Child) {
         cover(album)
     ) { openAlbum(album, view.findViewById(R.id.tv_card_cover)) }
     val releaseBadge = view.findViewById<TextView>(R.id.tv_release_badge)
-    val badge = ReleaseKind.of(album).badgeLabel
+    val badge = ReleaseLabels.of(album).text
     releaseBadge?.text = badge
     releaseBadge?.isVisible = badge != null
     view.setOnLongClickListener {
@@ -217,7 +218,7 @@ class TvEntry(
         if (entry is Track && !entry.isDirectory) {
             true
         } else {
-            releaseFilter.matches(ReleaseKind.of(entry))
+            releaseFilter.matches(ReleaseLabels.of(entry).kind)
         }
     }
 
@@ -297,7 +298,11 @@ fun TvScreen.songList(
             text = String.format(Locale.getDefault(), "%d", position + 1)
         }
         row.findViewById<TextView>(R.id.tv_song_title).text = song.title
-        row.findViewById<TextView>(R.id.tv_song_artist).text = SongText.artists(song.artist)
+        // On an album's page the page itself says what the release is.
+        val labels = if (art) ReleaseLabels.of(song) else ReleaseLabels.versions(song.title)
+        row.findViewById<TextView>(R.id.tv_song_artist).text =
+            listOfNotNull(SongText.artists(song.artist), ReleaseLabels.text(labels))
+                .filter { it.isNotBlank() }.joinToString(" \u00B7 ")
         row.findViewById<TextView>(R.id.tv_song_time).text = clock((song.duration ?: 0) * MS)
         row.setOnClickListener { play(songs(), at = position) }
         row.setOnLongClickListener {

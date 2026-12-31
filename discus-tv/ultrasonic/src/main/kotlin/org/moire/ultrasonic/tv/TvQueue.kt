@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.service.PlaybackSnapshot
+import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.util.toTrack
 
@@ -69,7 +70,7 @@ class TvQueue(host: TvActivity) : TvScreen(host) {
             if (current) "\u25B6" else String.format(Locale.getDefault(), "%d", position + 1)
         row.findViewById<TextView>(R.id.tv_song_title).text = data.title
         row.findViewById<TextView>(R.id.tv_song_artist).text =
-            listOfNotNull(SongText.artists(data.artist?.toString()), track.album)
+            listOfNotNull(SongText.artists(data.artist?.toString()), track.album, ReleaseLabels.text(ReleaseLabels.of(track)))
                 .filter { it.isNotBlank() }.joinToString(" \u00B7 ")
         row.findViewById<TextView>(R.id.tv_song_time).text =
             track.duration?.let { clock(it * MS) }.orEmpty()

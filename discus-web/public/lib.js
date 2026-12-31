@@ -146,40 +146,90 @@ export function originalReleaseOrder(songs) {
     .map(x => x.song);
 }
 
-/** Detects edition/mastering badge ("Vinyl Rip", "Live", "Remaster", "Original") from track or album metadata. */
-export function detectEdition(item, { defaultOriginal = false } = {}) {
-  if (!item) return defaultOriginal ? "Original" : "";
-  const text = [item.edition, item.comment, item.title, item.name, item.album, item.path].filter(Boolean).join(" ");
-  if (/\bvinyl\s*rip\b|\bneedle\s*drop\b|\bvinyl\b.*\brip\b/i.test(text)) return "Vinyl Rip";
-  if (/\blive\b(\s+(at|in|from|on|album|session|recording)\b|\s*[)\]])|\((live|in concert)\)|\[live\]/i.test(text)) return "Live";
-  if (/\bremaster(ed)?\b|\banniversary\s+edition\b|\bdeluxe\s+edition\b|\breissue\b/i.test(text)) return "Remaster";
-  if (/\boriginal\s*(master|release|mix|pressing|lp|cd)?\b/i.test(item.edition || "") || /\boriginal\s+(master|release|mix)\b/i.test(text)) return "Original";
-  return defaultOriginal ? "Original" : "";
+// What songs and albums are labelled with, by the rules of Disctop's ReleaseLabels.cs: what sort of release (Album, EP, Single,
+// Live, Soundtrack...) and which version (Remaster, Remix, Live, Deluxe...). The release-type tag comes first, then the words in
+// the name, then how many songs the release has by its own tag. How many are on the server says nothing: most albums there are
+// not whole. What none of these tell has no label, and "Original" is only for what calls itself that.
+const SONG_VERSIONS = [
+  [/\bremaster(ed|ing)?\b/i, "Remaster"],
+  [/^original$|\boriginal( \w+)? (mix|version|master|recording|release|pressing)\b/i, "Original"],
+  [/\blive\b(?! your)|\bin concert\b|\bunplugged\b/i, "Live"],
+  [/\bacoustic\b/i, "Acoustic"],
+  [/\bdemos?\b|\brough mix\b|\bearly take\b/i, "Demo"],
+  [/\binstrumentals?\b/i, "Instrumental"],
+  [/\bkaraoke\b/i, "Karaoke"],
+  [/\bcover\b/i, "Cover"],
+  [/\bradio (edit|mix|version)\b/i, "Radio edit"],
+  [/\bsingle (edit|mix|version)\b/i, "Single version"],
+  [/\bextended\b|\bfull length\b/i, "Extended"],
+  [/\bre-?record(ed|ing)\b|\btaylor.s version\b/i, "Re-recorded"],
+  [/\bsped[ -]?up\b|\bnightcore\b/i, "Sped up"],
+  [/\bslowed\b/i, "Slowed"],
+  [/\blo-?fi\b/i, "Lo-fi"],
+  [/\b(vinyl|lp)[ _-]?rip\b|\bneedle ?drop\b/i, "Vinyl rip"],
+  [/\bmono\b/i, "Mono"],
+  [/\bremix(ed|es)?\b|\brework\b|\bmashup\b|(?<!\b(original|stereo|mono|radio|single|rough|extended)( \w+)? )\bmix\b/i, "Remix"],
+];
+const ALBUM_EDITIONS = [
+  [/\bremaster(ed|ing)?\b/i, "Remaster"],
+  [/\bdeluxe\b/i, "Deluxe"],
+  [/\bexpanded\b/i, "Expanded"],
+  [/\banniversary\b/i, "Anniversary"],
+  [/\bbonus\b/i, "Bonus tracks"],
+  [/\breissue\b/i, "Reissue"],
+  [/\b(special|limited|collector.?s) edition\b/i, "Special edition"],
+  [/\bre-?recorded\b|\btaylor.s version\b/i, "Re-recorded"],
+  [/\b(vinyl|lp)[ _-]?rip\b/i, "Vinyl rip"],
+];
+const BRACKETED = /[([]([^()[\]]+)[)\]]/g, DASH = /\s+[-\u2013\u2014]\s+/, CREDIT = /^\s*(feat|ft|featuring|with|from|prod)\b/i;
+const SOUNDTRACK = /\bsoundtrack\b|\bOST\b|\boriginal score\b|\bmotion picture\b/i;
+const COMPILATION = /\b(greatest hits|the hits|best of|anthology|compilation|the essential|the collection|complete singles)\b|\bhits$/i;
+const LIVE_NAME = /\blive (at|from)\b|\bunplugged\b|\bin concert\b/i;
+const REMIX_NAME = /\bremixes$|\bthe remixes\b/i;
+const EP_NAME = /\bE\.?P\.?$|[([]E\.?P\.?[)\]]/;
+
+// What stands in brackets or after a dash: "Live in the Moment" is not a live recording.
+function qualifiers(name) {
+  if (!name?.trim()) return [];
+  const inside = [...name.matchAll(BRACKETED)].map(m => m[1]);
+  return [...inside, ...name.replace(BRACKETED, " ").trim().split(DASH).slice(1)].map(p => p.trim()).filter(p => p && !CREDIT.test(p));
 }
 
-/** Classifies a release as "Single", "EP", or "Album" using explicit tags first, then track count and duration. */
-export function classifyRelease(album) {
-  if (!album) return "Album";
-  const rawType = [
-    album.releaseType,
-    album.type,
-    album.albumType,
-    ...(Array.isArray(album.releaseTypes) ? album.releaseTypes : [album.releaseTypes]),
-  ].filter(Boolean).join(" ").toLowerCase();
-  if (/\bsingle\b/.test(rawType)) return "Single";
-  if (/\bep\b/.test(rawType)) return "EP";
-  if (/\b(album|lp)\b/.test(rawType)) return "Album";
-
-  const titleTag = [album.edition, album.name, album.album].filter(Boolean).join(" ");
-  if (/(\(|\[)\s*single\s*(\)|\])/i.test(titleTag)) return "Single";
-  if (/(\(|\[)\s*ep\s*(\)|\])|\bep$/i.test(titleTag)) return "EP";
-
-  const tracks = Number(album.songCount ?? album.trackCount ?? album.song?.length) || 0;
-  const duration = Number(album.duration) || (Array.isArray(album.song) ? album.song.reduce((s, t) => s + (Number(t.duration) || 0), 0) : 0);
-
-  if (tracks >= 1 && tracks <= 2) return "Single";
-  if (tracks >= 3 && tracks <= 6) return duration >= 1800 ? "Album" : "EP";
-  if (tracks >= 7) return "Album";
-  if (duration > 0 && duration < 1800) return "EP";
-  return "Album";
+/** Which version of the song the title says it is; empty when it says nothing. */
+export function versions(title) {
+  const parts = qualifiers(title), found = SONG_VERSIONS.filter(([re]) => parts.some(p => re.test(p))).map(([, label]) => label);
+  const other = p => /\bversion\b|\balternat(e|ive)\b|\btake \d+\b/i.test(p) && !/\b(album|explicit|clean) version\b/i.test(p);
+  return found.length ? found : parts.some(other) ? ["Alternate version"] : [];
 }
+
+/** { kind, labels }: what sort of release it is and its edition. `total`: songs on the whole release, 0 when not known. */
+export function release(name, type = "", total = 0, seconds = 0) {
+  name = (name || "").trim();
+  const tags = String(type || "").toLowerCase().split(/[,;/+|]/).map(t => t.trim()), parts = qualifiers(name);
+  const tag = t => tags.includes(t), says = re => parts.some(p => re.test(p));
+  const size = tag("single") ? "Single" : tag("ep") ? "EP" : tag("album") || tag("lp") ? "Album"
+    : EP_NAME.test(name) ? "EP" : says(/^single$/i) ? "Single"
+    : !(total > 0) ? null : total >= 7 || seconds >= 1800 ? "Album" : total <= 2 ? "Single" : "EP";
+  const sort = tag("live") || LIVE_NAME.test(name) || says(/\blive\b(?! your)/i) ? "Live"
+    : tag("soundtrack") || SOUNDTRACK.test(name) ? "Soundtrack"
+    : tag("compilation") || COMPILATION.test(name) ? "Compilation"
+    : tag("remix") || REMIX_NAME.test(name) || says(/\bremix(ed|es)?\b/i) ? "Remix"
+    : tag("demo") || says(/\bdemos?\b/i) || /\bdemos$/i.test(name) ? "Demo"
+    : tag("mixtape") || tag("dj-mix") ? "Mixtape" : null;
+  const labels = [size && (!sort || size !== "Album") && size, sort, ...ALBUM_EDITIONS.filter(([re]) => says(re)).map(([, l]) => l)].filter(Boolean);
+  return { kind: size === "EP" || size === "Single" ? size : sort || size, labels };
+}
+
+const typeOf = album => [album?.releaseTypes, album?.releaseType].flat().filter(Boolean).join(",");
+
+/** An album of the server. */
+export const albumLook = album => release(album?.name || album?.title || album?.album, typeOf(album));
+
+/** A song's labels: the release it is on, then which version it is. A song on a remastered album is remastered. */
+export function songLabels(song, look = release(song?.album, typeOf(song))) {
+  const own = look.labels.filter(l => l === "Remaster" || !ALBUM_EDITIONS.some(([, label]) => label === l));
+  return [...new Set([...own, ...versions(song?.title)])];
+}
+
+/** The choice above a list of albums. What nothing is known about counts as an album: most are. */
+export const releaseGroup = album => { const { kind } = albumLook(album); return kind === "EP" || kind === "Single" ? kind : "Album"; };

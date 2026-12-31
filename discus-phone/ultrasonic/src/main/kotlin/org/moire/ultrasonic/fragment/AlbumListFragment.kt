@@ -52,7 +52,7 @@ import org.moire.ultrasonic.service.QueueInsertionMode
 import org.moire.ultrasonic.util.LayoutType
 import org.moire.ultrasonic.util.LibraryLayout
 import org.moire.ultrasonic.util.ReleaseFilter
-import org.moire.ultrasonic.util.ReleaseKind
+import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.ViewSettings
 import org.moire.ultrasonic.view.SortOrder
@@ -395,7 +395,7 @@ class AlbumListFragment :
         val filtered = if (releaseFilter == ReleaseFilter.ALL) {
             albums
         } else {
-            albums.filter { releaseFilter.matches(ReleaseKind.classify(it)) }
+            albums.filter { releaseFilter.matches(ReleaseLabels.of(it).kind) }
         }
         super.defaultObserver(filtered)
     }
@@ -405,7 +405,7 @@ class AlbumListFragment :
         val albums = if (releaseFilter == ReleaseFilter.ALL) {
             allAlbums
         } else {
-            allAlbums.filter { releaseFilter.matches(ReleaseKind.classify(it)) }
+            allAlbums.filter { releaseFilter.matches(ReleaseLabels.of(it).kind) }
         }
         val songs = listModel.artistSongs.value.orEmpty()
         emptyView.isVisible = allAlbums.isEmpty() && songs.isEmpty()

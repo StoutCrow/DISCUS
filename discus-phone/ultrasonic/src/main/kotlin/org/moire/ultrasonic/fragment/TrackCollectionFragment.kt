@@ -76,7 +76,8 @@ import org.moire.ultrasonic.sync.SyncSettings
 import org.moire.ultrasonic.util.ContextMenuUtil
 import org.moire.ultrasonic.util.DownloadAction
 import org.moire.ultrasonic.util.DownloadUtil
-import org.moire.ultrasonic.util.EditionTags
+import org.moire.ultrasonic.util.ReleaseLabels
+import org.moire.ultrasonic.util.ReleaseTypes
 import org.moire.ultrasonic.util.EntryByDiscAndTrackComparator
 import org.moire.ultrasonic.util.GestureSettings
 import org.moire.ultrasonic.util.Settings
@@ -730,20 +731,16 @@ open class TrackCollectionFragment :
         if (withHeader) {
             val baseHeader = AlbumHeader(it, pageTitle ?: navArgs.name)
                 .toPage(resources, navArgs.isAlbum)
-            val intentBadges = if (navArgs.isAlbum && Settings.artistIntent) {
-                EditionTags.badges(
-                    EditionTags.detect(album = pageTitle ?: navArgs.name),
-                    artistIntent = true,
-                    includeOriginalFallback = true
-                )
+            val labels = if (navArgs.isAlbum) {
+                ReleaseLabels.release(pageTitle ?: navArgs.name, ReleaseTypes.of(navArgs.id)).labels
             } else {
                 emptyList()
             }
-            val header = if (intentBadges.isNotEmpty()) {
+            val header = if (labels.isNotEmpty()) {
                 baseHeader.copy(
                     details = SongText.line(
                         baseHeader.details,
-                        intentBadges.joinToString(" · ")
+                        labels.joinToString(" · ")
                     )
                 )
             } else {

@@ -140,6 +140,7 @@ import org.moire.ultrasonic.util.GestureSettings
 import org.moire.ultrasonic.util.PowerProfiles
 import org.moire.ultrasonic.util.RichMotion
 import org.moire.ultrasonic.util.Settings
+import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.util.StageSettings
 import org.moire.ultrasonic.util.ThemeSettings
@@ -1399,9 +1400,17 @@ class PlayerFragment :
             artistTextView.text = artistText
         }
         albumTextView.text = if (details) {
-            SongText.line(SongText.album(track?.album), SongText.year(track?.year), track?.genre)
+            SongText.line(
+                SongText.album(track?.album),
+                SongText.year(track?.year),
+                track?.let { ReleaseLabels.text(ReleaseLabels.of(it)) },
+                track?.genre
+            )
         } else {
-            SongText.album(track?.album)
+            SongText.line(
+                SongText.album(track?.album),
+                track?.let { ReleaseLabels.text(ReleaseLabels.of(it)) }
+            )
         }
         bitrateFormatTextView.isVisible = track != null && details
         hasLinkedVideo = hasLinkedMusicVideo(track)

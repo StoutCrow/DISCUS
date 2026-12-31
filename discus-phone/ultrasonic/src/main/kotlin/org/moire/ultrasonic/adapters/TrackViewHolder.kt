@@ -48,7 +48,7 @@ import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.util.CoroutinePatterns
 import org.moire.ultrasonic.util.CoverColor
-import org.moire.ultrasonic.util.EditionTags
+import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.util.FormatUtil
 import org.moire.ultrasonic.util.Settings
@@ -236,15 +236,12 @@ class TrackViewHolder(
         // An album page says the year at its top; the queue is about what comes next.
         val year = song.year.takeUnless { numbered || showPlayingInPlayOrder }
         val why = mixer.takeIf { showPlayingInPlayOrder }?.why(song.id).orEmpty()
-        val editionBadge = EditionTags.badges(
-            EditionTags.detect(title = song.title, album = song.album, path = song.path),
-            artistIntent = Settings.artistIntent,
-            includeOriginalFallback = numbered
-        ).firstOrNull()
+        // On an album's page the page itself says what the release is.
+        val labels = if (numbered) ReleaseLabels.versions(song.title) else ReleaseLabels.of(song)
         artist.text = SongText.line(
             entryDescription.artist,
             SongText.year(year),
-            editionBadge,
+            ReleaseLabels.text(labels),
             MixReason.say(view.resources, why)
         )
         title.text = entryDescription.title

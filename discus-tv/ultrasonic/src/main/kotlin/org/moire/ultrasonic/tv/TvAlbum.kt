@@ -26,6 +26,7 @@ import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.service.QueueInsertionMode
+import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.view.analog.AnalogLook
 
@@ -142,17 +143,10 @@ class TvAlbum(host: TvActivity, private val album: MusicDirectory.Child) : TvScr
             listOfNotNull(SongText.artists(album.artist), SongText.year(year)?.toString())
                 .filter { it.isNotBlank() }
                 .joinToString(PageHeader.SEPARATOR)
-        val release = ReleaseKind.of(album, songs).badgeLabel
+        val release = ReleaseLabels.of(album).text
         releaseBadge.text = release
         releaseBadge.isVisible = release != null
-        val badge = TvEditionTags.badgeText(
-            TvStyleSettings.isComplex,
-            TvStyleSettings.artistIntent,
-            album.title,
-            album.album,
-            album.name,
-            songs.firstOrNull()?.album
-        )
+        val badge = text(R.string.tv_artist_intent).takeIf { TvStyleSettings.artistIntent }
         editionBadge.text = badge
         editionBadge.isVisible = badge != null
         val quality = view.findViewById<TextView>(R.id.tv_album)

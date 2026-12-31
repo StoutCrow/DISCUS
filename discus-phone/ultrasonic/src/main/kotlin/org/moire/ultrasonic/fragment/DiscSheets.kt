@@ -51,7 +51,7 @@ import org.moire.ultrasonic.discs.normed
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.model.DiscListModel
 import org.moire.ultrasonic.service.QueueInsertionMode
-import org.moire.ultrasonic.util.EditionTags
+import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.LayoutType
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.SongText
@@ -123,14 +123,11 @@ class DiscSheets(private val page: DiscsFragment, private val model: DiscListMod
                 loadExtra = { host -> bindInspectCard(host, item, thing) },
                 badges = listOfNotNull(
                     item.lentTo?.let { page.getString(R.string.loan_to, it) }
-                ) + EditionTags.badges(
-                    EditionTags.detect(
-                        album = disc.album,
-                        editionNote = item.detail?.details?.get(TitleDetail.EDITION)
-                    ),
-                    artistIntent = Settings.artistIntent,
-                    includeOriginalFallback = true
-                )
+                ) + (
+                    ReleaseLabels.release(disc.album).labels + ReleaseLabels.release(
+                        item.detail?.details?.get(TitleDetail.EDITION)?.let { "($it)" }
+                    ).labels
+                    ).distinct()
             )
         )
     }

@@ -30,7 +30,7 @@ import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.util.LayoutType
 import org.moire.ultrasonic.util.LibraryLayout
-import org.moire.ultrasonic.util.ReleaseKind
+import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.util.ViewSettings
 import org.moire.ultrasonic.view.CoverView
@@ -54,7 +54,7 @@ open class AlbumRowDelegate(
         val (name, below) = SongText.albumLines(holder.itemView.resources, item)
         holder.album.text = name
         holder.artist.text = SongText.line(below, SongText.year(item.year))
-        val releaseBadge = ReleaseKind.classify(item).badge
+        val releaseBadge = ReleaseLabels.of(item).text
         holder.releaseBadge?.text = releaseBadge
         holder.releaseBadge?.isVisible = releaseBadge != null
         holder.details.setOnClickListener { onItemClick(item) }

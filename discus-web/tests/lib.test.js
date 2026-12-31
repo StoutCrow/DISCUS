@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { orphans, fmt, shuffled, nextIndex, lyricLines, lineAt, sweep, shelves, needleAngle, reelRadii, eraMachine, isBurnedMix, originalReleaseOrder, detectEdition, classifyRelease } from "../public/lib.js";
+import { orphans, fmt, shuffled, nextIndex, lyricLines, lineAt, sweep, shelves, needleAngle, reelRadii, eraMachine, isBurnedMix, originalReleaseOrder, release, albumLook, songLabels, releaseGroup } from "../public/lib.js";
 import { progressState, formatEpisode, farText, changed, yearInMedia } from "../public/shelf.js";
 
 test("times", () => {
@@ -95,27 +95,87 @@ test("originalReleaseOrder sorts by discNumber and track, preserving ties", () =
   assert.deepEqual(originalReleaseOrder(tracks).map(t => t.id), ["a1", "a2", "b1", "b2"]);
 });
 
-test("detectEdition identifies Original, Remaster, Live, and Vinyl Rip", () => {
-  assert.equal(detectEdition({ title: "Track (2014 Remaster)" }), "Remaster");
-  assert.equal(detectEdition({ title: "Track (Live at Budokan)" }), "Live");
-  assert.equal(detectEdition({ comment: "24-bit Vinyl Rip" }), "Vinyl Rip");
-  assert.equal(detectEdition({ edition: "Original" }), "Original");
-  assert.equal(detectEdition({ title: "Plain Track" }), "");
-  assert.equal(detectEdition({ title: "Plain Track" }, { defaultOriginal: true }), "Original");
+const text = labels => labels.join(" · ");
+
+test("release labels: the tag comes first", () => {
+  for (const [type, want] of [
+    ["Album", "Album"],
+    ["single", "Single"],
+    ["EP", "EP"],
+    ["Album, Live", "Live"],
+    ["album; compilation", "Compilation"],
+    ["Album, Soundtrack", "Soundtrack"],
+    ["EP, Remix", "EP · Remix"],
+    ["Single; Live", "Single · Live"],
+    ["Album, Mixtape/Street", "Mixtape"],
+  ]) assert.equal(text(release("Double Life EP Sessions", type, 12).labels), want, type);
 });
 
-test("classifyRelease distinguishes Album, EP, and Single and respects explicit tags", () => {
-  assert.equal(classifyRelease({ songCount: 1 }), "Single");
-  assert.equal(classifyRelease({ songCount: 2 }), "Single");
-  assert.equal(classifyRelease({ songCount: 4, duration: 900 }), "EP");
-  assert.equal(classifyRelease({ songCount: 5 }), "EP");
-  assert.equal(classifyRelease({ songCount: 4, duration: 2400 }), "Album");
-  assert.equal(classifyRelease({ songCount: 10, duration: 1500 }), "Album");
-  assert.equal(classifyRelease({ duration: 1200 }), "EP");
-  assert.equal(classifyRelease({ songCount: 8, releaseType: "ep" }), "EP");
-  assert.equal(classifyRelease({ songCount: 1, releaseTypes: ["album"] }), "Album");
-  assert.equal(classifyRelease({ songCount: 5, name: "Midnight (Single)" }), "Single");
-  assert.equal(classifyRelease({ songCount: 7, name: "Summer [EP]" }), "EP");
+test("release labels: album names say what they are", () => {
+  for (const [name, want] of [
+    ["Hunky Dory (2015 Remaster)", "Remaster"],
+    ["Violator (Deluxe)", "Deluxe"],
+    ["Straight Up (Remastered 2010 / Deluxe Edition)", "Remaster · Deluxe"],
+    ["Up From Below - 10th Anniversary Edition", "Anniversary"],
+    ["Alright, Still (Bonus Track Version)", "Bonus tracks"],
+    ["Locked Away EP", "EP"],
+    ["Night Drive - Single", "Single"],
+    ["Interstellar (Original Motion Picture Soundtrack) [Expanded Edition]", "Soundtrack · Expanded"],
+    ["Red Dead Redemption Original Soundtrack", "Soundtrack"],
+    ["The Very Best of Bonnie Tyler", "Compilation"],
+    ["Greatest Hits", "Compilation"],
+    ["Dancin (feat. Luvli) [Krono Remix]", "Remix"],
+    ["Don't Forget About Me, Demos", "Demo"],
+    ["MTV Unplugged in New York", "Live"],
+    ["Live at Leeds", "Live"],
+    ["Demon Days", ""],
+    ["Live and Let Die", ""],
+    ["Alive", ""],
+    ["Deep", ""],
+  ]) assert.equal(text(release(name).labels), want, name);
+});
+
+test("release labels: the release's own length tells the rest, songs on the server never do", () => {
+  for (const [total, minutes, want] of [
+    [1, 4, "Single"],
+    [2, 9, "Single"],
+    [4, 15, "EP"],
+    [6, 34, "Album"],
+    [1, 48, "Album"],
+    [12, 4, "Album"],
+    [0, 4, ""],
+  ]) assert.equal(text(release("Homework", "", total, minutes * 60).labels), want);
+  assert.deepEqual(albumLook({ name: "Homework", songCount: 1 }).labels, []);
+  assert.equal(releaseGroup({ name: "Homework", songCount: 1 }), "Album");
+  assert.equal(releaseGroup({ name: "Homework", releaseTypes: ["Single", "Live"] }), "Single");
+});
+
+test("release labels: song titles say which version", () => {
+  for (const [title, want] of [
+    ["Hotel California - 2013 Remaster", "Remaster"],
+    ["Paranoid - 2012 - Remaster", "Remaster"],
+    ["Don't Stop Me Now - Remastered 2011", "Remaster"],
+    ["Blinding Lights - Live", "Live"],
+    ["Rapp Snitch Knishes - Live Instrumental", "Live · Instrumental"],
+    ["Hush - Still Woozy Remix", "Remix"],
+    ["Gypsy Woman (She's Homeless) (La Da Dee La Da Da) - Basement Boy Strip To The Bone Mix", "Remix"],
+    ["O Tannenbaum - Original Stereo Mix", "Original"],
+    ["Get Lucky (Radio Edit) [feat. Pharrell Williams and Nile Rodgers]", "Radio edit"],
+    ["Smooth Operator - Single Version", "Single version"],
+    ["Messages from the Stars - Sped Up", "Sped up"],
+    ["The Less I Know, The Better [Tame Impala Cover]", "Cover"],
+    ["Dragonborn - lofi version", "Lo-fi"],
+    ["Cupid - Twin Version", "Alternate version"],
+    ["Layla (Acoustic)", "Acoustic"],
+    ["Song 2 (Demo)", "Demo"],
+    ["Live in the Moment", ""],
+    ["Stayin Alive", ""],
+    ["The Chocolate Conquistadors (Instrumental) [From Grand Theft Auto Online: The Cayo Perico Heist]", "Instrumental"],
+    ["Copacabana (At the Copa)", ""],
+    ["Time", ""],
+  ]) assert.equal(text(songLabels({ title, album: "Some Album" })), want, title);
+  assert.equal(text(songLabels({ title: "Changes", album: "Hunky Dory (2015 Remaster)" })), "Remaster");
+  assert.equal(text(songLabels({ title: "Enjoy the Silence", album: "Violator (Deluxe)" })), "");
 });
 
 test("non-music shelf helpers: progressState, formatEpisode, farText, changed fields, and yearInMedia", () => {
