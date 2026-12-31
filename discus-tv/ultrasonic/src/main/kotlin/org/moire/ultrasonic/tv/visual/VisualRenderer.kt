@@ -329,28 +329,17 @@ class VisualRenderer(private val resources: Resources) : GLSurfaceView.Renderer 
         GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3)
     }
 
-    /** A new song's colours wash in smoothly over about a second, preserving vibrancy. */
+    /** A new song's colours wash in over about a second and then stay the cover's own. */
     private fun glide(dt: Double) {
         val goals = shownLook?.colours ?: return
         val step = (1.0 - kotlin.math.exp(-dt * 2.4)).toFloat().coerceIn(0f, 1f)
         for (i in 0 until 4) {
             val colour = goals[i % goals.size]
-            val rGoal = (colour shr 16 and 0xFF) / 255f
-            val gGoal = (colour shr 8 and 0xFF) / 255f
-            val bGoal = (colour and 0xFF) / 255f
-            val idx = i * 3
-            var r = colours[idx] + (rGoal - colours[idx]) * step
-            var g = colours[idx + 1] + (gGoal - colours[idx + 1]) * step
-            var b = colours[idx + 2] + (bGoal - colours[idx + 2]) * step
-            // Subtle saturation boost so cross-hue transitions stay vivid instead of graying out.
-            val luma = 0.299f * r + 0.587f * g + 0.114f * b
-            val sat = 1.12f
-            r = (luma + (r - luma) * sat).coerceIn(0f, 1f)
-            g = (luma + (g - luma) * sat).coerceIn(0f, 1f)
-            b = (luma + (b - luma) * sat).coerceIn(0f, 1f)
-            colours[idx] = r
-            colours[idx + 1] = g
-            colours[idx + 2] = b
+            for (part in 0 until 3) {
+                val goal = (colour shr (16 - part * 8) and 0xFF) / 255f
+                val at = i * 3 + part
+                colours[at] += (goal - colours[at]) * step
+            }
         }
     }
 

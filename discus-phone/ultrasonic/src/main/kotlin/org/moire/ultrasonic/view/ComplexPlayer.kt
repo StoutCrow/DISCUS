@@ -171,6 +171,12 @@ class ComplexPlayer(
         spin.visible = on
         ring?.visible = on
         visible = on
+        // Another style may have been picked full screen or in the settings.
+        val chosen = Visual.parse(ThemeSettings.visualizerStyle)
+        if (on && ring != null && !ThemeSettings.visualizerAuto && chosen != visual) {
+            visual = chosen
+            showVisual()
+        }
         behind?.setActive(on && allowed)
         waitForAnother()
     }
