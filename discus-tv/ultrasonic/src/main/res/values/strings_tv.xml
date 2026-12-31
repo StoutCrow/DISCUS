@@ -125,14 +125,6 @@
     <string name="tv.accent_default">Copper</string>
     <string name="tv.accent_ultrasonic_2009">Ultrasonic 2009</string>
     <string name="tv.pulled_today">Pulled today</string>
-    <string name="tv.credits_mastering">Mastering: %1$s</string>
-    <string name="tv.credits_artwork">Artwork: %1$s</string>
-    <string name="tv.credits_catalog">Catalog #: %1$s</string>
-    <string name="tv.credits_artwork_cover">Original cover sleeve</string>
-    <string name="tv.credits_artwork_archive">Archival sleeve</string>
-    <string name="tv.credits_master_original">Original Master (Album Order)</string>
-    <string name="tv.credits_master_lossless">Lossless Master</string>
-    <string name="tv.credits_master_digital">Digital Master</string>
     <string name="tv.origins_credits">Origins &amp; Credits</string>
     <string name="tv.origins_credits_value">Ultrasonic GPLv3 · AI &amp; Human</string>
     <string name="tv.origins_credits_body">Discus TV grows from Ultrasonic (2009–2026), licensed under the GNU GPLv3.\n\nBuilt to preserve human art, liner notes, and original album masters.\n\nAI-Coded (Claude &amp; Gemini)\nHuman-Backed</string>

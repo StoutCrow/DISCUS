@@ -188,8 +188,6 @@ class TvAlbum(host: TvActivity, private val album: MusicDirectory.Child) : TvScr
         val detail = DiscDetails.build(
             album = album,
             songs = songs,
-            artistIntent = TvStyleSettings.artistIntent,
-            analogLook = discView.kind,
             burnedCdr = burnedCdr
         )
         discDetail = detail

@@ -13,7 +13,6 @@ import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.SongText
-import org.moire.ultrasonic.view.analog.AnalogLook
 
 /** Extended human and archival credit roles displayed on TV disc faces and browsable as chips. */
 enum class CreditRole(val label: String) {
@@ -46,9 +45,6 @@ data class BookletPage(
 /** Rich disc-case details, extended human credits, and multi-page booklet for a TV release. */
 data class DiscDetail(
     val albumId: String,
-    val catalogNumber: String,
-    val masteringSummary: String,
-    val artworkSummary: String,
     val credits: List<CreditEntry>,
     val bookletPages: List<BookletPage>
 ) {
@@ -69,7 +65,6 @@ object DiscDetails {
         "Vinyl rip"
     )
     private const val SECONDS_PER_MINUTE = 60
-    private val losslessFormats = setOf("FLAC", "ALAC", "WAV", "AIFF", "DSD", "DFF", "DSF")
 
     private val rolePatterns: List<Pair<CreditRole, List<Regex>>> = listOf(
         CreditRole.PRODUCER to listOf(
@@ -119,8 +114,6 @@ object DiscDetails {
     fun build(
         album: MusicDirectory.Child,
         songs: List<Track> = emptyList(),
-        artistIntent: Boolean = runCatching { TvStyleSettings.artistIntent }.getOrDefault(false),
-        analogLook: AnalogLook = runCatching { AlbumsView.kind }.getOrDefault(AnalogLook.CD),
         burnedCdr: Boolean = (album as? Album)?.let {
             runCatching { AlbumsView.isMixtape(it) }.getOrDefault(false)
         } == true
@@ -129,28 +122,6 @@ object DiscDetails {
         val formats = songs.mapNotNull { it.suffix?.uppercase(Locale.ROOT) }.distinct()
         val rates = songs.mapNotNull { it.bitRate?.takeIf { rate -> rate > 0 } }
         val minutes = songs.sumOf { it.duration ?: 0 } / SECONDS_PER_MINUTE
-        val lossless = formats.any { it in losslessFormats }
-        val rg = songs.firstNotNullOfOrNull { it.replayGainAlbum ?: it.replayGainTrack }
-
-        val masterKind = when {
-            artistIntent -> "Original Master (Album Order)"
-            lossless -> "Lossless Master"
-            else -> "Digital Master"
-        }
-        val masteringSummary = buildString {
-            append(masterKind)
-            if (formats.isNotEmpty()) append(" · ${formats.joinToString("/")}")
-            if (rg != null) append(String.format(Locale.US, " (%+.1f dB)", rg))
-        }
-        val artworkSummary = if (album.coverArt != null || songs.any { it.coverArt != null }) {
-            "Original cover sleeve"
-        } else {
-            "Archival sleeve"
-        }
-        val catalog = songs.firstNotNullOfOrNull { it.musicBrainzId }
-            ?.take(12)
-            ?.uppercase(Locale.ROOT)
-            ?: album.id.takeLast(10).uppercase(Locale.ROOT)
 
         val sources = buildList {
             add(album.title)
@@ -168,36 +139,12 @@ object DiscDetails {
             it in PRESSINGS
         }.let(ReleaseLabels::text)
 
-        val pressingValue = extracted[CreditRole.PRESSING] ?: when {
-            burnedCdr -> "Burned CD-R"
-            editionTag != null -> editionTag
-            analogLook == AnalogLook.VINYL -> "Vinyl LP"
-            analogLook == AnalogLook.CASSETTE -> "Cassette Edition"
-            else -> "CD Pressing"
-        }
-        val matrixValue = extracted[CreditRole.MATRIX_RUNOUT] ?: catalog
-
-        val credits = buildList {
-            extracted[CreditRole.PRODUCER]?.let { add(CreditEntry(CreditRole.PRODUCER, it)) }
-            add(
-                CreditEntry(
-                    CreditRole.MASTERING,
-                    extracted[CreditRole.MASTERING] ?: masterKind
-                )
-            )
-            extracted[CreditRole.MIXING]?.let { add(CreditEntry(CreditRole.MIXING, it)) }
-            add(
-                CreditEntry(
-                    CreditRole.ARTWORK,
-                    extracted[CreditRole.ARTWORK] ?: artworkSummary
-                )
-            )
-            extracted[CreditRole.PHOTOGRAPHER]?.let {
-                add(CreditEntry(CreditRole.PHOTOGRAPHER, it))
-            }
-            extracted[CreditRole.STUDIO]?.let { add(CreditEntry(CreditRole.STUDIO, it)) }
-            add(CreditEntry(CreditRole.PRESSING, pressingValue))
-            add(CreditEntry(CreditRole.MATRIX_RUNOUT, matrixValue))
+        // Only what the files say: a credit that nobody wrote down is left out.
+        val pressing = extracted[CreditRole.PRESSING]
+            ?: if (burnedCdr) "Burned CD-R" else editionTag
+        val credits = CreditRole.entries.mapNotNull { role ->
+            (if (role == CreditRole.PRESSING) pressing else extracted[role])
+                ?.let { CreditEntry(role, it) }
         }
 
         val bookletPages = buildBookletPages(
@@ -208,16 +155,11 @@ object DiscDetails {
             formats = formats,
             rates = rates,
             burnedCdr = burnedCdr,
-            catalog = catalog,
-            masteringSummary = masteringSummary,
             credits = credits
         )
 
         return DiscDetail(
             albumId = album.id,
-            catalogNumber = catalog,
-            masteringSummary = masteringSummary,
-            artworkSummary = artworkSummary,
             credits = credits,
             bookletPages = bookletPages
         )
@@ -253,8 +195,6 @@ object DiscDetails {
         formats: List<String>,
         rates: List<Int>,
         burnedCdr: Boolean,
-        catalog: String,
-        masteringSummary: String,
         credits: List<CreditEntry>
     ): List<BookletPage> {
         val rawPages = mutableListOf<Pair<String, String>>()
@@ -277,15 +217,10 @@ object DiscDetails {
         ).joinToString("\n")
         rawPages += "Liner Notes" to overviewLines.ifBlank { album.title ?: album.name.orEmpty() }
 
-        val creditsBody = credits.joinToString("\n") { "${it.role.label}: ${it.name}" }
-        rawPages += "Human Credits" to creditsBody
-
-        val techLines = listOfNotNull(
-            "Mastering: $masteringSummary",
-            formats.takeIf { it.isNotEmpty() }?.let { "Formats: ${it.joinToString(", ")}" },
-            "Catalog #: $catalog"
-        ).joinToString("\n")
-        rawPages += "Archival & Matrix" to techLines
+        if (credits.isNotEmpty()) {
+            rawPages += "Credits" to credits.joinToString("\n") { "${it.role.label}: ${it.name}" }
+        }
+        if (formats.isNotEmpty()) rawPages += "Files" to "Formats: ${formats.joinToString(", ")}"
 
         if (songs.size > 8) {
             songs.drop(8).chunked(6).forEachIndexed { chunkIdx, chunk ->

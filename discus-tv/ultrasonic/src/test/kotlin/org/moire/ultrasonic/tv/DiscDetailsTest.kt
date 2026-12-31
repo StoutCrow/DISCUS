@@ -12,7 +12,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.domain.Track
-import org.moire.ultrasonic.view.analog.AnalogLook
 
 class DiscDetailsTest {
     @Test
@@ -36,12 +35,7 @@ class DiscDetailsTest {
             )
         }
 
-        val detail = DiscDetails.build(
-            album,
-            tracks,
-            artistIntent = false,
-            analogLook = AnalogLook.VINYL
-        )
+        val detail = DiscDetails.build(album, tracks)
         val byRole = detail.credits.associateBy { it.role }
 
         assertEquals("Nigel Godrich", byRole[CreditRole.PRODUCER]?.name)
@@ -68,7 +62,8 @@ class DiscDetailsTest {
         }
 
         val detail = DiscDetails.build(album, tracks)
-        assertTrue(detail.bookletPages.size >= 4)
+        assertTrue(detail.credits.isEmpty()) // nobody is credited, so nobody is made up
+        assertEquals(listOf("Liner Notes", "Files", "Track Notes"), detail.bookletPages.map { it.title })
         detail.bookletPages.forEachIndexed { idx, page ->
             assertEquals(idx + 1, page.pageNumber)
             assertEquals(detail.bookletPages.size, page.totalPages)
