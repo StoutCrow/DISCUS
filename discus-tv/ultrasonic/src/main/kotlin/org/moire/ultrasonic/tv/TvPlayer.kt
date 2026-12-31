@@ -382,7 +382,9 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
         if (track?.id == songId && songId != null) return
         val previousSongId = songId
         val nextIndex = now.currentPlayOrderIndex
-        val direction = if (previousSongId != null && nextIndex >= 0 && lastPlayOrderIndex >= 0 && nextIndex < lastPlayOrderIndex) {
+        val direction = if (previousSongId != null && nextIndex >= 0 && lastPlayOrderIndex >= 0 &&
+            nextIndex < lastPlayOrderIndex
+        ) {
             -1f
         } else {
             1f
@@ -553,7 +555,10 @@ class TvPlayer(host: TvActivity) : TvScreen(host) {
                 coverGlow.background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = (FRAME_RADIUS_DP + 4f) * density
-                    setStroke((2f * density).toInt().coerceAtLeast(1), ColorUtils.setAlphaComponent(currentAccent, 0x99))
+                    setStroke(
+                        (2f * density).toInt().coerceAtLeast(1),
+                        ColorUtils.setAlphaComponent(currentAccent, 0x99)
+                    )
                     setColor(ColorUtils.setAlphaComponent(currentAccent, 0x18))
                 }
             }

@@ -45,14 +45,26 @@ fun lookOf(cover: Bitmap?, colours: IntArray?): SongLook {
         fun up(part: Int) = part * LEAST_BRIGHT / top
         return when {
             top >= LEAST_BRIGHT -> colour
+
             top < LEAST_SEEN -> Color.rgb(LEAST_BRIGHT, LEAST_BRIGHT, LEAST_BRIGHT)
-            else -> Color.rgb(up(Color.red(colour)), up(Color.green(colour)), up(Color.blue(colour)))
+
+            else -> Color.rgb(
+                up(Color.red(colour)),
+                up(Color.green(colour)),
+                up(Color.blue(colour))
+            )
         }
     }
 
     fun mix(colour: Int, to: Int, part: Float) = ColorUtils.blendARGB(colour, to, part)
     val soft = cover?.let {
-        val copy = if (it.config == Bitmap.Config.HARDWARE) it.copy(Bitmap.Config.ARGB_8888, false) else it
+        val copy = if (it.config ==
+            Bitmap.Config.HARDWARE
+        ) {
+            it.copy(Bitmap.Config.ARGB_8888, false)
+        } else {
+            it
+        }
         copy.scale(COVER_PX, COVER_PX)
     }
     val found = colours ?: soft?.let(CoverColor::palette)
@@ -60,7 +72,12 @@ fun lookOf(cover: Bitmap?, colours: IntArray?): SongLook {
     val four = if (found != null && found.size > 2) {
         intArrayOf(main, lifted(found[2]), lifted(found[1]), mix(main, Color.WHITE, 0.35f))
     } else {
-        intArrayOf(main, mix(main, Color.WHITE, 0.35f), mix(main, Color.BLACK, 0.3f), mix(main, Color.WHITE, 0.6f))
+        intArrayOf(
+            main,
+            mix(main, Color.WHITE, 0.35f),
+            mix(main, Color.BLACK, 0.3f),
+            mix(main, Color.WHITE, 0.6f)
+        )
     }
     return SongLook(soft, soft?.scale(HALF_PX, HALF_PX)?.scale(WIDE_PX, WIDE_PX), four)
 }

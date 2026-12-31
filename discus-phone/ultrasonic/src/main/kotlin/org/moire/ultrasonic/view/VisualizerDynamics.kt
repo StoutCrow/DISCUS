@@ -60,10 +60,12 @@ class VisualizerDynamics(private val bands: Int = SoundLevels.BANDS) {
                     upMs = BASS_UP_MS
                     downMs = BASS_DOWN_MS
                 }
+
                 i < MID_END -> {
                     upMs = MID_UP_MS
                     downMs = MID_DOWN_MS
                 }
+
                 else -> {
                     upMs = TREBLE_UP_MS
                     downMs = TREBLE_DOWN_MS

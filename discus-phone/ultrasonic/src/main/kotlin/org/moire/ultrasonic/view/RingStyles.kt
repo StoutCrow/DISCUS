@@ -34,10 +34,7 @@ enum class RingStyle(val key: String, val create: (Float) -> RingArt) {
 }
 
 /** Where and how strongly to draw: around the record, from [from] over at most [room]. */
-class RingFrame(
-    val levels: FloatArray,
-    val peaks: FloatArray = FloatArray(levels.size)
-) {
+class RingFrame(val levels: FloatArray, val peaks: FloatArray = FloatArray(levels.size)) {
     var x = 0f
     var y = 0f
     var from = 0f
@@ -218,10 +215,12 @@ private class RingPixels(private val density: Float) : RingArt {
                         tier0.point(used0, frame, spoke, away)
                         used0 += X_AND_Y
                     }
+
                     row < 4 -> {
                         tier1.point(used1, frame, spoke, away)
                         used1 += X_AND_Y
                     }
+
                     else -> {
                         tier2.point(used2, frame, spoke, away)
                         used2 += X_AND_Y
@@ -290,10 +289,12 @@ private class RingParticles(private val density: Float) : RingArt {
                     bassPoints.point(usedBass, frame, spokes[dot], away)
                     usedBass += X_AND_Y
                 }
+
                 band < MID_END -> {
                     midPoints.point(usedMid, frame, spokes[dot], away)
                     usedMid += X_AND_Y
                 }
+
                 else -> {
                     highPoints.point(usedHigh, frame, spokes[dot], away)
                     usedHigh += X_AND_Y
@@ -352,7 +353,8 @@ private class RingOrbit(private val density: Float) : RingArt {
         val alpha = paint.alpha
         val previousStyle = paint.style
         val energy = ((frame.bass + frame.mid + frame.treble) / ZONE_COUNT).coerceIn(0f, 1f)
-        val speed = BASE_SPEED_DEG_MS + energy * ENERGY_SPEED_DEG_MS + frame.beat * BEAT_SPEED_DEG_MS
+        val speed =
+            BASE_SPEED_DEG_MS + energy * ENERGY_SPEED_DEG_MS + frame.beat * BEAT_SPEED_DEG_MS
         phaseDeg = (phaseDeg + frame.passed * speed) % FULL_CIRCLE_DEG
 
         val mixedColour = ColorUtils.blendARGB(
@@ -364,8 +366,9 @@ private class RingOrbit(private val density: Float) : RingArt {
         val baseWidth = (BASE_WIDTH_DP + frame.bass * BASS_WIDTH_DP + frame.beat * BEAT_WIDTH_DP) *
             strokeScale
         val arcSpan = (MIN_ARC_FRACTION + frame.mid * MID_ARC_FRACTION) * QUARTER_CIRCLE_DEG
-        val arcWidth = (ARC_WIDTH_DP + frame.treble * TREBLE_WIDTH_DP + frame.beat * BEAT_WIDTH_DP) *
-            strokeScale
+        val arcWidth =
+            (ARC_WIDTH_DP + frame.treble * TREBLE_WIDTH_DP + frame.beat * BEAT_WIDTH_DP) *
+                strokeScale
         val dotRadius = (DOT_RADIUS_DP + frame.treble * DOT_TREBLE_DP + frame.beat * DOT_BEAT_DP) *
             strokeScale
 
@@ -403,7 +406,8 @@ private class RingOrbit(private val density: Float) : RingArt {
             val dir = if (i % 2 == 0) EVEN_SPEED else ODD_SPEED
             val startDeg = phaseDeg * dir + i * RING_PHASE_STEP_DEG
             val arcAlpha = (
-                alpha * (ARC_ALPHA_BASE + frame.treble * ARC_ALPHA_TREBLE + frame.beat * ARC_ALPHA_BEAT)
+                alpha *
+                    (ARC_ALPHA_BASE + frame.treble * ARC_ALPHA_TREBLE + frame.beat * ARC_ALPHA_BEAT)
                 ).toInt().coerceIn(0, MAX_ALPHA)
             oval.set(frame.x - radius, frame.y - radius, frame.x + radius, frame.y + radius)
 
@@ -411,13 +415,25 @@ private class RingOrbit(private val density: Float) : RingArt {
             paint.alpha = (arcAlpha * GLOW_ALPHA_FACTOR).toInt()
             paint.strokeWidth = arcWidth * GLOW_WIDTH_FACTOR
             canvas.drawArc(oval, startDeg, arcSpan, false, paint)
-            canvas.drawArc(oval, startDeg + FULL_CIRCLE_DEG * HALF_RING_OFFSET, arcSpan * SECOND_ARC_SCALE, false, paint)
+            canvas.drawArc(
+                oval,
+                startDeg + FULL_CIRCLE_DEG * HALF_RING_OFFSET,
+                arcSpan * SECOND_ARC_SCALE,
+                false,
+                paint
+            )
 
             // Crisp core arc pass
             paint.alpha = arcAlpha
             paint.strokeWidth = arcWidth
             canvas.drawArc(oval, startDeg, arcSpan, false, paint)
-            canvas.drawArc(oval, startDeg + FULL_CIRCLE_DEG * HALF_RING_OFFSET, arcSpan * SECOND_ARC_SCALE, false, paint)
+            canvas.drawArc(
+                oval,
+                startDeg + FULL_CIRCLE_DEG * HALF_RING_OFFSET,
+                arcSpan * SECOND_ARC_SCALE,
+                false,
+                paint
+            )
 
             // Leading orbital node on alternating rings
             if (i % NODE_STEP == 0) {

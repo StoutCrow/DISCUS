@@ -212,13 +212,7 @@ class StageDisplay(
         }
     }
 
-    private fun drawRichWordLine(
-        canvas: Canvas,
-        index: Int,
-        sung: Boolean,
-        now: Int,
-        y: Float
-    ) {
+    private fun drawRichWordLine(canvas: Canvas, index: Int, sung: Boolean, now: Int, y: Float) {
         val lineText = words.lines[index].text
         if (lineText.isEmpty()) return
         val away = if (now >= 0) abs(index - now) else 1

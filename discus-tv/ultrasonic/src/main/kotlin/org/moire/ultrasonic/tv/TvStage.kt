@@ -120,7 +120,8 @@ class TvStage(host: TvActivity) : TvScreen(host) {
     }
 
     private val visualBehind
-        get() = TvStyleSettings.isComplex && canVisualize(host) && TvStyleSettings.visual != Visual.OFF
+        get() = TvStyleSettings.isComplex && canVisualize(host) &&
+            TvStyleSettings.visual != Visual.OFF
 
     private fun show() {
         val track = host.playback.snapshot.value.currentMediaItem?.toTrack()

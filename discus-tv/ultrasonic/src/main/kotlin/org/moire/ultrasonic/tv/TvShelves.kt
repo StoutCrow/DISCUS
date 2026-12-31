@@ -135,15 +135,21 @@ data class TvShelfItem(
                 val pct = ((currentPage.toFloat() / totalPages) * 100f).toInt().coerceIn(0, 100)
                 "p. $currentPage/$totalPages ($pct%)"
             }
+
             totalPages != null && totalPages > 0 -> "$totalPages pages"
+
             currentPage != null && currentPage > 0 -> "p. $currentPage"
+
             else -> null
         }
         val seriesPart = when {
             !seriesName.isNullOrBlank() && seriesIndex != null && seriesTotal != null ->
                 "$seriesName #$seriesIndex of $seriesTotal"
+
             !seriesName.isNullOrBlank() && seriesIndex != null -> "$seriesName #$seriesIndex"
+
             !seriesName.isNullOrBlank() -> seriesName
+
             else -> null
         }
         return listOfNotNull(pagePart, seriesPart).takeIf { it.isNotEmpty() }?.joinToString(" · ")
@@ -159,8 +165,11 @@ data class TvShelfItem(
         val battery = when {
             batteryPercent != null && !batteryHealth.isNullOrBlank() ->
                 "Battery: $batteryPercent% ($batteryHealth)"
+
             batteryPercent != null -> "Battery: $batteryPercent%"
+
             !batteryHealth.isNullOrBlank() -> "Battery: $batteryHealth"
+
             else -> null
         }
         val warranty = warrantyUntil?.trim()?.takeIf { it.isNotEmpty() }?.let { "Warranty: $it" }
@@ -210,19 +219,23 @@ data class TvShelfItem(
                 if (cast.isNotEmpty()) add("Cast: ${cast.joinToString(", ")}")
                 runtimeMinutes?.takeIf { it > 0 }?.let { add("Runtime: ${formatDuration(it)}") }
             }
+
             TvShelfKind.GAMES -> {
                 playtimeBreakdown()?.let { add("Playtime: $it") }
             }
+
             TvShelfKind.BOOKS_COMICS -> {
                 author?.takeIf { it.isNotBlank() }?.let { add("Author: $it") }
                 bookProgressText()?.let { add("Progress: $it") }
             }
+
             TvShelfKind.BOARD_GAMES -> {
                 designer?.takeIf { it.isNotBlank() }?.let { add("Designer: $it") }
                 players?.takeIf { it.isNotBlank() }?.let { add("Players: $it") }
                 playtimeMinutes?.takeIf { it > 0 }?.let { add("Session: ${formatDuration(it)}") }
                 if (playCount > 0) add("Logged plays: $playCount")
             }
+
             TvShelfKind.DEVICES -> {
                 model?.takeIf { it.isNotBlank() }?.let { add("Model: $it") }
                 deviceConnectionText()?.let { add(it) }
@@ -262,8 +275,12 @@ data class YearInMediaStats(
 ) {
     fun summaryLines(): List<String> = listOf(
         "Completed in $year: $finishedCount finished · $inProgressCount in progress · $notStartedCount not started",
-        "Movies & TV: ${byKindFinished[TvShelfKind.MOVIES_TV] ?: 0} finished (${TvShelfItem.formatDuration(moviesWatchedMinutes)} watched)",
-        "Games: ${byKindFinished[TvShelfKind.GAMES] ?: 0} finished (${TvShelfItem.formatDuration(gamesPlayedMinutes)} unified playtime)",
+        "Movies & TV: ${byKindFinished[TvShelfKind.MOVIES_TV] ?: 0} finished (${TvShelfItem.formatDuration(
+            moviesWatchedMinutes
+        )} watched)",
+        "Games: ${byKindFinished[TvShelfKind.GAMES] ?: 0} finished (${TvShelfItem.formatDuration(
+            gamesPlayedMinutes
+        )} unified playtime)",
         "Books & Comics: ${byKindFinished[TvShelfKind.BOOKS_COMICS] ?: 0} finished ($pagesRead pages tracked)",
         "Board Games: ${byKindFinished[TvShelfKind.BOARD_GAMES] ?: 0} finished ($boardGamePlays logged plays)",
         "Devices: $deviceCount tracked · Lent out: $lentOutCount"
@@ -299,10 +316,19 @@ class TvShelfStore(
         }
     }
 
-    fun itemsFor(kind: TvShelfKind, filter: ShelfProgressFilter = ShelfProgressFilter.ALL): List<TvShelfItem> =
-        allItems().filter { it.kind == kind && (!kind.supportsProgress || filter.matches(it.progress)) }
+    fun itemsFor(
+        kind: TvShelfKind,
+        filter: ShelfProgressFilter = ShelfProgressFilter.ALL
+    ): List<TvShelfItem> = allItems().filter {
+        it.kind == kind &&
+            (!kind.supportsProgress || filter.matches(it.progress))
+    }
 
-    fun setProgress(itemId: String, progress: ShelfProgress, year: Int = TvShelfItem.currentYear()) {
+    fun setProgress(
+        itemId: String,
+        progress: ShelfProgress,
+        year: Int = TvShelfItem.currentYear()
+    ) {
         val json = loadOverridesJson()
         val entry = JSONObject()
             .put("progress", progress.key)
@@ -317,7 +343,8 @@ class TvShelfStore(
         val all = allItems()
         val trackable = all.filter { it.kind.supportsProgress }
         val finishedThisYear = trackable.filter {
-            it.progress == ShelfProgress.FINISHED && (it.finishedYear == null || it.finishedYear == year)
+            it.progress == ShelfProgress.FINISHED &&
+                (it.finishedYear == null || it.finishedYear == year)
         }
         val byKind = finishedThisYear.groupingBy { it.kind }.eachCount()
         return YearInMediaStats(
@@ -326,7 +353,10 @@ class TvShelfStore(
             finishedCount = finishedThisYear.size,
             inProgressCount = trackable.count { it.progress == ShelfProgress.IN_PROGRESS },
             notStartedCount = trackable.count { it.progress == ShelfProgress.NOT_STARTED },
-            moviesWatchedMinutes = all.filter { it.kind == TvShelfKind.MOVIES_TV && it.progress != ShelfProgress.NOT_STARTED }
+            moviesWatchedMinutes = all.filter {
+                it.kind == TvShelfKind.MOVIES_TV &&
+                    it.progress != ShelfProgress.NOT_STARTED
+            }
                 .sumOf { it.runtimeMinutes ?: 0 },
             gamesPlayedMinutes = all.filter { it.kind == TvShelfKind.GAMES }
                 .sumOf { it.totalGameMinutes },
@@ -338,7 +368,9 @@ class TvShelfStore(
                         ShelfProgress.NOT_STARTED -> 0
                     }
                 },
-            boardGamePlays = all.filter { it.kind == TvShelfKind.BOARD_GAMES }.sumOf { it.playCount },
+            boardGamePlays = all.filter {
+                it.kind == TvShelfKind.BOARD_GAMES
+            }.sumOf { it.playCount },
             lentOutCount = all.count { !it.lentTo.isNullOrBlank() },
             deviceCount = all.count { it.kind == TvShelfKind.DEVICES },
             byKindFinished = byKind

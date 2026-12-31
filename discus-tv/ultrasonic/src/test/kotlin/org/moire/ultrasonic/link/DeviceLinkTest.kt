@@ -219,7 +219,10 @@ class DeviceLinkTest {
         }
         link.start()
         withTimeout(5_000) { link.linked.first { it.isNotEmpty() } }
-        assertEquals(LinkMessage.Hello("phone-id", "token", rooms = false, remote = true), pc.next())
+        assertEquals(
+            LinkMessage.Hello("phone-id", "token", rooms = false, remote = true),
+            pc.next()
+        )
 
         val cmd = LinkMessage.RemoteDo("r1", "volume", level = 55)
         pc.phone.send(LinkMessage.encode(cmd))

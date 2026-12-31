@@ -69,7 +69,8 @@ class ShelfTaps(val onClick: (ShelfThing) -> Unit, val onHold: (ShelfThing) -> U
     private val anchors = HashMap<String, WeakReference<View>>()
 
     /** Returns the last bound or tapped shelf view for [thing], if still attached. */
-    fun anchorFor(thing: ShelfThing): View? = anchors[thing.id]?.get()?.takeIf { it.isAttachedToWindow }
+    fun anchorFor(thing: ShelfThing): View? =
+        anchors[thing.id]?.get()?.takeIf { it.isAttachedToWindow }
 
     fun attach(view: View, thing: ShelfThing, picture: ShelfPicture? = null) {
         val target = picture ?: view
@@ -144,12 +145,7 @@ class ShelfFrontBinder(private val pictures: ShelfPictures, private val taps: Sh
         taps.attach(holder.itemView, thing, holder.picture)
     }
 
-    private fun bindNoteBadge(
-        note: TextView,
-        isOwned: Boolean,
-        isWanted: Boolean,
-        density: Float
-    ) {
+    private fun bindNoteBadge(note: TextView, isOwned: Boolean, isWanted: Boolean, density: Float) {
         if (!note.isVisible || (!isOwned && !isWanted)) {
             note.background = null
             note.setPadding(0, 0, 0, 0)

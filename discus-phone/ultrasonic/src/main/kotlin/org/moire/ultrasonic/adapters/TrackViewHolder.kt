@@ -48,9 +48,9 @@ import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.util.CoroutinePatterns
 import org.moire.ultrasonic.util.CoverColor
-import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.FileUtil
 import org.moire.ultrasonic.util.FormatUtil
+import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.util.ThemeSettings

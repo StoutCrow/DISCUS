@@ -26,7 +26,10 @@ class TvShelvesTest {
     fun setUp() {
         bootstrapTestUApp()
         val context = ApplicationProvider.getApplicationContext<Context>()
-        context.getSharedPreferences("tv_shelves_prefs", Context.MODE_PRIVATE).edit().clear().commit()
+        context.getSharedPreferences(
+            "tv_shelves_prefs",
+            Context.MODE_PRIVATE
+        ).edit().clear().commit()
         store = TvShelfStore(context, ::sampleCatalog)
     }
 
@@ -87,7 +90,8 @@ class TvShelvesTest {
         duneBook.bookProgressText() shouldBeEqualTo "p. 142/320 (44%) · Dune Chronicles #2 of 6"
 
         val deck = store.itemsFor(TvShelfKind.DEVICES).first { it.id == "dev_steam_deck" }
-        deck.deviceConnectionText() shouldBeEqualTo "Paired: 8BitDo Pro 2 · Connected to: Disctop PC"
+        deck.deviceConnectionText() shouldBeEqualTo
+            "Paired: 8BitDo Pro 2 · Connected to: Disctop PC"
         deck.deviceHealthText() shouldBeEqualTo "Battery: 88% (96% Good) · Warranty: 2026-11"
 
         val lentMovie = store.itemsFor(TvShelfKind.MOVIES_TV).first { it.id == "mov_dune_2" }

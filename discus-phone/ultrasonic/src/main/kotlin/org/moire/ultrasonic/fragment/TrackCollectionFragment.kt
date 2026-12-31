@@ -76,10 +76,10 @@ import org.moire.ultrasonic.sync.SyncSettings
 import org.moire.ultrasonic.util.ContextMenuUtil
 import org.moire.ultrasonic.util.DownloadAction
 import org.moire.ultrasonic.util.DownloadUtil
-import org.moire.ultrasonic.util.ReleaseLabels
-import org.moire.ultrasonic.util.ReleaseTypes
 import org.moire.ultrasonic.util.EntryByDiscAndTrackComparator
 import org.moire.ultrasonic.util.GestureSettings
+import org.moire.ultrasonic.util.ReleaseLabels
+import org.moire.ultrasonic.util.ReleaseTypes
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.util.SwipeAction

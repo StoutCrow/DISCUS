@@ -151,6 +151,7 @@ object ActionSheet {
                     v.scaleY = 1.05f
                     true
                 }
+
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     v.animate()
                         .rotationX(0f)
@@ -163,6 +164,7 @@ object ActionSheet {
                         .start()
                     true
                 }
+
                 else -> false
             }
         }

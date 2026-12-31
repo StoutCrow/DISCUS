@@ -82,7 +82,10 @@ class ShelfRows(
             ShelfShow.WISHES -> R.string.disc_wanted_title
         }
         val about = lines(about(state, library, choice), notShared())
-        return listOf(ShelfControls(choice, hasLoans = hasLoans), Section(title, about, R.string.scan_title)) +
+        return listOf(
+            ShelfControls(choice, hasLoans = hasLoans),
+            Section(title, about, R.string.scan_title)
+        ) +
             shown(parts, choice.seen)
     }
 
@@ -225,11 +228,13 @@ class ShelfRows(
         } else {
             parted
         }
-        val items = (if (choice.lentOnly) {
-            progressed.filter { (it as? TitleRow.Owned)?.lentTo != null }
-        } else {
-            progressed
-        }).sortedWith(byName)
+        val items = (
+            if (choice.lentOnly) {
+                progressed.filter { (it as? TitleRow.Owned)?.lentTo != null }
+            } else {
+                progressed
+            }
+            ).sortedWith(byName)
         val about = if (kind == TitleKind.GAME) {
             games(owned.size, steam.size, all)
         } else {

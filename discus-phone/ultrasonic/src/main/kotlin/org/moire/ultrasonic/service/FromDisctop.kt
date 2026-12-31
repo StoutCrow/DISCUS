@@ -189,8 +189,7 @@ class FromDisctop(
     private val musicVideos: MusicVideos = MusicVideos(),
     private val diary: Diary? = null,
     private val folder: () -> HistoryFolder?
-) :
-    CoroutineScope by CoroutinePatterns.loggingScope(Dispatchers.IO) {
+) : CoroutineScope by CoroutinePatterns.loggingScope(Dispatchers.IO) {
     private class Read(val entry: HistoryFolder.Entry, val file: MadeFile)
 
     private val files = HashMap<String, Read>()
@@ -358,10 +357,23 @@ class FromDisctop(
             val obj = array.optJSONObject(i) ?: continue
             val songKey = obj.optString("songKey").trim()
             if (songKey.isEmpty()) continue
-            val remoteLocalUri = obj.optString("localUri").takeIf { !obj.isNull("localUri") && it.isNotBlank() }
-            val remoteServerUrl = obj.optString("serverUrl").takeIf { !obj.isNull("serverUrl") && it.isNotBlank() }
-            val remoteTitle = obj.optString("title").takeIf { !obj.isNull("title") && it.isNotBlank() }
-            val remoteMode = VideoSourceMode.fromKey(obj.optString("mode").takeIf { it.isNotBlank() })
+            val remoteLocalUri = obj.optString("localUri").takeIf {
+                !obj.isNull("localUri") &&
+                    it.isNotBlank()
+            }
+            val remoteServerUrl = obj.optString("serverUrl").takeIf {
+                !obj.isNull("serverUrl") &&
+                    it.isNotBlank()
+            }
+            val remoteTitle = obj.optString("title").takeIf {
+                !obj.isNull("title") &&
+                    it.isNotBlank()
+            }
+            val remoteMode = VideoSourceMode.fromKey(
+                obj.optString("mode").takeIf {
+                    it.isNotBlank()
+                }
+            )
             val existing = musicVideos.get(songKey)
             if (existing == null) {
                 musicVideos.save(
@@ -430,7 +442,13 @@ class FromDisctop(
         if (id.isEmpty() || name.isEmpty()) return null
         val minutes = json.optInt("minutes", TapeBalancer.DEFAULT_TAPE_MINUTES)
             .coerceAtLeast(TapeBalancer.MIN_TAPE_MINUTES)
-        val colour = if (json.has("colour") && !json.isNull("colour")) json.getInt("colour") else null
+        val colour = if (json.has("colour") &&
+            !json.isNull("colour")
+        ) {
+            json.getInt("colour")
+        } else {
+            null
+        }
         return MadeList(
             id = id,
             name = name,
@@ -449,10 +467,15 @@ class FromDisctop(
             if (title.isEmpty()) return@mapNotNull null
             NamedSong(
                 title = title,
-                artist = obj.optString("artist").takeIf { !obj.isNull("artist") && it.isNotBlank() },
+                artist = obj.optString("artist").takeIf {
+                    !obj.isNull("artist") && it.isNotBlank()
+                },
                 album = obj.optString("album").takeIf { !obj.isNull("album") && it.isNotBlank() },
                 durationSec = obj.optInt("durationSec", 0),
-                trackId = obj.optString("trackId").takeIf { !obj.isNull("trackId") && it.isNotBlank() }
+                trackId = obj.optString("trackId").takeIf {
+                    !obj.isNull("trackId") &&
+                        it.isNotBlank()
+                }
             )
         }
     }

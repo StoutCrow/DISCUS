@@ -85,7 +85,9 @@ fun TvScreen.songMenu(
             R.string.speed_menu,
             PlaybackSpeedDialog.label(host, speed)
         ) to {
-            PlaybackSpeedDialog.show(host, speed) { host.lifecycleScope.launch { host.playback.setSpeed(it) } }
+            PlaybackSpeedDialog.show(host, speed) {
+                host.lifecycleScope.launch { host.playback.setSpeed(it) }
+            }
         }
         add(R.string.lyrics_delay_title) { lyricsTiming() }
         lyrics?.let { add(R.string.tv_practice) { practice(it) } }
@@ -100,7 +102,9 @@ private fun TvScreen.rate(song: Track, changed: () -> Unit) = menu(
     (MOST_STARS downTo 0).map { stars ->
         (if (stars == 0) text(R.string.tv_rate_none) else "\u2605".repeat(stars)) to {
             song.userRating = stars
-            host.ratings.submitRating(RatingUpdate(song.id, StarRating(MOST_STARS, stars.toFloat()), track = song))
+            host.ratings.submitRating(
+                RatingUpdate(song.id, StarRating(MOST_STARS, stars.toFloat()), track = song)
+            )
             changed()
         }
     }

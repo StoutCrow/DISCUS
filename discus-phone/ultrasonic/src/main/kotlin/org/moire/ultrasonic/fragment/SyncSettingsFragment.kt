@@ -258,17 +258,30 @@ class SyncSettingsFragment : PreferenceFragmentCompat() {
                             val pct = step.percent
                             when {
                                 step.total > 0 && pct != null ->
-                                    "${getString(R.string.sync_progress, label, step.done, step.total)} ($pct%)"
+                                    "${getString(
+                                        R.string.sync_progress,
+                                        label,
+                                        step.done,
+                                        step.total
+                                    )} ($pct%)"
+
                                 step.done > 0 ->
                                     getString(R.string.sync_progress_open, label, step.done)
+
                                 else -> "$label…"
                             }
                         }
+
                         error != null -> {
-                            val detail = error.message.takeIf { it.isNotBlank() }?.let { ": $it" }.orEmpty()
+                            val detail = error.message.takeIf {
+                                it.isNotBlank()
+                            }?.let { ": $it" }.orEmpty()
                             "Last sync failed$detail"
                         }
-                        else -> "${getString(R.string.sync_now_summary)} • ${lastRun.formatSummary()}"
+
+                        else -> "${getString(
+                            R.string.sync_now_summary
+                        )} • ${lastRun.formatSummary()}"
                     }
 
                     if (category != null) {
@@ -281,7 +294,9 @@ class SyncSettingsFragment : PreferenceFragmentCompat() {
                                 isIconSpaceReserved = false
                                 order = syncNow.order
                             }.also { category.addPreference(it) }
-                            val detail = error.message.takeIf { it.isNotBlank() }?.let { ": $it" }.orEmpty()
+                            val detail = error.message.takeIf {
+                                it.isNotBlank()
+                            }?.let { ": $it" }.orEmpty()
                             retryPref.summary = "Sync failed$detail — Tap to retry"
                             retryPref.setOnPreferenceClickListener {
                                 SyncStatus.clearFailure(error.job)
@@ -290,7 +305,9 @@ class SyncSettingsFragment : PreferenceFragmentCompat() {
                                         requireContext(),
                                         userStarted = true
                                     )
+
                                     SyncJob.TAGS -> SyncScheduler.scheduleTagScan(requireContext())
+
                                     SyncJob.CARD -> SyncScheduler.scheduleLibrarySync(
                                         requireContext(),
                                         userStarted = true

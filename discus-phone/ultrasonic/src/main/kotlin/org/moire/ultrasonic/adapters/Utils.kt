@@ -36,8 +36,8 @@ import org.moire.ultrasonic.service.MusicService
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.Taste
 import org.moire.ultrasonic.service.UltrasonicBus
-import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.FormatUtil
+import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.view.TasteButtons

@@ -82,15 +82,21 @@ fun resolveReplayGainType(
     }
     return when (mode) {
         disabledKey -> null
+
         dynamicKey -> if (isSingleAlbum) {
             ReplayGainType.AlbumGainWithFallback
         } else {
             ReplayGainType.TrackGainWithFallback
         }
+
         preferTrackKey -> ReplayGainType.TrackGainWithFallback
+
         preferAlbumKey -> ReplayGainType.AlbumGainWithFallback
+
         trackOnlyKey -> ReplayGainType.TrackGain
+
         albumOnlyKey -> ReplayGainType.AlbumGain
+
         else -> ReplayGainType.TrackGainWithFallback
     }
 }

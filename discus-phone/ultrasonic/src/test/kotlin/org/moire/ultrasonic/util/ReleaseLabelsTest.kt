@@ -16,7 +16,9 @@ class ReleaseLabelsTest {
         ReleaseLabels.text(ReleaseLabels.release(name, type, total, minutes * 60).labels).orEmpty()
 
     private fun song(title: String, album: String = "Some Album", total: Int = 0) =
-        ReleaseLabels.text(ReleaseLabels.song(title, ReleaseLabels.release(album, null, total))).orEmpty()
+        ReleaseLabels.text(
+            ReleaseLabels.song(title, ReleaseLabels.release(album, null, total))
+        ).orEmpty()
 
     @Test
     fun theTagComesFirst() = listOf(
@@ -40,7 +42,10 @@ class ReleaseLabelsTest {
         listOf("Alright, Still (Bonus Track Version)", "Bonus tracks"),
         listOf("Locked Away EP", "EP"),
         listOf("Night Drive - Single", "Single"),
-        listOf("Interstellar (Original Motion Picture Soundtrack) [Expanded Edition]", "Soundtrack · Expanded"),
+        listOf(
+            "Interstellar (Original Motion Picture Soundtrack) [Expanded Edition]",
+            "Soundtrack · Expanded"
+        ),
         listOf("Red Dead Redemption Original Soundtrack", "Soundtrack"),
         listOf("The Very Best of Bonnie Tyler", "Compilation"),
         listOf("Greatest Hits", "Compilation"),
@@ -63,7 +68,9 @@ class ReleaseLabelsTest {
         Triple(1, 48, "Album"),
         Triple(12, 4, "Album"),
         Triple(0, 4, "")
-    ).forEach { (total, minutes, label) -> assertEquals(label, album("Homework", null, total, minutes)) }
+    ).forEach { (total, minutes, label) ->
+        assertEquals(label, album("Homework", null, total, minutes))
+    }
 
     @Test
     fun songTitlesSayWhichVersion() = listOf(
@@ -73,7 +80,10 @@ class ReleaseLabelsTest {
         listOf("Blinding Lights - Live", "Live"),
         listOf("Rapp Snitch Knishes - Live Instrumental", "Live · Instrumental"),
         listOf("Hush - Still Woozy Remix", "Remix"),
-        listOf("Gypsy Woman (She's Homeless) (La Da Dee La Da Da) - Basement Boy Strip To The Bone Mix", "Remix"),
+        listOf(
+            "Gypsy Woman (She's Homeless) (La Da Dee La Da Da) - Basement Boy Strip To The Bone Mix",
+            "Remix"
+        ),
         listOf("O Tannenbaum - Original Stereo Mix", "Original"),
         listOf("Get Lucky (Radio Edit) [feat. Pharrell Williams and Nile Rodgers]", "Radio edit"),
         listOf("Smooth Operator - Single Version", "Single version"),
@@ -85,7 +95,10 @@ class ReleaseLabelsTest {
         listOf("Song 2 (Demo)", "Demo"),
         listOf("Live in the Moment", ""),
         listOf("Stayin Alive", ""),
-        listOf("The Chocolate Conquistadors (Instrumental) [From Grand Theft Auto Online: The Cayo Perico Heist]", "Instrumental"),
+        listOf(
+            "The Chocolate Conquistadors (Instrumental) [From Grand Theft Auto Online: The Cayo Perico Heist]",
+            "Instrumental"
+        ),
         listOf("Copacabana (At the Copa)", ""),
         listOf("Time", "")
     ).forEach { (title, labels) -> assertEquals(title, labels, song(title)) }
@@ -95,7 +108,10 @@ class ReleaseLabelsTest {
         assertEquals("Album · Remaster", song("Changes", "Hunky Dory (2015 Remaster)", 11))
         assertEquals("Album", song("Enjoy the Silence", "Violator (Deluxe)", 9))
         assertEquals("Single · Alternate version", song("Cupid - Twin Version", "Cupid", 1))
-        assertEquals("Soundtrack", song("Cornfield Chase", "Interstellar (Original Motion Picture Soundtrack)", 24))
+        assertEquals(
+            "Soundtrack",
+            song("Cornfield Chase", "Interstellar (Original Motion Picture Soundtrack)", 24)
+        )
     }
 
     @Test

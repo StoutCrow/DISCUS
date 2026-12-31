@@ -120,7 +120,8 @@ class ShelfControlsBinder(private val onPick: (ShelfChoice) -> Unit) :
     override fun onBindViewHolder(holder: Holder, item: ShelfControls) {
         if (holder.shown == item) return
         holder.shown = item
-        holder.lent.visibility = if (item.hasLoans || item.choice.lentOnly) View.VISIBLE else View.GONE
+        holder.lent.visibility =
+            if (item.hasLoans || item.choice.lentOnly) View.VISIBLE else View.GONE
         holder.lent.isChecked = item.choice.lentOnly
         if (item.choice.lentOnly) {
             val density = holder.lent.resources.displayMetrics.density
@@ -158,9 +159,11 @@ class ShelfControlsBinder(private val onPick: (ShelfChoice) -> Unit) :
         chip.contentDescription = "$title: $now"
         // A part of the chip here, not a way to take it off.
         chip.closeIconContentDescription = ""
-        if ((menu.title == R.string.shelf_show ||
-                menu.title == R.string.title_format ||
-                menu.title == R.string.progress_label) &&
+        if ((
+                menu.title == R.string.shelf_show ||
+                    menu.title == R.string.title_format ||
+                    menu.title == R.string.progress_label
+                ) &&
             menu.now != 0
         ) {
             val density = chip.resources.displayMetrics.density

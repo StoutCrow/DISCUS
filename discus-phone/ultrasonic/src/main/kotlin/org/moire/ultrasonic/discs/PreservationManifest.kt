@@ -23,7 +23,9 @@ object PreservationManifest {
         disc.barcode?.takeIf { it.isNotBlank() }?.let { root.put("barcode", it) }
         disc.releaseId?.takeIf { it.isNotBlank() }?.let { root.put("releaseId", it) }
         detail?.label?.takeIf { it.isNotBlank() }?.let { root.put("label", it) }
-        (detail?.catalog ?: disc.releaseId)?.takeIf { it.isNotBlank() }?.let { root.put("catalog", it) }
+        (detail?.catalog ?: disc.releaseId)?.takeIf {
+            it.isNotBlank()
+        }?.let { root.put("catalog", it) }
         detail?.let { root.put("count", it.count) }
 
         val credits = JSONObject()
@@ -59,7 +61,9 @@ object PreservationManifest {
         (detail?.catalog ?: disc.releaseId)?.takeIf { it.isNotBlank() }?.let {
             lines += "REM CATALOG ${cueValue(it)}"
         }
-        detail?.producer?.takeIf { it.isNotBlank() }?.let { lines += "REM PRODUCER ${cueValue(it)}" }
+        detail?.producer?.takeIf {
+            it.isNotBlank()
+        }?.let { lines += "REM PRODUCER ${cueValue(it)}" }
         detail?.mastering?.takeIf { it.isNotBlank() }?.let {
             lines += "REM MASTERING ${cueValue(it)}"
         }

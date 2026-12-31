@@ -122,11 +122,13 @@ class DiscSpin(
         last = now
         val glide = when {
             !playing && spinDownMs > 0L -> SPIN_DOWN_GLIDE_MS
+
             playing && spinUpMs > 0L -> {
                 val t = ((now - spinUpStartMs) / spinUpMs.toFloat()).coerceIn(0f, 1f)
                 val smooth = t * t * (3f - 2f * t)
                 SPIN_UP_GLIDE_MS - (SPIN_UP_GLIDE_MS - GLIDE_MS) * smooth
             }
+
             else -> GLIDE_MS
         }
         val part = 1 - exp(-passed / glide)

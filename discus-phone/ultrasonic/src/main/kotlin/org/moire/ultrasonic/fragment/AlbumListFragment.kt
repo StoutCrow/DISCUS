@@ -249,7 +249,8 @@ class AlbumListFragment :
             state.getString(ARG_ORDER_TYPE)?.let { orderType = SortOrder.fromName(it) }
             selectedGenre = state.getString(ARG_SELECTED_GENRE)
             state.getString(ARG_RELEASE_FILTER)?.let {
-                releaseFilter = ReleaseFilter.entries.find { f -> f.name == it } ?: ReleaseFilter.ALL
+                releaseFilter =
+                    ReleaseFilter.entries.find { f -> f.name == it } ?: ReleaseFilter.ALL
             }
         }
     }
@@ -369,7 +370,13 @@ class AlbumListFragment :
         bar.isVisible = true
         group.removeAllViews()
         ReleaseFilter.entries.forEach { filter ->
-            val chip = (layoutInflater.inflate(R.layout.shelf_menu_chip, group, false) as Chip).apply {
+            val chip = (
+                layoutInflater.inflate(
+                    R.layout.shelf_menu_chip,
+                    group,
+                    false
+                ) as Chip
+                ).apply {
                 id = View.generateViewId()
                 text = getString(filter.labelRes)
                 isCheckable = true

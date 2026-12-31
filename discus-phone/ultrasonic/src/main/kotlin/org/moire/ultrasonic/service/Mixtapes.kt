@@ -28,8 +28,11 @@ private const val LIST_PREFIX = "disctop-list:"
 private const val PHONE_TAPE_PREFIX = "phone-tape:"
 
 /** True for a mixtape or a playlist that was put together in Disctop or on the phone. */
-fun isMadeListId(id: String?): Boolean =
-    id != null && (id.startsWith(TAPE_PREFIX) || id.startsWith(LIST_PREFIX) || id.startsWith(PHONE_TAPE_PREFIX))
+fun isMadeListId(id: String?): Boolean = id != null &&
+    (
+        id.startsWith(TAPE_PREFIX) || id.startsWith(LIST_PREFIX) ||
+            id.startsWith(PHONE_TAPE_PREFIX)
+        )
 
 /** Songs chosen one by one in Disctop: a playlist, or the two sides of a [Tape]. */
 data class MadeList(
@@ -471,7 +474,13 @@ class PhoneMixtapes(
         if (id.isEmpty() || name.isEmpty()) return null
         val minutes = json.optInt("minutes", TapeBalancer.DEFAULT_TAPE_MINUTES)
             .coerceAtLeast(TapeBalancer.MIN_TAPE_MINUTES)
-        val colour = if (json.has("colour") && !json.isNull("colour")) json.getInt("colour") else null
+        val colour = if (json.has("colour") &&
+            !json.isNull("colour")
+        ) {
+            json.getInt("colour")
+        } else {
+            null
+        }
         return MadeList(
             id = id,
             name = name,

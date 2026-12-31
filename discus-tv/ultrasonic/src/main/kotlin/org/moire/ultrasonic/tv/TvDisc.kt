@@ -73,7 +73,13 @@ enum class AlbumsView(val label: Int) {
 
         fun isMixtape(album: Album?): Boolean {
             if (album == null) return false
-            val text = listOfNotNull(album.title, album.album, album.name, album.genre, album.artist)
+            val text = listOfNotNull(
+                album.title,
+                album.album,
+                album.name,
+                album.genre,
+                album.artist
+            )
                 .joinToString(" ")
                 .lowercase()
             return "mixtape" in text || "cd-r" in text || "cdr" in text || "bootleg" in text

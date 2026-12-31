@@ -58,12 +58,14 @@ class RemoteSpeakerTest {
 
         override suspend fun play() {
             actions += "play"
-            mutableSnapshot.value = mutableSnapshot.value.copy(playWhenReady = true, isPlaying = true)
+            mutableSnapshot.value =
+                mutableSnapshot.value.copy(playWhenReady = true, isPlaying = true)
         }
 
         override suspend fun pause() {
             actions += "pause"
-            mutableSnapshot.value = mutableSnapshot.value.copy(playWhenReady = false, isPlaying = false)
+            mutableSnapshot.value =
+                mutableSnapshot.value.copy(playWhenReady = false, isPlaying = false)
         }
 
         override suspend fun togglePlayPause() {
@@ -209,7 +211,10 @@ class RemoteSpeakerTest {
             )
         )
 
-        speaker.joined("PC") { sent += it; true }
+        speaker.joined("PC") {
+            sent += it
+            true
+        }
         speaker.hear("PC", LinkMessage.RemoteOpen("open-1"))
         yield()
 
@@ -230,9 +235,18 @@ class RemoteSpeakerTest {
         yield()
 
         assertEquals(80, volume.level)
-        assertTrue(playback.actions.containsAll(
-            listOf("play", "seek:30000", "next", "shuffle:true", "repeat:${Player.REPEAT_MODE_ALL}", "seekItem:1:0")
-        ))
+        assertTrue(
+            playback.actions.containsAll(
+                listOf(
+                    "play",
+                    "seek:30000",
+                    "next",
+                    "shuffle:true",
+                    "repeat:${Player.REPEAT_MODE_ALL}",
+                    "seekItem:1:0"
+                )
+            )
+        )
         val dones = sent.filterIsInstance<LinkMessage.RemoteDone>().associateBy { it.id }
         assertTrue(dones["d1"]!!.ok)
         assertTrue(dones["d2"]!!.ok)
@@ -253,7 +267,10 @@ class RemoteSpeakerTest {
     @Test
     fun `empty queue returns nothing for transport actions`() = runBlocking {
         val sent = mutableListOf<LinkMessage>()
-        speaker.joined("PC") { sent += it; true }
+        speaker.joined("PC") {
+            sent += it
+            true
+        }
         speaker.hear("PC", LinkMessage.RemoteDo("d1", "play"))
         speaker.hear("PC", LinkMessage.RemoteDo("d2", "seek", positionMs = 1000))
         speaker.hear("PC", LinkMessage.RemoteDo("d3", "unknown"))

@@ -65,7 +65,10 @@ object ReleaseLabels {
 
     private val songVersions = listOf(
         rule("""\bremaster(ed|ing)?\b""", "Remaster"),
-        rule("""^original$|\boriginal( \w{1,20})? (mix|version|master|recording|release|pressing)\b""", "Original"),
+        rule(
+            """^original$|\boriginal( \w{1,20})? (mix|version|master|recording|release|pressing)\b""",
+            "Original"
+        ),
         rule("""\blive\b(?! your)|\bin concert\b|\bunplugged\b""", "Live"),
         rule("""\bacoustic\b""", "Acoustic"),
         rule("""\bdemos?\b|\brough mix\b|\bearly take\b""", "Demo"),
@@ -81,7 +84,10 @@ object ReleaseLabels {
         rule("""\blo-?fi\b""", "Lo-fi"),
         rule("""\b(vinyl|lp)[ _-]?rip\b|\bneedle ?drop\b""", "Vinyl rip"),
         rule("""\bmono\b""", "Mono"),
-        rule("""\bremix(ed|es)?\b|\brework\b|\bmashup\b|(?<!\b(original|stereo|mono|radio|single|rough|extended)( \w{1,20})? )\bmix\b""", "Remix")
+        rule(
+            """\bremix(ed|es)?\b|\brework\b|\bmashup\b|(?<!\b(original|stereo|mono|radio|single|rough|extended)( \w{1,20})? )\bmix\b""",
+            "Remix"
+        )
     )
 
     private val albumEditions = listOf(
@@ -99,8 +105,12 @@ object ReleaseLabels {
     private val bracketed = Regex("""[\(\[]([^\(\)\[\]]+)[\)\]]""")
     private val dash = Regex("""\s+[-\u2013\u2014]\s+""")
     private val credit = loose("""^\s*(feat|ft|featuring|with|from|prod)\b""")
-    private val soundtrack = loose("""\bsoundtrack\b|\bOST\b|\boriginal score\b|\bmotion picture\b""")
-    private val compilation = loose("""\b(greatest hits|the hits|best of|anthology|compilation|the essential|the collection|complete singles)\b|\bhits$""")
+    private val soundtrack =
+        loose("""\bsoundtrack\b|\bOST\b|\boriginal score\b|\bmotion picture\b""")
+    private val compilation =
+        loose(
+            """\b(greatest hits|the hits|best of|anthology|compilation|the essential|the collection|complete singles)\b|\bhits$"""
+        )
     private val liveName = loose("""\blive (at|from)\b|\bunplugged\b|\bin concert\b""")
     private val remixName = loose("""\bremixes$|\bthe remixes\b""")
     private val epName = Regex("""\bE\.?P\.?$|[\(\[]E\.?P\.?[\)\]]""")
@@ -120,7 +130,9 @@ object ReleaseLabels {
         if (name.isNullOrBlank()) return emptyList()
         val parts = bracketed.findAll(name).map { it.groupValues[1] } +
             dash.split(bracketed.replace(name, " ").trim()).drop(1)
-        return parts.map(String::trim).filter { it.isNotEmpty() && !credit.containsMatchIn(it) }.toList()
+        return parts.map(String::trim).filter {
+            it.isNotEmpty() && !credit.containsMatchIn(it)
+        }.toList()
     }
 
     private fun List<String>.say(words: Regex) = any(words::containsMatchIn)
@@ -130,7 +142,10 @@ object ReleaseLabels {
         val parts = qualifiers(title)
         val found = songVersions.filter { parts.say(it.words) }.map { it.label }
         if (found.isNotEmpty()) return found
-        val other = parts.any { otherVersion.containsMatchIn(it) && !plainVersion.containsMatchIn(it) }
+        val other = parts.any {
+            otherVersion.containsMatchIn(it) &&
+                !plainVersion.containsMatchIn(it)
+        }
         return if (other) listOf("Alternate version") else emptyList()
     }
 
@@ -138,7 +153,12 @@ object ReleaseLabels {
      * What sort of release it is and its edition. [type] is the release-type tag, such as
      * "Album, Live"; [total] how many songs the whole release has, 0 when not known.
      */
-    fun release(name: String?, type: String? = null, total: Int = 0, seconds: Int = 0): ReleaseLook {
+    fun release(
+        name: String?,
+        type: String? = null,
+        total: Int = 0,
+        seconds: Int = 0
+    ): ReleaseLook {
         val whole = name.orEmpty().trim()
         val tags = type.orEmpty().lowercase().split(separators).map(String::trim)
         val parts = qualifiers(whole)
@@ -155,7 +175,13 @@ object ReleaseLabels {
     }
 
     @Suppress("CyclomaticComplexMethod") // one line for each sign
-    private fun sizeOf(name: String, tags: List<String>, parts: List<String>, total: Int, seconds: Int) = when {
+    private fun sizeOf(
+        name: String,
+        tags: List<String>,
+        parts: List<String>,
+        total: Int,
+        seconds: Int
+    ) = when {
         "single" in tags -> ReleaseKind.SINGLE
         "ep" in tags -> ReleaseKind.EP
         "album" in tags || "lp" in tags -> ReleaseKind.ALBUM

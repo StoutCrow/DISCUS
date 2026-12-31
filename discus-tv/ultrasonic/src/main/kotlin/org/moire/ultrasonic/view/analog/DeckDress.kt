@@ -11,7 +11,13 @@ import org.moire.ultrasonic.R
 
 /** The turntable's plinth, with Disctop's names and colours. [grain]: how much wood shows. */
 @Suppress("MagicNumber") // colours
-enum class DeckFinish(val key: String, val label: Int, val dark: Int, val light: Int, val grain: Double) {
+enum class DeckFinish(
+    val key: String,
+    val label: Int,
+    val dark: Int,
+    val light: Int,
+    val grain: Double
+) {
     WALNUT("walnut", R.string.finish_walnut, 0x33200F, 0x7A5231, 1.0),
     OAK("oak", R.string.finish_oak, 0x8A6238, 0xD2A96F, 1.0),
     BLACK("black", R.string.finish_black, 0x0B0B0D, 0x3A3A40, 0.0),

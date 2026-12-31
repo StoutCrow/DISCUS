@@ -246,7 +246,9 @@ class TvAlbum(host: TvActivity, private val album: MusicDirectory.Child) : TvScr
     }
 
     override fun onKey(keyCode: Int): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_MEDIA_PLAY || keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
+        if (keyCode == KeyEvent.KEYCODE_MEDIA_PLAY ||
+            keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+        ) {
             flyAndPlay()
             return true
         }
@@ -256,6 +258,7 @@ class TvAlbum(host: TvActivity, private val album: MusicDirectory.Child) : TvScr
                     turnBookletPage(-1)
                     return true
                 }
+
                 KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_PAGE_DOWN -> {
                     turnBookletPage(1)
                     return true

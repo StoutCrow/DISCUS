@@ -159,7 +159,10 @@ class StatsListModel(
                         null
                     )
                 )
-                (finished + inProgress).filter { it.kind != org.moire.ultrasonic.discs.TitleKind.GAME }
+                (finished + inProgress).filter {
+                    it.kind !=
+                        org.moire.ultrasonic.discs.TitleKind.GAME
+                }
                     .forEach { add(row("media $shown", it, it.day?.let(TitleText::day).orEmpty())) }
             }
             music?.let { addAll(rows(it)) }

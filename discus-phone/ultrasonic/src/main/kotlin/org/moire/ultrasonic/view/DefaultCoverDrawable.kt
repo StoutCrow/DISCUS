@@ -20,28 +20,17 @@ import kotlin.math.min
  * Deterministic physical-media fallback artwork ([MediaKind.VINYL], [MediaKind.CD], or
  * [MediaKind.CASSETTE]) derived from a track or album's metadata using an FNV-1a 32-bit hash.
  */
-class DefaultCoverDrawable(
-    val spec: Spec,
-) : Drawable() {
+class DefaultCoverDrawable(val spec: Spec) : Drawable() {
 
     enum class MediaKind {
         VINYL,
         CD,
-        CASSETTE,
+        CASSETTE
     }
 
-    data class CoverPalette(
-        val background: Int,
-        val accent: Int,
-        val secondary: Int,
-    )
+    data class CoverPalette(val background: Int, val accent: Int, val secondary: Int)
 
-    data class Spec(
-        val kind: MediaKind,
-        val palette: CoverPalette,
-        val key: String,
-        val hash: Int,
-    )
+    data class Spec(val kind: MediaKind, val palette: CoverPalette, val key: String, val hash: Int)
 
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
@@ -115,7 +104,7 @@ class DefaultCoverDrawable(
             CD_ARC_ONE_START + HALF_TURN_DEG,
             CD_ARC_SWEEP,
             true,
-            fillPaint,
+            fillPaint
         )
 
         fillPaint.color = withAlpha(spec.palette.secondary, CD_PRISM_SECONDARY_ALPHA)
@@ -125,7 +114,7 @@ class DefaultCoverDrawable(
             CD_ARC_TWO_START + HALF_TURN_DEG,
             CD_ARC_SECONDARY_SWEEP,
             true,
-            fillPaint,
+            fillPaint
         )
 
         strokePaint.color = CD_RIM_COLOR
@@ -178,7 +167,7 @@ class DefaultCoverDrawable(
             ruleY,
             left + shellW - labelPadX - corner,
             ruleY,
-            strokePaint,
+            strokePaint
         )
 
         val windowW = shellW * CASSETTE_WINDOW_WIDTH_RATIO
@@ -284,58 +273,51 @@ class DefaultCoverDrawable(
             CoverPalette(
                 background = 0xFF24171A.toInt(),
                 accent = 0xFFD1495B.toInt(),
-                secondary = 0xFFF4B942.toInt(),
+                secondary = 0xFFF4B942.toInt()
             ),
             CoverPalette(
                 background = 0xFF161F2E.toInt(),
                 accent = 0xFF3A86FF.toInt(),
-                secondary = 0xFFA2D2FF.toInt(),
+                secondary = 0xFFA2D2FF.toInt()
             ),
             CoverPalette(
                 background = 0xFF15241D.toInt(),
                 accent = 0xFF2A9D8F.toInt(),
-                secondary = 0xFFE9C46A.toInt(),
+                secondary = 0xFFE9C46A.toInt()
             ),
             CoverPalette(
                 background = 0xFF271F14.toInt(),
                 accent = 0xFFE07A5F.toInt(),
-                secondary = 0xFFF2CC8F.toInt(),
+                secondary = 0xFFF2CC8F.toInt()
             ),
             CoverPalette(
                 background = 0xFF21182B.toInt(),
                 accent = 0xFF9B5DE5.toInt(),
-                secondary = 0xFFF15BB5.toInt(),
+                secondary = 0xFFF15BB5.toInt()
             ),
             CoverPalette(
                 background = 0xFF281914.toInt(),
                 accent = 0xFFC8553D.toInt(),
-                secondary = 0xFFFFD5C2.toInt(),
+                secondary = 0xFFFFD5C2.toInt()
             ),
             CoverPalette(
                 background = 0xFF162326.toInt(),
                 accent = 0xFF4EA8DE.toInt(),
-                secondary = 0xFF80FFDB.toInt(),
+                secondary = 0xFF80FFDB.toInt()
             ),
             CoverPalette(
                 background = 0xFF221D23.toInt(),
                 accent = 0xFFE56B6F.toInt(),
-                secondary = 0xFFEACDC2.toInt(),
-            ),
+                secondary = 0xFFEACDC2.toInt()
+            )
         )
 
         /** Creates a deterministic [DefaultCoverDrawable] for the given metadata. */
-        fun forTrack(
-            album: String?,
-            artist: String?,
-            title: String? = null,
-        ): DefaultCoverDrawable = DefaultCoverDrawable(resolveSpec(album, artist, title))
+        fun forTrack(album: String?, artist: String?, title: String? = null): DefaultCoverDrawable =
+            DefaultCoverDrawable(resolveSpec(album, artist, title))
 
         /** Computes the deterministic [Spec] for [album], [artist], and [title]. */
-        fun resolveSpec(
-            album: String?,
-            artist: String?,
-            title: String? = null,
-        ): Spec {
+        fun resolveSpec(album: String?, artist: String?, title: String? = null): Spec {
             val key = buildNormalizedKey(album, artist, title)
             val hash = fnv1a32(key)
             val unsigned = hash.toUInt()
@@ -348,7 +330,7 @@ class DefaultCoverDrawable(
         internal fun buildNormalizedKey(
             album: String?,
             artist: String?,
-            title: String? = null,
+            title: String? = null
         ): String {
             val primary = album?.takeIf { it.isNotBlank() } ?: title
             return "${normalize(primary)}|${normalize(artist)}"

@@ -42,12 +42,13 @@ import android.widget.ViewFlipper
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.net.toUri
+import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnPreDraw
-import androidx.core.content.ContextCompat
-import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -91,6 +92,7 @@ import org.koin.androidx.scope.ScopeFragment
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.activity.MainActivity
+import org.moire.ultrasonic.activity.RemoteActivity
 import org.moire.ultrasonic.adapters.BaseAdapter
 import org.moire.ultrasonic.adapters.PopupMenuFactory
 import org.moire.ultrasonic.adapters.TrackViewBinder
@@ -100,19 +102,19 @@ import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.data.PhoneCopies
 import org.moire.ultrasonic.data.RatingUpdate
 import org.moire.ultrasonic.databinding.CurrentPlayingBinding
-import org.moire.ultrasonic.domain.Identifiable
-import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.diary.Diary
 import org.moire.ultrasonic.diary.DiaryEvent
 import org.moire.ultrasonic.diary.DiaryTracks
+import org.moire.ultrasonic.domain.Identifiable
+import org.moire.ultrasonic.domain.MusicDirectory
 import org.moire.ultrasonic.domain.Playlist
 import org.moire.ultrasonic.domain.Track
 import org.moire.ultrasonic.link.DeviceLink
+import org.moire.ultrasonic.link.PairedDevices
 import org.moire.ultrasonic.link.QueueSender
 import org.moire.ultrasonic.lyrics.LyricsLoader
 import org.moire.ultrasonic.metadata.SongInfoDialog
 import org.moire.ultrasonic.model.PlayerViewModel
-import androidx.core.net.toUri
 import org.moire.ultrasonic.service.DownloadManager
 import org.moire.ultrasonic.service.MusicServiceFactory
 import org.moire.ultrasonic.service.MusicVideos
@@ -126,10 +128,8 @@ import org.moire.ultrasonic.service.Taste
 import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.subsonic.NetworkAndStorageChecker
-import org.moire.ultrasonic.subsonic.VideoPlayer
-import org.moire.ultrasonic.activity.RemoteActivity
-import org.moire.ultrasonic.link.PairedDevices
 import org.moire.ultrasonic.subsonic.ShareHandler
+import org.moire.ultrasonic.subsonic.VideoPlayer
 import org.moire.ultrasonic.util.CommunicationError
 import org.moire.ultrasonic.util.ConfirmationDialog
 import org.moire.ultrasonic.util.ContextMenuUtil
@@ -138,9 +138,9 @@ import org.moire.ultrasonic.util.CoverColor
 import org.moire.ultrasonic.util.FormatUtil
 import org.moire.ultrasonic.util.GestureSettings
 import org.moire.ultrasonic.util.PowerProfiles
+import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.RichMotion
 import org.moire.ultrasonic.util.Settings
-import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.util.StageSettings
 import org.moire.ultrasonic.util.ThemeSettings
@@ -1394,7 +1394,7 @@ class PlayerFragment :
             songTitleTextView,
             artistTextView,
             track?.title,
-            artistText,
+            artistText
         ) ?: run {
             songTitleTextView.text = track?.title
             artistTextView.text = artistText
@@ -1440,7 +1440,9 @@ class PlayerFragment :
         val parent = albumTextView.parent as? android.view.ViewGroup ?: return
         val note = TextView(requireContext()).apply {
             isVisible = false
-            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
+            setTextAppearance(
+                com.google.android.material.R.style.TextAppearance_Material3_BodySmall
+            )
             setTextColor(ContextCompat.getColor(context, R.color.player_muted))
             gravity = albumTextView.gravity
             maxLines = 1
@@ -1448,7 +1450,12 @@ class PlayerFragment :
             val padV = (2 * resources.displayMetrics.density).toInt()
             setPadding(0, padV, 0, padV)
             val typedValue = TypedValue()
-            if (context.theme.resolveAttribute(android.R.attr.selectableItemBackground, typedValue, true)) {
+            if (context.theme.resolveAttribute(
+                    android.R.attr.selectableItemBackground,
+                    typedValue,
+                    true
+                )
+            ) {
                 setBackgroundResource(typedValue.resourceId)
             }
         }
@@ -1480,22 +1487,33 @@ class PlayerFragment :
         val entries = diary.state.value.entries
         val match = entries.firstOrNull { entry ->
             entry.event.kind == DiaryEvent.CONCERT &&
-                entry.songs.any { DiaryTracks.pick(it, it.artist ?: entry.event.artist, listOf(track)) != null }
+                entry.songs.any {
+                    DiaryTracks.pick(it, it.artist ?: entry.event.artist, listOf(track)) !=
+                        null
+                }
         } ?: entries.firstOrNull { entry ->
-            entry.songs.any { DiaryTracks.pick(it, it.artist ?: entry.event.artist, listOf(track)) != null }
+            entry.songs.any {
+                DiaryTracks.pick(it, it.artist ?: entry.event.artist, listOf(track)) !=
+                    null
+            }
         }
         if (match == null) {
             note.isVisible = false
             note.setOnClickListener(null)
             return
         }
-        val concertName = match.event.name.ifBlank { match.event.venue.orEmpty() }.ifBlank { "concert" }
+        val concertName = match.event.name.ifBlank {
+            match.event.venue.orEmpty()
+        }.ifBlank { "concert" }
         note.text = "From your $concertName setlist"
         note.isVisible = true
         note.setOnClickListener {
             val eventId = match.event.id
             if (eventId.isNotBlank()) {
-                findNavController().navigate(R.id.eventFragment, bundleOf(EventFragment.EVENT to eventId))
+                findNavController().navigate(
+                    R.id.eventFragment,
+                    bundleOf(EventFragment.EVENT to eventId)
+                )
             } else {
                 findNavController().navigate(R.id.mediaLibraryFragment)
             }

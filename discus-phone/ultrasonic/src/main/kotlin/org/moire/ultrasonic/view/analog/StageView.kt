@@ -492,7 +492,9 @@ class StageView(
     suspend fun setCover(cover: Bitmap?) {
         if (wish.look == AnalogLook.CASSETTE) return
         val print = withContext(Dispatchers.Default) { print(cover) }
-        if (wish.look == AnalogLook.CD && hasShownCdCover && ValueAnimator.areAnimatorsEnabled() && disc.drawable != null) {
+        if (wish.look == AnalogLook.CD && hasShownCdCover && ValueAnimator.areAnimatorsEnabled() &&
+            disc.drawable != null
+        ) {
             animateCdSwap(print)
         } else {
             disc.setImageBitmap(print)

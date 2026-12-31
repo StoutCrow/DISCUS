@@ -15,10 +15,7 @@ import org.moire.ultrasonic.data.trackKey
 import org.moire.ultrasonic.domain.Track
 
 /** Optional audio characteristics for energy and tempo matching in [AutoDj]. */
-data class TrackFeatures(
-    val bpm: Double? = null,
-    val energy: Double? = null
-)
+data class TrackFeatures(val bpm: Double? = null, val energy: Double? = null)
 
 /** Tuning parameters for [AutoDj.generate]. */
 data class AutoDjConfig(
@@ -63,10 +60,7 @@ data class AutoDjRequest(
 )
 
 /** Generated queue and per-track match reasons from [AutoDj.generate]. */
-data class AutoDjResult(
-    val tracks: List<Track>,
-    val reasons: Map<String, List<AutoDjReason>>
-)
+data class AutoDjResult(val tracks: List<Track>, val reasons: Map<String, List<AutoDjReason>>)
 
 /**
  * Lightweight on-device Auto DJ queue generator.
@@ -123,7 +117,9 @@ object AutoDj {
         val seedArtists = request.seeds.mapNotNullTo(HashSet()) {
             sortKey(it.artist).ifEmpty { null }
         }
-        val seedGenres = request.seeds.map { SongMix.genreWords(it.genre) }.filter { it.isNotEmpty() }
+        val seedGenres = request.seeds.map {
+            SongMix.genreWords(it.genre)
+        }.filter { it.isNotEmpty() }
         val seedFeatures = request.seeds.mapNotNull(request.features)
         val targetEnergy = request.config.targetEnergy
             ?: seedFeatures.mapNotNull { it.energy }.takeIf { it.isNotEmpty() }?.average()
@@ -238,7 +234,8 @@ object AutoDj {
     private fun recencyPenalty(track: Track, request: AutoDjRequest): Double {
         val window = request.config.recentWindowMs
         if (window <= 0L || request.nowMs <= 0L) return 0.0
-        val lastPlayedAt = request.recentPlays[trackKey(track)] ?: track.lastPlayed?.time ?: return 0.0
+        val lastPlayedAt =
+            request.recentPlays[trackKey(track)] ?: track.lastPlayed?.time ?: return 0.0
         val ago = request.nowMs - lastPlayedAt
         if (ago < 0L || ago >= window) return 0.0
         return RECENCY_PENALTY * (1.0 - ago.toDouble() / window.toDouble())
@@ -272,10 +269,7 @@ object AutoDj {
         return picked
     }
 
-    private fun flowOrder(
-        picked: List<Candidate>,
-        allowHalfDoubleBpm: Boolean
-    ): List<Candidate> {
+    private fun flowOrder(picked: List<Candidate>, allowHalfDoubleBpm: Boolean): List<Candidate> {
         if (picked.size <= 2) return picked
         val remaining = picked.toMutableList()
         val ordered = ArrayList<Candidate>(picked.size)
@@ -288,7 +282,8 @@ object AutoDj {
             }
             val pool = nonRepeat.ifEmpty { remaining }
             val next = pool.maxByOrNull { candidate ->
-                candidate.score - transitionCost(prev.features, candidate.features, allowHalfDoubleBpm)
+                candidate.score -
+                    transitionCost(prev.features, candidate.features, allowHalfDoubleBpm)
             } ?: remaining.first()
             remaining.remove(next)
             ordered += next
@@ -307,7 +302,8 @@ object AutoDj {
             cost += abs(a.energy - b.energy) * TRANSITION_STEP_PENALTY
         }
         if (a.bpm != null && b.bpm != null && a.bpm > 0.0 && b.bpm > 0.0) {
-            val bpmGap = minBpmDiff(a.bpm, b.bpm, allowHalfDoubleBpm) / AutoDjConfig.DEFAULT_BPM_TOLERANCE
+            val bpmGap =
+                minBpmDiff(a.bpm, b.bpm, allowHalfDoubleBpm) / AutoDjConfig.DEFAULT_BPM_TOLERANCE
             cost += bpmGap.coerceAtMost(1.0) * TRANSITION_STEP_PENALTY
         }
         return cost

@@ -426,7 +426,9 @@ class MixtapeSheet(
             val tracks = withContext(Dispatchers.IO) {
                 val raw = when {
                     isOverlayPlaylistId(playlist.id) -> overlayPlaylists.tracks(playlist.id)
+
                     isLocalPlaylistId(playlist.id) -> localPlaylists.tracks(playlist.id)
+
                     else -> runCatching {
                         musicServiceFactory.getMusicService()
                             .getPlaylist(playlist.id, playlist.name)

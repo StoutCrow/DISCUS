@@ -69,7 +69,8 @@ object TvVisualPalette {
     }
 
     /** The chosen accent; it is already readable on this theme's page. */
-    fun staticAccent(context: Context): Int = MaterialColors.getColor(context, R.attr.tvAccent, COPPER)
+    fun staticAccent(context: Context): Int =
+        MaterialColors.getColor(context, R.attr.tvAccent, COPPER)
 
     /** The cover's colours, or the chosen accent in four shades. */
     fun colours(context: Context, cover: Bitmap?, useAlbumAccent: Boolean = true): IntArray {

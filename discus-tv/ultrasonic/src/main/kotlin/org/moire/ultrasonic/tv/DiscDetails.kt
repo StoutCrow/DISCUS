@@ -28,10 +28,7 @@ enum class CreditRole(val label: String) {
 }
 
 /** One clickable credit chip on a release. */
-data class CreditEntry(
-    val role: CreditRole,
-    val name: String
-) {
+data class CreditEntry(val role: CreditRole, val name: String) {
     val chipText: String get() = "${role.label}: $name"
 
     fun matches(other: CreditEntry): Boolean =
@@ -76,28 +73,46 @@ object DiscDetails {
 
     private val rolePatterns: List<Pair<CreditRole, List<Regex>>> = listOf(
         CreditRole.PRODUCER to listOf(
-            Regex("""(?:Producer|Produced\s+by)\s*[:\-]\s*([^\]\)\n;|]+)""", RegexOption.IGNORE_CASE)
+            Regex(
+                """(?:Producer|Produced\s+by)\s*[:\-]\s*([^\]\)\n;|]+)""",
+                RegexOption.IGNORE_CASE
+            )
         ),
         CreditRole.MASTERING to listOf(
-            Regex("""(?:Mastering|Mastered\s+by)\s*[:\-]\s*([^\]\)\n;|]+)""", RegexOption.IGNORE_CASE)
+            Regex(
+                """(?:Mastering|Mastered\s+by)\s*[:\-]\s*([^\]\)\n;|]+)""",
+                RegexOption.IGNORE_CASE
+            )
         ),
         CreditRole.MIXING to listOf(
             Regex("""(?:Mixing|Mixed\s+by)\s*[:\-]\s*([^\]\)\n;|]+)""", RegexOption.IGNORE_CASE)
         ),
         CreditRole.ARTWORK to listOf(
-            Regex("""(?:Artwork|Sleeve|Design)(?:\s+by)?\s*[:\-]\s*([^\]\)\n;|]+)""", RegexOption.IGNORE_CASE)
+            Regex(
+                """(?:Artwork|Sleeve|Design)(?:\s+by)?\s*[:\-]\s*([^\]\)\n;|]+)""",
+                RegexOption.IGNORE_CASE
+            )
         ),
         CreditRole.PHOTOGRAPHER to listOf(
-            Regex("""(?:Photographer|Photography|Photo(?:s)?\s+by)\s*[:\-]\s*([^\]\)\n;|]+)""", RegexOption.IGNORE_CASE)
+            Regex(
+                """(?:Photographer|Photography|Photo(?:s)?\s+by)\s*[:\-]\s*([^\]\)\n;|]+)""",
+                RegexOption.IGNORE_CASE
+            )
         ),
         CreditRole.STUDIO to listOf(
             Regex("""(?:Studio|Recorded\s+at)\s*[:\-]\s*([^\]\)\n;|]+)""", RegexOption.IGNORE_CASE)
         ),
         CreditRole.PRESSING to listOf(
-            Regex("""(?:Pressing|Pressed\s+(?:at|by))\s*[:\-]\s*([^\]\)\n;|]+)""", RegexOption.IGNORE_CASE)
+            Regex(
+                """(?:Pressing|Pressed\s+(?:at|by))\s*[:\-]\s*([^\]\)\n;|]+)""",
+                RegexOption.IGNORE_CASE
+            )
         ),
         CreditRole.MATRIX_RUNOUT to listOf(
-            Regex("""(?:Matrix(?:/Runout)?|Runout)\s*[:\-]\s*([^\]\)\n;|]+)""", RegexOption.IGNORE_CASE)
+            Regex(
+                """(?:Matrix(?:/Runout)?|Runout)\s*[:\-]\s*([^\]\)\n;|]+)""",
+                RegexOption.IGNORE_CASE
+            )
         )
     )
 
@@ -149,7 +164,9 @@ object DiscDetails {
         }.filterNotNull().filter { it.isNotBlank() }
 
         val extracted = extractExplicitCredits(sources)
-        val editionTag = ReleaseLabels.of(album).labels.filter { it in PRESSINGS }.let(ReleaseLabels::text)
+        val editionTag = ReleaseLabels.of(album).labels.filter {
+            it in PRESSINGS
+        }.let(ReleaseLabels::text)
 
         val pressingValue = extracted[CreditRole.PRESSING] ?: when {
             burnedCdr -> "Burned CD-R"
@@ -175,7 +192,9 @@ object DiscDetails {
                     extracted[CreditRole.ARTWORK] ?: artworkSummary
                 )
             )
-            extracted[CreditRole.PHOTOGRAPHER]?.let { add(CreditEntry(CreditRole.PHOTOGRAPHER, it)) }
+            extracted[CreditRole.PHOTOGRAPHER]?.let {
+                add(CreditEntry(CreditRole.PHOTOGRAPHER, it))
+            }
             extracted[CreditRole.STUDIO]?.let { add(CreditEntry(CreditRole.STUDIO, it)) }
             add(CreditEntry(CreditRole.PRESSING, pressingValue))
             add(CreditEntry(CreditRole.MATRIX_RUNOUT, matrixValue))
@@ -243,7 +262,13 @@ object DiscDetails {
         val releaseKind = ReleaseLabels.of(album).text
         val overviewLines = listOfNotNull(
             SongText.artists(album.artist).takeIf { it.isNotBlank() },
-            listOfNotNull(SongText.year(year)?.toString(), album.genre?.takeIf { it.isNotBlank() }, releaseKind)
+            listOfNotNull(
+                SongText.year(year)?.toString(),
+                album.genre?.takeIf {
+                    it.isNotBlank()
+                },
+                releaseKind
+            )
                 .joinToString(" · ")
                 .takeIf { it.isNotBlank() },
             if (burnedCdr) "Burned CD-R" else null,

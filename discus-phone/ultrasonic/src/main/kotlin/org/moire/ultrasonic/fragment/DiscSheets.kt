@@ -51,8 +51,8 @@ import org.moire.ultrasonic.discs.normed
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.model.DiscListModel
 import org.moire.ultrasonic.service.QueueInsertionMode
-import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.LayoutType
+import org.moire.ultrasonic.util.ReleaseLabels
 import org.moire.ultrasonic.util.Settings
 import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.view.CoverView
@@ -279,7 +279,10 @@ class DiscSheets(private val page: DiscsFragment, private val model: DiscListMod
                 }
                 val size = (86 * density).toInt()
                 attachInteractiveTilt(caseView, density)
-                addView(caseView, LinearLayout.LayoutParams(size, LinearLayout.LayoutParams.WRAP_CONTENT))
+                addView(
+                    caseView,
+                    LinearLayout.LayoutParams(size, LinearLayout.LayoutParams.WRAP_CONTENT)
+                )
                 val info = TextView(context).apply {
                     setPadding((12 * density).toInt(), 0, 0, 0)
                     text = listOfNotNull(
@@ -291,7 +294,10 @@ class DiscSheets(private val page: DiscsFragment, private val model: DiscListMod
                         ).joinToString(" · ")
                     ).joinToString("\n")
                 }
-                addView(info, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                addView(
+                    info,
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                )
             }
 
             InspectFace.BACK -> LinearLayout(context).apply {
@@ -403,7 +409,11 @@ class DiscSheets(private val page: DiscsFragment, private val model: DiscListMod
                 CreditRow(context.getString(R.string.disc_credit_mixing), it, true)
             },
             artwork.takeIf { it.isNotBlank() }?.let {
-                CreditRow(context.getString(R.string.disc_credit_artwork), it, detail?.artwork != null)
+                CreditRow(
+                    context.getString(R.string.disc_credit_artwork),
+                    it,
+                    detail?.artwork != null
+                )
             },
             detail?.photographer?.takeIf { it.isNotBlank() }?.let {
                 CreditRow(context.getString(R.string.disc_credit_photographer), it, true)
@@ -528,7 +538,8 @@ class DiscSheets(private val page: DiscsFragment, private val model: DiscListMod
         )
         root.addView(
             TextView(context).apply {
-                text = context.getString(R.string.disc_credit_graph_subtitle, roleLabel, matches.size)
+                text =
+                    context.getString(R.string.disc_credit_graph_subtitle, roleLabel, matches.size)
                 textSize = 12.5f
                 alpha = 0.75f
                 setPadding(0, (2 * density).toInt(), 0, (12 * density).toInt())
@@ -775,7 +786,8 @@ class DiscSheets(private val page: DiscsFragment, private val model: DiscListMod
                 .setInterpolator(DecelerateInterpolator())
                 .withEndAction {
                     swap()
-                    pageHost.pivotX = if (forward) 0f else pageHost.width.toFloat().coerceAtLeast(1f)
+                    pageHost.pivotX =
+                        if (forward) 0f else pageHost.width.toFloat().coerceAtLeast(1f)
                     pageHost.rotationY = if (forward) 32f else -32f
                     pageHost.translationX = if (forward) 14f * density else -14f * density
                     pageHost.animate()
@@ -892,6 +904,7 @@ class DiscSheets(private val page: DiscsFragment, private val model: DiscListMod
                     v.scaleY = 1.05f
                     true
                 }
+
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     v.animate()
                         .rotationX(0f)
@@ -904,6 +917,7 @@ class DiscSheets(private val page: DiscsFragment, private val model: DiscListMod
                         .start()
                     true
                 }
+
                 else -> false
             }
         }
@@ -916,12 +930,13 @@ class DiscSheets(private val page: DiscsFragment, private val model: DiscListMod
         fun startIdleSpin() {
             idleSpin?.cancel()
             val startAngle = target.rotation % 360f
-            idleSpin = ObjectAnimator.ofFloat(target, View.ROTATION, startAngle, startAngle + 360f).apply {
-                duration = 9000L
-                repeatCount = ValueAnimator.INFINITE
-                interpolator = LinearInterpolator()
-                start()
-            }
+            idleSpin =
+                ObjectAnimator.ofFloat(target, View.ROTATION, startAngle, startAngle + 360f).apply {
+                    duration = 9000L
+                    repeatCount = ValueAnimator.INFINITE
+                    interpolator = LinearInterpolator()
+                    start()
+                }
         }
         target.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
@@ -947,6 +962,7 @@ class DiscSheets(private val page: DiscsFragment, private val model: DiscListMod
                     lastDelta = 0f
                     true
                 }
+
                 MotionEvent.ACTION_MOVE -> {
                     val dx = event.x - lastX
                     lastX = event.x
@@ -954,6 +970,7 @@ class DiscSheets(private val page: DiscsFragment, private val model: DiscListMod
                     v.rotation = (v.rotation + lastDelta) % 360f
                     true
                 }
+
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     val glide = (lastDelta * 4f).coerceIn(-90f, 90f)
                     if (kotlin.math.abs(glide) > 1f) {
@@ -968,6 +985,7 @@ class DiscSheets(private val page: DiscsFragment, private val model: DiscListMod
                     }
                     true
                 }
+
                 else -> false
             }
         }

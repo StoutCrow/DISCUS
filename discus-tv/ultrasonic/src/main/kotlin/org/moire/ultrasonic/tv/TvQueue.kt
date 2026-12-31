@@ -43,7 +43,8 @@ class TvQueue(host: TvActivity) : TvScreen(host) {
         scope.launch {
             host.playback.snapshot
                 .distinctUntilChangedBy { state ->
-                    state.currentPlayOrderIndex to state.queueInPlayOrder.map { it.mediaItem.mediaId }
+                    state.currentPlayOrderIndex to
+                        state.queueInPlayOrder.map { it.mediaItem.mediaId }
                 }
                 .collect(::show)
         }
@@ -70,7 +71,11 @@ class TvQueue(host: TvActivity) : TvScreen(host) {
             if (current) "\u25B6" else String.format(Locale.getDefault(), "%d", position + 1)
         row.findViewById<TextView>(R.id.tv_song_title).text = data.title
         row.findViewById<TextView>(R.id.tv_song_artist).text =
-            listOfNotNull(SongText.artists(data.artist?.toString()), track.album, ReleaseLabels.text(ReleaseLabels.of(track)))
+            listOfNotNull(
+                SongText.artists(data.artist?.toString()),
+                track.album,
+                ReleaseLabels.text(ReleaseLabels.of(track))
+            )
                 .filter { it.isNotBlank() }.joinToString(" \u00B7 ")
         row.findViewById<TextView>(R.id.tv_song_time).text =
             track.duration?.let { clock(it * MS) }.orEmpty()

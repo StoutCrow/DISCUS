@@ -230,7 +230,9 @@ class PlaylistsFragment : MultiListFragment<Playlist>() {
             val tracks = withContext(Dispatchers.IO) {
                 val raw = when {
                     isOverlayPlaylistId(playlist.id) -> overlayPlaylists.tracks(playlist.id)
+
                     isLocalPlaylistId(playlist.id) -> localPlaylists.tracks(playlist.id)
+
                     else -> musicServiceFactory.getMusicService()
                         .getPlaylist(playlist.id, playlist.name)
                         .getTracks()

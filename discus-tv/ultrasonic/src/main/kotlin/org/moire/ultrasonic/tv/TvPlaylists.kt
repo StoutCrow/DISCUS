@@ -130,21 +130,23 @@ class TvPlaylist(host: TvActivity, private val playlist: Playlist) : TvScreen(ho
 }
 
 /** Puts [songs] in one of the server's lists, or in a new one. */
-fun TvScreen.choosePlaylist(songs: List<Track>) = host.fetch({ host.library.playlists() }) { lists ->
-    fun said(name: String) = host.toast(host.getString(R.string.tv_playlist_added, name))
-    menu(
-        text(R.string.tv_add_to_playlist),
-        listOf(
-            text(R.string.tv_new_playlist) to {
-                askName(null) { name ->
-                    host.fetch({ host.library.create(name, songs) }) { said(name) }
+fun TvScreen.choosePlaylist(songs: List<Track>) =
+    host.fetch({ host.library.playlists() }) { lists ->
+        fun said(name: String) = host.toast(host.getString(R.string.tv_playlist_added, name))
+        menu(
+            text(R.string.tv_add_to_playlist),
+            listOf(
+                text(R.string.tv_new_playlist) to {
+                    askName(null) { name ->
+                        host.fetch({ host.library.create(name, songs) }) { said(name) }
+                    }
                 }
+            ) + lists.map { chosen ->
+                chosen.name to
+                    { host.fetch({ host.library.add(chosen, songs) }) { said(chosen.name) } }
             }
-        ) + lists.map { chosen ->
-            chosen.name to { host.fetch({ host.library.add(chosen, songs) }) { said(chosen.name) } }
-        }
-    )
-}
+        )
+    }
 
 private fun TvScreen.askName(now: String?, then: (String) -> Unit) {
     val field = EditText(host).apply {

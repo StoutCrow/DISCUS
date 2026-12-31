@@ -26,7 +26,13 @@ fun TvScreen.practice(lyrics: () -> LyricsDoc) {
     val actions = ArrayList<Pair<String, () -> Unit>>()
     actions += host.getString(R.string.tv_practice_vocals, now.vocals) to {
         val levels = (Practice.ALL downTo 0 step VOCAL_STEP).toList()
-        choose(R.string.tv_practice_vocals_title, levels.map { "$it %" }, levels.indexOf(now.vocals)) {
+        choose(
+            R.string.tv_practice_vocals_title,
+            levels.map {
+                "$it %"
+            },
+            levels.indexOf(now.vocals)
+        ) {
             Practice.setVocals(levels[it])
             again()
         }
@@ -44,7 +50,13 @@ fun TvScreen.practice(lyrics: () -> LyricsDoc) {
         actions += host.getString(R.string.tv_practice_stop, said) to { Practice.repeat(null) }
     }
     actions += text(R.string.tv_practice_end) to { Practice.close() }
-    val title = if (Practice.sides.value == false) R.string.tv_practice_mono else R.string.tv_practice
+    val title = if (Practice.sides.value ==
+        false
+    ) {
+        R.string.tv_practice_mono
+    } else {
+        R.string.tv_practice
+    }
     menu(text(title), actions)
 }
 

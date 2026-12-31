@@ -211,7 +211,9 @@ class StageHost(context: Context, attrs: AttributeSet? = null) : FrameLayout(con
         val unit = min(size.width, size.height) / MachineLayout.SHORT
         val place = Place(0.0, 0.0, size.width / unit, size.height / unit)
         val layout = wish.look?.let { MachineLayout(it, place.width, place.height) }
-        val pictures = layout?.let { StagePictures.load(context, it, unit, StageSettings.dress) }.orEmpty()
+        val pictures = layout?.let {
+            StagePictures.load(context, it, unit, StageSettings.dress)
+        }.orEmpty()
         return StageView(context, wish, layout, pictures, StageRoom(place, unit), press)
     }
 

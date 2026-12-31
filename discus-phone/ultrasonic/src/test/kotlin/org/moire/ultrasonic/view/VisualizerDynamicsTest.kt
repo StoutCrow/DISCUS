@@ -67,7 +67,10 @@ class VisualizerDynamicsTest {
         assertTrue("Beat should spike on kick: $beatPeak", beatPeak > 0.3f)
 
         repeat(25) { dynamics.update(quiet, 16L) }
-        assertTrue("Beat should decay after kick: ${dynamics.beat}", dynamics.beat < beatPeak * 0.25f)
+        assertTrue(
+            "Beat should decay after kick: ${dynamics.beat}",
+            dynamics.beat < beatPeak * 0.25f
+        )
     }
 
     @Test

@@ -309,27 +309,26 @@ fun TvScreen.songList(
     art: Boolean = true,
     menu: (Track, Int) -> Unit = { song, _ -> songMenu(song) },
     songs: () -> List<Track>
-) =
-    TvList<Track>(R.layout.tv_song) { row, song, position ->
-        // A list from all over shows covers; an album's page numbers its songs instead.
-        songArt(row, song.takeIf { art })
-        row.findViewById<TextView>(R.id.tv_song_number).apply {
-            isVisible = !art
-            text = String.format(Locale.getDefault(), "%d", position + 1)
-        }
-        row.findViewById<TextView>(R.id.tv_song_title).text = song.title
-        // On an album's page the page itself says what the release is.
-        val labels = if (art) ReleaseLabels.of(song) else ReleaseLabels.versions(song.title)
-        row.findViewById<TextView>(R.id.tv_song_artist).text =
-            listOfNotNull(SongText.artists(song.artist), ReleaseLabels.text(labels))
-                .filter { it.isNotBlank() }.joinToString(" \u00B7 ")
-        row.findViewById<TextView>(R.id.tv_song_time).text = clock((song.duration ?: 0) * MS)
-        row.setOnClickListener { play(songs(), at = position) }
-        row.setOnLongClickListener {
-            menu(song, position)
-            true
-        }
+) = TvList<Track>(R.layout.tv_song) { row, song, position ->
+    // A list from all over shows covers; an album's page numbers its songs instead.
+    songArt(row, song.takeIf { art })
+    row.findViewById<TextView>(R.id.tv_song_number).apply {
+        isVisible = !art
+        text = String.format(Locale.getDefault(), "%d", position + 1)
     }
+    row.findViewById<TextView>(R.id.tv_song_title).text = song.title
+    // On an album's page the page itself says what the release is.
+    val labels = if (art) ReleaseLabels.of(song) else ReleaseLabels.versions(song.title)
+    row.findViewById<TextView>(R.id.tv_song_artist).text =
+        listOfNotNull(SongText.artists(song.artist), ReleaseLabels.text(labels))
+            .filter { it.isNotBlank() }.joinToString(" \u00B7 ")
+    row.findViewById<TextView>(R.id.tv_song_time).text = clock((song.duration ?: 0) * MS)
+    row.setOnClickListener { play(songs(), at = position) }
+    row.setOnLongClickListener {
+        menu(song, position)
+        true
+    }
+}
 
 class TvSearch(host: TvActivity) : TvScreen(host) {
     override val view = inflate(R.layout.tv_search)

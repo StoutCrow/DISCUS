@@ -708,7 +708,16 @@ class LyricsFragment :
             val usual = if (large) LARGE_TEXT_SP else TEXT_SP
             view.setTextSize(TypedValue.COMPLEX_UNIT_SP, usual * LyricsStyle.size)
             val isCurrent = synced && position == current
-            view.setTypeface(LyricsStyle.font, if (isCurrent || large) Typeface.BOLD else Typeface.NORMAL)
+            view.setTypeface(
+                LyricsStyle.font,
+                if (isCurrent ||
+                    large
+                ) {
+                    Typeface.BOLD
+                } else {
+                    Typeface.NORMAL
+                }
+            )
             // Colour only tells the current line apart; everything else stays muted.
             if (isCurrent || !synced) {
                 val lit = MaterialColors.getColor(view, MaterialR.attr.colorOnSurface)

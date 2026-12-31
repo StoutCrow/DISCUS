@@ -99,10 +99,30 @@ class ShelfUpgradesTest {
             Title(TitleKind.BOARDGAME, "game", "Wingspan", 2019)
         )
         val notes = listOf(
-            TitleNote(titles[0].named, TitleNote.What.STATUS, TitleStatus.FINISHED.word, "2026-02-10"),
-            TitleNote(titles[1].named, TitleNote.What.STATUS, TitleStatus.STARTED.word, "2026-03-01"),
-            TitleNote(titles[2].named, TitleNote.What.STATUS, TitleStatus.FINISHED.word, "2026-04-15"),
-            TitleNote(titles[3].named, TitleNote.What.STATUS, TitleStatus.FINISHED.word, "2026-05-01")
+            TitleNote(
+                titles[0].named,
+                TitleNote.What.STATUS,
+                TitleStatus.FINISHED.word,
+                "2026-02-10"
+            ),
+            TitleNote(
+                titles[1].named,
+                TitleNote.What.STATUS,
+                TitleStatus.STARTED.word,
+                "2026-03-01"
+            ),
+            TitleNote(
+                titles[2].named,
+                TitleNote.What.STATUS,
+                TitleStatus.FINISHED.word,
+                "2026-04-15"
+            ),
+            TitleNote(
+                titles[3].named,
+                TitleNote.What.STATUS,
+                TitleStatus.FINISHED.word,
+                "2026-05-01"
+            )
         )
         val state = TitleShelf.State(titles = titles, notes = notes)
         val media = YearMedia(CollectionStats.of(state))

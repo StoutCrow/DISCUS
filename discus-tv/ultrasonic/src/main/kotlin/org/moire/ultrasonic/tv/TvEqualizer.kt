@@ -58,10 +58,21 @@ class TvEqualizer(host: TvActivity) : TvScreen(host) {
                 }
             }
             val (least, most) = sound.bandLevelRange.let { it[0].toInt() to it[1].toInt() }
-            val levels = (least..most step STEP_MB).toList().let { if (0 in it) it else (it + 0).sorted() }
+            val levels = (least..most step STEP_MB).toList().let {
+                if (0 in
+                    it
+                ) {
+                    it
+                } else {
+                    (it + 0).sorted()
+                }
+            }
             val names = levels.map(::level).toTypedArray()
             for (band in 0 until sound.numberOfBands) {
-                val label = host.getString(R.string.tv_eq_band, hertz(sound.getCenterFreq(band.toShort()) / MILLI))
+                val label = host.getString(
+                    R.string.tv_eq_band,
+                    hertz(sound.getCenterFreq(band.toShort()) / MILLI)
+                )
                 rows.row(label, { level(sound.getBandLevel(band.toShort()).toInt()) }) { refresh ->
                     val now = sound.getBandLevel(band.toShort()).toInt()
                     rows.pick(label, names, levels.indices.minBy { abs(levels[it] - now) }) {
@@ -76,8 +87,14 @@ class TvEqualizer(host: TvActivity) : TvScreen(host) {
         rows.focus(0)
     }
 
-    private fun level(mb: Int) =
-        host.getString(R.string.tv_eq_level, String.format(Locale.getDefault(), "%+.1f", mb / MB_PER_DB))
+    private fun level(mb: Int) = host.getString(
+        R.string.tv_eq_level,
+        String.format(
+            Locale.getDefault(),
+            "%+.1f",
+            mb / MB_PER_DB
+        )
+    )
 
     private fun hertz(hz: Int) = String.format(Locale.getDefault(), "%,d", hz)
 }

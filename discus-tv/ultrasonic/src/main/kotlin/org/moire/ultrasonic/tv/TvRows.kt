@@ -22,7 +22,8 @@ class TvRows(private val screen: TvScreen, private val into: ViewGroup) {
 
     fun focus(at: Int) {
         val rows = (0 until count).map(into::getChildAt)
-        val target = rows.drop(at).firstOrNull { it.isFocusable } ?: rows.lastOrNull { it.isFocusable }
+        val target =
+            rows.drop(at).firstOrNull { it.isFocusable } ?: rows.lastOrNull { it.isFocusable }
         target?.let(screen::focusOn)
     }
 
@@ -51,13 +52,18 @@ class TvRows(private val screen: TvScreen, private val into: ViewGroup) {
         }
 
     /** One of [values], each with its name. */
-    fun <T> choose(label: Int, values: List<T>, name: (T) -> String, now: () -> T, set: (T) -> Unit) =
-        row(label, { name(now()) }) { refresh ->
-            pick(label, Array(values.size) { name(values[it]) }, values.indexOf(now())) {
-                set(values[it])
-                refresh()
-            }
+    fun <T> choose(
+        label: Int,
+        values: List<T>,
+        name: (T) -> String,
+        now: () -> T,
+        set: (T) -> Unit
+    ) = row(label, { name(now()) }) { refresh ->
+        pick(label, Array(values.size) { name(values[it]) }, values.indexOf(now())) {
+            set(values[it])
+            refresh()
         }
+    }
 
     fun pick(label: Int, names: Array<String>, at: Int, picked: (Int) -> Unit) =
         pick(host.getString(label), names, at, picked)

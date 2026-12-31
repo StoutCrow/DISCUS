@@ -248,32 +248,39 @@ object AnalogArt {
         Place(l, t, w, h).let { ArtCanvas(it, scale).apply { fill(it, pixel) }.picture() }
 
     /** The platter and the record on it, with its light. */
-    fun platter(s: Double, vinyl: RecordColour = RecordColour.BLACK) = part(RX - 122, RY - 122, 246.0, 246.0, s) { ink, x, y ->
-        val dx = x - RX
-        val dy = y - RY
-        val r = hypot(dx, dy)
-        val a = atan2(dy, dx)
-        ink.over(0x000000, 0.5 * Art.soft(hypot(dx - 3, dy - 4) - 114, 7.0))
-        ink.over(Art.mix(0x55555A, 0xD6D6DC, 0.5 + 0.5 * cos(2 * (a + 0.8))), Art.cover(r - 115, s))
-        ink.over(0x151517, Art.cover(r - 113, s))
-        val turn = a / (2 * PI) * 120
-        val dot = abs(turn - floor(turn) - 0.5) - 0.22
-        val rim = max(abs(r - 110.6) - 0.9, dot * 2 * PI * 110 / 120)
-        ink.over(0xE8E8EC, 0.75 * Art.cover(rim, s))
-        val on = Art.cover(r - AnalogDecks.RECORD_R, s)
-        if (on > 0) {
-            val groove = Art.noise(r * min(2.6, s * 0.8), 7.0)
-            var gap = 0.0
-            for (g in GAPS) gap = max(gap, Art.cover(abs(r - g) - 0.45, s))
-            if (r < 46.5 || r > 102.5) gap = 1.0
-            val sheen = abs(cos(a + 0.86)).pow(14) + 0.45 * abs(cos(a - 0.62)).pow(34)
-            val fade = ((r - 40) / 30).coerceIn(0.0, 1.0)
-            val lines = groove * (1 - gap)
-            val shine = 0.045 + 0.05 * lines + sheen * fade * (0.2 + 0.2 * lines)
-            ink.over(Art.mix(vinyl.dark, vinyl.light, shine), on)
-            ink.over(0xFFFFFF, 0.22 * Art.edge(r - AnalogDecks.RECORD_R, 0.9, s) * Art.lit(dx, dy))
+    fun platter(s: Double, vinyl: RecordColour = RecordColour.BLACK) =
+        part(RX - 122, RY - 122, 246.0, 246.0, s) { ink, x, y ->
+            val dx = x - RX
+            val dy = y - RY
+            val r = hypot(dx, dy)
+            val a = atan2(dy, dx)
+            ink.over(0x000000, 0.5 * Art.soft(hypot(dx - 3, dy - 4) - 114, 7.0))
+            ink.over(
+                Art.mix(0x55555A, 0xD6D6DC, 0.5 + 0.5 * cos(2 * (a + 0.8))),
+                Art.cover(r - 115, s)
+            )
+            ink.over(0x151517, Art.cover(r - 113, s))
+            val turn = a / (2 * PI) * 120
+            val dot = abs(turn - floor(turn) - 0.5) - 0.22
+            val rim = max(abs(r - 110.6) - 0.9, dot * 2 * PI * 110 / 120)
+            ink.over(0xE8E8EC, 0.75 * Art.cover(rim, s))
+            val on = Art.cover(r - AnalogDecks.RECORD_R, s)
+            if (on > 0) {
+                val groove = Art.noise(r * min(2.6, s * 0.8), 7.0)
+                var gap = 0.0
+                for (g in GAPS) gap = max(gap, Art.cover(abs(r - g) - 0.45, s))
+                if (r < 46.5 || r > 102.5) gap = 1.0
+                val sheen = abs(cos(a + 0.86)).pow(14) + 0.45 * abs(cos(a - 0.62)).pow(34)
+                val fade = ((r - 40) / 30).coerceIn(0.0, 1.0)
+                val lines = groove * (1 - gap)
+                val shine = 0.045 + 0.05 * lines + sheen * fade * (0.2 + 0.2 * lines)
+                ink.over(Art.mix(vinyl.dark, vinyl.light, shine), on)
+                ink.over(
+                    0xFFFFFF,
+                    0.22 * Art.edge(r - AnalogDecks.RECORD_R, 0.9, s) * Art.lit(dx, dy)
+                )
+            }
         }
-    }
 
     private val GAPS = doubleArrayOf(88.0, 77.5, 68.0, 57.0)
 

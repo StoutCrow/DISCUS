@@ -122,11 +122,21 @@ class AutoDjAndMixtapesTest {
 
     @Test
     fun `TapeDeck rejects corrupt state and clears on empty put`() {
-        Settings.preferences.edit().putString("tape_playing", """{"songs":["a"],"lengths":[],"minutes":10,"onSideA":0,"name":"bad"}""").commit()
+        Settings.preferences.edit().putString(
+            "tape_playing",
+            """{"songs":["a"],"lengths":[],"minutes":10,"onSideA":0,"name":"bad"}"""
+        ).commit()
         assertNull(TapeDeck.inside(listOf("a")))
 
         val emptyTape = FoundList(
-            list = MadeList("t1", "Empty", 1L, emptyList(), emptyList(), MadeList.Tape("", 60, null, null)),
+            list = MadeList(
+                "t1",
+                "Empty",
+                1L,
+                emptyList(),
+                emptyList(),
+                MadeList.Tape("", 60, null, null)
+            ),
             sideA = emptyList(),
             sideB = emptyList(),
             missing = 0
@@ -175,7 +185,8 @@ class AutoDjAndMixtapesTest {
     @Test
     fun `AutoDj prioritizes matching genre, artist, energy, and tempo`() {
         val seed = track("seed", artist = "The Strokes", genre = "Indie Rock")
-        val closeMatch = track("close", artist = "The Strokes", genre = "Indie Rock", starred = true)
+        val closeMatch =
+            track("close", artist = "The Strokes", genre = "Indie Rock", starred = true)
         val genreMatch = track("genre", artist = "Interpol", genre = "Post Punk Indie")
         val offMatch = track("off", artist = "Mozart", genre = "Classical")
 

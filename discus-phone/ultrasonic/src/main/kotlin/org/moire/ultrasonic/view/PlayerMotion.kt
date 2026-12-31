@@ -106,7 +106,7 @@ class PlayerMotion(private val cover: View, private val backdrop: View) {
         titleView: TextView,
         artistView: TextView,
         title: CharSequence?,
-        artist: CharSequence?,
+        artist: CharSequence?
     ) {
         val previousKey = lastTrackKey
         lastTrackKey = trackKey

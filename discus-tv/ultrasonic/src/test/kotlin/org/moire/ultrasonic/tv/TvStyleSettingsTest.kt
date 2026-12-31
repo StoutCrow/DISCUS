@@ -15,9 +15,9 @@ import org.amshove.kluent.shouldBeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.moire.ultrasonic.R
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.domain.Track
-import org.moire.ultrasonic.R
 import org.moire.ultrasonic.service.bootstrapTestUApp
 import org.moire.ultrasonic.tv.visual.TvVisualPalette
 import org.moire.ultrasonic.tv.visual.Visual
@@ -92,7 +92,8 @@ class TvStyleSettingsTest {
         TvStyleSettings.eraLookForYear(1992) shouldBeEqualTo AnalogLook.CASSETTE
         TvStyleSettings.eraLookForYear(1993) shouldBeEqualTo AnalogLook.CD
         TvStyleSettings.eraLookForYear(2024) shouldBeEqualTo AnalogLook.CD
-        TvStyleSettings.eraLookForYear(null, AnalogLook.CASSETTE) shouldBeEqualTo AnalogLook.CASSETTE
+        TvStyleSettings.eraLookForYear(null, AnalogLook.CASSETTE) shouldBeEqualTo
+            AnalogLook.CASSETTE
         TvStyleSettings.eraLookForYear(0, AnalogLook.CD) shouldBeEqualTo AnalogLook.CD
     }
 
@@ -193,9 +194,11 @@ class TvStyleSettingsTest {
             Track(id = "2", discNumber = 1, track = 1)
         )
         TvStyleSettings.artistIntent.shouldBeFalse()
-        TvStyleSettings.preferredAlbumOrder(tracks).map { it.id } shouldBeEqualTo listOf("3", "1", "2")
+        TvStyleSettings.preferredAlbumOrder(tracks).map { it.id } shouldBeEqualTo
+            listOf("3", "1", "2")
 
         TvStyleSettings.artistIntent = true
-        TvStyleSettings.preferredAlbumOrder(tracks).map { it.id } shouldBeEqualTo listOf("2", "1", "3")
+        TvStyleSettings.preferredAlbumOrder(tracks).map { it.id } shouldBeEqualTo
+            listOf("2", "1", "3")
     }
 }

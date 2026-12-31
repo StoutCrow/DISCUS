@@ -61,7 +61,8 @@ data class DiscItem(
             disc.artist.contains("mixtape", ignoreCase = true) ||
                 disc.album.contains("mixtape", ignoreCase = true) ||
                 disc.album.contains("cd-r", ignoreCase = true) ||
-                detail?.details?.get(TitleDetail.NOTE)?.contains("mixtape", ignoreCase = true) == true ||
+                detail?.details?.get(TitleDetail.NOTE)?.contains("mixtape", ignoreCase = true) ==
+                true ||
                 detail?.details?.get(TitleDetail.NOTE)?.contains("cd-r", ignoreCase = true) == true
             )
 

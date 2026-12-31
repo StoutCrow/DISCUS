@@ -76,7 +76,9 @@ class VisualizerActivity : AppCompatActivity() {
         }
         touches = GestureDetector(this, Touches())
         play.setOnClickListener { press { playback.togglePlayPause() } }
-        findViewById<View>(R.id.visual_previous).setOnClickListener { press { playback.seekToPrevious() } }
+        findViewById<View>(R.id.visual_previous).setOnClickListener {
+            press { playback.seekToPrevious() }
+        }
         findViewById<View>(R.id.visual_next).setOnClickListener { press { playback.seekToNext() } }
         show()
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { follow() } }
@@ -98,7 +100,9 @@ class VisualizerActivity : AppCompatActivity() {
                             if (it.isPlaying) R.drawable.media_pause else R.drawable.media_start
                         )
                         play.contentDescription =
-                            getString(if (it.isPlaying) R.string.buttons_pause else R.string.buttons_play)
+                            getString(
+                                if (it.isPlaying) R.string.buttons_pause else R.string.buttons_play
+                            )
                         keepOn(it.isPlaying)
                     }
                 }
@@ -166,9 +170,18 @@ class VisualizerActivity : AppCompatActivity() {
             return true
         }
 
-        override fun onFling(e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
+        override fun onFling(
+            e1: MotionEvent?,
+            e2: MotionEvent,
+            velocityX: Float,
+            velocityY: Float
+        ): Boolean {
             val x = e2.x - (e1 ?: return false).x
-            if (abs(x) < SWIPE_DP * resources.displayMetrics.density || abs(x) < abs(e2.y - e1.y)) return false
+            if (abs(x) < SWIPE_DP * resources.displayMetrics.density ||
+                abs(x) < abs(e2.y - e1.y)
+            ) {
+                return false
+            }
             change(if (x < 0) 1 else -1)
             return true
         }

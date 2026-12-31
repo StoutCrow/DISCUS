@@ -42,7 +42,9 @@ import timber.log.Timber
  * Keeps [DeviceLink] connected in the background on Android TV so the TV stays reachable as a
  * paired speaker even when [TvActivity] is not in the foreground or nothing is playing.
  */
-class TvSpeakerService : Service(), KoinComponent {
+class TvSpeakerService :
+    Service(),
+    KoinComponent {
     private val deviceLink: DeviceLink by inject()
     private val paired: PairedDevices by inject()
     private val room: RoomFollower by inject()

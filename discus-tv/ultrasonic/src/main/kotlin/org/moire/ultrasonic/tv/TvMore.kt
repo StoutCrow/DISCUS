@@ -35,10 +35,10 @@ import org.moire.ultrasonic.model.ArtistAboutModel
 import org.moire.ultrasonic.service.AutoDj
 import org.moire.ultrasonic.service.AutoDjConfig
 import org.moire.ultrasonic.service.AutoDjRequest
+import org.moire.ultrasonic.service.QueueInsertionMode
 import org.moire.ultrasonic.service.YearInMusic
 import org.moire.ultrasonic.service.YearTop
 import org.moire.ultrasonic.service.toTrack
-import org.moire.ultrasonic.service.QueueInsertionMode
 import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.util.toTrack
 
@@ -106,12 +106,26 @@ class TvArtist(host: TvActivity, private val artist: ArtistOrIndex) : TvScreen(h
                     ?.let { "${text(R.string.artist_missing_title)}: $it" }
                 val others = said.others.takeIf { it.isNotEmpty() }?.joinToString()
                     ?.let { host.getString(R.string.artist_similar_others, it) }
-                listOfNotNull(said.who.ifBlank { null }, said.bio?.text, missing, others, said.note?.let(::text))
+                listOfNotNull(
+                    said.who.ifBlank {
+                        null
+                    },
+                    said.bio?.text,
+                    missing,
+                    others,
+                    said.note?.let(::text)
+                )
                     .joinToString("\n\n")
             } else {
                 text(R.string.artist_offer_text)
             }
-            row.setOnClickListener { if (!said.isOn) model.turnOn() else if (said.failed) model.load() }
+            row.setOnClickListener {
+                if (!said.isOn) {
+                    model.turnOn()
+                } else if (said.failed) {
+                    model.load()
+                }
+            }
         }
         row.findViewById<View>(R.id.tv_shelf_item_lending).isVisible = false
         row.findViewById<View>(R.id.tv_shelf_item_status).isVisible = false
@@ -123,7 +137,10 @@ class TvArtist(host: TvActivity, private val artist: ArtistOrIndex) : TvScreen(h
     private class Alike(val id: String, val name: String, val song: Track)
 
     private fun alike(songs: List<Track>) = songs
-        .filter { !it.artistId.isNullOrEmpty() && !it.artist.isNullOrBlank() && it.artistId != artist.id }
+        .filter {
+            !it.artistId.isNullOrEmpty() && !it.artist.isNullOrBlank() &&
+                it.artistId != artist.id
+        }
         .distinctBy { it.artistId }
         .map { Alike(it.artistId!!, it.artist!!, it) }
 
@@ -195,7 +212,12 @@ class TvYear(host: TvActivity) : TvScreen(host) {
         val songs = found.topSongs.map { it.play.toTrack() }
         playAll.setOnClickListener { play(songs, at = 0) }
         val named = TvList<YearTop>(R.layout.tv_shelf_card) { row, top, at ->
-            line(row, "${at + 1}.  ${top.play.title.orEmpty()}", SongText.artists(top.play.artist), top)
+            line(
+                row,
+                "${at + 1}.  ${top.play.title.orEmpty()}",
+                SongText.artists(top.play.artist),
+                top
+            )
             row.setOnClickListener { play(songs, at = at) }
         }
         lines(R.string.tv_top_songs, named, found.topSongs)
@@ -248,7 +270,9 @@ class TvPodcasts(host: TvActivity) : TvScreen(host) {
             }
             row.setOnClickListener {
                 host.push(
-                    TvEntry(host, channel.title.orEmpty(), null) { host.library.episodesOf(channel) }
+                    TvEntry(host, channel.title.orEmpty(), null) {
+                        host.library.episodesOf(channel)
+                    }
                 )
             }
         }
@@ -295,7 +319,9 @@ private fun TvScreen.startDj(energy: Double?, size: Int) {
         withContext(Dispatchers.IO) {
             val pool = host.allSongs.load()
             val seeds = song?.let(::listOf)
-                ?: pool.filter { it.starred }.shuffled().take(DJ_SEEDS).ifEmpty { pool.shuffled().take(1) }
+                ?: pool.filter {
+                    it.starred
+                }.shuffled().take(DJ_SEEDS).ifEmpty { pool.shuffled().take(1) }
             val config = AutoDjConfig(size = size, targetEnergy = energy)
             AutoDj.generate(
                 AutoDjRequest(

@@ -114,7 +114,12 @@ class SyncBar(private val activity: ComponentActivity) {
         val pct = step.percent
         text.text = when {
             step.total > 0 && pct != null ->
-                "${activity.getString(R.string.sync_progress, label, step.done, step.total)} ($pct%)"
+                "${activity.getString(
+                    R.string.sync_progress,
+                    label,
+                    step.done,
+                    step.total
+                )} ($pct%)"
 
             step.done > 0 -> activity.getString(R.string.sync_progress_open, label, step.done)
 

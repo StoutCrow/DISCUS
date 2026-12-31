@@ -118,11 +118,13 @@ class TvShelfSheet(
             SheetFace.BACK -> R.string.tv_sheet_specs
             SheetFace.INSIDE -> R.string.tv_disc_inside
         }
+
         TvShelfKind.GAMES -> when (target) {
             SheetFace.FRONT -> R.string.tv_sheet_case_front
             SheetFace.BACK -> R.string.tv_sheet_case_back
             SheetFace.INSIDE -> R.string.tv_sheet_cartridge
         }
+
         else -> when (target) {
             SheetFace.FRONT -> R.string.tv_disc_front
             SheetFace.BACK -> R.string.tv_disc_back
@@ -194,7 +196,11 @@ class TvShelfSheet(
         frontTitle.text = item.title
         frontFormat.text = listOfNotNull(item.format, item.year?.toString()).joinToString(" · ")
         item.photoUrl?.takeIf { it.isNotBlank() }?.let { url ->
-            if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("file://") || url.startsWith("/")) {
+            if (url.startsWith(
+                    "http://"
+                ) || url.startsWith("https://") || url.startsWith("file://") ||
+                url.startsWith("/")
+            ) {
                 scope.launch {
                     val bmp = withContext(Dispatchers.IO) {
                         runCatching {
@@ -213,7 +219,13 @@ class TvShelfSheet(
                     }
                 }
             } else {
-                host.images.getImageLoader().loadImage(photoView, url, item.id, large = true, size = 0)
+                host.images.getImageLoader().loadImage(
+                    photoView,
+                    url,
+                    item.id,
+                    large = true,
+                    size = 0
+                )
             }
         }
         backHeading.setText(faceLabelRes(SheetFace.BACK))

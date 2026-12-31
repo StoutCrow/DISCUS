@@ -19,10 +19,7 @@ import org.moire.ultrasonic.R
 import org.moire.ultrasonic.util.SongText
 
 /** 3-state progress tracker across Movies & TV, Games, Books & Comics, and Board Games. */
-enum class ProgressState(
-    val status: TitleStatus,
-    @param:StringRes val labelRes: Int
-) {
+enum class ProgressState(val status: TitleStatus, @param:StringRes val labelRes: Int) {
     NOT_STARTED(TitleStatus.PLANNED, R.string.progress_not_started),
     IN_PROGRESS(TitleStatus.STARTED, R.string.progress_in_progress),
     FINISHED(TitleStatus.FINISHED, R.string.progress_finished);

@@ -729,7 +729,9 @@ class MainActivity : ScopeActivity() {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     musicServiceFactory.getMusicService()
-                        .search(SearchCriteria(query, artistCount = 10, albumCount = 20, songCount = 0))
+                        .search(
+                            SearchCriteria(query, artistCount = 10, albumCount = 20, songCount = 0)
+                        )
                 }.getOrNull()
             }
             if (result == null) {

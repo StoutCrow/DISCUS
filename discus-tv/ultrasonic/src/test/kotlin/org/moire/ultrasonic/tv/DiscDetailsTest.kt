@@ -36,7 +36,12 @@ class DiscDetailsTest {
             )
         }
 
-        val detail = DiscDetails.build(album, tracks, artistIntent = false, analogLook = AnalogLook.VINYL)
+        val detail = DiscDetails.build(
+            album,
+            tracks,
+            artistIntent = false,
+            analogLook = AnalogLook.VINYL
+        )
         val byRole = detail.credits.associateBy { it.role }
 
         assertEquals("Nigel Godrich", byRole[CreditRole.PRODUCER]?.name)

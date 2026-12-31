@@ -52,12 +52,11 @@ class AudioManagerVolume(context: Context) : SpeakerVolume {
         audio.setStreamVolume(AudioManager.STREAM_MUSIC, target.coerceIn(min, max), 0)
     }
 
-    private fun minVolume(): Int =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            audio.getStreamMinVolume(AudioManager.STREAM_MUSIC)
-        } else {
-            0
-        }
+    private fun minVolume(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        audio.getStreamMinVolume(AudioManager.STREAM_MUSIC)
+    } else {
+        0
+    }
 
     private companion object {
         const val PERCENT = 100

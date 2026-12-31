@@ -45,7 +45,10 @@ class MusicVideosTest {
         )
 
         assertEquals(MusicVideos.songKey(localTrack), MusicVideos.songKey(serverTrack))
-        assertEquals("queen|a night at the opera|bohemian rhapsody", MusicVideos.songKey(localTrack))
+        assertEquals(
+            "queen|a night at the opera|bohemian rhapsody",
+            MusicVideos.songKey(localTrack)
+        )
     }
 
     @Test
@@ -67,7 +70,11 @@ class MusicVideosTest {
 
         videos.setLocalUri(localCopy, "content://media/external/video/1")
 
-        val resolved = videos.resolvePlayable(serverCopy, canReachLocal = true, canReachServer = false)
+        val resolved = videos.resolvePlayable(
+            serverCopy,
+            canReachLocal = true,
+            canReachServer = false
+        )
         assertEquals(PlayableVideo.Local("content://media/external/video/1"), resolved)
     }
 
@@ -107,7 +114,11 @@ class MusicVideosTest {
         assertEquals(PlayableVideo.Server("https://jellyfin.example/video.mp4"), resolved)
 
         val missingLocalOnly = Track(id = "2", title = "Other", artist = "Band", album = "Record")
-        videos.setServerUrl(missingLocalOnly, "https://jellyfin.example/other.mp4", VideoSourceMode.BOTH)
+        videos.setServerUrl(
+            missingLocalOnly,
+            "https://jellyfin.example/other.mp4",
+            VideoSourceMode.BOTH
+        )
         assertEquals(
             PlayableVideo.Server("https://jellyfin.example/other.mp4"),
             videos.resolvePlayable(missingLocalOnly, canReachLocal = true, canReachServer = true)

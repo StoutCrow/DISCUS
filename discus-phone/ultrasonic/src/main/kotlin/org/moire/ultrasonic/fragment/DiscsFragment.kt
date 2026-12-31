@@ -121,8 +121,10 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
             when (choice.show) {
                 ShelfShow.MINE ->
                     "Nothing marked as owned yet.\nTap \"Mark what I own\" above or scan a barcode to start building your shelf."
+
                 ShelfShow.WISHES ->
                     "Your wantlist is empty.\nLong-press any album on the shelf to add a record, CD, or tape to your wantlist."
+
                 ShelfShow.ALL ->
                     "No albums on this shelf yet.\nConnect a music library or scan a barcode to add your first disc."
             }

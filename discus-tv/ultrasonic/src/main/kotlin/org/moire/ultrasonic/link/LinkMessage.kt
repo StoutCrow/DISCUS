@@ -75,11 +75,8 @@ sealed interface LinkMessage {
         val cover: String? = null
     ) : LinkMessage
 
-    data class RemoteList(
-        val id: String,
-        val from: Int = 0,
-        val count: Int = MAX_REMOTE_SONGS
-    ) : LinkMessage
+    data class RemoteList(val id: String, val from: Int = 0, val count: Int = MAX_REMOTE_SONGS) :
+        LinkMessage
 
     data class RemoteQueue(
         val id: String,
@@ -110,11 +107,7 @@ sealed interface LinkMessage {
         val to: Int? = null
     ) : LinkMessage
 
-    data class RemoteDone(
-        val id: String,
-        val ok: Boolean,
-        val reason: String? = null
-    ) : LinkMessage
+    data class RemoteDone(val id: String, val ok: Boolean, val reason: String? = null) : LinkMessage
 
     /** A queue in the order it plays, to go on with at [index] and [positionMs]. */
     data class Handoff(

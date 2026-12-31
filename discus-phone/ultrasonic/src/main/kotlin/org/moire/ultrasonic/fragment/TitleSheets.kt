@@ -244,15 +244,23 @@ class TitleSheets(private val page: DiscsFragment, private val model: DiscListMo
             when {
                 "switch" in fmt || "ds" in fmt || "game boy" in fmt || "n64" in fmt ||
                     "nes" in fmt || "snes" in fmt || "genesis" in fmt || "vita" in fmt -> "Cartridge"
+
                 "steam" in fmt || "digital" in fmt -> "Digital"
+
                 else -> "Case & Disc"
             }
         }
+
         TitleKind.MOVIE -> "Movie Case"
+
         TitleKind.BOARDGAME -> "Board Game"
+
         TitleKind.CONSOLE -> "Console & Specs"
+
         TitleKind.TECH, TitleKind.ITEM -> "Hardware & Specs"
+
         TitleKind.CARD -> "Card"
+
         TitleKind.BOOK -> if (title.isComic) "Comic / Graphic Novel" else "Book"
     }
 
@@ -266,6 +274,7 @@ class TitleSheets(private val page: DiscsFragment, private val model: DiscListMo
                     v.rotationY = nx.coerceIn(-1f, 1f) * 14f
                     v.rotationX = -ny.coerceIn(-1f, 1f) * 14f
                 }
+
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     v.animate().rotationX(0f).rotationY(0f).setDuration(180L).start()
                     if (event.actionMasked == MotionEvent.ACTION_UP) v.performClick()
@@ -314,13 +323,22 @@ class TitleSheets(private val page: DiscsFragment, private val model: DiscListMo
         wrap.addView(
             TextView(context).apply {
                 this.text = text
-                setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
+                setTextAppearance(
+                    com.google.android.material.R.style.TextAppearance_Material3_BodySmall
+                )
             }
         )
         val at = place.value?.toIntOrNull()
         val total = place.of ?: owned?.pages
         if (at != null && total != null && total > 0) {
-            val pct = if (place.isPercent) at.coerceIn(0, 100) else (at * 100 / total).coerceIn(0, 100)
+            val pct = if (place.isPercent) {
+                at.coerceIn(
+                    0,
+                    100
+                )
+            } else {
+                (at * 100 / total).coerceIn(0, 100)
+            }
             wrap.addView(
                 LinearProgressIndicator(context).apply {
                     max = 100
@@ -342,7 +360,9 @@ class TitleSheets(private val page: DiscsFragment, private val model: DiscListMo
             text = context.getString(R.string.title_playtime_total, total) +
                 if (row.facts.times.size > 1) "\n$parts" else ""
             setPadding(0, 8, 0, 4)
-            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
+            setTextAppearance(
+                com.google.android.material.R.style.TextAppearance_Material3_BodySmall
+            )
         }
     }
 

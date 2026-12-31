@@ -185,7 +185,12 @@ val localLibraryModule = module {
     }
     single {
         val scope = CoroutinePatterns.loggingScope(Dispatchers.Main)
-        RemoteSpeaker(scope, get(), AudioManagerVolume(androidContext()), get<HandoffTracks>()::describe)
+        RemoteSpeaker(
+            scope,
+            get(),
+            AudioManagerVolume(androidContext()),
+            get<HandoffTracks>()::describe
+        )
     }
     single { QueueSender(get(), get(), get()) }
     single { RadioStarter(get(), get(), get(), get(), get(), get<Taste>()::fresh) }

@@ -167,7 +167,13 @@ class ShelfPicture(context: Context, attrs: AttributeSet?) : AppCompatImageView(
 
     override fun drawableStateChanged() {
         super.drawableStateChanged()
-        val target = if (pulledOut || drawableState.any { it == android.R.attr.state_pressed }) 1f else restOut
+        val target = if (pulledOut ||
+            drawableState.any { it == android.R.attr.state_pressed }
+        ) {
+            1f
+        } else {
+            restOut
+        }
         animateOut(target)
     }
 
@@ -296,11 +302,35 @@ class ShelfPicture(context: Context, attrs: AttributeSet?) : AppCompatImageView(
     private fun drawCaseBevel(canvas: Canvas, outline: RectF) {
         line.strokeWidth = 1f
         line.color = BEVEL_LIGHT
-        canvas.drawLine(outline.left + 0.5f, outline.top + 0.5f, outline.right - 0.5f, outline.top + 0.5f, line)
-        canvas.drawLine(outline.left + 0.5f, outline.top + 0.5f, outline.left + 0.5f, outline.bottom - 0.5f, line)
+        canvas.drawLine(
+            outline.left + 0.5f,
+            outline.top + 0.5f,
+            outline.right - 0.5f,
+            outline.top + 0.5f,
+            line
+        )
+        canvas.drawLine(
+            outline.left + 0.5f,
+            outline.top + 0.5f,
+            outline.left + 0.5f,
+            outline.bottom - 0.5f,
+            line
+        )
         line.color = BEVEL_DARK
-        canvas.drawLine(outline.left + 0.5f, outline.bottom - 0.5f, outline.right - 0.5f, outline.bottom - 0.5f, line)
-        canvas.drawLine(outline.right - 0.5f, outline.top + 0.5f, outline.right - 0.5f, outline.bottom - 0.5f, line)
+        canvas.drawLine(
+            outline.left + 0.5f,
+            outline.bottom - 0.5f,
+            outline.right - 0.5f,
+            outline.bottom - 0.5f,
+            line
+        )
+        canvas.drawLine(
+            outline.right - 0.5f,
+            outline.top + 0.5f,
+            outline.right - 0.5f,
+            outline.bottom - 0.5f,
+            line
+        )
         if (case != ShelfCase.RECORD) {
             line.color = FRAME
             canvas.drawRect(outline, line)

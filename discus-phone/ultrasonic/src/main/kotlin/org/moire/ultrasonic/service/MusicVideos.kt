@@ -22,8 +22,7 @@ enum class VideoSourceMode(val key: String) {
     BOTH("both");
 
     companion object {
-        fun fromKey(key: String?): VideoSourceMode =
-            entries.firstOrNull { it.key == key } ?: BOTH
+        fun fromKey(key: String?): VideoSourceMode = entries.firstOrNull { it.key == key } ?: BOTH
     }
 }
 
@@ -59,8 +58,7 @@ class MusicVideos(
     fun list(): List<MusicVideoLink> = loadAll()
 
     @Synchronized
-    fun get(songKey: String): MusicVideoLink? =
-        loadAll().firstOrNull { it.songKey == songKey }
+    fun get(songKey: String): MusicVideoLink? = loadAll().firstOrNull { it.songKey == songKey }
 
     @Synchronized
     fun get(track: Track): MusicVideoLink? = get(songKey(track))
@@ -73,11 +71,7 @@ class MusicVideos(
     }
 
     @Synchronized
-    fun setLocalUri(
-        track: Track,
-        uri: String,
-        mode: VideoSourceMode? = null
-    ): MusicVideoLink {
+    fun setLocalUri(track: Track, uri: String, mode: VideoSourceMode? = null): MusicVideoLink {
         val key = songKey(track)
         val existing = get(key)
         val updated = MusicVideoLink(
@@ -92,11 +86,7 @@ class MusicVideos(
     }
 
     @Synchronized
-    fun setServerUrl(
-        track: Track,
-        url: String?,
-        mode: VideoSourceMode? = null
-    ): MusicVideoLink {
+    fun setServerUrl(track: Track, url: String?, mode: VideoSourceMode? = null): MusicVideoLink {
         val key = songKey(track)
         val existing = get(key)
         val updated = MusicVideoLink(
@@ -155,8 +145,10 @@ class MusicVideos(
         return when (link.mode) {
             VideoSourceMode.LOCAL ->
                 if (canReachLocal && local != null) PlayableVideo.Local(local) else null
+
             VideoSourceMode.SERVER ->
                 if (canReachServer && server != null) PlayableVideo.Server(server) else null
+
             VideoSourceMode.BOTH -> when {
                 canReachLocal && local != null -> PlayableVideo.Local(local)
                 canReachServer && server != null -> PlayableVideo.Server(server)

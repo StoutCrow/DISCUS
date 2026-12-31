@@ -86,7 +86,10 @@ enum class TvAccentTheme(val key: String, val label: Int, val overlay: Int) {
 object TvStyleSettings {
     private var modeKey by StringSetting("tv_ui_mode", TvUiMode.SIMPLE.key)
     private var visualKey by StringSetting("tv_visual", Visual.GROOVES.name)
-    private var reactivityKey by StringSetting("tv_visual_reactivity", VisualReactivity.BALANCED.key)
+    private var reactivityKey by StringSetting(
+        "tv_visual_reactivity",
+        VisualReactivity.BALANCED.key
+    )
     private var deckStyleKey by StringSetting("tv_deck_style", TvDeckStyle.GLOW.key)
     private var accentThemeKey by StringSetting("tv_accent_theme", TvAccentTheme.DEFAULT.key)
 

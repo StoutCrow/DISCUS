@@ -58,7 +58,8 @@ object StagePictures {
         dress: DeckDress = DeckDress()
     ): Map<String, StagePicture> = withContext(Dispatchers.Default) {
         val size = "${(at.width * scale).toInt()}x${(at.height * scale).toInt()}"
-        val folder = File(context.cacheDir, "stage/$VERSION-${at.look.key}${dressed(at, dress)}-$size")
+        val folder =
+            File(context.cacheDir, "stage/$VERSION-${at.look.key}${dressed(at, dress)}-$size")
         folder.mkdirs()
         recipes(at, scale, dress).associate { recipe ->
             ensureActive()
@@ -102,7 +103,10 @@ object StagePictures {
                 Canvas(it).draw(still, at.deck(still.place), s)
             }
 
-        val play = Recipe(PLAY, key) { bitmap(AnalogMachine(at, s, key, dress.finish).draw(playing = true)) }
+        val play =
+            Recipe(PLAY, key) {
+                bitmap(AnalogMachine(at, s, key, dress.finish).draw(playing = true))
+            }
         return when (at.look) {
             AnalogLook.VINYL -> listOf(
                 Recipe(BODY, whole) { body(art.platter(k, dress.record)) },

@@ -113,14 +113,17 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
         if (tab == Tab.ALBUMS) refreshRecentlyPlayed()
         loading = when {
             tab == Tab.DOWNLOADS -> showDownloads()
+
             tab.shelfKind != null -> {
                 showNonMusicShelf(tab.shelfKind!!)
                 null
             }
+
             tab == Tab.YEAR_IN_MEDIA -> {
                 showYearInMedia()
                 null
             }
+
             else -> load(note) { fill(tab) }
         }
     }
@@ -152,11 +155,17 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
         val library = host.library
         when (tab) {
             Tab.SONGS -> songs(withContext(Dispatchers.IO) { host.allSongs.load() })
+
             Tab.ALBUMS -> albums(library.allAlbums().also { found = it })
+
             Tab.ARTISTS -> artists(library.artists())
+
             Tab.GENRES -> genres(library.genres())
+
             Tab.FAVORITES -> songs(library.favorites(), R.string.tv_no_favorites)
+
             Tab.RANDOM -> songs(library.randomSongs(), R.string.empty_random)
+
             Tab.DOWNLOADS,
             Tab.MOVIES_TV,
             Tab.GAMES,
@@ -282,7 +291,10 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
             val releaseTag = ReleaseLabels.of(album).text?.let { "[$it]" }
             val by = SongText.artists(album.artist)
             val label = spine.findViewById<TextView>(R.id.tv_spine_name)
-            label.text = listOfNotNull(name, releaseTag, by).filter { it.isNotBlank() }.joinToString(" \u00B7 ")
+            label.text =
+                listOfNotNull(name, releaseTag, by).filter {
+                    it.isNotBlank()
+                }.joinToString(" \u00B7 ")
             label.layoutParams.width = tall
             label.layoutParams.height = wide
             spine.contentDescription = label.text
@@ -421,7 +433,13 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
         items.adapter = adapter
         adapter.show(entries)
         note.setText(
-            if (progressFilter == ShelfProgressFilter.ALL) R.string.tv_shelf_empty else R.string.tv_empty_list
+            if (progressFilter ==
+                ShelfProgressFilter.ALL
+            ) {
+                R.string.tv_shelf_empty
+            } else {
+                R.string.tv_empty_list
+            }
         )
         note.isVisible = entries.isEmpty()
     }
@@ -577,10 +595,7 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
 }
 
 /** All releases in the library matching a clicked human credit chip. */
-class TvCreditReleases(
-    host: TvActivity,
-    private val credit: CreditEntry
-) : TvScreen(host) {
+class TvCreditReleases(host: TvActivity, private val credit: CreditEntry) : TvScreen(host) {
     override val view = inflate(R.layout.tv_grid)
 
     override fun start() {

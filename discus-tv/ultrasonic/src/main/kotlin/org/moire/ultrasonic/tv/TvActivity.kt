@@ -73,10 +73,10 @@ import org.moire.ultrasonic.service.UltrasonicBus
 import org.moire.ultrasonic.service.toSong
 import org.moire.ultrasonic.subsonic.ImageLoaderProvider
 import org.moire.ultrasonic.sync.SmartDownloads
-import org.moire.ultrasonic.util.SongText
-import org.moire.ultrasonic.util.Waveforms
 import org.moire.ultrasonic.util.CommunicationError
 import org.moire.ultrasonic.util.Constants
+import org.moire.ultrasonic.util.SongText
+import org.moire.ultrasonic.util.Waveforms
 import timber.log.Timber
 
 /**
@@ -188,7 +188,13 @@ class TvActivity : AppCompatActivity() {
         val queue = sharedQueue.offer.filterNotNull().first()
         if (playback.snapshot.value.isPlaying) return@launch
         val track = queue.tracks[queue.index]
-        val from = if (queue.changedBy == DESKTOP) getString(R.string.queue_your_pc) else queue.changedBy
+        val from = if (queue.changedBy ==
+            DESKTOP
+        ) {
+            getString(R.string.queue_your_pc)
+        } else {
+            queue.changedBy
+        }
         val song = SongText.line(track.title, SongText.artists(track.artist))
         MaterialAlertDialogBuilder(this@TvActivity)
             .setMessage(getString(R.string.queue_offer, from, song))
@@ -468,7 +474,9 @@ abstract class TvScreen(val host: TvActivity) {
         val context = ContextThemeWrapper(host, R.style.UltrasonicTheme_Black_Bare)
         context.applyOverrideConfiguration(dark)
         context.theme.applyStyle(TvStyleSettings.accentTheme.overlay, true)
-        return LayoutInflater.from(context).inflate(layout, host.findViewById(R.id.tv_content), false)
+        return LayoutInflater.from(
+            context
+        ).inflate(layout, host.findViewById(R.id.tv_content), false)
     }
 
     fun text(id: Int): String = host.getString(id)
