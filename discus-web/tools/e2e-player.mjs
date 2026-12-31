@@ -39,7 +39,7 @@ const shot = async name => {
 };
 const step = async (what, body, picture) => {
   try { const said = await run(body); console.log("ok -", what, said ?? ""); }
-  catch (e) { failed++; console.log("NOT OK -", what, "-", e.message.split("\n")[0]); }
+  catch (e) { failed++; console.log("NOT OK -", what, "-", e.message.split("\n").slice(0, 3).join(" ")); }
   if (picture) await shot(picture);
 };
 
@@ -93,12 +93,12 @@ try {
     for (const p of (await ask("getPlaylists")).playlists.playlist || []) if (p.name.startsWith("E2E")) await ask("deletePlaylist", { id: p.id });`);
   await step("a song's labels come from its title", `await album("Tones"); ok(all("#view .songs .edition-badge").map(b => b.textContent).join() === "Remaster,Live", all("#view .songs .edition-badge").map(b => b.textContent).join());`, "labels");
   await step("playlist: make, arrange, rename, delete", `
-    await album("Tones"); (await until(() => q("#view .songs .row-more"), "songs")).click(); (await until(() => item("Add to playlist"), "song menu")).click(); (await until(() => item("New playlist"), "picker")).click();
-    (await until(() => q("#menu input"), "name")).value = "E2E list"; q("#menu form").requestSubmit(); await w(700);
+    await album("Tones"); (await until(() => q("#view .songs .row-more"), "songs")).click(); (await until(() => item("Add to playlist"), "song menu")).click(); (await until(() => item("New playlist"), "picker")).click(); await w(150);
+    (await until(() => q("#menu input"), "name")).value = "E2E list"; q("#menu form").requestSubmit(); await until(() => !$("menu").open || item("E2E list"), "made"); $("menu").close(); await w(300);
     all("#view .songs .row-more")[1].click(); (await until(() => item("Add to playlist"), "second song menu")).click(); (await until(() => item("E2E list"), "list")).click(); await w(700);
     await go("#playlists"); (await until(() => all("#view .rows a").find(a => a.textContent.includes("E2E list")), "listed")).click(); await until(() => all("#view .songs li").length === 2, "two songs");
     const first = q("#view .songs b").textContent; (await until(() => all(".head .actions button").find(b => b.textContent === "Edit"), "Edit")).click(); (await until(() => item("Move or remove"), "edit menu")).click(); await until(() => q(".queue-list"), "arrange");
-    q('#view [aria-label^="Move down"]').click(); all("#view .bar button").find(b => b.textContent === "Save").click(); await until(() => location.hash.startsWith("#playlist/") && all("#view .songs li").length === 2, "saved");
+    (await until(() => q('#view [aria-label^="Move down"]'), "Move down")).click(); (await until(() => all("#view button").find(b => b.textContent === "Save"), "Save")).click(); await until(() => location.hash.startsWith("#playlist/") && all("#view .songs li").length === 2, "saved");
     ok(q("#view .songs b").textContent !== first, "same order");
     all(".head .actions button").find(b => b.textContent === "Edit").click(); item("Rename").click(); q("#menu input").value = "E2E renamed"; q("#menu form").requestSubmit(); await until(() => $("title").textContent === "E2E renamed", "renamed");
     window.confirm = () => true; all(".head .actions button").find(b => b.textContent === "Edit").click(); item("Delete").click(); await until(() => location.hash === "#playlists", "deleted"); await w(600); ok(!$("view").textContent.includes("E2E renamed"), "still listed");`);
