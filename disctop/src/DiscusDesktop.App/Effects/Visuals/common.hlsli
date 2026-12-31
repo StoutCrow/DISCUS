@@ -62,3 +62,9 @@ float4 finish(float3 c, float2 uv)
     c += (hash(uv * Frame.y * float2(Frame.x, 1) + frac(Clock.x) * 61) - 0.5) / 160;
     return float4(saturate(c), 1);
 }
+
+// Bright peaks roll off softly instead of turning flat white.
+float3 soften(float3 c)
+{
+    return c / (1 + 0.35 * c);
+}

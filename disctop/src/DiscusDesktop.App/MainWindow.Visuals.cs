@@ -23,6 +23,49 @@ public partial class MainWindow
     private bool _visualsOpen, _visualsCover, _visualsWasFull;
     private int _visualFade;
 
+    private ScreenVisualView? _behind;
+
+    /// <summary>The visuals that the graphics chip draws, behind the player: the same ones, softer, over the backdrop's washes.</summary>
+    internal void ApplyBehind()
+    {
+        SpectrumAnalyzer.Gain = VisualizerPresets.Gain(App.Settings.Reactivity);
+        if (_stage is not { Running: true } || !App.Settings.VisualizerOn || EffectsReduced || VisualizerPresets.OnChip(App.Settings.Visualizer) is not { } visual)
+        {
+            _behind?.Stop();
+            if (_behind is not null)
+                _behind.Visibility = Visibility.Collapsed;
+            return;
+        }
+        if (_behind is null)
+        {
+            _behind = new ScreenVisualView
+            {
+                IsHitTestVisible = false,
+                Playing = () => _playback.State == PlaybackState.Playing,
+                SongSeconds = SongSeconds,
+                Calm = () => !SystemParameters.ClientAreaAnimation,
+            };
+            Grid.SetColumnSpan(_behind, 3);
+            Grid.SetRowSpan(_behind, 5);
+            var root = (Grid)Stage.Parent;
+            root.Children.Insert(root.Children.IndexOf(Stage) + 1, _behind);
+        }
+        _behind.Opacity = ThemeManager.Dark ? 0.55 : 0.2; // the words over it stay readable
+        _behind.Visibility = Visibility.Visible;
+        _behind.Show(visual);
+        ColourBehind();
+        if (StageHidden)
+            _behind.Stop();
+        else
+            _behind.Start();
+    }
+
+    private void ColourBehind()
+    {
+        var cover = CoverImage.Source as System.Windows.Media.Imaging.BitmapSource;
+        _behind?.SetSong(cover, ScreenVisuals.Colours(ThemeManager.Palette, Customise.ParseColour(App.Settings.AccentColor)));
+    }
+
     private void OpenVisuals()
     {
         if (_visualsOpen || _playback.Current is null || AirActive)
@@ -132,7 +175,7 @@ public partial class MainWindow
         _visualPick = TopButton("", "Visualizer");
         _visualPick.ToolTip = "Choose a visual ([ and ] step through them)";
         _visualPick.Click += (_, _) => ShowMenu(_visualPick, Enum.GetValues<ScreenVisual>()
-            .Select(v => (Ticked(v == _visualView.Visual, v.ToString()), (Action)(() => PickVisual(v)))).ToList());
+            .Select(v => (Ticked(v == _visualView.Visual, ScreenVisuals.Name(v)), (Action)(() => PickVisual(v)))).ToList());
         _visualScreen = TopButton("", "Full screen");
         _visualScreen.Click += (_, _) => ToggleVisualScreen();
         var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { _visualPick, _visualScreen } };
@@ -244,8 +287,8 @@ public partial class MainWindow
 
     private void NameVisual()
     {
-        _visualPick!.Content = $"{_visualView!.Visual} \u25BE";
-        AutomationProperties.SetName(_visualPick, $"Visualizer: {_visualView.Visual}");
+        _visualPick!.Content = $"{ScreenVisuals.Name(_visualView!.Visual)} \u25BE";
+        AutomationProperties.SetName(_visualPick, $"Visualizer: {ScreenVisuals.Name(_visualView.Visual)}");
     }
 
     private void ToggleVisualScreen()

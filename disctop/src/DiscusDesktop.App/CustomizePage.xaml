@@ -12,6 +12,12 @@
         </StackPanel>
         <TextBlock x:Name="HexHint" Text="Six hex digits, for example #2868C7" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"/>
 
+        <TextBlock Text="Complex player" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,0"/>
+        <TextBlock Text="How much the visualizer and the glow move with the sound." Foreground="{DynamicResource SubtleFg}"/>
+        <WrapPanel x:Name="ReactivityPanel" Margin="0,8,0,0"/>
+        <TextBlock Text="Cover" FontWeight="SemiBold" Margin="0,16,0,0"/>
+        <WrapPanel x:Name="CoverPanel" Margin="0,8,0,0"/>
+
         <TextBlock Text="Turntable" FontWeight="SemiBold" FontSize="15" Margin="0,24,0,0"/>
         <TextBlock Text="Shows in Analog mode with Vinyl." Foreground="{DynamicResource SubtleFg}"/>
         <WrapPanel x:Name="FinishPanel" Margin="0,8,0,0"/>

@@ -9,12 +9,22 @@ public enum ScreenVisual
     Ink,
     Aurora,
     Ripples,
+    Pixels,
+    Particles,
+    Bars,
 }
 
 public static class ScreenVisuals
 {
     public static ScreenVisual Parse(string? name) =>
         Enum.TryParse<ScreenVisual>(name, ignoreCase: true, out var v) && Enum.IsDefined(v) ? v : ScreenVisual.Grooves;
+
+    public static string Name(ScreenVisual visual) => visual switch
+    {
+        ScreenVisual.Orbit => "Orbital Grooves",
+        ScreenVisual.Pixels => "LCD Pixels",
+        _ => visual.ToString(),
+    };
 
     public static ScreenVisual Step(ScreenVisual from, int by)
     {

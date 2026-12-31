@@ -56,6 +56,28 @@ public enum VisualizerPreset
     Plasma,
     Warp,
     OrbitalGrooves,
+    Grooves,
+    Landscape,
+    Ink,
+    Aurora,
+    Ripples,
+    Bars,
+}
+
+/// <summary>How much Complex moves with the sound, as in every Discus app.</summary>
+public enum Reactivity
+{
+    Calm,
+    Balanced,
+    Vivid,
+}
+
+/// <summary>What Complex makes of the cover, as in every Discus app.</summary>
+public enum CoverStyle
+{
+    Framed,
+    Glow,
+    Disc,
 }
 
 /// <summary>Everything the UI needs to vary by mode; the one place that says what Simple and Complex mean.
@@ -137,6 +159,8 @@ public sealed class AppSettings
     public bool VisualizerOn { get; set; } = true;
     public VisualizerPreset Visualizer { get; set; } = VisualizerPreset.LcdPixels;
     public bool VisualizerAutoCycle { get; set; }
+    public Reactivity Reactivity { get; set; } = Reactivity.Balanced;
+    public CoverStyle CoverStyle { get; set; } = CoverStyle.Disc;
     /// <summary>The full-screen visualizer shown last (see <see cref="Core.ScreenVisual"/>).</summary>
     public string ScreenVisual { get; set; } = "Grooves";
 
@@ -236,6 +260,10 @@ public sealed class AppSettings
                 s.CrossfadeSeconds = Math.Clamp(s.CrossfadeSeconds, 0, CrossfadePlan.MaxSeconds);
                 if (!Enum.IsDefined(s.Visualizer))
                     s.Visualizer = VisualizerPreset.LcdPixels;
+                if (!Enum.IsDefined(s.Reactivity))
+                    s.Reactivity = Reactivity.Balanced;
+                if (!Enum.IsDefined(s.CoverStyle))
+                    s.CoverStyle = CoverStyle.Disc;
                 if (!Enum.IsDefined(s.HoverHints))
                     s.HoverHints = HoverHintsMode.Smart;
                 if (s.EqGains is { Length: not 10 })

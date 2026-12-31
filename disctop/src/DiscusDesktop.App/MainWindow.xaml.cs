@@ -346,6 +346,7 @@ public partial class MainWindow : Window
             AudioLevels.Enabled = false;
             _stage?.Stop();
         }
+        ApplyBehind();
         DressLyrics();
         SetLyrics(_lyricsFound, LyricsEmpty.Text); // the lines are built again for this mode
         ApplyAnalog();
@@ -361,13 +362,20 @@ public partial class MainWindow : Window
         CoverVisible = () => NowCard.Visibility == Visibility.Visible && Look == AnalogLook.Cover && !_machineOpen,
         LyricsAnchor = () => LyricsAnchor,
         LyricLook = () => LyricSettingsPage.LookIn(LyricsView),
-        Preset = () => App.Settings.VisualizerOn ? App.Settings.Visualizer : null,
+        Preset = () => App.Settings.VisualizerOn && VisualizerPresets.OnChip(App.Settings.Visualizer) is null ? App.Settings.Visualizer : null,
+        Cover = () => App.Settings.CoverStyle,
         Reduced = () => App.Settings.ReducedEffects,
         SongSeconds = SongSeconds,
     });
 
     /// <summary>The live visuals stop while the window is minimised or hidden and resume when it is back.</summary>
-    private void SuspendStage() => _stage?.Suspend(_visualsOpen || !IsActive || !IsVisible || WindowState == WindowState.Minimized);
+    private void SuspendStage()
+    {
+        _stage?.Suspend(StageHidden);
+        ApplyBehind();
+    }
+
+    private bool StageHidden => _visualsOpen || !IsActive || !IsVisible || WindowState == WindowState.Minimized;
 
     /// <summary>A 1 Hz progress timer while the window is not focused (animations are one-shot, so none run in the background).</summary>
     private void ApplyActivity()
@@ -1335,6 +1343,7 @@ public partial class MainWindow : Window
         PublishState();
         ThemeManager.SetPalette(prepared?.Palette);
         ThemeManager.SetAccent(prepared?.Accent);
+        ColourBehind();
 
         var dir = _lastSwitchDirection;
         var offsetX = dir == TrackSwitchDirection.Forward ? 20.0 : dir == TrackSwitchDirection.Backward ? -20.0 : 0.0;

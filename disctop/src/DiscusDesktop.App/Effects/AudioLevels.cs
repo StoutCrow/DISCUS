@@ -81,6 +81,9 @@ internal sealed class SpectrumAnalyzer
     public float Mid { get; private set; }
     public float High { get; private set; }
 
+    /// <summary>What Settings, Customize, Reactivity makes of the levels (see <see cref="VisualizerPresets.Gain"/>).</summary>
+    public static float Gain { get; set; } = 1;
+
     /// <summary>1 on a kick, falling back to 0 in about 0.3 s.</summary>
     public float Beat { get; private set; }
 
@@ -135,7 +138,7 @@ internal sealed class SpectrumAnalyzer
         {
             var target = 0f;
             if (playing && loudest > Silence)
-                target = (float)Math.Clamp((_db[b] - _reference + 44) / 48, 0, 1);
+                target = (float)Math.Clamp((_db[b] - _reference + 44) / 48 * Gain, 0, 1);
             var cur = Levels[b];
             Levels[b] = cur + (target - cur) * (target > cur ? rise : fall);
             var hz = MinHz * Math.Pow(MaxHz / MinHz, (b + 0.5) / Bands);
@@ -162,6 +165,6 @@ internal sealed class SpectrumAnalyzer
         }
         var gain = Math.Pow(10, Math.Clamp(Loudest - _reference, 0, 32) / 20); // the detector's floor suits loud music
         if (loudest > Silence && _beats.Add(dt, rise2 * gain, level * gain))
-            Beat = 1;
+            Beat = Math.Min(1, Gain);
     }
 }

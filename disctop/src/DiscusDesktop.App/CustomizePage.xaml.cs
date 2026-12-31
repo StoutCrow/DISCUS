@@ -38,6 +38,13 @@ public partial class CustomizePage : UserControl
             Swatch(AccentPanel, "Accent", name, hex, string.Equals(s.AccentColor, hex, StringComparison.OrdinalIgnoreCase), () => SetAccent(hex));
         HexBox.Text = s.AccentColor ?? "";
 
+        ReactivityPanel.Children.Clear();
+        foreach (var r in Enum.GetValues<Reactivity>())
+            Swatch(ReactivityPanel, "Reactivity", r.ToString(), null, s.Reactivity == r, () => SetLook(() => s.Reactivity = r));
+        CoverPanel.Children.Clear();
+        foreach (var (style, name) in new[] { (CoverStyle.Framed, "Framed"), (CoverStyle.Glow, "Ambient glow"), (CoverStyle.Disc, "Spinning disc") })
+            Swatch(CoverPanel, "Cover", name, null, s.CoverStyle == style, () => SetLook(() => s.CoverStyle = style));
+
         FinishPanel.Children.Clear();
         foreach (var f in Customise.Finishes)
             Swatch(FinishPanel, "Finish", f.Name, Hex(Middle(f.Dark, f.Light)), Customise.Finish(s.DeckFinish) == f, () => SetDeck(() => s.DeckFinish = f.Id));
@@ -128,6 +135,13 @@ public partial class CustomizePage : UserControl
         }
         SetAccent($"#{r:X2}{g:X2}{b:X2}");
         Fill(); // a typed colour may be one of the swatches, or none
+    }
+
+    private static void SetLook(Action set)
+    {
+        set();
+        App.SaveSettings();
+        Main.ApplyBehind();
     }
 
     private static void SetDeck(Action set)

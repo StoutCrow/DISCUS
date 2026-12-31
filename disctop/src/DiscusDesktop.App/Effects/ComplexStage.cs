@@ -19,6 +19,7 @@ internal sealed class StageHooks
     /// <summary>How the lyrics look here, from the Lyrics page in Settings.</summary>
     public required Func<LyricLook> LyricLook { get; init; }
     public required Func<VisualizerPreset?> Preset { get; init; }
+    public required Func<CoverStyle> Cover { get; init; }
     /// <summary>The "Reduced effects" setting.</summary>
     /// <summary>Where the song is, smoothed, or under the thumb while it is dragged.</summary>
     public required Func<double> SongSeconds { get; init; }
@@ -110,7 +111,7 @@ internal sealed class ComplexStage
     /// <summary>The cover starts square and turns into the disc (the full player sliding up).</summary>
     public void BeginDiscMorph()
     {
-        if (!SystemParameters.ClientAreaAnimation)
+        if (!SystemParameters.ClientAreaAnimation || _hooks.Cover() != CoverStyle.Disc)
             return;
         _round = 0;
         _spin.Angle = 0;
@@ -388,9 +389,10 @@ internal sealed class ComplexStage
 
     private void MoveDisc(double seconds, bool playing)
     {
-        if (_round < 1)
+        var goal = _hooks.Cover() == CoverStyle.Disc ? 1 : 0; // framed and glowing covers stay square and stand still
+        if (_round != goal)
         {
-            _round = Math.Min(1, _round + seconds / 0.55);
+            _round = goal == 0 ? 0 : Math.Min(1, _round + seconds / 0.55);
             ShapeDisc();
         }
         var animate = Motion.ShouldAnimate(_coverHost);
@@ -465,7 +467,8 @@ internal sealed class ComplexStage
             _glowColor = Visualizer.Mix(_glowColor, target, k);
         }
 
-        _glow.Opacity = _round * _round * _round * (0.45 + 0.55 * _stageEnergy); // round, like the rings; wakes on play, calms on pause
+        var lit = _hooks.Cover() == CoverStyle.Glow ? 1 : _round * _round * _round;
+        _glow.Opacity = lit * (0.45 + 0.55 * _stageEnergy); // round, like the rings; wakes on play, calms on pause
         // only colours, and only when they change by a step the eye can see
         var strength = Math.Min(0.9, (0.28 + 0.45 * _spectrum.Beat + 0.25 * _spectrum.Bass) * (0.65 + 0.35 * _stageEnergy));
         var alpha = (byte)((int)(strength * 24) * 255 / 24);

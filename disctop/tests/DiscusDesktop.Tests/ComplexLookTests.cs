@@ -105,11 +105,11 @@ public class ComplexLookTests
         Assert.Contains(VisualizerPreset.Warp, VisualizerPresets.Available(false));
         Assert.DoesNotContain(VisualizerPresets.Available(true), p => p is VisualizerPreset.Plasma or VisualizerPreset.Warp);
         // Orbital Grooves is drawn, not computed, so it is still offered while reduced
-        Assert.Equal(VisualizerPreset.OrbitalGrooves, VisualizerPresets.Step(VisualizerPreset.ColourField, 1, true));
+        Assert.Equal(VisualizerPreset.Grooves, VisualizerPresets.Step(VisualizerPreset.ColourField, 1, true));
         Assert.Equal(VisualizerPreset.Plasma, VisualizerPresets.Step(VisualizerPreset.ColourField, 1, false));
-        Assert.Equal(VisualizerPreset.OrbitalGrooves, VisualizerPresets.Step(VisualizerPreset.LcdPixels, -1, false)); // the list wraps round to its last preset
+        Assert.Equal(VisualizerPreset.Warp, VisualizerPresets.Step(VisualizerPreset.Grooves, -1, false)); // the list wraps round to its last preset
         Assert.Contains(VisualizerPresets.Step(VisualizerPreset.Warp, 1, true), VisualizerPresets.Available(true));
-        Assert.Equal(VisualizerPreset.LcdPixels, VisualizerPresets.Step(VisualizerPreset.OrbitalGrooves, 1, true));
+        Assert.Equal(VisualizerPreset.Landscape, VisualizerPresets.Step(VisualizerPreset.OrbitalGrooves, 1, true));
     }
 
     [Fact]
@@ -132,5 +132,20 @@ public class ComplexLookTests
             (a, b) = (b, a);
         }
         Assert.All(a, v => Assert.Equal(0, v));
+    }
+
+    [Fact]
+    public void TheVisualizersOfEveryDiscusComeFirst_InTheSameOrder()
+    {
+        Assert.Equal(["Grooves", "Orbital Grooves", "Landscape", "Ink", "Aurora", "Ripples", "LCD Pixels", "Particles", "Bars"],
+            VisualizerPresets.InOrder.Take(9).Select(p => VisualizerPresets.OnChip(p) is { } v ? ScreenVisuals.Name(v) : p switch
+            {
+                VisualizerPreset.OrbitalGrooves => ScreenVisuals.Name(ScreenVisual.Orbit),
+                VisualizerPreset.LcdPixels => ScreenVisuals.Name(ScreenVisual.Pixels),
+                _ => p.ToString(),
+            }));
+        Assert.Equal(Enum.GetValues<VisualizerPreset>().Length, VisualizerPresets.InOrder.Distinct().Count());
+        Assert.Equal(Enum.GetValues<ScreenVisual>().Select(ScreenVisuals.Name), ["Grooves", "Orbital Grooves", "Landscape", "Ink", "Aurora", "Ripples", "LCD Pixels", "Particles", "Bars"]);
+        Assert.True(VisualizerPresets.Gain(Reactivity.Calm) < 1 && VisualizerPresets.Gain(Reactivity.Vivid) > 1);
     }
 }

@@ -344,6 +344,7 @@ public partial class MainWindow
     private void SaveVisualizer(Action change, bool picked = true)
     {
         change();
+        ApplyBehind();
         if (App.Settings.VisualizerOn && picked) // auto-cycle keeps what a slow PC has settled on
             _stage?.ResetPerformanceThrottle();
         if (App.SaveSettings() is { } error)

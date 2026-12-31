@@ -274,6 +274,7 @@ internal sealed class ScreenVisualView : Grid
         ScreenVisual.Ink => VisualizerPreset.Plasma,
         ScreenVisual.Aurora => VisualizerPreset.ColourField,
         ScreenVisual.Ripples => VisualizerPreset.Warp,
+        ScreenVisual.Particles => VisualizerPreset.Particles,
         _ => VisualizerPreset.LcdPixels,
     };
 

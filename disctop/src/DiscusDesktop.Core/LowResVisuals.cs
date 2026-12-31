@@ -3,9 +3,37 @@ namespace DiscusDesktop.Core;
 /// <summary>Which visualizer presets can be chosen.</summary>
 public static class VisualizerPresets
 {
+    /// <summary>The order they are offered in: first the ones of every Discus app, in its order, then Disctop's own four.</summary>
+    public static readonly IReadOnlyList<VisualizerPreset> InOrder =
+    [
+        VisualizerPreset.Grooves, VisualizerPreset.OrbitalGrooves, VisualizerPreset.Landscape, VisualizerPreset.Ink, VisualizerPreset.Aurora,
+        VisualizerPreset.Ripples, VisualizerPreset.LcdPixels, VisualizerPreset.Particles, VisualizerPreset.Bars,
+        VisualizerPreset.UnknownPleasures, VisualizerPreset.ColourField, VisualizerPreset.Plasma, VisualizerPreset.Warp,
+    ];
+
+    /// <summary>The full-screen visual that also draws this preset behind the player; null for one the backdrop draws itself.</summary>
+    public static ScreenVisual? OnChip(VisualizerPreset preset) => preset switch
+    {
+        VisualizerPreset.Grooves => ScreenVisual.Grooves,
+        VisualizerPreset.Landscape => ScreenVisual.Landscape,
+        VisualizerPreset.Ink => ScreenVisual.Ink,
+        VisualizerPreset.Aurora => ScreenVisual.Aurora,
+        VisualizerPreset.Ripples => ScreenVisual.Ripples,
+        VisualizerPreset.Bars => ScreenVisual.Bars,
+        _ => null,
+    };
+
+    /// <summary>How far the levels go for each <see cref="Reactivity"/>.</summary>
+    public static float Gain(Reactivity reactivity) => reactivity switch
+    {
+        Reactivity.Calm => 0.65f,
+        Reactivity.Vivid => 1.35f,
+        _ => 1f,
+    };
+
     /// <summary>Every preset, without the two computed ones (Plasma, Warp) while effects are reduced.</summary>
     public static IReadOnlyList<VisualizerPreset> Available(bool reduced) =>
-        Enum.GetValues<VisualizerPreset>().Where(p => !reduced || p is not (VisualizerPreset.Plasma or VisualizerPreset.Warp)).ToList();
+        InOrder.Where(p => !reduced || p is not (VisualizerPreset.Plasma or VisualizerPreset.Warp)).ToList();
 
     /// <summary>The preset <paramref name="by"/> places on from <paramref name="current"/>, going round.</summary>
     public static VisualizerPreset Step(VisualizerPreset current, int by, bool reduced)

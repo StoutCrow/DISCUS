@@ -37,8 +37,9 @@ internal static class Visualizer
         VisualizerPreset.ColourField => "Colour field",
         VisualizerPreset.Plasma => "Plasma",
         VisualizerPreset.Warp => "Warp",
-        VisualizerPreset.OrbitalGrooves => "Orbital Grooves",
-        _ => "LCD Pixels",
+        VisualizerPreset.LcdPixels => "LCD Pixels",
+        _ when VisualizerPresets.OnChip(preset) is { } visual => ScreenVisuals.Name(visual),
+        _ => "Orbital Grooves",
     };
 
     private static readonly Dictionary<uint, SolidColorBrush> Kept = [];
