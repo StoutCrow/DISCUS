@@ -7,14 +7,16 @@
 > **AI-Coded (Claude & Gemini), Human-Backed (Oliver).**
 
 <p align="center">
-  <img src="docs/posters/discus-hero-poster.jpg" alt="DISCUS Hero Poster" width="23%" />
+  <img src="docs/posters/3d/discus-hero-poster.png" alt="DISCUS Hero Poster (3D & Real App Assets)" width="23%" />
   &nbsp;
-  <img src="docs/posters/discus-preservation-poster.jpg" alt="DISCUS Preservation Poster" width="23%" />
+  <img src="docs/posters/3d/discus-preservation-poster.png" alt="DISCUS Preservation Poster (3D & Real App Assets)" width="23%" />
   &nbsp;
-  <img src="docs/posters/discus-analog-decks-poster.jpg" alt="DISCUS Analog Decks Poster" width="23%" />
+  <img src="docs/posters/3d/discus-analog-decks-poster.png" alt="DISCUS Analog Decks Poster (3D & Real App Assets)" width="23%" />
   &nbsp;
-  <img src="docs/posters/discus-orbital-grooves-poster.jpg" alt="DISCUS Orbital Grooves Poster" width="23%" />
+  <img src="docs/posters/3d/discus-orbital-grooves-poster.png" alt="DISCUS Orbital Grooves Poster (3D & Real App Assets)" width="23%" />
 </p>
+
+> *Rendered deterministically (no AI image generation) from DISCUS's own procedural analog hardware art, SVG logo, 3D CSS/Canvas lighting, and copyright-free demo-library screenshots. Concept poster drafts are also archived in [`docs/posters/`](docs/posters/).*
 
 ---
 
