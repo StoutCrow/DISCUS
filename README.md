@@ -7,9 +7,13 @@
 > **AI-Coded (Claude & Gemini), Human-Backed (Oliver).**
 
 <p align="center">
-  <img src="docs/posters/discus-hero-poster.jpg" alt="DISCUS Hero Poster" width="46%" />
-  &nbsp;&nbsp;
-  <img src="docs/posters/discus-preservation-poster.jpg" alt="DISCUS Preservation Poster" width="46%" />
+  <img src="docs/posters/discus-hero-poster.jpg" alt="DISCUS Hero Poster" width="23%" />
+  &nbsp;
+  <img src="docs/posters/discus-preservation-poster.jpg" alt="DISCUS Preservation Poster" width="23%" />
+  &nbsp;
+  <img src="docs/posters/discus-analog-decks-poster.jpg" alt="DISCUS Analog Decks Poster" width="23%" />
+  &nbsp;
+  <img src="docs/posters/discus-orbital-grooves-poster.jpg" alt="DISCUS Orbital Grooves Poster" width="23%" />
 </p>
 
 ---
@@ -42,14 +46,20 @@ See [docs/TRAILERS.md](docs/TRAILERS.md) for YouTube upload titles, descriptions
 
 ## Annotated Screenshots
 
-### Disctop — Simple Mode, Era Analog Decks & Complex Full Player
-![Disctop Modes Annotated](docs/screenshots/disctop-modes-annotated.png)
+### Complex Player Mode (Demo Library)
+![Complex Player Mode Annotated](docs/screenshots/discus-complex-player-annotated.png)
 
-### Disctop — Physical Media Shelves & Cross-Platform Library
-![Disctop Shelves Annotated](docs/screenshots/disctop-shelves-annotated.png)
+### Analog Mode — Vinyl Turntable
+![Analog Vinyl Turntable Annotated](docs/screenshots/discus-analog-vinyl-annotated.png)
 
-### Discus Web (iOS Safari PWA) — Complex Mode & Orbital Grooves
-![Discus Web iOS Annotated](docs/screenshots/discus-web-ios-annotated.png)
+### Analog Mode — CD Player
+![Analog CD Player Annotated](docs/screenshots/discus-analog-cd-annotated.png)
+
+### Analog Mode — Cassette Deck
+![Analog Cassette Deck Annotated](docs/screenshots/discus-analog-cassette-annotated.png)
+
+### Physical Media Shelves & Wish List
+![Physical Media Shelves Annotated](docs/screenshots/discus-shelves-annotated.png)
 
 ### Discus TV — 10-Foot Living-Room Player & Remote Speaker
 ![Discus TV Annotated](docs/screenshots/discus-tv-annotated.png)
