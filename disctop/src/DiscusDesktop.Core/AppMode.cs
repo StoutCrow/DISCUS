@@ -188,8 +188,9 @@ public sealed class AppSettings
     public string? BackupFolder { get; set; }
     public long OfflineLimitMb { get; set; } = OfflineCache.DefaultLimitMb;
 
-    /// <summary>A song without word-timed lyrics is looked up on free lyric sites (title, artist, album and length are sent).</summary>
-    public bool OnlineLyrics { get; set; } = true;
+    /// <summary>A song without word-timed lyrics is looked up on free lyric sites (title, artist, album and length are sent).
+    /// Off until somebody turns it on: the sites are not ours.</summary>
+    public bool OnlineLyrics { get; set; }
 
     /// <summary>The slow run over the whole library is paused.</summary>
     public bool LyricsRunPaused { get; set; }

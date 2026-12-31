@@ -1688,7 +1688,7 @@ const views = {
       h("div", { className: "origins-panel" },
         h("p", {}, h("strong", {}, "Ultrasonic Heritage (GPLv3)"), " — Honoring the 2009 Ultrasonic Subsonic client and its open-source GPLv3 lineage."),
         h("p", {}, h("strong", {}, "Human Art & Original Masters"), " — Built to preserve physical sleeves, liner notes, human credits, and albums in the artist's intended order."),
-        h("p", { className: "origins-by" }, "AI-Coded (Claude & Gemini), Human-Backed (Oliver)")),
+        h("p", { className: "origins-by" }, "AI-Coded (Claude & Gemini), Human-Backed")),
       h("button", {
         className: "wide",
         onclick: async () => {

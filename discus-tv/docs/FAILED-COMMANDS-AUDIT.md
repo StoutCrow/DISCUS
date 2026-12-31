@@ -4,7 +4,7 @@ Read-only audit of two earlier subagent runs. Nothing was edited, built or run o
 
 - "Android features round 2": task `a05af9d594a058ad4`. Reported "10 failed".
 - "Android remaining gaps": task `a86015dd7d1c44304`. Reported "6 failed".
-- Source: sub-transcripts in `~\.claude\projects\C--Users-Oliver\<session>\subagents\agent-<taskid>.jsonl`. The `tasks\*.output` files for these two ids are empty.
+- Source: sub-transcripts in `~\.claude\projects\<project>\<session>\subagents\agent-<taskid>.jsonl`. The `tasks\*.output` files for these two ids are empty.
 - Method: every `tool_result` with `is_error: true`, matched to its `tool_use` by id. In these runs every non-zero exit code also came with `is_error: true`.
 - My counts are higher than the reported ones (27 and 9). I could not find how the harness got 10 and 6. A likely cause is that it counts something narrower, such as only the Bash/PowerShell tool.
 - Line numbers (`L###`) are JSONL line numbers in the transcript. The device serial, hostnames and paths of private files are left out.

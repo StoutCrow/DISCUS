@@ -19,7 +19,7 @@ Features shown:
 • Era-Dependent Analog Decks (Turntable, CD Player, Cassette)
 • Simple & Complex Modes + Orbital Grooves Visualizer
 
-AI-Coded (Claude & Gemini), Human-Backed (Oliver).
+AI-Coded (Claude & Gemini), Human-Backed.
 GitHub: https://github.com/StoutCrow/DISCUS
 ```
 
@@ -41,6 +41,6 @@ A tour of DISCUS across Disctop (Windows), Discus (Android), Discus TV (Android 
 • Multi-Room Sync, Queue Handoff, Mixtapes & Remix Studio
 • Preservation Manifests & Artist's Intent Mode
 
-AI-Coded (Claude & Gemini), Human-Backed (Oliver).
+AI-Coded (Claude & Gemini), Human-Backed.
 GitHub: https://github.com/StoutCrow/DISCUS
 ```

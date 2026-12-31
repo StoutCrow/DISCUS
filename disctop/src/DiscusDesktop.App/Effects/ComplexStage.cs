@@ -61,10 +61,7 @@ internal sealed class ComplexStage
 
     private readonly StageLog _log = new();
     private TimeSpan _lastRaw, _lastUsed;
-    // Off in this order as drawing gets slow: lyric blur, glows, backdrop motion, and the visualizer only as a last resort.
-    // The disc's turn and bump are never among them.
-    private const int NoBlur = 1, NoGlow = 2, StillBackdrop = 3, NoPreset = 4;
-    private readonly EffectStepper _steps = new(NoPreset);
+    private readonly StageEffects _effects = new();
     private readonly SpinInertia _spinInertia = new();
     private double _awake;
     private bool _running, _suspended;
@@ -100,17 +97,15 @@ internal sealed class ComplexStage
 
     public bool Running => _running;
 
-    /// <summary>The visualizer is off, by the "Reduced effects" setting or because drawing was too slow.</summary>
-    public bool PresetsOff => Off(NoPreset);
+    /// <summary>The visualizer is off, which only the "Reduced effects" setting does: slow drawing makes it simpler, never takes it away.</summary>
+    public bool PresetsOff => _hooks.Reduced();
 
-    /// <summary>Resets any automatic performance throttling so the chosen visualizer renders immediately.</summary>
+    /// <summary>Everything at full quality again, for a visualizer that was just picked: each has its own weight.</summary>
     public void ResetPerformanceThrottle()
     {
-        _steps.Reset();
+        _effects.Steps.Reset();
         _awake = 0;
     }
-
-    private bool Off(int step) => _steps.Level >= step || _hooks.Reduced();
 
     /// <summary>The cover starts square and turns into the disc (the full player sliding up).</summary>
     public void BeginDiscMorph()
@@ -128,7 +123,7 @@ internal sealed class ComplexStage
             return;
         _running = true;
         _lastRaw = _lastUsed = default;
-        _steps.Restart();
+        _effects.Steps.Restart();
         _awake = 0;
         _spinInertia.Reset(_hooks.SongSeconds());
         _playLift = _hooks.Playing() ? 0.025 : 0;
@@ -204,7 +199,7 @@ internal sealed class ComplexStage
         else
         {
             _lastRaw = _lastUsed = default;
-            _steps.Restart();
+            _effects.Steps.Restart();
             _awake = 0;
             CompositionTarget.Rendering += OnFrame;
         }
@@ -282,8 +277,8 @@ internal sealed class ComplexStage
         _lastRaw = raw;
         var playing = _hooks.Playing();
         if (gap > 0 && _awake > 5) // the first seconds are busy loading, not drawing
-            _steps.Add(gap, playing);
-        _log.Frame(gap, () => $"playing={_hooks.Playing()} level={_steps.Level} reduced={_hooks.Reduced()}");
+            _effects.Steps.Add(gap, playing);
+        _log.Frame(gap, () => $"playing={_hooks.Playing()} level={_effects.Steps.Level} reduced={_hooks.Reduced()}");
         if (_hooks.CoverVisible())
         {
             UpdateFallbackVisibility();
@@ -296,14 +291,14 @@ internal sealed class ComplexStage
         _stageEnergy = PlaybackMotionMath.Approach(_stageEnergy, playing ? 1.0 : 0.35, gap, playing ? 8.0 : 5.0);
         if (playing)
             Words(gap > 0 ? Math.Min(gap, 0.1) : 1.0 / 60, playing); // the words are swept on every refresh, as on the phone
-        // at most 30 drawn frames a second, 15 while nothing plays (the 4 ms allows for uneven refresh times)
-        if (_lastUsed != default && (raw - _lastUsed).TotalSeconds < (playing ? 1.0 / 30 : 1.0 / 15) - 0.004)
+        // at most 30 drawn frames a second, 20 when even that is too much, 15 while nothing plays (the 4 ms allows for uneven refresh times)
+        if (_lastUsed != default && (raw - _lastUsed).TotalSeconds < (!playing ? 1.0 / 15 : _effects.Simple ? 1.0 / 20 : 1.0 / 30) - 0.004)
             return;
-        var still = Off(StillBackdrop);
-        _glow.Visibility = Off(NoGlow) ? Visibility.Collapsed : Visibility.Visible;
+        var still = !_effects.Motion || _hooks.Reduced();
+        _glow.Visibility = _effects.Glow && !_hooks.Reduced() ? Visibility.Visible : Visibility.Collapsed;
         // The words keep the phone's glow and blur with "Reduced effects" on: only slow drawing takes them away.
-        _lyrics.Blur = _steps.Level < NoBlur;
-        _lyrics.Glow = _steps.Level < NoGlow;
+        _lyrics.Blur = _effects.Blur;
+        _lyrics.Glow = _effects.Glow;
         var dt = _lastUsed == default ? 1.0 / 30 : Math.Clamp((raw - _lastUsed).TotalSeconds, 0.001, 0.1);
         _lastUsed = raw;
         _time += dt;
@@ -318,7 +313,7 @@ internal sealed class ComplexStage
         if (_background.Opacity > 0) // the big player covers it
         {
             var backdropMoving = (playing || _spinInertia.IsCoasting || Math.Abs(_stageEnergy - (playing ? 1.0 : 0.35)) > 0.01) && !still;
-            _background.Draw(dt, _spectrum, palette, ThemeManager.Dark, playing, PresetsOff ? null : _hooks.Preset(), backdropMoving);
+            _background.Draw(dt, _spectrum, palette, ThemeManager.Dark, playing, PresetsOff ? null : _hooks.Preset(), backdropMoving, _effects.Simple);
         }
         _log.Part("backdrop");
 
@@ -415,7 +410,7 @@ internal sealed class ComplexStage
 
         if (_diffractionSheen is not null)
         {
-            if (animate && _round > 0.35 && !Off(NoGlow))
+            if (animate && _round > 0.35 && _effects.Glow && !_hooks.Reduced())
             {
                 _diffractionSheen.Visibility = Visibility.Visible;
                 _sheenSpin.Angle = -_spin.Angle * 0.45;

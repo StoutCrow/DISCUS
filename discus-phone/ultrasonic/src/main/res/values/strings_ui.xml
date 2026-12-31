@@ -94,8 +94,8 @@
     <string name="settings.artist_intent_title">Artist\'s Intent</string>
     <string name="settings.artist_intent_summary">Prefer original release order, album gain, and original master badges</string>
     <string name="about.origins_title">Origins &amp; Credits</string>
-    <string name="about.origins_summary">Ultrasonic GPLv3 roots · AI-Coded (Claude &amp; Gemini), Human-Backed (Oliver)</string>
-    <string name="about.origins_text">Honoring Ultrasonic\'s GPLv3 roots since 2009, Discus is built to preserve human art, physical media, and original masters.\n\nAI-Coded (Claude &amp; Gemini), Human-Backed (Oliver).</string>
+    <string name="about.origins_summary">Ultrasonic GPLv3 roots · AI-Coded (Claude &amp; Gemini), Human-Backed</string>
+    <string name="about.origins_text">Honoring Ultrasonic\'s GPLv3 roots since 2009, Discus is built to preserve human art, physical media, and original masters.\n\nAI-Coded (Claude &amp; Gemini), Human-Backed.</string>
     <string name="disc.credits_title">Human Credits</string>
     <string name="disc.credit_producer">Producer</string>
     <string name="disc.credit_mastering">Mastering</string>

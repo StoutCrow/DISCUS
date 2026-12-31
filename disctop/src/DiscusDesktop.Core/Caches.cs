@@ -152,18 +152,18 @@ public sealed class DiskCoverCache
 /// <summary>The last scan of the local music folder, so the next start shows those songs before the folder is read again.</summary>
 public static class LocalLibraryCache
 {
-    private sealed record Entry(string Id, string Title, string? Artist, string? Album, string? Genre, double Seconds, ReplayGainInfo? Gain, string? Format = null, int Year = 0, string? Mbid = null, string? AlbumArtist = null, long Size = 0, string? Advisory = null);
+    private sealed record Entry(string Id, string Title, string? Artist, string? Album, string? Genre, double Seconds, ReplayGainInfo? Gain, string? Format = null, int Year = 0, string? Mbid = null, string? AlbumArtist = null, long Size = 0, string? Advisory = null, string? ReleaseType = null, int AlbumTotal = 0);
 
     /// <summary>Changes when anything the lists show changes, so a new scan replaces the cached one.</summary>
     public static int Signature(IReadOnlyList<Track> tracks) => tracks.Aggregate(tracks.Count, (h, t) =>
-        h ^ HashCode.Combine(t.Id, t.Title, HashCode.Combine(t.Artist, t.AlbumArtist, t.Album), t.Format, t.Genre, t.Year, t.Mbid, HashCode.Combine(t.Size, t.Advisory)));
+        h ^ HashCode.Combine(t.Id, t.Title, HashCode.Combine(t.Artist, t.AlbumArtist, t.Album), t.Format, t.Genre, t.Year, t.Mbid, HashCode.Combine(t.Size, t.Advisory, t.ReleaseType, t.AlbumTotal)));
 
     public static void Save(string path, IEnumerable<Track> tracks)
     {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            var entries = tracks.Select(t => new Entry(t.Id, t.Title, t.Artist, t.Album, t.Genre, t.Duration.TotalSeconds, t.Gain, t.Format, t.Year, t.Mbid, t.AlbumArtist, t.Size, t.Advisory));
+            var entries = tracks.Select(t => new Entry(t.Id, t.Title, t.Artist, t.Album, t.Genre, t.Duration.TotalSeconds, t.Gain, t.Format, t.Year, t.Mbid, t.AlbumArtist, t.Size, t.Advisory, t.ReleaseType, t.AlbumTotal));
             File.WriteAllText(path, JsonSerializer.Serialize(entries));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -181,7 +181,7 @@ public static class LocalLibraryCache
                 .Select(e => new Track
                 {
                     Id = e.Id, Title = e.Title, Artist = e.Artist, Album = e.Album, Genre = e.Genre,
-                    Duration = TimeSpan.FromSeconds(e.Seconds), Source = TrackSource.Local, PlaybackUri = e.Id, Gain = e.Gain, Format = e.Format, Year = e.Year, Mbid = e.Mbid, AlbumArtist = e.AlbumArtist, Size = e.Size, Advisory = e.Advisory,
+                    Duration = TimeSpan.FromSeconds(e.Seconds), Source = TrackSource.Local, PlaybackUri = e.Id, Gain = e.Gain, Format = e.Format, Year = e.Year, Mbid = e.Mbid, AlbumArtist = e.AlbumArtist, Size = e.Size, Advisory = e.Advisory, ReleaseType = e.ReleaseType, AlbumTotal = e.AlbumTotal,
                 }).ToList();
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)

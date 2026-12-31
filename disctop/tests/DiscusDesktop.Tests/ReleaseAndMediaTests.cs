@@ -20,7 +20,7 @@ public sealed class ReleaseAndMediaTests
     [InlineData(2, 8, ReleaseKind.Single)]
     [InlineData(3, 12, ReleaseKind.EP)]
     [InlineData(6, 25, ReleaseKind.EP)]
-    [InlineData(0, 22, ReleaseKind.EP)]
+    [InlineData(0, 22, ReleaseKind.Unknown)] // how many songs it has is not known
     [InlineData(7, 32, ReleaseKind.Album)]
     [InlineData(12, 48, ReleaseKind.Album)]
     public void ReleaseClassifier_FallbackHeuristic(int tracks, int minutes, ReleaseKind expected)
@@ -33,7 +33,7 @@ public sealed class ReleaseAndMediaTests
     {
         Assert.Equal("EP", ReleaseClassifier.Badge(ReleaseKind.EP));
         Assert.Equal("Single", ReleaseClassifier.Badge(ReleaseKind.Single));
-        Assert.Equal("", ReleaseClassifier.Badge(ReleaseKind.Album));
+        Assert.Equal("Album", ReleaseClassifier.Badge(ReleaseKind.Album));
 
         Assert.True(ReleaseClassifier.MatchesFilter(ReleaseKind.Album, "all"));
         Assert.True(ReleaseClassifier.MatchesFilter(ReleaseKind.EP, "eps"));

@@ -31,7 +31,7 @@
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
-                            <TextBlock Text="{Binding ReleaseBadge}" FontSize="10" FontWeight="SemiBold" Foreground="#FFF2EFE9"/>
+                            <TextBlock Text="{Binding ReleaseBadge}" MaxWidth="108" TextTrimming="CharacterEllipsis" FontSize="10" FontWeight="SemiBold" Foreground="#FFF2EFE9"/>
                         </Border>
                     </Grid>
                 </Border>
@@ -577,10 +577,14 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="NowArtist" Foreground="{DynamicResource SubtleFg}" TextAlignment="{DynamicResource NowArtistAlign}" TextTrimming="CharacterEllipsis"/>
                                 <Border x:Name="NowBadge" Grid.Column="1" Style="{StaticResource Badge}" Visibility="Collapsed">
                                     <TextBlock x:Name="NowBadgeText" FontSize="10" Foreground="{DynamicResource SubtleFg}"/>
+                                </Border>
+                                <Border x:Name="NowLabels" Grid.Column="2" Style="{StaticResource Badge}" Visibility="Collapsed">
+                                    <TextBlock x:Name="NowLabelsText" FontSize="10" Foreground="{DynamicResource SubtleFg}"/>
                                 </Border>
                             </Grid>
                         </StackPanel>

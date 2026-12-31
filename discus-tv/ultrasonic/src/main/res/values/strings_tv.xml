@@ -135,7 +135,7 @@
     <string name="tv.credits_master_digital">Digital Master</string>
     <string name="tv.origins_credits">Origins &amp; Credits</string>
     <string name="tv.origins_credits_value">Ultrasonic GPLv3 · AI &amp; Human</string>
-    <string name="tv.origins_credits_body">Discus TV grows from Ultrasonic (2009–2026), licensed under the GNU GPLv3.\n\nBuilt to preserve human art, liner notes, and original album masters.\n\nAI-Coded (Claude &amp; Gemini)\nHuman-Backed (Oliver)</string>
+    <string name="tv.origins_credits_body">Discus TV grows from Ultrasonic (2009–2026), licensed under the GNU GPLv3.\n\nBuilt to preserve human art, liner notes, and original album masters.\n\nAI-Coded (Claude &amp; Gemini)\nHuman-Backed</string>
     <string name="tv.filter_all">All</string>
     <string name="tv.filter_albums">Albums</string>
     <string name="tv.filter_eps">EPs</string>

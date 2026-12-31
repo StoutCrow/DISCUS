@@ -97,6 +97,7 @@ public sealed partial class Backup
         nameof(AppSettings.OnlineLyrics), nameof(AppSettings.LyricsRunPaused), nameof(AppSettings.KeepPlaying), nameof(AppSettings.AnalogMode),
         nameof(AppSettings.StandbyMinutes), nameof(AppSettings.StandbyLook), nameof(AppSettings.StandbyClock), nameof(AppSettings.ScreenDetails),
         nameof(AppSettings.ScreenLyrics), nameof(AppSettings.ScreenQuality), nameof(AppSettings.ScreenNext), nameof(AppSettings.ScrollSpeed),
+        nameof(AppSettings.HoverHints), nameof(AppSettings.EraDependentAnalog), nameof(AppSettings.ArtistIntentMode), nameof(AppSettings.AutoUpdateFromGitHub),
     };
 
     /// <summary>Logins, pairing, networks, and what only means something on this PC.</summary>

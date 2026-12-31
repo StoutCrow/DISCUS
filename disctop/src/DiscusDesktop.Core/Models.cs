@@ -88,6 +88,8 @@ public sealed class Track : INotifyPropertyChanged
             _copy = value;
             PropertyChanged?.Invoke(this, new(nameof(Copy)));
             PropertyChanged?.Invoke(this, new(nameof(SourceLabel)));
+            _labels = null;
+            PropertyChanged?.Invoke(this, new(nameof(LabelText)));
             _description = null;
             PropertyChanged?.Invoke(this, new(nameof(Description)));
         }
@@ -165,6 +167,18 @@ public sealed class Track : INotifyPropertyChanged
     /// <summary>Optional release-type tag (e.g. "Album", "EP", "Single", "Live", "Compilation").</summary>
     public string? ReleaseType { get; init; }
 
+    /// <summary>Songs on the whole release, as the file's tag has it; 0 when not told.</summary>
+    public int AlbumTotal { get; init; }
+
+    private IReadOnlyList<string>? _labels;
+
+    /// <summary>What sort of release it is on and which version it is, such as "Album" and "Remaster" (see <see cref="ReleaseLabels"/>).
+    /// A server does not say how many songs a release has, so the file on this PC does.</summary>
+    public IReadOnlyList<string> Labels => _labels ??= ReleaseLabels.Song(Title, ReleaseLabels.Release(Album, ReleaseType ?? Copy?.ReleaseType,
+        Math.Max(AlbumTotal, Copy?.AlbumTotal ?? 0)));
+
+    public string LabelText => ReleaseLabels.Text(Labels);
+
     /// <summary>Stable cache key for this track's cover; empty when it has no server cover.</summary>
     public string CoverKey => Source == TrackSource.Local ? "l:" + PlaybackUri : CoverArtId is null ? "" : "s:" + CoverArtId;
 
@@ -180,7 +194,7 @@ public sealed class Track : INotifyPropertyChanged
 
     /// <summary>What a screen reader says for the row.</summary>
     public string Description => _description ??=
-        string.Join(", ", new[] { Title, Artist, Album, Copy is not null ? "on the server and this PC" : SourceLabel, Starred ? "favorite" : null, IsOffline ? "available offline" : null, Why }
+        string.Join(", ", new[] { Title, Artist, Album, LabelText, Copy is not null ? "on the server and this PC" : SourceLabel, Starred ? "favorite" : null, IsOffline ? "available offline" : null, Why }
             .Where(s => !string.IsNullOrEmpty(s)));
 }
 

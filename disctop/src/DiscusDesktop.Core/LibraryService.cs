@@ -272,10 +272,13 @@ public sealed partial class LibraryService
     {
         seen ??= [];
         var by = order ?? AlbumOrder;
+        // how long a release is stands only in the files' tags, also for the server's albums
+        var known = ReleasesHere();
         var (server, message) = await ServerListAsync(async c =>
             (await Client!.GetAlbumsAsync(page * AlbumPage, AlbumPage, c, by))
-                .Select(a => new LibraryGroup(GroupKind.Album, AlbumKey(a.Artist, a.Name), a.Name, 0, a.Id, a.Artist, Starred: a.Starred, CoverArtId: a.CoverArtId, Year: a.Year, Genre: a.Genre,
-                    ReleaseKind: ReleaseClassifier.Classify(a.ReleaseType, a.SongCount, TimeSpan.FromSeconds(a.DurationSeconds), a.Name))).ToList(), ct);
+                .Select(a => (Album: a, Key: AlbumKey(a.Artist, a.Name)))
+                .Select(a => new LibraryGroup(GroupKind.Album, a.Key, a.Album.Name, 0, a.Album.Id, a.Album.Artist, Starred: a.Album.Starred, CoverArtId: a.Album.CoverArtId, Year: a.Album.Year, Genre: a.Album.Genre,
+                    Release: known.GetValueOrDefault(a.Key).With(a.Album.ReleaseType, a.Album.SongCount, TimeSpan.FromSeconds(a.Album.DurationSeconds)).Look(a.Album.Name))).ToList(), ct);
         var groups = new List<LibraryGroup>();
         List<string>? superseded = null;
         foreach (var g in server)
@@ -297,7 +300,6 @@ public sealed partial class LibraryService
         else if (page == 0)
         {
             var local = new Dictionary<string, LibraryGroup>();
-            var stats = new Dictionary<string, (int Count, TimeSpan Duration, string? ReleaseType)>();
             var pool = Pool().Where(t => !string.IsNullOrWhiteSpace(t.Album)).ToList();
             // an album whose every song is the server's too is listed with the server's, also under a name of its own
             var alone = pool.Where(t => !Covered(t)).Select(t => AlbumKey(t.AlbumBy, t.Album)).ToHashSet();
@@ -310,11 +312,9 @@ public sealed partial class LibraryService
                 var g = local[k]; // the first song may lack what a later one has
                 if ((g.Year == 0 && t.Year > 0) || (string.IsNullOrWhiteSpace(g.Genre) && !string.IsNullOrWhiteSpace(t.Genre)))
                     local[k] = g with { Year = g.Year > 0 ? g.Year : t.Year, Genre = string.IsNullOrWhiteSpace(g.Genre) ? t.Genre : g.Genre };
-                var prev = stats.GetValueOrDefault(k);
-                stats[k] = (prev.Count + 1, prev.Duration + t.Duration, prev.ReleaseType ?? t.ReleaseType);
             }
-            foreach (var (k, s) in stats)
-                local[k] = local[k] with { ReleaseKind = ReleaseClassifier.Classify(s.ReleaseType, s.Count, s.Duration, local[k].Name) };
+            foreach (var k in local.Keys.ToList())
+                local[k] = local[k] with { Release = known.GetValueOrDefault(k).Look(local[k].Name) };
             foreach (var g in local.Values.Where(g => !seen.Contains(g.Key)).OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase))
                 if (seen.Add(LocalMark + g.Key))
                     groups.Add(g);
@@ -324,6 +324,35 @@ public sealed partial class LibraryService
         // a second page of random albums would only be another random draw
         return new GroupPage(groups, message, message is null && by != AlbumOrder.Random && server.Count >= AlbumPage, superseded);
     }
+
+    /// <summary>What is known of a release besides its name: its type tag, the songs it has by the tags, and those that are here.</summary>
+    private readonly record struct ReleaseFacts(string? Type, int Total, int Here, TimeSpan Length)
+    {
+        public ReleaseFacts With(string? type, int here, TimeSpan length) =>
+            new(type ?? Type, Total, Math.Max(Here, here), length > Length ? length : Length);
+
+        /// <summary>Seven songs here are proof of an album; fewer prove nothing.</summary>
+        public ReleaseLook Look(string name) => ReleaseLabels.Release(name, Type, Total > 0 ? Math.Max(Total, Here) : Here >= 7 ? Here : 0, Length);
+    }
+
+    private Dictionary<string, ReleaseFacts> ReleasesHere()
+    {
+        var found = new Dictionary<string, ReleaseFacts>();
+        foreach (var t in Pool().Where(t => !string.IsNullOrWhiteSpace(t.Album)))
+        {
+            var k = AlbumKey(t.AlbumBy, t.Album);
+            var f = found.GetValueOrDefault(k);
+            found[k] = new(f.Type ?? t.ReleaseType, Math.Max(f.Total, t.AlbumTotal), f.Here + 1, f.Length + t.Duration);
+        }
+        return found;
+    }
+
+    /// <summary>The labels of an album from its own songs, for its page.</summary>
+    public static ReleaseLook ReleaseOf(string name, IReadOnlyList<Track> songs) => new ReleaseFacts(
+        songs.Select(t => t.ReleaseType ?? t.Copy?.ReleaseType).FirstOrDefault(t => t is not null),
+        songs.Select(t => Math.Max(t.AlbumTotal, t.Copy?.AlbumTotal ?? 0)).DefaultIfEmpty().Max(), songs.Count,
+        TimeSpan.FromTicks(songs.Sum(t => t.Duration.Ticks))).Look(name);
+
     /// <summary>The tracks of an artist or album: the server's (if it has the group), then local ones not already there.</summary>
     public async Task<ListResult> GroupTracksAsync(LibraryGroup group, CancellationToken ct = default)
     {

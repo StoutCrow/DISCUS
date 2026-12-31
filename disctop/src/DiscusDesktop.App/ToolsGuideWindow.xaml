@@ -190,7 +190,7 @@
                                    Style="{StaticResource ToolDesc}"/>
 
                         <TextBlock Text="Credits" Style="{StaticResource ToolName}"/>
-                        <TextBlock Text="AI-Coded (Claude &amp; Gemini), Human-Backed (Oliver)."
+                        <TextBlock Text="AI-Coded (Claude &amp; Gemini), Human-Backed."
                                    Style="{StaticResource ToolDesc}" Margin="0"/>
                     </StackPanel>
                 </Border>

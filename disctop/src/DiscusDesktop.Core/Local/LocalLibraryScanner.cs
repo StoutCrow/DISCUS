@@ -71,6 +71,18 @@ public sealed class LocalLibraryScanner
 
     public static Track? ReadTrack(string filePath) => TryReadTrack(filePath);
 
+    /// <summary>The release type a tagger wrote (MusicBrainz Picard and beets do): "album", "single", "album; live". Null when there is none.</summary>
+    private static string? ReadReleaseType(TagLib.File file)
+    {
+        var type = file.Tag.MusicBrainzReleaseType;
+        if (string.IsNullOrWhiteSpace(type) && file.GetTag(TagLib.TagTypes.Xiph) is TagLib.Ogg.XiphComment vorbis)
+            type = string.Join(", ", vorbis.GetField("RELEASETYPE") is { Length: > 0 } own ? own : vorbis.GetField("MUSICBRAINZ_ALBUMTYPE"));
+        if (string.IsNullOrWhiteSpace(type) && file.GetTag(TagLib.TagTypes.Id3v2) is TagLib.Id3v2.Tag id3)
+            type = string.Join(", ", id3.GetFrames<TagLib.Id3v2.UserTextInformationFrame>()
+                .FirstOrDefault(f => string.Equals(f.Description, "RELEASETYPE", StringComparison.OrdinalIgnoreCase))?.Text ?? []);
+        return string.IsNullOrWhiteSpace(type) ? null : type.Trim();
+    }
+
     private static Track? TryReadTrack(string filePath)
     {
         try
@@ -94,6 +106,8 @@ public sealed class LocalLibraryScanner
                 PlaybackUri = filePath,
                 Size = new FileInfo(filePath).Length,
                 Advisory = ReadAdvisory(file),
+                ReleaseType = ReadReleaseType(file),
+                AlbumTotal = (int)Math.Min(9999, tag.TrackCount * Math.Max(1, tag.DiscCount)),
                 Gain = ReadGain(tag),
                 Format = TrackFormat.Badge(Path.GetExtension(filePath), file.Properties?.BitsPerSample ?? 0, file.Properties?.AudioSampleRate ?? 0, file.Properties?.AudioBitrate ?? 0),
             };

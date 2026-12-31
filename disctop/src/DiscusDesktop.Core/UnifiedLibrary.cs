@@ -22,14 +22,16 @@ public enum AlbumOrder
     Starred, // added last: the number is what settings.json holds
 }
 
-public sealed record LibraryGroup(GroupKind Kind, string Key, string Name, int Count, string? ServerId = null, string? Artist = null, string? LocalPath = null, bool Starred = false, bool ReadOnly = false, string? CoverArtId = null, int Year = 0, string? Genre = null, ReleaseKind ReleaseKind = ReleaseKind.Album)
+public sealed record LibraryGroup(GroupKind Kind, string Key, string Name, int Count, string? ServerId = null, string? Artist = null, string? LocalPath = null, bool Starred = false, bool ReadOnly = false, string? CoverArtId = null, int Year = 0, string? Genre = null, ReleaseLook? Release = null)
 {
     public override string ToString() => Label;
 
-    /// <summary>Subtle badge text for non-album releases ("EP" or "Single").</summary>
-    public string ReleaseBadge => ReleaseKind is ReleaseKind.EP or ReleaseKind.Single ? ReleaseClassifier.Badge(ReleaseKind) : "";
+    public ReleaseKind ReleaseKind => Release?.Kind ?? ReleaseKind.Unknown;
 
-    public bool HasReleaseBadge => ReleaseKind is ReleaseKind.EP or ReleaseKind.Single;
+    /// <summary>An album's labels, such as "Single" or "Album \u00B7 Remaster"; empty when nothing says what it is.</summary>
+    public string ReleaseBadge => Release is null ? "" : ReleaseLabels.Text(Release.Labels);
+
+    public bool HasReleaseBadge => ReleaseBadge.Length > 0;
 
     /// <summary>A playlist made on this PC (OwnPlaylists), which no server knows.</summary>
     public bool IsOwn => ServerId?.StartsWith(OwnPlaylists.Prefix, StringComparison.Ordinal) == true;

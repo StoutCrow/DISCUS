@@ -3,6 +3,7 @@ namespace DiscusDesktop.Core;
 /// <summary>Turns the Complex mode's effects off one at a time while drawing is slow, dearest first, and brings them back one at a
 /// time once it has been fast for a good while. Time is counted from the frame gaps it is given, and only while something plays
 /// (a still screen is always fast and would say nothing about playback).
+/// What each step does is up to its owner (<see cref="StageEffects"/>).
 /// <para>Three seconds averaging over 25 ms a frame takes a level away. Twenty seconds under 19 ms (a 60 Hz screen cannot go below
 /// 16.7, and Windows adds a little) gives one back; between the two nothing happens. An effect that was given back and had to be taken away again within a
 /// minute waits twice as long next time, up to about five minutes.</para></summary>

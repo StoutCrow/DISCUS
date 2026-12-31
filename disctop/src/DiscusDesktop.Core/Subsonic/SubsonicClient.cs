@@ -72,7 +72,8 @@ public sealed class SubsonicClient
             _ => "alphabeticalByName",
         }), ("size", size.ToString()), ("offset", offset.ToString())))
             .AlbumList2?.Album ?? [])
-            .Select(a => new Album { Id = a.Id, Name = a.Name, Artist = a.Artist, Source = TrackSource.Server, Starred = a.Starred is not null, CoverArtId = a.CoverArt, Year = a.Year ?? 0, Genre = a.Genre })
+            .Select(a => new Album { Id = a.Id, Name = a.Name, Artist = a.Artist, Source = TrackSource.Server, Starred = a.Starred is not null, CoverArtId = a.CoverArt, Year = a.Year ?? 0, Genre = a.Genre,
+                ReleaseType = a.TypeText, SongCount = a.SongCount ?? 0, DurationSeconds = a.Duration ?? 0 })
             .ToList();
 
     public async Task<IReadOnlyList<Artist>> GetArtistsAsync(CancellationToken ct = default)
@@ -593,6 +594,22 @@ internal sealed class ArtistDetailDto
 
 internal sealed class AlbumDto
 {
+    // OpenSubsonic: what the files' tags say, such as ["Album", "Live"]
+    [JsonPropertyName("releaseTypes")]
+    public List<string>? ReleaseTypes { get; init; }
+
+    [JsonPropertyName("isCompilation")]
+    public bool? IsCompilation { get; init; }
+
+    [JsonPropertyName("songCount")]
+    public int? SongCount { get; init; }
+
+    [JsonPropertyName("duration")]
+    public int? Duration { get; init; }
+
+    [JsonIgnore]
+    public string? TypeText => ReleaseTypes is { Count: > 0 } types ? string.Join(", ", types) : IsCompilation == true ? "Compilation" : null;
+
     [JsonPropertyName("year")]
     public int? Year { get; init; }
 
