@@ -162,7 +162,7 @@
                 <TextView android:id="@+id/tv_burned" style="@style/Tv.Button" android:text="@string/tv.disc_burned" android:visibility="gone" />
                 <TextView android:id="@+id/tv_booklet_prev" style="@style/Tv.Button" android:text="@string/tv.booklet_prev" android:visibility="gone" />
                 <TextView android:id="@+id/tv_booklet_next" style="@style/Tv.Button" android:text="@string/tv.booklet_next" android:visibility="gone" />
-                <TextView android:id="@+id/tv_more" style="@style/Tv.Button" android:layout_marginEnd="0dp" android:text="@string/tv.more" />
+                <ImageButton android:id="@+id/tv_more" style="@style/Tv.IconButton" android:layout_marginEnd="0dp" android:contentDescription="@string/tv.more" android:src="@drawable/ic_more_vert" />
             </LinearLayout>
 
             <HorizontalScrollView

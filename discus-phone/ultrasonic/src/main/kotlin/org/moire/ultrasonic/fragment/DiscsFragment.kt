@@ -129,7 +129,7 @@ class DiscsFragment : MultiListFragment<Identifiable>() {
                     "No albums on this shelf yet.\nConnect a music library or scan a barcode to add your first disc."
             }
         } else {
-            "Nothing on this shelf yet.\nTap the + button above to add your first item or scan a barcode."
+            "Nothing on this shelf yet.\nTap Add above to add your first item or scan a barcode."
         }
     }
 
