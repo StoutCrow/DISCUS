@@ -62,7 +62,7 @@ public partial class MainWindow
     internal async void FindPictures(IReadOnlyList<OwnedDisc>? discs = null)
     {
         Photos.Publish(Titles.All().Select(t => t.Photo)
-            .Concat(DiscDetails.All().Select(d => d.Photo))
+            .Concat(DiscDetails.All().SelectMany(d => new[] { d.Photo, d.RunoutPhoto }))
             .Concat(DiscDetails.All().SelectMany(d => d.BookletPages ?? [])));
         if (_findingPictures)
             return;

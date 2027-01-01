@@ -233,6 +233,12 @@
                         <StackPanel>
                             <TextBlock Text="Matrix / runout" Margin="0,0,0,4"/>
                             <TextBox x:Name="MatrixRunoutBox" Width="220" MaxLength="200" AutomationProperties.Name="Matrix or runout" ToolTip="Etched runout / stamper code" TextChanged="Field_Changed"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                <Button x:Name="RunoutPhotoButton" Content="Add a photo of it..." Style="{StaticResource Btn}" Click="RunoutPhoto_Click"/>
+                                <Button x:Name="RunoutPhotoRemove" Content="Remove" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="RunoutPhotoRemove_Click" Visibility="Collapsed"/>
+                            </StackPanel>
+                            <Image x:Name="RunoutThumb" Width="220" MaxHeight="150" Margin="0,6,0,0" HorizontalAlignment="Left" Visibility="Collapsed"
+                                   AutomationProperties.Name="Photo of the runout"/>
                         </StackPanel>
                     </StackPanel>
                     <WrapPanel x:Name="DiscCreditsChips" Margin="0,8,0,0"/>

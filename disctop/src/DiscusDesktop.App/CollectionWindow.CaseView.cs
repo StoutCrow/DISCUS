@@ -736,7 +736,10 @@ public partial class CollectionWindow
             pressingLines.Add($"Release Notes: {detail.ReleaseNotes}");
         CaseBackPressingText.Text = string.Join("\n", pressingLines);
         CaseBackPressingText.Visibility = pressingLines.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        CaseBackCreditsPanel.Visibility = (CaseBackCreditsChips.Children.Count > 0 || pressingLines.Count > 0)
+        var runout = _main.Photos.PathOf(detail?.RunoutPhoto);
+        CaseBackRunoutPhoto.Source = runout is null ? null : new System.Windows.Media.Imaging.BitmapImage(new Uri(runout));
+        CaseBackRunoutPhoto.Visibility = runout is null ? Visibility.Collapsed : Visibility.Visible;
+        CaseBackCreditsPanel.Visibility = (CaseBackCreditsChips.Children.Count > 0 || pressingLines.Count > 0 || runout is not null)
             ? Visibility.Visible
             : Visibility.Collapsed;
     }

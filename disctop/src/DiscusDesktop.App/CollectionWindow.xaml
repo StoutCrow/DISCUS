@@ -906,6 +906,7 @@
                                             <TextBlock Text="Credits &amp; Pressing" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextFg}" Margin="0,0,0,6"/>
                                             <WrapPanel x:Name="CaseBackCreditsChips"/>
                                             <TextBlock x:Name="CaseBackPressingText" FontSize="12" Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                            <Image x:Name="CaseBackRunoutPhoto" MaxHeight="160" Margin="0,8,0,0" HorizontalAlignment="Left" AutomationProperties.Name="Photo of the runout" Visibility="Collapsed"/>
                                         </StackPanel>
                                     </StackPanel>
                                 </ScrollViewer>

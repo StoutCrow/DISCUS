@@ -53,8 +53,10 @@ public partial class TitleWindow
         (PhotographerBox.Text, StudioBox.Text, PressingPlantBox.Text, MatrixRunoutBox.Text, ReleaseNotesBox.Text) =
             (d?.Photographer ?? "", d?.Studio ?? "", d?.PressingPlant ?? "", d?.MatrixRunout ?? "", d?.ReleaseNotes ?? "");
         _bookletPages = d?.BookletPages?.Where(ShelfPhotos.IsName).ToList() ?? [];
+        _runoutPhoto = d?.RunoutPhoto;
         RefreshDiscCreditsChips();
         RefreshBookletPages();
+        ShowRunoutPhoto();
     }
 
     private static string DiscKey(OwnedTitle t) => DiscDetail.KeyOf(t.Format, t.By, t.Title);
@@ -82,6 +84,7 @@ public partial class TitleWindow
             Studio = Words(StudioBox),
             PressingPlant = Words(PressingPlantBox),
             MatrixRunout = Words(MatrixRunoutBox),
+            RunoutPhoto = _runoutPhoto,
             ReleaseNotes = Words(ReleaseNotesBox),
             BookletPages = _bookletPages.Count > 0 ? _bookletPages.ToList() : null,
         });

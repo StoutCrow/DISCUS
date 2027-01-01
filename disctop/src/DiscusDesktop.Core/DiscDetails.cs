@@ -20,6 +20,8 @@ public sealed record DiscDetail(string Format, string Artist, string Album, stri
     public string? Studio { get; init; }
     public string? PressingPlant { get; init; }
     public string? MatrixRunout { get; init; }
+    /// <summary>A photo of the etching, a name as <see cref="ShelfPhotos.IsName"/> takes it.</summary>
+    public string? RunoutPhoto { get; init; }
     public string? ReleaseNotes { get; init; }
     public IReadOnlyList<string>? BookletPages { get; init; }
 

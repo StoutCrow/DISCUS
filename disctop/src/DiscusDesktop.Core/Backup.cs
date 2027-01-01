@@ -304,7 +304,7 @@ public sealed partial class Backup
             var details = new DiscDetails(folder, settings.HistoryFolder);
             backup.PutText("disc-details.jsonl", details.Export());
             var photos = new ShelfPhotos(folder, settings.HistoryFolder);
-            foreach (var photo in titles.Concat(details.All().Select(d => d.Photo)).OfType<string>().Distinct())
+            foreach (var photo in titles.Concat(details.All().SelectMany(d => new[] { d.Photo, d.RunoutPhoto }.Concat(d.BookletPages ?? []))).OfType<string>().Distinct())
                 if (photos.PathOf(photo) is { } path)
                     backup.PutFile($"shelf-photos/{photo}", path, "A photo of something on a shelf", notSaved);
         }

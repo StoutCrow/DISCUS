@@ -107,6 +107,73 @@ public partial class TitleWindow
         ShowPicture();
     }
 
+    private string? _runoutPhoto; // as _photo, saved with the rest
+
+    private async void RunoutPhoto_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Choose a close photo of the runout",
+            Filter = "Pictures|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff;*.webp;*.heic|All files|*.*",
+        };
+        if (dialog.ShowDialog(_main) != true)
+            return;
+        var disc = _disc;
+        var jpeg = await Task.Run(() => DiaryPictures.Shrink(dialog.FileName, 2000)); // large enough to read the etching
+        if (_disc != disc)
+            return;
+        try
+        {
+            if (jpeg is null)
+                Status.Text = $"{Path.GetFileName(dialog.FileName)} is not a picture this PC can read.";
+            else
+            {
+                _runoutPhoto = _main.Photos.Keep(jpeg);
+                ShowRunoutPhoto();
+                ShowAlready();
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Status.Text = $"Could not keep the photo: {ex.Message}";
+        }
+    }
+
+    private void RunoutPhotoRemove_Click(object sender, RoutedEventArgs e)
+    {
+        _runoutPhoto = null;
+        ShowRunoutPhoto();
+        ShowAlready();
+    }
+
+    private void ShowRunoutPhoto()
+    {
+        RunoutThumb.Source = Picture(_main.Photos.PathOf(_runoutPhoto), 440);
+        RunoutThumb.Visibility = If(RunoutThumb.Source is not null);
+        RunoutPhotoRemove.Visibility = If(_runoutPhoto is not null);
+    }
+
+    private static BitmapImage? Picture(string? path, int width)
+    {
+        if (path is null)
+            return null;
+        try
+        {
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.DecodePixelWidth = width;
+            bmp.UriSource = new Uri(path);
+            bmp.EndInit();
+            bmp.Freeze();
+            return bmp;
+        }
+        catch (Exception ex) when (ex is IOException or NotSupportedException or System.Runtime.InteropServices.COMException)
+        {
+            return null;
+        }
+    }
+
     private async void AddBookletPages_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new Microsoft.Win32.OpenFileDialog

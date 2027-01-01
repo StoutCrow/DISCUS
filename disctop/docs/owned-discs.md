@@ -427,6 +427,7 @@ from a `discs-` line. Added December 27, 2026.
 | `label`, `catalog` | Its record label and catalog number, several joined with `, ` |
 | `tracks` | A list of strings, one a track, as shown: `A1. Speak to Me (1:07)` |
 | `edition`, `genre`, `condition`, `place`, `note`, `count`, `photo` | As for titles. `edition` is the pressing |
+| `runoutPhoto` | A close photo of the runout etching: a file name, "Photos" above. Left out when none |
 | `changedAt`, `removed` | As for owned discs |
 
 Every field but the first three is left out when empty. The same disc, and putting together, are as for owned discs: the key is
