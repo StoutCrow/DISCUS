@@ -44,6 +44,12 @@ Do not add a top-level place. Use these homes.
 | Check for damaged files | the Health tab of Tidy up, Clean up library |
 | Import a Discogs collection (CSV) | "Import Discogs CSV..." on the Music shelf, beside Export |
 | Year in music as a picture | "Save as picture..." on the Year in music page |
+| Year as a tour poster; the last 30 days as a receipt | "Tour poster..." and "Receipt..." on the Year in music page |
+| Shelf by color, stickers, worn sleeves, only on disc, wall poster | the choices above the Music discs shelf |
+| Record surface | "Record surface" in the case of a record |
+| Runout photo | "Details..." of a disc, below Matrix / runout |
+| Album description | "About" on the album page |
+| Stereo scope | "Stereo scope" in the full-screen visualizer |
 | Movies, TV shows and games you own | Disc collection: Music, Movies & TV, Games, Books at its top; Movies & TV has a filter for movies or shows. "Add a movie or show..." and "Add a game..." are there too (`docs/owned-discs.md`) |
 | My rating, status and play time of a movie, show or game | the page that opens from its case. The shelf shows stars and hours under the title and can sort by them |
 | Books and comics you own | the Books shelf, with a filter for books, comics or audiobooks. "Add a book..." is there; Scan a barcode knows an ISBN and opens the same page. How far you are is at the top of a book's page and under its title on the shelf |
