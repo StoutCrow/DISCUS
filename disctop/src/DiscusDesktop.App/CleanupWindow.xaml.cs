@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using DiscusDesktop.Core;
 using DiscusDesktop.Core.Local;
 using DiscusDesktop.Core.Metadata;
+using NAudio.Wave;
 
 namespace DiscusDesktop.App;
 
@@ -176,8 +177,17 @@ public partial class CleanupWindow : Window
         try
         {
             var files = _files.Select(f => f.Path).ToList();
-            var found = await Task.Run(() => new LibraryHealth(System.IO.Path.Combine(App.SettingsDir, "health.json"))
-                .Check(files, path => Plays(path, ct), progress, ct), ct);
+            var found = await Task.Run(() =>
+            {
+                var problems = new LibraryHealth(System.IO.Path.Combine(App.SettingsDir, "health.json"))
+                    .Check(files, path => Plays(path, ct), progress, ct).ToList();
+                var lossless = files.Where(f => f.EndsWith(".flac", StringComparison.OrdinalIgnoreCase)
+                    || f.EndsWith(".wav", StringComparison.OrdinalIgnoreCase)).Except(problems.Select(p => p.Path)).ToList();
+                Dispatcher.BeginInvoke(() => NoteText.Text = _healthSaid = "Looking for lossy copies in lossless files...");
+                problems.AddRange(LossyTrace.Check(System.IO.Path.Combine(App.SettingsDir, "lossy.json"), lossless, path => Cutoff(path, ct), ct)
+                    .Select(c => new LibraryHealth.Problem(c.Path, $"Probably made from an MP3: the sound stops at {c.Hz / 1000.0:0.#} kHz")));
+                return problems;
+            }, ct);
             HealthList.ItemsSource = found.Select(p => p with { Path = Short(p.Path) }).ToList();
             HealthTab.Content = $"Health ({found.Count})";
             _healthSaid = found.Count == 0 ? $"All {files.Count} files are fine." : $"{found.Count} of {files.Count} files need a look. Nothing was changed.";
@@ -211,6 +221,31 @@ public partial class CleanupWindow : Window
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             return false; // decoders fail in many ways on a damaged file
+        }
+    }
+
+    private static int? Cutoff(string path, CancellationToken stop)
+    {
+        try
+        {
+            using var reader = new NAudio.Wave.MediaFoundationReader(path);
+            var samples = reader.ToSampleProvider();
+            var channels = samples.WaveFormat.Channels;
+            var mixed = Array.Empty<float>();
+            return LossyTrace.Cutoff(mono =>
+            {
+                stop.ThrowIfCancellationRequested();
+                if (mixed.Length != mono.Length * channels)
+                    mixed = new float[mono.Length * channels];
+                var read = samples.Read(mixed, 0, mixed.Length) / channels;
+                for (var i = 0; i < read; i++)
+                    mono[i] = mixed[i * channels];
+                return read;
+            }, samples.WaveFormat.SampleRate);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return null; // a file that does not decode is reported by the health check
         }
     }
 
