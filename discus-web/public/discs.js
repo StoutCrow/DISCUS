@@ -604,7 +604,7 @@ export function collection(ui) {
       const tabBar = h("div", { className: "seg", role: "tablist" });
       const flipInner = h("div", { className: "flip-inner" });
       const stage = h("div", { className: "flip-stage" }, flipInner);
-      const photos = s.parseBookletUrls([item.cover, ...(item.bookletUrls || [])]);
+      const photos = s.parseBookletUrls([s.coverUrl(item.cover), ...(item.bookletUrls || [])]);
       const pState = STATUSES[kind] ? s.progressState(item.work?.status) : "";
       const far = s.farText(item.work?.far);
       const specs = [
@@ -771,7 +771,8 @@ export function collection(ui) {
           className: "disc title-case",
           onclick: e => { e.preventDefault(); inspectTitle(item, kind); },
         },
-          h("span", { className: "case" }, h("span", { className: "format" }, item.format), h("span", { className: "name" }, item.name)),
+          h("span", { className: "case" }, h("span", { className: "format" }, item.format), h("span", { className: "name" }, item.name),
+            item.cover && h("img", { className: "case-cover", src: s.coverUrl(item.cover), alt: "", loading: "lazy", onerror: e => e.target.remove() })),
           h("b", {}, item.name),
           byline && h("small", {}, byline),
           pct > 0 && h("span", { className: "progress-bar", ariaHidden: "true" }, h("span", { style: `width:${pct}%` })),
@@ -963,7 +964,8 @@ export function collection(ui) {
     const paired = input({ value: was?.paired || "", maxLength: 200, placeholder: "e.g. PS5, TV HDMI 2" });
     const battery = input({ value: was?.battery || "", maxLength: 200, placeholder: "e.g. Good, replaced 2025" });
     const warranty = input({ value: was?.warranty || "", maxLength: 200, placeholder: "e.g. Until 2027-05" });
-    const coverInput = input({ value: was?.cover || "", maxLength: 500, placeholder: "https://… (photo or cover URL)" });
+    let found = was?.cover; // Open Library's number, when there is one
+    const coverInput = input({ value: typeof found === "string" ? found : "", maxLength: 500, placeholder: "https://… (photo or cover URL)" });
     const bookletInput = h("textarea", { rows: 2, value: (was?.bookletUrls || []).join("\n"), placeholder: "https://… (additional photos / manual pages, one per line)" });
     const counted = input({ value: was?.count || "", maxLength: 5, inputMode: "numeric", placeholder: "1" });
     const isbn = input({ value: was?.barcode || "", maxLength: 20, inputMode: "numeric" });
@@ -1059,6 +1061,34 @@ export function collection(ui) {
       return row;
     }
 
+    /* a book's details from Open Library, only when asked: nothing but the ISBN or the title is sent */
+    const matches = h("div", { className: "field", ariaLive: "polite" });
+    const lookUp = h("button", { type: "button", className: "quiet", onclick: async () => {
+      const code = barcodeNow(), title = name.value.trim();
+      if (!code && !title) return matches.replaceChildren(h("p", {}, "Type a title or an ISBN first."));
+      lookUp.disabled = true;
+      matches.replaceChildren(h("p", { className: "muted" }, "Looking…"));
+      try {
+        const res = await fetch(s.bookSearchUrl(code, title), { signal: AbortSignal.timeout(15000) });
+        if (!res.ok) throw new Error();
+        const books = s.bookResults(await res.json());
+        matches.replaceChildren(...(books.length ? books.map(book => h("button", { type: "button", className: "quiet", onclick: () => {
+          name.value = book.title;
+          by.value = book.by;
+          year.value = book.year || "";
+          if (book.pages) pages.value = last.value = book.pages;
+          coverInput.value = "";
+          found = book.cover;
+          matches.replaceChildren(h("p", { className: "muted" }, "Filled in. Check it, then save."));
+          check();
+        } }, [book.title, book.by, book.year].filter(Boolean).join(" · "))) : [h("p", {}, "Open Library does not have it. Type it in.")]),
+          h("a", { href: "https://openlibrary.org", target: "_blank", rel: "noreferrer" }, "From Open Library"));
+      } catch {
+        matches.replaceChildren(h("p", {}, "Open Library did not answer. Try again, or type it in."));
+      }
+      lookUp.disabled = false;
+    } }, "Look up");
+
     const number = (box, most) => {
       const text = box.value.trim();
       if (!text) return 0;
@@ -1106,7 +1136,7 @@ export function collection(ui) {
         paired: isDevice ? paired.value.trim() || undefined : was?.paired,
         battery: isDevice ? battery.value.trim() || undefined : was?.battery,
         warranty: isDevice ? warranty.value.trim() || undefined : was?.warranty,
-        cover: coverInput.value.trim() || undefined,
+        cover: coverInput.value.trim() || (typeof found === "number" ? found : undefined),
         bookletUrls: s.parseBookletUrls(bookletInput.value),
         count: extra && whole(counted) > 1 ? whole(counted) : undefined };
     }
@@ -1193,7 +1223,7 @@ export function collection(ui) {
       if (game) return save("notes", s.factLines(book().of("game", game.title), facts));
       const item = itemNow(), titlesNow = winning("titles");
       // only the rating or time was changed: a newer title line would undo what another device did meanwhile
-      const untouched = was && ["kind", "format", "title", "year", "tv", "by", "director", "cast", "comic", "pages", "series", "issue", "paired", "battery", "warranty", "count", "barcode"].every(k => (was[k] || undefined) === (item[k] || undefined));
+      const untouched = was && ["cover", "bookletUrls", "kind", "format", "title", "year", "tv", "by", "director", "cast", "comic", "pages", "series", "issue", "paired", "battery", "warranty", "count", "barcode"].every(k => String(was[k] || "") === String(item[k] || ""));
       if (!untouched) {
         const lines = [];
         if (was && s.titleKey(was) !== s.titleKey(item)) lines.push(s.changed(titlesNow.get(s.titleKey(was)), was, { removed: true }));
@@ -1219,7 +1249,9 @@ export function collection(ui) {
       if (item && (movie || gaming)) store.set("discs", { ...choices(), [movie ? "format" : "machine"]: item.format });
       if (item && kind === "item") store.set("discs", { ...choices(), shelf: `item:${item.format}` });
       if (was || game) return history.back();
-      name.value = year.value = by.value = director.value = cast.value = seasonInput.value = episodeInput.value = series.value = issue.value = paired.value = battery.value = warranty.value = counted.value = isbn.value = pages.value = "";
+      name.value = year.value = by.value = director.value = cast.value = seasonInput.value = episodeInput.value = series.value = issue.value = paired.value = battery.value = warranty.value = counted.value = isbn.value = pages.value = coverInput.value = "";
+      found = undefined;
+      matches.replaceChildren();
       comic.checked = false;
       work = null;
       showNotes();
@@ -1241,6 +1273,8 @@ export function collection(ui) {
       isBook && field("Series", series),
       isBook && field("Vol. / Issue #", issue),
       isBook && field("ISBN, if you like", isbn),
+      isBook && lookUp,
+      isBook && matches,
       isBook && field("Pages", pages),
       isBook && h("label", { className: "check" }, comic, h("span", {}, "Comic, graphic novel or manga")),
       isDevice && field("Paired / Connected to", paired),

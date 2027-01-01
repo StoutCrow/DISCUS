@@ -5,7 +5,7 @@ import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { handler } from "../shelves/server.mjs";
-import { GOOD, deviceKind, parseFile, winners } from "../public/shelf.js";
+import { GOOD, bookResults, bookSearchUrl, coverUrl, deviceKind, parseFile, winners } from "../public/shelf.js";
 
 const listen = server => new Promise(done => server.listen(0, "127.0.0.1", () => done(`http://127.0.0.1:${server.address().port}`)));
 
@@ -40,4 +40,13 @@ test("a device of either kind is shown, and a new line gets the kind of its form
   assert.ok(GOOD.titles({ kind: "tech", format: "phone", title: "Model T5" }));
   assert.equal(deviceKind("player"), "tech");
   assert.equal(deviceKind("handheld"), "console");
+});
+
+test("a book is looked up by ISBN first, and its cover is kept as Open Library's number", () => {
+  assert.equal(new URL(bookSearchUrl("9780141036144", "x")).searchParams.get("q"), "isbn:9780141036144");
+  assert.equal(new URL(bookSearchUrl(undefined, "Dune")).searchParams.get("q"), "Dune");
+  assert.deepEqual(bookResults({ docs: [{ title: "Dune", author_name: ["A", "B"], cover_i: 7 }, {}] }),
+    [{ title: "Dune", by: "A, B", year: undefined, pages: undefined, cover: 7 }]);
+  assert.match(coverUrl(7), /\/b\/id\/7-M\.jpg/);
+  assert.equal(coverUrl("https://example.org/a.jpg"), "https://example.org/a.jpg");
 });

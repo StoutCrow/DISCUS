@@ -45,6 +45,9 @@ Disctop's collection, in the same shared format (`docs/owned-discs.md`, `docs/wi
 **What is entered on the iPhone stays on that iPhone.** Disctop and the Android app do not get it.
 Safari can delete it, the same way it can delete saved songs. Signing out keeps it.
 
+**Books can be looked up** by ISBN or title (**Look up** in the add form). Only that is sent, to Open Library,
+and only when tapped.
+
 **Their shelves can show here**, read only, when the server runs `shelves/server.mjs` beside the synced folder
 (`deploy/compose.yaml`, profile `shelves`). It answers only a Navidrome sign-in named in `SHELF_USERS`. Photos
 are not included. Changing or removing such an entry here changes it on this iPhone only.

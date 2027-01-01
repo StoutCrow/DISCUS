@@ -635,3 +635,13 @@ export function buildCueSheet({ item, record, album, songs = [] }) {
   });
   return `${lines.join("\n")}\n`;
 }
+
+/* ---------- looking up books: Open Library (docs/owned-discs.md, "Looking up books") ---------- */
+
+/** A line's `cover` is Open Library's number for it; one typed on the web is an address. */
+export const coverUrl = cover => (Number.isInteger(cover) && cover > 0 ? `https://covers.openlibrary.org/b/id/${cover}-M.jpg?default=false` : cover);
+/** `isbn` is 13 digits, and wins over the title. */
+export const bookSearchUrl = (isbn, title) => "https://openlibrary.org/search.json?" + new URLSearchParams({
+  q: isbn ? `isbn:${isbn}` : title, limit: 10, fields: "key,title,author_name,first_publish_year,cover_i,number_of_pages_median" });
+export const bookResults = body => (body?.docs || []).filter(d => d.title).map(d => ({
+  title: d.title, by: (d.author_name || []).join(", "), year: d.first_publish_year, pages: d.number_of_pages_median, cover: d.cover_i }));
