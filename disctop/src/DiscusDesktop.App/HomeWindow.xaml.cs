@@ -9,15 +9,6 @@ public partial class HomeWindow : Window
 {
     private const int MaxFetch = 16;
 
-    public static readonly DependencyProperty GridColumnsProperty = DependencyProperty.Register(
-        nameof(GridColumns), typeof(int), typeof(HomeWindow), new PropertyMetadata(6));
-
-    public int GridColumns
-    {
-        get => (int)GetValue(GridColumnsProperty);
-        set => SetValue(GridColumnsProperty, value);
-    }
-
     private sealed record Tile(string Name, string Byline, object? Cover, Track? Song, LibraryGroup? Album)
     {
         public string Spoken => Byline.Length > 0 ? $"{Name}, {Byline}" : Name;
@@ -35,6 +26,8 @@ public partial class HomeWindow : Window
     private List<Tile> _allAlbums = [];
     private bool _closed;
     private int _load;
+    // the grids read it from the ScrollViewer's Tag: a page's own window is never shown, so they cannot ask it
+    private int _columns = 6;
 
     internal HomeWindow(MainWindow main, PlayHistory history, LibraryService service)
     {
@@ -54,16 +47,16 @@ public partial class HomeWindow : Window
     {
         var avail = Math.Max(280, e.NewSize.Width - 48);
         var cols = Math.Clamp((int)Math.Floor(avail / 152.0), 2, 8);
-        if (cols != GridColumns)
+        if (cols != _columns)
         {
-            GridColumns = cols;
+            HomeScroll.Tag = _columns = cols;
             ApplyGridCounts();
         }
     }
 
     private void ApplyGridCounts()
     {
-        var cols = Math.Max(2, GridColumns);
+        var cols = Math.Max(2, _columns);
         Recent.ItemsSource = _allRecent.Take(cols).ToList();
         Albums.ItemsSource = _allAlbums.Take(cols * 2).ToList();
     }

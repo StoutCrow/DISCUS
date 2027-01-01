@@ -11,7 +11,7 @@ public partial class MainWindow
     internal ButtonBase[] OptionalSidebar =>
     [
         PlaylistsTab, CollectionButton, MixesButton, DjButton, MixtapesButton, StudioButton, TransitionsButton, StatsButton, YearButton, TruckButton, DiaryButton, AccountsButton,
-        MetadataButton, LyricsPassButton, CleanupButton, .. AddOns.GetMusic is null ? Array.Empty<ButtonBase>() : [GetMusicButton], ScanBarcodeButton, DigitizeButton,
+        MetadataButton, LyricsPassButton, CleanupButton, .. AddOns.GetMusic is null ? Array.Empty<ButtonBase>() : [GetMusicButton], ScanBarcodeButton, DigitizeButton, ConvertButton,
     ];
 
     internal RadioButton[] LibraryTabs => [.. Tabs.Children.OfType<RadioButton>().Where(t => t != SearchTab)];

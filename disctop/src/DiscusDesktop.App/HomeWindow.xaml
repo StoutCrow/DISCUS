@@ -75,7 +75,7 @@
             </Button>
         </DataTemplate>
     </Window.Resources>
-    <ScrollViewer x:Name="HomeScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False" SizeChanged="HomeScroll_SizeChanged">
+    <ScrollViewer x:Name="HomeScroll" Tag="6" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False" SizeChanged="HomeScroll_SizeChanged">
         <StackPanel Margin="24,14,24,44">
             <WrapPanel>
                 <Button Style="{StaticResource HomePrimaryPill}" Margin="0,0,8,8" Click="Shuffle_Click" AutomationProperties.Name="Shuffle all">
@@ -108,7 +108,7 @@
             <TextBlock x:Name="RecentEmpty" Text="Songs you play show up here." Foreground="{DynamicResource SubtleFg}" Visibility="Collapsed"/>
             <ItemsControl x:Name="Recent" ItemTemplate="{StaticResource Tile}" Margin="-8,0" AutomationProperties.Name="Recently played">
                 <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate><UniformGrid Columns="{Binding GridColumns, RelativeSource={RelativeSource AncestorType=Window}}" VerticalAlignment="Top"/></ItemsPanelTemplate>
+                    <ItemsPanelTemplate><UniformGrid Columns="{Binding Tag, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" VerticalAlignment="Top"/></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
             </ItemsControl>
 
@@ -117,7 +117,7 @@
                        Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Visibility="Collapsed"/>
             <ItemsControl x:Name="Albums" ItemTemplate="{StaticResource Tile}" Margin="-8,0" AutomationProperties.Name="Albums">
                 <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate><UniformGrid Columns="{Binding GridColumns, RelativeSource={RelativeSource AncestorType=Window}}" VerticalAlignment="Top"/></ItemsPanelTemplate>
+                    <ItemsPanelTemplate><UniformGrid Columns="{Binding Tag, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" VerticalAlignment="Top"/></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
             </ItemsControl>
         </StackPanel>

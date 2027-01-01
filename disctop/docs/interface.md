@@ -167,3 +167,7 @@ Ease in and out. Never block input while moving. With system animations off, eve
 - Touch targets at least 48 dp. Nothing is reachable by hover only.
 - TV: the focused item grows to 108% with a 3 px accent ring. Focus is never lost: returning to a page puts it where it was. Left from the first column opens the rail. Play/Pause works everywhere.
 - PC: every action works from the keyboard; focus is visible.
+
+## Converting files
+
+"Convert files" under "Add music" turns audio and video into FLAC, MP3, AAC, Opus, WAV, MP4 or MKV with the FFmpeg installed on the computer. The originals are never changed, and an existing file is never overwritten.
