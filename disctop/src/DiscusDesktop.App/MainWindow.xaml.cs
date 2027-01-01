@@ -177,7 +177,11 @@ public partial class MainWindow : Window
             ShowShelf(kind);
             await Task.Delay(500); // long enough for its rows to be built and drawn
         }
-        Application.Current.Shutdown(0);
+        var tools = 0;
+#if DEBUG
+        tools = await SmokeToolsAsync() ? 0 : 3;
+#endif
+        Application.Current.Shutdown(tools);
     }
 
     /// <summary>Debug builds only, for automated checks: DISCUS_LOCAL_DIR scans a folder; DISCUS_AUTOCONNECT=1 connects using

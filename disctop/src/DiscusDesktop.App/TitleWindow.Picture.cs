@@ -82,32 +82,25 @@ public partial class TitleWindow
         }
     }
 
-    // a turned photo is another file under another name, so no photo is ever written over
-    private async void PhotoTurn_Click(object sender, RoutedEventArgs e)
+    // an edited photo is another file under another name, so no photo is ever written over
+    private void PhotoEdit_Click(object sender, RoutedEventArgs e)
     {
         if (_main.Photos.PathOf(_photo) is not { } path)
             return;
-        var old = _photo;
-        var jpeg = await Task.Run(() => DiaryPictures.Shrink(path, 1200, quarterTurn: true));
-        if (_photo != old)
+        var editor = new PhotoEditWindow(path, "Use this photo", 1200) { Owner = _main };
+        if (editor.ShowDialog() != true || editor.Result is not { } jpeg)
             return;
         try
         {
-            if (jpeg is null)
-                Status.Text = "The photo could not be turned.";
-            else
-            {
-                _photo = _main.Photos.Keep(jpeg);
-                ShowPicture();
-                ShowAlready();
-            }
+            _photo = _main.Photos.Keep(jpeg);
+            ShowPicture();
+            ShowAlready();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Status.Text = $"Could not keep the photo: {ex.Message}";
         }
     }
-
     private void PhotoRemove_Click(object sender, RoutedEventArgs e)
     {
         _photo = null;

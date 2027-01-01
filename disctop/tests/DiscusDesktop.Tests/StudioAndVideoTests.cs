@@ -111,3 +111,29 @@ public class DspTests
         }
     }
 }
+
+public class PhotoFxTests
+{
+    private static byte[] Picture() => Enumerable.Range(0, 8 * 8 * 4).Select(i => (byte)(i % 4 == 3 ? 255 : i * 7 % 251)).ToArray();
+
+    [Fact]
+    public void EveryFilterKeepsTheSizeAndChangesThePicture()
+    {
+        var picture = Picture();
+        Assert.Equal(picture, new PhotoLook().Apply(picture, 8, 8));
+        foreach (var (name, look) in PhotoLook.Filters.Skip(1))
+        {
+            var changed = look.Apply(picture, 8, 8);
+            Assert.True(changed.Length == picture.Length && !changed.SequenceEqual(picture), name);
+        }
+        Assert.Equal(Picture(), picture); // the original is not written over
+    }
+
+    [Fact]
+    public void BlackAndWhiteIsGreyAndStrengthZeroIsNothing()
+    {
+        var grey = new PhotoLook(Mono: 1).Apply(Picture(), 8, 8);
+        Assert.Equal((grey[0], grey[0]), (grey[1], grey[2]));
+        Assert.Equal(new PhotoLook(), new PhotoLook(Mono: 1, Contrast: 0.4).Over(new PhotoLook(), 0));
+    }
+}

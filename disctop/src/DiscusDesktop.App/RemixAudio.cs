@@ -292,6 +292,20 @@ internal sealed class RemixRenderer : ISampleProvider
     }
 
     /// <summary>Writes the whole remix as a 16-bit WAV file. <paramref name="path"/> must not be one of the songs.</summary>
+    /// <summary>The clips alone, with no desk: one track, plain.</summary>
+    private static RemixRenderer Plain(IReadOnlyList<Clip> clips, Func<Clip, SongAudio?> audio, float masterGain)
+    {
+        var renderer = new RemixRenderer { MasterGain = masterGain };
+        renderer.Set(clips, audio);
+        return renderer;
+    }
+
+    public static void Export(string path, IReadOnlyList<Clip> clips, Func<Clip, SongAudio?> audio, float masterGain = DefaultMasterGain) =>
+        Export(path, Plain(clips, audio, masterGain));
+
+    public static void Send(MadeFile made, string name, IReadOnlyList<Clip> clips, Func<Clip, SongAudio?> audio, float masterGain = DefaultMasterGain) =>
+        Send(made, name, Plain(clips, audio, masterGain));
+
     public static void Export(string path, ISampleProvider renderer)
     {
         var kind = System.IO.Path.GetExtension(path).ToLowerInvariant();

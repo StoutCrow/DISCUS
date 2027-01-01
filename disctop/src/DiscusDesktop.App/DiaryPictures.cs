@@ -11,7 +11,7 @@ public static class DiaryPictures
     private const int Longest = 2048;
 
     /// <summary>An upright JPEG with no metadata at all; null when the file is not a picture this PC can read.</summary>
-    public static byte[]? Shrink(string path, int longest = Longest, bool quarterTurn = false)
+    public static byte[]? Shrink(string path, int longest = Longest)
     {
         try
         {
@@ -28,8 +28,6 @@ public static class DiaryPictures
             // EXIF orientation: the mirroring first, then the turn
             var flip = turn is 2 or 4 or 5 or 7 ? -1 : 1;
             var angle = turn switch { 3 or 4 => 180, 6 or 7 => 90, 5 or 8 => 270, _ => 0 };
-            if (quarterTurn)
-                angle += 90;
             var change = new TransformGroup();
             change.Children.Add(new ScaleTransform(scale * flip, scale));
             change.Children.Add(new RotateTransform(angle));

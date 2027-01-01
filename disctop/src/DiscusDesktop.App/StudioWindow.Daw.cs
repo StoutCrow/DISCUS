@@ -121,7 +121,7 @@ public partial class StudioWindow
 
     private ToggleButton Toggle(string letter, string name, bool on, int lane, Func<TrackSettings, TrackSettings> flip)
     {
-        var button = new ToggleButton { Content = letter, IsChecked = on, Width = 28, Height = 22, Margin = new Thickness(2, 0, 2, 0), ToolTip = name };
+        var button = new ToggleButton { Style = (Style)FindResource("Switch"), Content = letter, IsChecked = on, Width = 28, Height = 22, Margin = new Thickness(2, 0, 2, 0), ToolTip = name };
         System.Windows.Automation.AutomationProperties.SetName(button, $"{name} track {lane + 1}");
         button.Click += (_, _) =>
         {

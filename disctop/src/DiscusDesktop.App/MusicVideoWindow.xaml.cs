@@ -191,6 +191,10 @@ public partial class MusicVideoWindow : Window
             RefreshStatus();
     }
 
+    // the browser does the searching; a link found there can be pasted into the server box
+    private void Search_Click(object sender, RoutedEventArgs e) =>
+        MainWindow.OpenInBrowser("https://www.youtube.com/results?search_query=" + Uri.EscapeDataString($"{_track.Artist} {_track.Title} official video".Trim()));
+
     private void BrowseButton_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog
