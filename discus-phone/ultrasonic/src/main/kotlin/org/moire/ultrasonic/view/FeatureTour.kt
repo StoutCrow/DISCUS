@@ -254,7 +254,7 @@ class TourLayer private constructor(
     }
 
     companion object {
-        private val RING = com.google.android.material.R.attr.colorPrimary
+        private val RING = androidx.appcompat.R.attr.colorPrimary
         private const val SHADE = 166
         private const val EDGE = 4f
         private const val GAP = 12f
