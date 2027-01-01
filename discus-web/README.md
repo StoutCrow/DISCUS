@@ -42,8 +42,8 @@ Disctop's collection, in the same shared format (`docs/owned-discs.md`, `docs/wi
   from several places counted once; sort by name, year, format or machine, rating or play time.
 - **Turntable** finish and record colour are in Settings.
 
-**What is entered on the iPhone stays on that iPhone.** Disctop and the Android app do not get it.
-Safari can delete it, the same way it can delete saved songs. Signing out keeps it.
+**What is entered on the iPhone is kept on that iPhone**, and shared only as described below. Safari can delete it,
+the same way it can delete saved songs. Signing out keeps it.
 
 **Books can be looked up** by ISBN or title (**Look up** in the add form). Only that is sent, to Open Library,
 and only when tapped.
@@ -52,9 +52,10 @@ and only when tapped.
 served over HTTPS). The picture stays on the phone. For a disc, the number alone is sent to MusicBrainz to fill in
 the artist and album; for a book, to Open Library.
 
-**Their shelves can show here**, read only, when the server runs `shelves/server.mjs` beside the synced folder
-(`deploy/compose.yaml`, profile `shelves`). It answers only a Navidrome sign-in named in `SHELF_USERS`. Photos
-are not included. Changing or removing such an entry here changes it on this iPhone only.
+**One collection with the other apps**, when the server runs `shelves/server.mjs` beside the synced folder
+(`deploy/compose.yaml`, profile `shelves`). Their shelves show here, and what is entered, changed or removed here
+goes to this browser's own files in the folder, so Disctop, the phone and the TV have it too. It answers only a
+Navidrome sign-in named in `SHELF_USERS`. Photos are not included.
 
 **Also on the shelves**, in the same shared formats: books, comics and audiobooks (with how far you are),
 board games, devices, trading cards and collections you name; lending, what was paid and an insurance

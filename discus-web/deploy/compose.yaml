@@ -10,7 +10,7 @@ services:
       - ./public:/usr/share/nginx/html:ro
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
 
-  # Optional: shows Disctop's and the phone's shelves in the web player, read only. Copy ../shelves beside this file,
+  # Optional: shares shelves between the web player, Disctop and the phone. Copy ../shelves beside this file,
   # put the three values in .env, then: docker compose --profile shelves up -d
   discus-shelves:
     image: node:22-alpine
@@ -24,4 +24,4 @@ services:
       SHELF_USERS: ${SHELF_USERS:-}
     volumes:
       - ./shelves:/app:ro
-      - ${DISCUS_EDITS:-./no-shared-folder}:/shared:ro # the DiscusEdits folder itself
+      - ${DISCUS_EDITS:-./no-shared-folder}:/shared # the DiscusEdits folder itself; only the web's own files are written

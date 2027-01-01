@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
-import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { handler } from "../shelves/server.mjs";
@@ -29,6 +29,24 @@ test("the synced shelves go only to an allowed, signed-in user, and merge as the
   assert.equal((await ask("u=me&t=bad&s=1")).status, 401);
   assert.equal((await ask("u=other&t=good&s=1")).status, 403);
   assert.equal((await ask("u=me&t=good&s=1", { method: "PUT" })).status, 405);
+
+  const web = "11111111-2222-3333-4444-555555555555";
+  const send = (body, type = "application/json", query = "u=me&t=good&s=1") =>
+    ask(query, { method: "POST", headers: { "Content-Type": type }, body: JSON.stringify(body) }).then(r => r.status);
+  const card = { kind: "card", format: "Pokemon", title: "Eevee", changedAt: 2 };
+  const mine = { device: web, files: { titles: [card] } };
+  assert.equal(await send(mine, "application/json", "u=me&t=bad&s=1"), 401);
+  assert.equal(await send(mine, "text/plain"), 415);
+  assert.equal(await send({ device: "../../pc", files: {} }), 400);
+  assert.equal(await send({ device: web, files: { steam: [card] } }), 400);
+  assert.equal(await send(mine), 200);
+  const written = () => readFile(join(dir, "discs", `titles-${web}.jsonl`), "utf8");
+  assert.equal(parseFile("titles", await written()).lines[0].title, "Eevee");
+  assert.equal(await send({ device: web, files: { titles: [] } }), 200); // an emptied browser
+  assert.match(await written(), /Eevee/);
+  await writeFile(join(dir, "discs", `titles-${web}.jsonl`), file(web, card)); // now headed as another app's
+  assert.equal(await send(mine), 409);
+  await rm(join(dir, "discs", `titles-${web}.jsonl`));
 
   const files = await (await ask("u=me&t=good&s=1")).json();
   assert.equal(files.titles.length, 1);

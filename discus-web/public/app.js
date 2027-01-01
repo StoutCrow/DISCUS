@@ -1,5 +1,6 @@
 import { fmt, shuffled, nextIndex, lyricLines, lineAt, sweep, eraMachine, originalReleaseOrder, versions, albumLook, songLabels, releaseGroup } from "./lib.js";
 import { albumKey } from "./shelf.js";
+import { lineStore } from "./store.js";
 import * as saved from "./offline.js";
 import { collection as discCollection } from "./discs.js";
 import { diary } from "./diary.js";
@@ -2377,6 +2378,24 @@ async function start() {
   route();
 }
 
+let sharing = "", sent = "", sending;
+
+/** This browser's own lines, into its own files in the synced folder, so that Disctop, the phone and the TV have them. */
+async function writeShelves() {
+  if (!auth || sharing !== auth.u) return;
+  try {
+    const { own, device } = lineStore(store);
+    const files = Object.fromEntries(["discs", "wishes", "titles", "notes", "belongings", "diary"].map(kind => [kind, own(kind)]));
+    const body = JSON.stringify({ device: device(), files });
+    if (body === sent || Object.values(files).every(lines => !lines.length)) return;
+    const res = await fetch(`shelves?${url("ping").split("?")[1]}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body, signal: AbortSignal.timeout(20000),
+    });
+    if (res.status === 200) sent = body;
+  } catch {} // offline: sent at the next start or change
+}
+addEventListener("discus-saved", () => { clearTimeout(sending); sending = setTimeout(writeShelves, 2000); });
+
 /** What Disctop and the phone have on their shelves, where the server shares the synced folder (shelves/server.mjs).
  * The last answer is kept, so the shelves also show without it; where there is no such service, nothing happens. */
 async function readShelves() {
@@ -2384,6 +2403,8 @@ async function readShelves() {
   try {
     const res = await fetch(`shelves?${url("ping").split("?")[1]}`, { signal: AbortSignal.timeout(10000) });
     if (res.status !== 200) return; // 204: no such service here
+    sharing = who;
+    writeShelves();
     const files = await res.json();
     if (auth?.u !== who || JSON.stringify(files) === JSON.stringify(store.get("shared"))) return;
     store.set("shared", files);
@@ -2398,6 +2419,7 @@ function signOut() {
   store.del("queue");
   store.del("marks");
   store.del("shared"); // the next person does not see this one's loans and prices
+  sharing = sent = "";
   queue = []; order = []; index = -1;
   audio.removeAttribute("src");
   audio.load();

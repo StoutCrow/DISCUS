@@ -30,6 +30,7 @@ export function lineStore(store) {
     if (!lines.length) return;
     try { localStorage.setItem("discus.lines." + kind, JSON.stringify(s.put(kind, own(kind), lines))); }
     catch (e) { throw e.name === "QuotaExceededError" ? new Error("The phone has no room left, so this was not saved.") : e; }
+    globalThis.dispatchEvent?.(new Event("discus-saved")); // app.js sends it on, where the shelves are shared
   }
 
   return { device, own, others, winning, current, save };
