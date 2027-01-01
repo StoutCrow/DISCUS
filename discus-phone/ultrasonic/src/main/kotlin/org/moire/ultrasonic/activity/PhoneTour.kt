@@ -31,8 +31,10 @@ class PhoneTour(
         if (!activity.hasWindowFocus()) return@Runnable // a dialog first; its end looks again
         when (page()) {
             R.id.mainFragment -> TourLayer.offer(activity, TourPart.HOME, home)
-            R.id.playerFragment ->
-                if (playing() != null) TourLayer.offer(activity, TourPart.PLAYER, player)
+
+            R.id.playerFragment -> if (playing() != null) {
+                TourLayer.offer(activity, TourPart.PLAYER, player)
+            }
         }
     }
 

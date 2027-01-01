@@ -250,7 +250,7 @@ class TourLayer private constructor(
         }
         content.removeView(this)
         val last = before?.takeIf { it.isShown }
-        if (last != null) last.requestFocus() else if (!isInTouchMode) content.requestFocus()
+        if (last != null || !isInTouchMode) (last ?: content).requestFocus()
     }
 
     companion object {
