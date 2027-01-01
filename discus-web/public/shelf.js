@@ -15,10 +15,14 @@ export const MACHINES = [
 
 export const albumKey = (artist, album) => `${normalize(artist)}|${normalize(album) || String(album ?? "").trim()}`;
 export const discKey = d => `${d.format}|${albumKey(d.artist, d.album)}`;
-export const TITLE_KINDS = ["movie", "game", "book", "boardgame", "console", "card", "item"];
+export const TITLE_KINDS = ["movie", "game", "book", "boardgame", "console", "tech", "card", "item"];
 export const BOOK_FORMATS = [["paperback", "Paperback"], ["hardcover", "Hardcover"], ["issue", "Single issue"], ["ebook", "E-book"], ["audiobook", "Audiobook"]];
 export const BOARD_FORMATS = [["game", "Game"], ["expansion", "Expansion"]];
 export const CONSOLE_FORMATS = [["console", "Console"], ["handheld", "Handheld"], ["accessory", "Accessory"]];
+export const TECH_FORMATS = [["phone", "Phone"], ["computer", "Computer"], ["tablet", "Tablet"], ["player", "Player"], ["audio", "Audio"], ["other", "Other"]];
+// consoles and technology are one shelf, Devices, and stay two kinds: a new line gets the kind of its format
+export const isDeviceKind = kind => kind === "console" || kind === "tech";
+export const deviceKind = format => (TECH_FORMATS.some(([word]) => word === format) ? "tech" : "console");
 export const CARDS = ["Pokémon", "Magic: The Gathering", "Yu-Gi-Oh!", "One Piece", "Lorcana", "Digimon", "Star Wars: Unlimited", "Baseball", "Basketball", "Football", "Hockey", "Soccer"];
 /** What two facts or notes are told apart by before the year: in a named collection, the collection too. */
 export const nameKey = (kind, title, format) => kind === "item" ? `item|${plain(format)}|${plain(title)}` : `${kind}|${plain(title)}`;

@@ -12,6 +12,7 @@ self.addEventListener("activate", e => e.waitUntil(clients.claim()));
 self.addEventListener("fetch", e => {
   const { request } = e;
   if (request.method !== "GET" || !request.url.startsWith(registration.scope)) return;
+  if (request.url.includes("/shelves?")) return; // the address carries the sign-in, and app.js keeps the answer itself
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     // the machine pictures are large and only change with this file, so the kept copy comes first

@@ -19,8 +19,7 @@ export function lineStore(store) {
     throw new Error("Your saved collection could not be read, so it was left as it is.");
   }
 
-  // The one way in for other devices' files. Nothing fills it until the server can share the synced folder;
-  // the tests put the sample files there.
+  // The one way in for other devices' files: app.js fills it from shelves/server.mjs, where that is set up.
   const others = kind => (store.get("shared")?.[kind] || []).map(text => s.parseFile(kind, text)).filter(f => f && f.device !== device());
 
   const winning = kind => s.winners(kind, own(kind), others(kind), device());

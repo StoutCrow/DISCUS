@@ -2,8 +2,12 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { join, extname, normalize } from "node:path";
+import { handler } from "../shelves/server.mjs";
 
 const port = Number(process.env.PORT) || 45341;
+// SHARED_DIR=<a DiscusEdits folder> also serves the shelves, as deploy/compose.yaml's "shelves" profile does
+const shelves = process.env.SHARED_DIR
+  && handler({ dir: process.env.SHARED_DIR, navidrome: `http://127.0.0.1:${Number(process.env.NAVI_PORT) || 45340}/music`, users: ["admin"] });
 const root = join(import.meta.dirname, "..", "public");
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml",
@@ -21,6 +25,7 @@ http.createServer(async (req, res) => {
     return req.pipe(up);
   }
   const path = new URL(req.url, "http://x").pathname;
+  if (shelves && path === "/discus/shelves") return shelves(req, res);
   if (path !== "/discus" && !path.startsWith("/discus/")) { res.writeHead(404); return res.end(); }
   const file = normalize(join(root, path.slice("/discus".length + 1) || "index.html"));
   try {

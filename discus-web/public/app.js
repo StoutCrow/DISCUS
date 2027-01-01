@@ -2373,7 +2373,23 @@ async function start() {
     load(index, false);
   }
   readHandoff();
+  readShelves();
   route();
+}
+
+/** What Disctop and the phone have on their shelves, where the server shares the synced folder (shelves/server.mjs).
+ * The last answer is kept, so the shelves also show without it; where there is no such service, nothing happens. */
+async function readShelves() {
+  const who = auth.u;
+  try {
+    const res = await fetch(`shelves?${url("ping").split("?")[1]}`, { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) return;
+    const files = await res.json();
+    if (auth?.u !== who || JSON.stringify(files) === JSON.stringify(store.get("shared"))) return;
+    store.set("shared", files);
+    stale("#discs");
+    if (location.hash === "#discs") route();
+  } catch {} // offline, or not set up
 }
 
 function signOut() {
@@ -2381,6 +2397,7 @@ function signOut() {
   store.del("auth");
   store.del("queue");
   store.del("marks");
+  store.del("shared"); // the next person does not see this one's loans and prices
   queue = []; order = []; index = -1;
   audio.removeAttribute("src");
   audio.load();

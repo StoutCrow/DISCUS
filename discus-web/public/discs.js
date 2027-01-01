@@ -9,14 +9,14 @@ const KINDS = [["record", "Records"], ["cd", "CDs"], ["tape", "Tapes"]];
 const WORD = { record: "record", cd: "CD", tape: "tape" };
 const KEPT = "What you enter here stays on this phone.";
 const SHELVES = [["music", "Music"], ["movie", "Movies & TV"], ["game", "Games"], ["book", "Books"]];
-const MORE = [["boardgame", "Board games"], ["console", "Consoles"], ["card", "Trading cards"]];
+const MORE = [["boardgame", "Board games"], ["console", "Devices"], ["card", "Trading cards"]];
 const SORTS = {
   music: [["name", "A to Z"], ["year", "Year"], ["genre", "Genre"]],
   movie: [["name", "A to Z"], ["year", "Year"], ["genre", "Format"], ["rating", "My rating"]],
   game: [["name", "A to Z"], ["year", "Year"], ["genre", "Machine"], ["rating", "My rating"], ["played", "Play time"]],
   book: [["name", "A to Z"], ["year", "Year"], ["genre", "Format"], ["rating", "My rating"]],
   boardgame: [["name", "A to Z"], ["year", "Year"], ["genre", "Kind"], ["rating", "My rating"]],
-  console: [["name", "A to Z"], ["year", "Year"], ["genre", "Kind"], ["rating", "My rating"]],
+  console: [["name", "A to Z"], ["year", "Year"], ["genre", "Kind"]], // a device is not rated
   card: [["name", "A to Z"], ["year", "Year"], ["genre", "Game or sport"], ["rating", "My rating"]],
   item: [["name", "A to Z"], ["year", "Year"], ["rating", "My rating"]],
 };
@@ -26,10 +26,11 @@ const KIND = {
   game: { formats: null, add: "Add a game…", page: "Add a game", empty: "No games yet. Add each one you own.", words: ["game", "games"], shelf: "Games" },
   book: { formats: s.BOOK_FORMATS, by: "Author", add: "Add a book…", page: "Add a book", empty: "No books yet. Add each one you own.", words: ["book", "books"], shelf: "Books" },
   boardgame: { formats: s.BOARD_FORMATS, by: "Made by", add: "Add a board game…", page: "Add a board game", empty: "No board games yet. Add each one you own.", words: ["board game", "board games"], shelf: "Board games" },
-  console: { formats: s.CONSOLE_FORMATS, by: "Made by", add: "Add a console…", page: "Add a console", empty: "No consoles yet. Add each one you own.", words: ["console or accessory", "consoles and accessories"], shelf: "Consoles" },
+  console: { formats: [...s.CONSOLE_FORMATS, ...s.TECH_FORMATS], by: "Made by", add: "Add a device…", page: "Add a device", empty: "No devices yet. Add the consoles, phones, computers and players you own.", words: ["device", "devices"], shelf: "Devices" },
   card: { formats: null, add: "Add a card…", page: "Add a card", empty: "No cards yet. Add each one you own.", words: ["card", "cards"], shelf: "Trading cards" },
   item: { formats: null, add: "Add to this collection…", page: "Add to a collection", empty: "Nothing here yet. Add the first one, or it is not kept.", words: ["thing", "things"] },
 };
+KIND.tech = KIND.console;
 const STATUSES = {
   movie: [["planned", "Want to watch"], ["started", "Watching"], ["finished", "Watched"], ["stopped", "Stopped"]],
   game: [["planned", "Want to play"], ["started", "Playing"], ["finished", "Finished"], ["stopped", "Stopped"]],
@@ -596,7 +597,7 @@ export function collection(ui) {
       const fmtRaw = String(item.format || "").toLowerCase();
       const isCart = kind === "game" && /(switch|n64|snes|nes|game boy|gba|ds|3ds|vita|mega drive|cart)/i.test(fmtRaw);
       const isVhs = kind === "movie" && fmtRaw === "vhs";
-      const isHardware = kind === "console";
+      const isHardware = s.isDeviceKind(kind);
       const mediaTabLabel = isHardware ? "Hardware" : isCart ? "Cartridge" : isVhs ? "Cassette" : kind === "movie" || kind === "game" ? "Disc" : "Edition";
       const tabs = [["front", "Front"], ["inside", "Inside"], ["back", "Back"], ["media", mediaTabLabel], ["notes", "Notes"]];
       let side = "front", flipAnim = null, photoPage = 0;
@@ -724,7 +725,7 @@ export function collection(ui) {
 
     function titles() {
       const kind = kindOf(), shelfBook = book(), about = KIND[kind], belongings = winning("belongings");
-      const owned = current("titles").filter(t => t.kind === kind && (kind !== "item" || s.nameKey(kind, "", t.format) === s.nameKey(kind, "", collectionName())));
+      const owned = current("titles").filter(t => (kind === "console" ? s.isDeviceKind(t.kind) : t.kind === kind) && (kind !== "item" || s.nameKey(kind, "", t.format) === s.nameKey(kind, "", collectionName())));
       const isBook = kind === "book";
       const onSteam = kind === "game" ? steam() : [];
       const shows = kind === "movie" ? owned.filter(t => t.tv).length : 0;
@@ -932,7 +933,7 @@ export function collection(ui) {
     let was = !fresh && !game ? current("titles").find(t => s.titleKey(t) === id) : null;
     if (!fresh && !game && !was) return ["Not here", [empty("This is no longer on your shelf.")]];
     const kind = fresh ? id.slice(4).split(":")[0] : game ? "game" : was.kind;
-    const movie = kind === "movie", gaming = kind === "game", isBook = kind === "book", isDevice = kind === "console", about = KIND[kind], choice = choices();
+    const movie = kind === "movie", gaming = kind === "game", isBook = kind === "book", isDevice = s.isDeviceKind(kind), about = KIND[kind], choice = choices();
     const extra = !movie && !gaming; // the newer shelves: a count, and no machine
     let work = was ? book().of(kind, was.title, was.year, was.format) : game ? book().of("game", game.title) : null;
 
@@ -1093,7 +1094,7 @@ export function collection(ui) {
       const at = about.formats ? format : machine.value.trim();
       if (!name.value.trim() || !at || (year.value.trim() && !yearNow())) return null;
       const same = was && was.title === name.value.trim() && was.year === yearNow();
-      return { kind, format: at, title: name.value.trim(), year: yearNow(), barcode: isBook ? barcodeNow() : was?.barcode,
+      return { kind: isDevice ? s.deviceKind(at) : kind, format: at, title: name.value.trim(), year: yearNow(), barcode: isBook ? barcodeNow() : was?.barcode,
         wikidata: same ? was.wikidata : undefined, tv: movie && tv ? true : undefined,
         by: about.by ? by.value.trim() || undefined : was?.by,
         director: movie ? director.value.trim() || undefined : was?.director,
@@ -1153,7 +1154,7 @@ export function collection(ui) {
     /** Only what was changed on this page, so what another device changed meanwhile stays. */
     function changedNotes() {
       const facts = [], stars = +rating.value;
-      if (stars !== (work?.rating || 0)) facts.push(stars ? { what: "rating", value: stars } : { what: "rating", removed: true });
+      if (!isDevice && stars !== (work?.rating || 0)) facts.push(stars ? { what: "rating", value: stars } : { what: "rating", removed: true });
       let state = status.value, date = state ? day.value : "";
       if (movie && tv) {
         const read = work?.facts.find(f => f.what === "progress");
@@ -1192,7 +1193,7 @@ export function collection(ui) {
       if (game) return save("notes", s.factLines(book().of("game", game.title), facts));
       const item = itemNow(), titlesNow = winning("titles");
       // only the rating or time was changed: a newer title line would undo what another device did meanwhile
-      const untouched = was && ["format", "title", "year", "tv", "by", "director", "cast", "comic", "pages", "series", "issue", "paired", "battery", "warranty", "count", "barcode"].every(k => (was[k] || undefined) === (item[k] || undefined));
+      const untouched = was && ["kind", "format", "title", "year", "tv", "by", "director", "cast", "comic", "pages", "series", "issue", "paired", "battery", "warranty", "count", "barcode"].every(k => (was[k] || undefined) === (item[k] || undefined));
       if (!untouched) {
         const lines = [];
         if (was && s.titleKey(was) !== s.titleKey(item)) lines.push(s.changed(titlesNow.get(s.titleKey(was)), was, { removed: true }));
@@ -1200,11 +1201,11 @@ export function collection(ui) {
         save("titles", lines);
       }
       let shelfBook = book();
-      let now = shelfBook.of(kind, item.title, item.year, item.format);
+      let now = shelfBook.of(item.kind, item.title, item.year, item.format);
       if (work && work.key !== now.key) {
         save("notes", s.movedFacts(work, now, shelfBook));
         shelfBook = book();
-        now = shelfBook.of(kind, item.title, item.year, item.format);
+        now = shelfBook.of(item.kind, item.title, item.year, item.format);
       }
       if (was) moveBelongings(s.thingOfTitle(was), s.thingOfTitle(item));
       save("notes", s.factLines(now, facts));
@@ -1248,7 +1249,7 @@ export function collection(ui) {
       !game && field("Photo / cover URL", coverInput),
       !game && field("Additional photo / manual URLs", bookletInput),
       !game && extra && field("How many", counted),
-      field("My rating", rating),
+      !isDevice && field("My rating", rating),
       STATUSES[kind] && h("div", { className: "field" }, h("span", {}, "Quick status"), quickPills),
       STATUSES[kind] && field("Status", status),
       STATUSES[kind] && dayRow,
