@@ -2378,7 +2378,7 @@ async function start() {
   route();
 }
 
-let sharing = "", sent = "", sending;
+let sharing = "", sent = "", sendTimer;
 
 /** This browser's own lines, into its own files in the synced folder, so that Disctop, the phone and the TV have them. */
 async function writeShelves() {
@@ -2394,7 +2394,7 @@ async function writeShelves() {
     if (res.status === 200) sent = body;
   } catch {} // offline: sent at the next start or change
 }
-addEventListener("discus-saved", () => { clearTimeout(sending); sending = setTimeout(writeShelves, 2000); });
+addEventListener("discus-saved", () => { clearTimeout(sendTimer); sendTimer = setTimeout(writeShelves, 2000); });
 
 /** What Disctop and the phone have on their shelves, where the server shares the synced folder (shelves/server.mjs).
  * The last answer is kept, so the shelves also show without it; where there is no such service, nothing happens. */
