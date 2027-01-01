@@ -34,16 +34,26 @@ public partial class MainWindow
             if (shots is not null)
                 Shot(_studio.SmokeRoot(), Path.Combine(shots, "studio.png"));
 
+            // a drawn picture with colours in it
+            var scene = new DrawingVisual();
+            using (var dc = scene.RenderOpen())
+            {
+                dc.DrawRectangle(new LinearGradientBrush(Color.FromRgb(40, 110, 200), Color.FromRgb(250, 200, 120), 90), null, new Rect(0, 0, 900, 675));
+                dc.DrawEllipse(Brushes.Gold, null, new Point(720, 140), 90, 90);
+                dc.DrawRectangle(Brushes.ForestGreen, null, new Rect(0, 500, 900, 175));
+                dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(224, 172, 140)), null, new Point(370, 330), 155, 195);
+            }
             var picture = Path.Combine(dir, "picture.png");
-            Shot((FrameworkElement)Content, picture);
-            var editor = new PhotoEditWindow(picture) { Width = 760, Height = 520 };
+            var drawn = new RenderTargetBitmap(900, 675, 96, 96, PixelFormats.Pbgra32);
+            drawn.Render(scene);
+            var encoded = new PngBitmapEncoder();
+            encoded.Frames.Add(BitmapFrame.Create(drawn));
+            using (var file = File.Create(picture))
+                encoded.Save(file);
+            var editor = new PhotoEditWindow(picture) { Width = 800, Height = 560 };
             editor.Show();
-            var made = await editor.SmokeAsync();
-            await Task.Delay(500);
-            if (shots is not null)
-                Shot((FrameworkElement)editor.Content, Path.Combine(shots, "editor.png"));
+            var made = await editor.SmokeAsync(shots is null ? null : tab => Shot((FrameworkElement)editor.Content, Path.Combine(shots, $"editor-{tab}.png")));
             editor.Close();
-
             if (shots is not null)
                 EffectSheet(Path.Combine(shots, "effects.png"));
 

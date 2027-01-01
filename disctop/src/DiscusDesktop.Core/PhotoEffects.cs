@@ -2,7 +2,8 @@ namespace DiscusDesktop.Core;
 
 /// <summary>Print, pixel, screen and light effects, worked out on 32-bit BGRA pixels. Sizes are a share of the
 /// picture's longest side, so a small preview looks like the saved one.</summary>
-public sealed record PhotoEffect(string Name = "None", double Strength = 1, double Size = 0.3, double Angle = 0, int Inks = 0)
+public sealed record PhotoEffect(string Name = "None", double Strength = 1, double Size = 0.3, double Angle = 0,
+    int Dark = 0x1D3F8F, int Middle = 0xE8483C, int Light = 0xF4EFE2)
 {
     private readonly record struct Rgb(double R, double G, double B)
     {
@@ -53,8 +54,7 @@ public sealed record PhotoEffect(string Name = "None", double Strength = 1, doub
             return result;
         var longest = Math.Max(width, height);
         var cell = longest * (0.006 + Size * 0.03); // a dot, block or letter
-        var inks = Palettes[Math.Clamp(Inks, 0, Palettes.Count - 1)];
-        var (dark, middle, light) = (Rgb.Of(inks.Dark), Rgb.Of(inks.Middle), Rgb.Of(inks.Light));
+        var (dark, middle, light) = (Rgb.Of(Dark), Rgb.Of(Middle), Rgb.Of(Light));
         var (sin, cos) = Math.SinCos(Angle * Math.PI / 180);
 
         Rgb At(double x, double y)
@@ -115,13 +115,14 @@ public sealed record PhotoEffect(string Name = "None", double Strength = 1, doub
             ,
             "Photocopy" => (x, y) =>
             {
-                var v = (At(x, y).Light - 0.5) * 3 + 0.55 - Edge(x, y) * 0.8 + (Noise(x / 2, y / 2) - 0.5) * 0.35;
+                var v = (At(x, y).Light - 0.5) * 3 + 0.55 - Edge(x, y) * 0.8 + (Noise(x / Math.Max(1, longest / 450), y / Math.Max(1, longest / 450)) - 0.5) * 0.35;
                 return Rgb.Mix(new(0.08, 0.08, 0.09), new(0.93, 0.92, 0.89), Math.Clamp(v, 0, 1));
             }
             ,
             "Blueprint" => (x, y) =>
             {
-                var grid = x % (cell * 3) < 1.5 || y % (cell * 3) < 1.5 ? 0.14 : 0;
+                var line = Math.Max(1, longest / 600.0);
+                var grid = x % (cell * 3) < line || y % (cell * 3) < line ? 0.14 : 0;
                 return Rgb.Mix(Rgb.Of(0x143F7A), Rgb.Of(0xE6F0FF), Math.Clamp(Edge(x, y) * 1.4 + grid + At(x, y).Light * 0.12, 0, 1));
             }
             ,

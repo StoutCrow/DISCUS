@@ -156,3 +156,62 @@ public class PhotoEffectTests
         }
     }
 }
+
+public class PhotoEditTests
+{
+    private const int W = 32, H = 24;
+
+    private static byte[] Picture() => Enumerable.Range(0, W * H * 4).Select(i => (byte)(i % 4 == 3 ? 255 : (i / 4 % W * 7 + i / 4 / W * 5 + i % 4 * 80) % 256)).ToArray();
+
+    [Fact]
+    public void NothingSetChangesNothing_AndGreyStaysGreyUnderTheColourBands()
+    {
+        Assert.Equal(Picture(), new PhotoEdit().Colour(Picture(), W, H));
+        byte[] grey = [90, 90, 90, 255];
+        var bands = new PhotoEdit().Bands.Select(_ => new PhotoBand(1, 1, 1)).ToArray();
+        Assert.Equal(grey, (new PhotoEdit { Bands = bands }).Colour(grey, 1, 1));
+        Assert.NotEqual(Picture(), new PhotoEdit { Bands = bands }.Colour(Picture(), W, H));
+        Assert.NotEqual(Picture(), new PhotoEdit { Curve = [0, 0.4, 0.7, 0.9, 1] }.Colour(Picture(), W, H));
+    }
+
+    [Fact]
+    public void EffectsStackInOrder()
+    {
+        PhotoEffect one = new("Dither"), two = new("Zoom burst");
+        Assert.NotEqual(new PhotoEdit { Effects = [one, two] }.Colour(Picture(), W, H), new PhotoEdit { Effects = [two, one] }.Colour(Picture(), W, H));
+    }
+
+    [Fact]
+    public void TheBrushChoosesWhereChangesShow()
+    {
+        var mask = new byte[W * H];
+        var changed = new PhotoEdit { Area = 1, Own = new(Mono: 1) }.Colour(Picture(), W, H);
+        new PhotoEdit { Area = 1 }.Blend(Picture(), changed, mask);
+        Assert.Equal(Picture(), changed); // nothing painted, nothing changed
+    }
+
+    [Fact]
+    public void MyFiltersAreKept_WithoutTheCrop_AndABrokenFileIsLeftAlone()
+    {
+        var folder = Directory.CreateTempSubdirectory("filters").FullName;
+        try
+        {
+            var edit = new PhotoEdit { Own = new(Sepia: 0.5), Effects = [new("Dither", Dark: 5)], Zoom = 0.4 };
+            var store = new PhotoFilterStore(folder);
+            store.Filters["Mine"] = edit.Recipe();
+            Assert.Null(store.Save());
+            var read = new PhotoFilterStore(folder).Filters["mine"];
+            Assert.Equal((0.5, 5, 0.0), (read.Own.Sepia, read.Effects[0].Dark, read.Zoom));
+
+            var file = Path.Combine(folder, "photo-filters.json");
+            File.WriteAllText(file, "not json");
+            var broken = new PhotoFilterStore(folder);
+            Assert.NotNull(broken.Save());
+            Assert.Equal("not json", File.ReadAllText(file));
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+}

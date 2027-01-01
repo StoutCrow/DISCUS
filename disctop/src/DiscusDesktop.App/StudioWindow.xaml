@@ -39,17 +39,14 @@
             <Button x:Name="StopButton" DockPanel.Dock="Left" Content="&#xE71A;" Style="{StaticResource IconBtn}" Click="Stop_Click"
                     AutomationProperties.Name="Stop" ToolTip="Stop and go back to the start"/>
             <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
-                <Button Content="Add file..." Style="{StaticResource Quiet}" Click="AddFile_Click"/>
-                <ToggleButton x:Name="LoopButton" Style="{StaticResource Switch}" Content="Loop" Padding="8,2" Margin="0,0,6,0" Click="Loop_Click" ToolTip="Play the picked clip's stretch round and round"/>
-                <ToggleButton x:Name="MetronomeButton" Style="{StaticResource Switch}" Content="Click" Padding="8,2" Click="Metronome_Click" ToolTip="Metronome; never in the export"/>
                 <Button x:Name="OpenButton" Content="Open..." Style="{StaticResource Quiet}" Click="Open_Click"/>
                 <Button x:Name="SaveButton" Content="Save" Style="{StaticResource Quiet}" Click="Save_Click" ToolTip="Save the project (Ctrl+S)"/>
                 <Button x:Name="PhoneButton" Content="Send to phone..." Style="{StaticResource Quiet}" Click="Phone_Click" ToolTip="Put the finished remix in the folder you share with your phone. Your music folder is left alone."/>
                 <Button x:Name="ExportButton" Content="Export..." Style="{StaticResource Btn}" Margin="0" Click="Export_Click"/>
             </WrapPanel>
-            <WrapPanel VerticalAlignment="Center">
-                <TextBlock x:Name="TimeText" VerticalAlignment="Center" Margin="8,0,16,0" FontSize="20" Typography.NumeralAlignment="Tabular"/>
-                <Grid Width="280">
+            <DockPanel VerticalAlignment="Center">
+                <TextBlock x:Name="TimeText" DockPanel.Dock="Left" VerticalAlignment="Center" Margin="8,0,16,0" FontSize="20" Typography.NumeralAlignment="Tabular"/>
+                <Grid MaxWidth="280">
                     <TextBox x:Name="AddBox" MinHeight="36" VerticalContentAlignment="Center" AutomationProperties.Name="Add a song to the remix"
                              ToolTip="Type a title, artist or album. The song goes in at the playhead (Ctrl+F)"
                              GotKeyboardFocus="AddBox_Focused" PreviewMouseLeftButtonUp="AddBox_Pressed" TextChanged="AddBox_TextChanged" PreviewKeyDown="AddBox_Key"/>
@@ -81,7 +78,7 @@
                         </Border>
                     </Popup>
                 </Grid>
-            </WrapPanel>
+            </DockPanel>
         </DockPanel>
 
         <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"
@@ -92,7 +89,13 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,6">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsEnabled="{Binding IsEnabled, ElementName=ClipPanel}" Visibility="{Binding Visibility, ElementName=ClipPanel}">
+                    <Button x:Name="SplitButton" Content="Split" Style="{StaticResource Quiet}" Click="Split_Click" ToolTip="Cut at the playhead (S)"/>
+                    <Button x:Name="RepeatClipButton" Content="Repeat" Style="{StaticResource Quiet}" Click="Repeat_Click" ToolTip="Copy straight after (D)"/>
+                    <Button x:Name="AlignButton" Content="Auto-align" Style="{StaticResource Quiet}" Click="Align_Click" ToolTip="Align the selected clip's start/overlap to the nearest beat"/>
+                    <Button x:Name="RemoveButton" Content="Remove" Style="{StaticResource Quiet}" Margin="0" Click="Remove_Click" ToolTip="Delete"/>
+                </StackPanel>
+            <StackPanel Orientation="Horizontal" Grid.Row="0" HorizontalAlignment="Left" Margin="0,0,0,6">
                 <RadioButton x:Name="ClipPick" Style="{StaticResource Segment}" Content="Clip" IsChecked="True" GroupName="Panel" Checked="PanelPick_Checked" VerticalAlignment="Center" Margin="0,0,10,0"/>
                 <RadioButton x:Name="TrackPick" Style="{StaticResource Segment}" Content="Track 1" GroupName="Panel" Checked="PanelPick_Checked" VerticalAlignment="Center" Margin="0,0,10,0"/>
             </StackPanel>
@@ -146,14 +149,11 @@
                 </StackPanel>
                 <CheckBox x:Name="KeepPitchBox" Content="Keep pitch" VerticalAlignment="Center" Click="KeepPitch_Click" ToolTip="Speed changes the tempo only"/>
             </WrapPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                    <Button x:Name="SplitButton" Content="Split" Style="{StaticResource Quiet}" Click="Split_Click" ToolTip="Cut at the playhead (S)"/>
-                    <Button x:Name="RepeatClipButton" Content="Repeat" Style="{StaticResource Quiet}" Click="Repeat_Click" ToolTip="Copy straight after (D)"/>
-                    <Button x:Name="AlignButton" Content="Auto-align" Style="{StaticResource Quiet}" Click="Align_Click" ToolTip="Align the selected clip's start/overlap to the nearest beat"/>
-                    <Button x:Name="RemoveButton" Content="Remove" Style="{StaticResource Quiet}" Margin="0" Click="Remove_Click" ToolTip="Delete"/>
-                </StackPanel>
             </StackPanel>
             <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,4">
+                <Button Content="Add file..." Style="{StaticResource Quiet}" Click="AddFile_Click"/>
+                <ToggleButton x:Name="LoopButton" Style="{StaticResource Switch}" Content="Loop" Padding="8,2" Margin="0,0,6,0" Click="Loop_Click" ToolTip="Play the picked clip's stretch round and round"/>
+                <ToggleButton x:Name="MetronomeButton" Style="{StaticResource Switch}" Content="Click" Padding="8,2" Margin="0,0,14,0" Click="Metronome_Click" ToolTip="Metronome; never in the export"/>
                 <TextBlock Text="BPM" VerticalAlignment="Center" Margin="0,0,6,0"/>
                 <TextBox x:Name="BpmBox" Width="48" Text="120" VerticalContentAlignment="Center" TextAlignment="Center" Margin="0,0,4,0"
                          TextChanged="Bpm_Changed" AutomationProperties.Name="BPM" ToolTip="Beats per minute for the beat grid (0 = off)"/>
