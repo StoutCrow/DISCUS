@@ -88,8 +88,8 @@ public partial class CollectionWindow
             From.Children.OfType<RadioButton>().First().IsChecked = true; // each shelf has a filter of its own
         _kind = kind;
         var titles = _kind.Length > 0;
-        foreach (UIElement tool in Tools.Children)
-            tool.Visibility = tool == KindBox || tool == SortBox || tool == LendingButton || tool == FindPart || tool == AddTitle || tool == _exportButton || (tool == AudioFolder ? _kind == OwnedTitle.Book : tool == RenameButton ? _kind == OwnedTitle.Item && _collection.Length > 0
+        foreach (var tool in Tools.Children.OfType<UIElement>().Concat(DisplayPanel.Children.OfType<UIElement>()).Concat(ActionsPanel.Children.OfType<UIElement>()))
+            tool.Visibility = tool == KindBox || tool == Menus || tool == SortBox || tool == LendingButton || tool == FindPart || tool == AddTitle || tool == _exportButton || (tool == AudioFolder ? _kind == OwnedTitle.Book : tool == RenameButton ? _kind == OwnedTitle.Item && _collection.Length > 0
                 : tool == ShelfStats ? _kind is OwnedTitle.Movie or OwnedTitle.Game or OwnedTitle.Book
                 : tool == ProgressBox ? ProgressTracker.SupportsProgress(_kind)
                 : tool == LentOnly ? titles
@@ -403,10 +403,12 @@ public partial class CollectionWindow
                 Margin = new Thickness(0, 0, 8, 4),
             };
             _exportButton.Click += ExportCsv_Click;
-            Tools.Children.Add(_exportButton);
+            _exportButton.Margin = new Thickness(0, 0, 0, 8);
+            ActionsPanel.Children.Add(_exportButton);
             var import = new Button { Content = "Import Discogs CSV...", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 4) };
             import.Click += ImportCsv_Click;
-            Tools.Children.Add(import);
+            import.Margin = new Thickness(0, 0, 0, 8);
+            ActionsPanel.Children.Add(import);
         }
     }
 

@@ -531,7 +531,7 @@ public partial class CollectionWindow : Window
         }
     }
 
-    private void LendingButton_Click(object sender, RoutedEventArgs e) => _main.ShowChoices(LendingButton,
+    private void LendingButton_Click(object sender, RoutedEventArgs e) => _main.ShowChoices(ActionsButton,
     [
         ("Lent out...", _main.ShowLent),
         ("Save insurance list...", () =>

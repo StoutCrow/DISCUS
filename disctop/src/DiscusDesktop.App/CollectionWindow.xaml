@@ -521,34 +521,31 @@
                     <Button x:Name="MoreKinds" Content="More &#x25BE;" AutomationProperties.Name="More shelves" Style="{StaticResource Btn}" Background="Transparent" Margin="0" Click="MoreKinds_Click"/>
                 </StackPanel>
             </Border>
-            <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,12,4">
+            <Border x:Name="FormatBox" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,12,4">
                 <StackPanel x:Name="Formats" Orientation="Horizontal">
                     <RadioButton Content="Records" Tag="Vinyl" GroupName="ShelfFormat" Style="{StaticResource Segment}" Checked="Format_Checked"/>
                     <RadioButton Content="CDs" Tag="Cd" GroupName="ShelfFormat" Style="{StaticResource Segment}" Checked="Format_Checked"/>
                     <RadioButton Content="Tapes" Tag="Cassette" GroupName="ShelfFormat" Style="{StaticResource Segment}" Checked="Format_Checked"/>
                 </StackPanel>
             </Border>
-            <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,12,4">
-                <StackPanel x:Name="Views" Orientation="Horizontal">
-                    <RadioButton Content="Fronts" Tag="Covers" GroupName="ShelfView" Style="{StaticResource Segment}" Checked="View_Checked"/>
-                    <RadioButton Content="Spines" Tag="Spines" GroupName="ShelfView" Style="{StaticResource Segment}" Checked="View_Checked"/>
-                </StackPanel>
-            </Border>
-            <Border x:Name="LookBox" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,12,4">
-                <StackPanel x:Name="Looks" Orientation="Horizontal">
-                    <RadioButton Content="Shelf" Tag="Shelf" GroupName="ShelfLook" Style="{StaticResource Segment}" Checked="Look_Checked"/>
-                    <RadioButton Content="Clean" Tag="Clean" GroupName="ShelfLook" Style="{StaticResource Segment}" Checked="Look_Checked"/>
-                </StackPanel>
-            </Border>
-            <Border x:Name="LightingBox" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,12,4"
-                    ToolTip="Shelf lighting mood">
-                <StackPanel x:Name="Lightings" Orientation="Horizontal">
-                    <RadioButton Content="Warm" Tag="Warm" GroupName="ShelfLighting" Style="{StaticResource Segment}" Checked="Lighting_Checked"/>
-                    <RadioButton Content="Studio" Tag="Studio" GroupName="ShelfLighting" Style="{StaticResource Segment}" Checked="Lighting_Checked"/>
-                    <RadioButton Content="Darkroom" Tag="Darkroom" GroupName="ShelfLighting" Style="{StaticResource Segment}" Checked="Lighting_Checked"/>
-                </StackPanel>
-            </Border>
-            <Border x:Name="SortBox" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,16,4">
+            <StackPanel x:Name="FindPart" Orientation="Horizontal" Margin="0,0,16,4">
+                <Grid>
+                <TextBox x:Name="FindBox" Width="180" VerticalContentAlignment="Center" AutomationProperties.Name="Search this shelf"
+                         ToolTip="Any word of its name or details, such as the maker, where it is kept or a note" TextChanged="Find_Changed"/>
+                <TextBlock x:Name="FindHint" Text="Search this shelf" IsHitTestVisible="False" VerticalAlignment="Center" Margin="10,0" Foreground="{DynamicResource SubtleFg}"/>
+                </Grid>
+                <Button x:Name="NarrowButton" Content="Genre or place &#x25BE;" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Narrow_Click"/>
+            </StackPanel>
+            <Button x:Name="AddTitle" Visibility="Collapsed" Style="{StaticResource Btn}" Margin="0,0,8,4" Click="AddTitle_Click"/>
+            <StackPanel x:Name="Menus" Orientation="Horizontal" Margin="0,0,0,4">
+                <Button x:Name="DisplayButton" Content="Display &#x25BE;" Style="{StaticResource Btn}" Margin="0,0,8,0" Click="Menu_Click"
+                        ToolTip="Sort, filter and how the shelf looks"/>
+                <Button x:Name="ActionsButton" Content="Actions &#x25BE;" Style="{StaticResource Btn}" Margin="0" Click="Menu_Click"/>
+                <Popup x:Name="DisplayPopup" PlacementTarget="{Binding ElementName=DisplayButton}" Placement="Bottom" StaysOpen="False"
+                       AllowsTransparency="True" PreviewKeyDown="Menu_KeyDown">
+                    <Border Background="{DynamicResource BackdropBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,4,0,0">
+                        <StackPanel x:Name="DisplayPanel" Margin="10,10,10,2" KeyboardNavigation.TabNavigation="Cycle">
+            <Border x:Name="SortBox" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Left">
                 <StackPanel x:Name="Sorts" Orientation="Horizontal">
                     <RadioButton Content="A to Z" Tag="Name" GroupName="ShelfSort" Style="{StaticResource Segment}" Checked="Sort_Checked"/>
                     <RadioButton Content="Year" Tag="Year" GroupName="ShelfSort" Style="{StaticResource Segment}" Checked="Sort_Checked"/>
@@ -560,31 +557,27 @@
                     <RadioButton x:Name="PlaceSort" Content="Where kept" Tag="Place" GroupName="ShelfSort" Style="{StaticResource Segment}" Checked="Sort_Checked"/>
                 </StackPanel>
             </Border>
-            <!-- the same on every shelf: CollectionWindow.Find.cs -->
-            <StackPanel x:Name="FindPart" Orientation="Horizontal" Margin="0,0,16,4">
-                <Grid>
-                <TextBox x:Name="FindBox" Width="180" VerticalContentAlignment="Center" AutomationProperties.Name="Search this shelf"
-                         ToolTip="Any word of its name or details, such as the maker, where it is kept or a note" TextChanged="Find_Changed"/>
-                <TextBlock x:Name="FindHint" Text="Search this shelf" IsHitTestVisible="False" VerticalAlignment="Center" Margin="10,0" Foreground="{DynamicResource SubtleFg}"/>
-                </Grid>
-                <Button x:Name="NarrowButton" Content="Genre or place &#x25BE;" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Narrow_Click"/>
-            </StackPanel>
-            <!-- the three filters wrap as one, so none is left alone on a row -->
-            <StackPanel Orientation="Horizontal">
-            <CheckBox x:Name="Marking" Content="Mark what I own" VerticalAlignment="Center" Margin="0,0,16,4" Foreground="{DynamicResource TextFg}"
-                      Checked="Marking_Changed" Unchecked="Marking_Changed"/>
-            <CheckBox x:Name="OnlyMine" Content="Only mine" VerticalAlignment="Center" Margin="0,0,0,4" Foreground="{DynamicResource TextFg}"
-                      Checked="OnlyMine_Changed" Unchecked="OnlyMine_Changed"/>
-            <CheckBox x:Name="OnlyDisc" Content="Only on disc" VerticalAlignment="Center" Margin="16,0,0,4" Foreground="{DynamicResource TextFg}"
-                      ToolTip="What you own that has no copy in your music library" Checked="Fill_Changed" Unchecked="Fill_Changed"/>
-            <CheckBox x:Name="Stickers" Content="Stickers" VerticalAlignment="Center" Margin="16,0,0,4" Foreground="{DynamicResource TextFg}"
-                      ToolTip="Price stickers on sleeves that are lent out or never played" Checked="Looks_Changed" Unchecked="Looks_Changed"/>
-            <CheckBox x:Name="Worn" Content="Worn sleeves" VerticalAlignment="Center" Margin="16,0,0,4" Foreground="{DynamicResource TextFg}"
-                      ToolTip="Records you play often get ring wear" Checked="Looks_Changed" Unchecked="Looks_Changed"/>
-            <CheckBox x:Name="Wished" Content="Wish list" VerticalAlignment="Center" Margin="16,0,16,4" Foreground="{DynamicResource TextFg}"
-                      Checked="OnlyMine_Changed" Unchecked="OnlyMine_Changed"/>
-            </StackPanel>
-            <Border x:Name="FromBox" Visibility="Collapsed" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,16,4">
+<Border x:Name="ViewBox" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Left">
+                <StackPanel x:Name="Views" Orientation="Horizontal">
+                    <RadioButton Content="Fronts" Tag="Covers" GroupName="ShelfView" Style="{StaticResource Segment}" Checked="View_Checked"/>
+                    <RadioButton Content="Spines" Tag="Spines" GroupName="ShelfView" Style="{StaticResource Segment}" Checked="View_Checked"/>
+                </StackPanel>
+</Border>
+            <Border x:Name="LookBox" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Left">
+                <StackPanel x:Name="Looks" Orientation="Horizontal">
+                    <RadioButton Content="Shelf" Tag="Shelf" GroupName="ShelfLook" Style="{StaticResource Segment}" Checked="Look_Checked"/>
+                    <RadioButton Content="Clean" Tag="Clean" GroupName="ShelfLook" Style="{StaticResource Segment}" Checked="Look_Checked"/>
+                </StackPanel>
+            </Border>
+            <Border x:Name="LightingBox" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Left"
+                    ToolTip="Shelf lighting mood">
+                <StackPanel x:Name="Lightings" Orientation="Horizontal">
+                    <RadioButton Content="Warm" Tag="Warm" GroupName="ShelfLighting" Style="{StaticResource Segment}" Checked="Lighting_Checked"/>
+                    <RadioButton Content="Studio" Tag="Studio" GroupName="ShelfLighting" Style="{StaticResource Segment}" Checked="Lighting_Checked"/>
+                    <RadioButton Content="Darkroom" Tag="Darkroom" GroupName="ShelfLighting" Style="{StaticResource Segment}" Checked="Lighting_Checked"/>
+                </StackPanel>
+            </Border>
+            <Border x:Name="FromBox" Visibility="Collapsed" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Left">
                 <StackPanel x:Name="From" Orientation="Horizontal">
                     <RadioButton Content="All" Tag="" GroupName="ShelfFrom" Style="{StaticResource Segment}" Checked="From_Checked"/>
                     <RadioButton x:Name="FromFirst" Content="On disc" Tag="first" GroupName="ShelfFrom" Style="{StaticResource Segment}" Checked="From_Checked"/>
@@ -592,7 +585,7 @@
                     <RadioButton x:Name="FromThird" Content="Audiobooks" Tag="third" GroupName="ShelfFrom" Style="{StaticResource Segment}" Checked="From_Checked"/>
                 </StackPanel>
             </Border>
-            <Border x:Name="ProgressBox" Visibility="Collapsed" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,16,4">
+            <Border x:Name="ProgressBox" Visibility="Collapsed" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,0,8" HorizontalAlignment="Left">
                 <StackPanel x:Name="ProgressFilters" Orientation="Horizontal">
                     <RadioButton Content="All" Tag="all" GroupName="ShelfProgress" Style="{StaticResource Segment}" IsChecked="True" Checked="ProgressFilter_Checked"/>
                     <RadioButton Content="Not started" Tag="not_started" GroupName="ShelfProgress" Style="{StaticResource Segment}" Checked="ProgressFilter_Checked"/>
@@ -600,17 +593,41 @@
                     <RadioButton Content="Finished" Tag="finished" GroupName="ShelfProgress" Style="{StaticResource Segment}" Checked="ProgressFilter_Checked"/>
                 </StackPanel>
             </Border>
-            <CheckBox x:Name="LentOnly" Content="Lent out" Visibility="Collapsed" VerticalAlignment="Center" Margin="0,0,16,4" Foreground="{DynamicResource TextFg}"
+<StackPanel x:Name="Checks">
+            <CheckBox x:Name="OnlyMine" Content="Only mine" VerticalAlignment="Center" Margin="0,0,0,8" HorizontalAlignment="Left" Foreground="{DynamicResource TextFg}"
+                      Checked="OnlyMine_Changed" Unchecked="OnlyMine_Changed"/>
+            <CheckBox x:Name="OnlyDisc" Content="Only on disc" VerticalAlignment="Center" Margin="0,0,0,8" HorizontalAlignment="Left" Foreground="{DynamicResource TextFg}"
+                      ToolTip="What you own that has no copy in your music library" Checked="Fill_Changed" Unchecked="Fill_Changed"/>
+            <CheckBox x:Name="Stickers" Content="Stickers" VerticalAlignment="Center" Margin="0,0,0,8" HorizontalAlignment="Left" Foreground="{DynamicResource TextFg}"
+                      ToolTip="Price stickers on sleeves that are lent out or never played" Checked="Looks_Changed" Unchecked="Looks_Changed"/>
+            <CheckBox x:Name="Worn" Content="Worn sleeves" VerticalAlignment="Center" Margin="0,0,0,8" HorizontalAlignment="Left" Foreground="{DynamicResource TextFg}"
+                      ToolTip="Records you play often get ring wear" Checked="Looks_Changed" Unchecked="Looks_Changed"/>
+            <CheckBox x:Name="Wished" Content="Wish list" VerticalAlignment="Center" Margin="0,0,0,8" HorizontalAlignment="Left" Foreground="{DynamicResource TextFg}"
+                      Checked="OnlyMine_Changed" Unchecked="OnlyMine_Changed"/>
+</StackPanel>
+            <CheckBox x:Name="LentOnly" Content="Lent out" Visibility="Collapsed" VerticalAlignment="Center" Margin="0,0,0,8" HorizontalAlignment="Left" Foreground="{DynamicResource TextFg}"
                       Checked="LentOnly_Changed" Unchecked="LentOnly_Changed"/>
-            <Button x:Name="AddTitle" Visibility="Collapsed" Style="{StaticResource Btn}" Margin="0,0,8,4" Click="AddTitle_Click"/>
-            <Button x:Name="ShelfStats" Content="Collection stats" Visibility="Collapsed" Style="{StaticResource Btn}" Margin="0,0,8,4" Click="ShelfStats_Click"/>
-            <Button x:Name="RenameButton" Content="Rename collection..." Visibility="Collapsed" Style="{StaticResource Btn}" Margin="0,0,0,4" Click="Rename_Click"/>
-            <Button x:Name="LendingButton" Content="Lent and value &#x25BE;" Style="{StaticResource Btn}" Margin="0,0,8,4" Click="LendingButton_Click"/>
-            <Button x:Name="SpinTonightButton" Content="Spin tonight" Style="{StaticResource Btn}" Margin="0,0,8,4" Click="SpinTonight_Click"
+                        </StackPanel>
+                    </Border>
+                </Popup>
+                <Popup x:Name="ActionsPopup" PlacementTarget="{Binding ElementName=ActionsButton}" Placement="Bottom" StaysOpen="False"
+                       AllowsTransparency="True" PreviewKeyDown="Menu_KeyDown">
+                    <Border Background="{DynamicResource BackdropBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,4,0,0">
+                        <StackPanel x:Name="ActionsPanel" ButtonBase.Click="Action_Click" Margin="10,10,10,2" KeyboardNavigation.TabNavigation="Cycle">
+            <CheckBox x:Name="Marking" Content="Mark what I own" VerticalAlignment="Center" Margin="0,0,0,8" HorizontalAlignment="Left" Foreground="{DynamicResource TextFg}"
+                      Checked="Marking_Changed" Unchecked="Marking_Changed"/>
+            <Button x:Name="ShelfStats" Content="Collection stats" Visibility="Collapsed" Style="{StaticResource Btn}" Margin="0,0,0,8" HorizontalAlignment="Left" Click="ShelfStats_Click"/>
+            <Button x:Name="RenameButton" Content="Rename collection..." Visibility="Collapsed" Style="{StaticResource Btn}" Margin="0,0,0,8" HorizontalAlignment="Left" Click="Rename_Click"/>
+            <Button x:Name="LendingButton" Content="Lent and value &#x25BE;" Style="{StaticResource Btn}" Margin="0,0,0,8" HorizontalAlignment="Left" Click="LendingButton_Click"/>
+            <Button x:Name="SpinTonightButton" Content="Spin tonight" Style="{StaticResource Btn}" Margin="0,0,0,8" HorizontalAlignment="Left" Click="SpinTonight_Click"
                     ToolTip="Pick up to 3 random owned discs from this shelf"/>
-            <Button x:Name="WallButton" Content="Wall poster..." Style="{StaticResource Btn}" Margin="0,0,8,4" Click="Wall_Click"
+            <Button x:Name="WallButton" Content="Wall poster..." Style="{StaticResource Btn}" Margin="0,0,0,8" HorizontalAlignment="Left" Click="Wall_Click"
                     ToolTip="One picture of the cover of every disc you own"/>
-            <Button x:Name="AudioFolder" Content="Audiobook folder..." Visibility="Collapsed" Style="{StaticResource Btn}" Margin="0,0,0,4" Click="AudioFolder_Click"/>
+            <Button x:Name="AudioFolder" Content="Audiobook folder..." Visibility="Collapsed" Style="{StaticResource Btn}" Margin="0,0,0,8" HorizontalAlignment="Left" Click="AudioFolder_Click"/>
+                        </StackPanel>
+                    </Border>
+                </Popup>
+            </StackPanel>
         </WrapPanel>
         <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="0,8" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"/>
         <app:TmdbCredit x:Name="PosterCredit" DockPanel.Dock="Bottom" Margin="0,0,0,8" Visibility="Collapsed"/>

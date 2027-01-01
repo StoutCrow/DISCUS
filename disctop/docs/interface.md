@@ -45,7 +45,7 @@ Do not add a top-level place. Use these homes.
 | Import a Discogs collection (CSV) | "Import Discogs CSV..." on the Music shelf, beside Export |
 | Year in music as a picture | "Save as picture..." on the Year in music page |
 | Year as a tour poster; the last 30 days as a receipt | "Tour poster..." and "Receipt..." on the Year in music page |
-| Shelf by color, stickers, worn sleeves, only on disc, wall poster | the choices above the Music discs shelf |
+| Shelf by color, stickers, worn sleeves, only on disc, wall poster | "Display" and "Actions" above the Music discs shelf |
 | Runout photo | "Details..." of a disc, below Matrix / runout |
 | Album description | "About" on the album page |
 | Stereo scope | "Stereo scope" in the full-screen visualizer |
@@ -62,8 +62,8 @@ Do not add a top-level place. Use these homes.
 | Playing a movie or show you have as a file | the page that opens from its case: Play or Resume, and the episodes of a show. "Resume" is also in the menu of its case. It plays on a page of its own, with full screen (`docs/own-video.md`) |
 | Steam games | on the Games shelf, marked Steam. Linked in Add music, From other apps. A click opens its page, with "Open in the Steam store" |
 | Movie and TV posters | on the cases of the Movies & TV shelf. Turned on in Add music, From other apps |
-| Lending and price paid, of anything on a shelf | "What you paid" and "Lent to" on the page that opens from its case, and for a disc in "Details..." in its menu. Everything lent out: "Lent and value" on any shelf |
-| Lent out; insurance list | "Lent and value" in Disc collection: what is lent, and a page to save and print with what was paid |
+| Lending and price paid, of anything on a shelf | "What you paid" and "Lent to" on the page that opens from its case, and for a disc in "Details..." in its menu. Everything lent out: "Actions", "Lent and value" on any shelf |
+| Lent out; insurance list | "Actions", "Lent and value" in Disc collection: what is lent, and a page to save and print with what was paid |
 | Wish list (record shop helper) | a view in Disc collection; added to from Scan a barcode or a disc's menu |
 | Radio, podcasts | Library tabs, after Random: Radio, Podcasts. What is on takes the place of the music bar until it is stopped or a song is played |
 | Concerts and events (diary with tickets, photos and songs played) | Listening (`docs/diary.md`) |
