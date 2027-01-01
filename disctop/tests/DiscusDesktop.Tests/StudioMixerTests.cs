@@ -59,10 +59,11 @@ public class StudioMixerTests
         mixer.Set([new Clip(Song, 0, 0, 0, 4)], _ => audio, Plain(), 120);
         mixer.Restart(0);
         Read(mixer, 2);
-        // on another track, ending at 3 s: one second of it is left to hear
-        mixer.Set([new Clip(Song, 1, 0, 0, 3)], _ => audio, Plain(), 120);
-        var heard = Read(mixer, 2);
-        Assert.Equal(TrackSlot.Rate * 2, heard.Length);
+        // on another track, starting at 2.5 s: half a second of silence, then sound
+        mixer.Set([new Clip(Song, 1, 2.5, 0, 2)], _ => audio, Plain(), 120);
+        var heard = Read(mixer, 1);
+        Assert.Equal(0, heard[TrackSlot.Rate / 2]); // 0.25 s on
+        Assert.Equal(8000 / 32768f, heard[TrackSlot.Rate * 3 / 2], 3); // 0.75 s on
     }
 
     [Fact]

@@ -17,7 +17,8 @@ internal sealed partial class PhotoEditWindow : Window
         [("As it is", 0), ("Square", 1), ("4:3", 4.0 / 3), ("3:4", 3.0 / 4), ("16:9", 16.0 / 9), ("2:3", 2.0 / 3)];
 
     private readonly Image _image = new() { Stretch = Stretch.Uniform, Margin = new Thickness(12) };
-    private readonly ComboBox _filter = new(), _shape = new();
+    private readonly ComboBox _filter = new(), _shape = new(), _effect = new(), _inks = new();
+    private readonly Slider _amount = Bar(0, 1, 1), _size = Bar(0, 1, 0.3), _angle = Bar(-90, 90, 0);
     private readonly Slider _strength = Bar(0, 1, 1), _straighten = Bar(-15, 15, 0), _zoom = Bar(0, 0.8, 0), _across = Bar(-1, 1, 0), _down = Bar(-1, 1, 0);
     private readonly List<(Slider Slider, Func<PhotoLook, double, PhotoLook> Set)> _adjust = [];
     private readonly TextBlock _said = new() { TextWrapping = TextWrapping.Wrap };
@@ -74,6 +75,21 @@ internal sealed partial class PhotoEditWindow : Window
         _filter.SelectionChanged += (_, _) => Draw();
         Row("Look", _filter);
         Row("Strength", _strength);
+        Head("Effect");
+        _effect.ItemsSource = PhotoEffect.All.Select(x => x.Name).ToList();
+        _effect.SelectedIndex = 0;
+        _effect.SelectionChanged += (_, _) => { EffectControls(); Draw(); };
+        _inks.ItemsSource = PhotoEffect.Palettes.Select(x => x.Name).ToList();
+        _inks.SelectedIndex = 0;
+        _inks.SelectionChanged += (_, _) => Draw();
+        Row("Style", _effect);
+        Row("Amount", _amount);
+        Row("Size", _size);
+        Row("Angle", _angle);
+        Row("Colours", _inks);
+        foreach (var slider in new[] { _amount, _size, _angle })
+            slider.ValueChanged += (_, _) => Draw();
+        EffectControls();
         Head("Crop and turn");
         _shape.ItemsSource = Shapes.Select(s => s.Name).ToList();
         _shape.SelectedIndex = 0;
@@ -148,6 +164,16 @@ internal sealed partial class PhotoEditWindow : Window
             _said.Text = "Open a picture to start.";
     }
 
+    // only the controls the picked effect listens to can be moved
+    private void EffectControls()
+    {
+        var kind = PhotoEffect.All[Math.Max(0, _effect.SelectedIndex)];
+        (_amount.IsEnabled, _size.IsEnabled, _angle.IsEnabled, _inks.IsEnabled) = (_effect.SelectedIndex > 0, kind.Size, kind.Angle, kind.Inks);
+    }
+
+    private PhotoEffect Effect() =>
+        new(PhotoEffect.All[Math.Max(0, _effect.SelectedIndex)].Name, _amount.Value, _size.Value, _angle.Value, _inks.SelectedIndex);
+
     private static Slider Bar(double least, double most, double value)
     {
         var slider = new Slider { Minimum = least, Maximum = most, Value = value, SmallChange = (most - least) / 40, LargeChange = (most - least) / 10 };
@@ -174,6 +200,7 @@ internal sealed partial class PhotoEditWindow : Window
         _setting = true;
         (_turns, _flipped, _filter.SelectedIndex, _shape.SelectedIndex) = (0, false, 0, 0);
         (_strength.Value, _straighten.Value, _zoom.Value, _across.Value, _down.Value) = (1, 0, 0, 0, 0);
+        (_effect.SelectedIndex, _inks.SelectedIndex, _amount.Value, _size.Value, _angle.Value) = (0, 0, 1, 0.3, 0);
         foreach (var (slider, _) in _adjust)
             slider.Value = 0;
         _setting = false;
@@ -249,8 +276,8 @@ internal sealed partial class PhotoEditWindow : Window
         {
             _again = false;
             var (pixels, width, height) = Shaped(_small);
-            var look = Look();
-            _image.Source = Picture(await Task.Run(() => look.Apply(pixels, width, height)), width, height);
+            var (look, effect) = (Look(), Effect());
+            _image.Source = Picture(await Task.Run(() => effect.Apply(look.Apply(pixels, width, height), width, height)), width, height);
         }
         while (_again);
         _busy = false;
@@ -263,8 +290,8 @@ internal sealed partial class PhotoEditWindow : Window
         try
         {
             var (pixels, width, height) = Shaped(Scaled(_source, _longest));
-            var look = Look();
-            var done = await Task.Run(() => look.Apply(pixels, width, height));
+            var (look, effect) = (Look(), Effect());
+            var done = await Task.Run(() => effect.Apply(look.Apply(pixels, width, height), width, height));
             var jpeg = new JpegBitmapEncoder { QualityLevel = 90 };
             jpeg.Frames.Add(BitmapFrame.Create(new FormatConvertedBitmap(Picture(done, width, height), PixelFormats.Bgr24, null, 0)));
             using var made = new MemoryStream();
@@ -311,6 +338,7 @@ internal sealed partial class PhotoEditWindow
     {
         _filter.SelectedIndex = PhotoLook.Filters.Count - 3; // Glitch
         (_straighten.Value, _shape.SelectedIndex) = (7, 1);
+        _effect.SelectedIndex = 1; // halftone
         return await Make() is { Length: > 0 };
     }
 }

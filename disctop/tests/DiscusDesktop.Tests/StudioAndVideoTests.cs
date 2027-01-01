@@ -137,3 +137,22 @@ public class PhotoFxTests
         Assert.Equal(new PhotoLook(), new PhotoLook(Mono: 1, Contrast: 0.4).Over(new PhotoLook(), 0));
     }
 }
+
+public class PhotoEffectTests
+{
+    [Fact]
+    public void EveryEffectChangesACopyAndNoStrengthChangesNothing()
+    {
+        const int w = 64, h = 48;
+        var picture = Enumerable.Range(0, w * h * 4).Select(i => (byte)(i % 4 == 3 ? 255 : (i / 4 % w * 4 + i / 4 / w * 3 + i % 4 * 70) % 256)).ToArray();
+        var before = (byte[])picture.Clone();
+        foreach (var effect in PhotoEffect.All.Skip(1))
+        {
+            var changed = new PhotoEffect(effect.Name).Apply(picture, w, h);
+            Assert.True(changed.Length == picture.Length && !changed.SequenceEqual(picture), effect.Name);
+            Assert.True(Enumerable.Range(0, w * h).All(i => changed[i * 4 + 3] == 255), effect.Name);
+            Assert.Equal(before, picture);
+            Assert.Equal(picture, new PhotoEffect(effect.Name, Strength: 0).Apply(picture, w, h));
+        }
+    }
+}
