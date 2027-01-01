@@ -32,6 +32,14 @@ public class SideSplitterTests
     [Fact]
     public void Silence_has_no_songs() => Assert.Empty(SideSplitter.Split(Side((10, 0f)), Window));
 
+    [Theory]
+    [InlineData("A1. Speak to Me (1:07)", "Speak to Me")]
+    [InlineData("B2. Song (Live) (3:10)", "Song (Live)")]
+    [InlineData("A3 On the Run", "On the Run")]
+    [InlineData("1999", "1999")]
+    [InlineData("99 Red Balloons", "99 Red Balloons")]
+    public void Titles_lose_the_side_and_time(string line, string title) => Assert.Equal(title, SideSplitter.Title(line));
+
     [Fact]
     public void Names_become_file_names() => Assert.Equal("AC_DC_ Why_", SideSplitter.FileName("AC/DC: Why?"));
 }

@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace DiscusDesktop.Core;
 
 /// <summary>Finds the songs on a recorded side of a record or tape by the quiet between them.</summary>
@@ -57,6 +59,10 @@ public static class SideSplitter
         var starts = cuts.Select(c => c - (int)(Lead * perSecond)).Prepend(begin).ToList();
         return starts.Select((s, i) => new Song(s * window, (i + 1 < starts.Count ? starts[i + 1] : end) * window)).ToList();
     }
+
+    /// <summary>The song's name from a track line of a disc, which may read "A1. Speak to Me (1:07)".</summary>
+    public static string Title(string line) =>
+        Regex.Replace(line.Trim(), @"^(?:[A-H]?\d{1,2}[.)]|[A-H]\d{1,2})\s+|\s*\(\d{1,3}:\d{2}\)$", "").Trim();
 
     /// <summary>A name that Windows takes as a file or folder name.</summary>
     public static string FileName(string name)

@@ -70,7 +70,7 @@ public partial class DigitizeWindow : Window
             return;
         }
         (ArtistBox.Text, AlbumBox.Text) = (disc.Artist, disc.Album);
-        _titles = _details.Of(disc)?.Tracks ?? [];
+        _titles = _details.Of(disc)?.Tracks?.Select(SideSplitter.Title).ToList() ?? [];
     }
 
     private void Record_Click(object sender, RoutedEventArgs e)
