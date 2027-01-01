@@ -300,8 +300,7 @@ class PlaybackService :
             ::shutdownFromController,
             playbackStateStore::playbackResumption,
             carLibrary,
-            markOf = { taste.book.value.of(it) },
-            toggleMark = taste::toggle
+            SessionButtons(markOf = { taste.book.value.of(it) }, toggleMark = taste::toggle)
         )
 
         // This will need to use the AutoCalls

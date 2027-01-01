@@ -105,7 +105,8 @@ class MediaLibrarySessionCallbackTest {
                     )
                 )
             },
-            car = CarLibrary(unified, phone) { library }
+            car = CarLibrary(unified, phone) { library },
+            buttons = SessionButtons()
         )
 
         session = MediaSession.Builder(ApplicationProvider.getApplicationContext(), queuePlayer)
@@ -387,7 +388,8 @@ class MediaLibrarySessionCallbackTest {
             setBackend = {},
             shutdown = {},
             playbackResumption = { latch },
-            car = CarLibrary(unified, phone) { library }
+            car = CarLibrary(unified, phone) { library },
+            buttons = SessionButtons()
         )
 
         assertEquals(

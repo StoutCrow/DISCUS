@@ -303,7 +303,8 @@ class PlaybackService :
             ::updateBackendFromController,
             ::shutdownFromController,
             playbackStateStore::playbackResumption,
-            carLibrary
+            carLibrary,
+            SessionButtons()
         )
 
         // This will need to use the AutoCalls
