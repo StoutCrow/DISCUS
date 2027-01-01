@@ -13,6 +13,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.adapters.aboveBottomBar
@@ -23,6 +24,9 @@ import org.moire.ultrasonic.service.ServerQueue
 import org.moire.ultrasonic.service.SharedQueue
 import org.moire.ultrasonic.service.toSong
 import org.moire.ultrasonic.util.SongText
+import org.moire.ultrasonic.view.FeatureTour
+import org.moire.ultrasonic.view.TourLayer
+import org.moire.ultrasonic.view.TourPart
 
 /** Offers to go on with what another device played, when the app opens and nothing plays. */
 class QueueOffer(
@@ -39,6 +43,10 @@ class QueueOffer(
             // Playing something else here is an answer too; the bar covers the play button.
             launch { playback.snapshot.collect { if (it.isPlaying) bar?.dismiss() } }
             shared.offer.collect { queue ->
+                // It would lie over the tour's card, so it waits for the tour to be over.
+                while (queue != null && (FeatureTour.due() == TourPart.HOME || TourLayer.isUp(activity))) {
+                    delay(TOUR_CHECK_MS)
+                }
                 val old = bar
                 bar = null
                 old?.dismiss()
@@ -89,5 +97,6 @@ class QueueOffer(
         /** The name Discus Desktop gives to the server. */
         const val DESKTOP = "DiscusDesktop"
         const val MAX_LINES = 3
+        const val TOUR_CHECK_MS = 500L
     }
 }
