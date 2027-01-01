@@ -13,6 +13,8 @@ public partial class SettingsWindow
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url.AbsoluteUri) { UseShellExecute = true });
     }
 
+    private void Tour_Click(object sender, RoutedEventArgs e) => _main.StartTour();
+
     private void ShowExtras()
     {
         ServerPageButton.IsEnabled = !string.IsNullOrEmpty(App.Settings.ServerUrl);
