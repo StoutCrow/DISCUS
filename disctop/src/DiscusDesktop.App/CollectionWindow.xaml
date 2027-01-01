@@ -579,6 +579,8 @@
                       ToolTip="What you own that has no copy in your music library" Checked="Fill_Changed" Unchecked="Fill_Changed"/>
             <CheckBox x:Name="Stickers" Content="Stickers" VerticalAlignment="Center" Margin="16,0,0,4" Foreground="{DynamicResource TextFg}"
                       ToolTip="Price stickers on sleeves that are lent out or never played" Checked="Looks_Changed" Unchecked="Looks_Changed"/>
+            <Button x:Name="WallButton" Content="Wall poster..." Style="{StaticResource Btn}" Margin="16,0,0,4" Click="Wall_Click"
+                    ToolTip="One picture of the cover of every disc you own"/>
             <CheckBox x:Name="Worn" Content="Worn sleeves" VerticalAlignment="Center" Margin="16,0,0,4" Foreground="{DynamicResource TextFg}"
                       ToolTip="Records you play often get ring wear" Checked="Looks_Changed" Unchecked="Looks_Changed"/>
             <CheckBox x:Name="Wished" Content="Wish list" VerticalAlignment="Center" Margin="16,0,16,4" Foreground="{DynamicResource TextFg}"

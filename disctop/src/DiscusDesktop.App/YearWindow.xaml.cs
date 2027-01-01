@@ -54,7 +54,7 @@ public partial class YearWindow : Window
             Source.Text += " Games count once you give one a status with a day, or play it after Disctop has seen its play time.";
             Counts.Text = "Play some music and it is counted here.";
             Span.Visibility = Visibility.Collapsed;
-            SaveButton.Visibility = Visibility.Collapsed;
+            SaveButtons.Visibility = Visibility.Collapsed;
         }
         SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
         PreviewKeyDown += (_, e) =>
@@ -123,6 +123,32 @@ public partial class YearWindow : Window
         {
             MessageBox.Show(this, $"The picture could not be saved: {ex.Message}", Title);
         }
+    }
+
+    private void Tour_Click(object sender, RoutedEventArgs e)
+    {
+        if (YearChoice.Children.OfType<RadioButton>().FirstOrDefault(c => c.IsChecked == true)?.Tag is not int year
+            || _history.Year(year, DateTime.Today, top: 26) is not { Artists.Count: > 0 } y)
+        {
+            MessageBox.Show(this, "No music was played that year.", Title);
+            return;
+        }
+        Posters.Save(this, Posters.Tour(year, y.Artists.Select(a => a.Name).ToList(), $"{Count(y.Plays, "play")} \u00b7 {Spent(y.Time)}"),
+            $"Tour poster {year}");
+    }
+
+    private void Receipt_Click(object sender, RoutedEventArgs e)
+    {
+        var from = DateTime.Today.AddDays(-29);
+        var month = _history.Summarize(from, 12);
+        if (month.Plays == 0)
+        {
+            MessageBox.Show(this, "Nothing was played in the last 30 days.", Title);
+            return;
+        }
+        var songs = month.Songs.Select(s => (s.Last.Song.Artist is { Length: > 0 } by ? $"{s.Last.Song.Title} - {by}" : s.Last.Song.Title, s.Plays)).ToList();
+        Posters.Save(this, Posters.Receipt($"{from:d} to {DateTime.Today:d}", songs, month.Plays, month.Time),
+            $"Listening receipt {DateTime.Today:yyyy-MM-dd}", scale: 3);
     }
 
     /// <summary>The whole year at twice the screen size, without the day by day chart.</summary>
