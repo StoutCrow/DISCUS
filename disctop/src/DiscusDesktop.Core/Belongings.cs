@@ -190,6 +190,7 @@ public static class InsuranceList
         if (unpriced > 0)
             page.Append($", {unpriced} without a price");
         page.Append($".</p>\n<p><strong>Paid in all: {E(Totals(items))}</strong></p>\n");
+        AppendMonths(page, items);
         foreach (var shelf in items.GroupBy(i => (i.Order, Name: i.Shelf.ToUpperInvariant())).OrderBy(g => g.Key.Order).ThenBy(g => g.Key.Name, StringComparer.CurrentCulture))
         {
             page.Append($"<h2>{E(shelf.First().Shelf)}: {E(Totals(shelf))}</h2>\n<table><thead><tr><th>Title</th><th>By</th><th>Format</th>"
@@ -203,6 +204,36 @@ public static class InsuranceList
         return page.Append("</body></html>\n").ToString();
 
         static string E(string s) => WebUtility.HtmlEncode(s);
+    }
+
+    /// <summary>What had been paid by the end of each month in which something was bought, one column of figures for each
+    /// currency. Prices without a date cannot be placed in a month; they are counted from the start.</summary>
+    private static void AppendMonths(StringBuilder page, IReadOnlyList<Item> items)
+    {
+        var priced = items.Where(i => i.Paid?.Money is not null).Select(i => i.Paid!).ToList();
+        var months = priced.Where(p => p.Date is { Length: >= 7 }).Select(p => p.Date![..7]).Distinct().Order(StringComparer.Ordinal).ToList();
+        if (months.Count < 2)
+            return;
+        var currencies = priced.Select(p => p.Currency!).Distinct().Order(StringComparer.Ordinal).ToList();
+        page.Append("<h2>Paid, month by month</h2>\n<p>What you had paid in all by the end of each month, not what it would sell or cost today.");
+        if (priced.Any(p => p.Date is not { Length: >= 7 }))
+            page.Append(" Prices with no date are counted from the first month.");
+        page.Append("</p>\n<table><thead><tr><th>Month</th>");
+        foreach (var currency in currencies)
+            page.Append($"<th class=\"n\">{WebUtility.HtmlEncode(currency)}</th>");
+        page.Append("</tr></thead><tbody>\n");
+        foreach (var month in months)
+        {
+            page.Append($"<tr><td>{WebUtility.HtmlEncode(month)}</td>");
+            foreach (var currency in currencies)
+            {
+                var total = priced.Where(p => p.Currency == currency && (p.Date is not { Length: >= 7 } d || string.CompareOrdinal(d[..7], month) <= 0))
+                    .Sum(p => p.Money!.Value);
+                page.Append($"<td class=\"n\">{total.ToString("N2", CultureInfo.CurrentCulture)}</td>");
+            }
+            page.Append("</tr>\n");
+        }
+        page.Append("</tbody></table>\n");
     }
 
     public static string Money(decimal amount, string currency) => $"{amount.ToString("N2", CultureInfo.CurrentCulture)} {currency}";

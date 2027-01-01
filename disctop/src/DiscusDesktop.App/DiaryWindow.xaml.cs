@@ -128,7 +128,8 @@ public partial class DiaryWindow : Window
         var note = Quiet("\u266A");
         (note.HorizontalAlignment, note.VerticalAlignment) = (HorizontalAlignment.Center, VerticalAlignment.Center);
         art.Child = note;
-        if (e.Pictures.Select(_main.Diary.PicturePath).OfType<string>().Select(p => Load(p, 88)).FirstOrDefault(i => i is not null) is { } image)
+        if (e.Pictures.OrderByDescending(p => p.Role == DiaryLine.Ticket) // the stub stands for the night
+            .Select(_main.Diary.PicturePath).OfType<string>().Select(p => Load(p, 88)).FirstOrDefault(i => i is not null) is { } image)
             (art.Background, art.Child) = (new ImageBrush(image) { Stretch = Stretch.UniformToFill }, null);
 
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };

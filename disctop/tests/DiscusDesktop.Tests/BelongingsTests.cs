@@ -80,8 +80,19 @@ public sealed class BelongingsTests : IDisposable
     }
 
     [Fact]
-    public void Returning_leaves_a_price_written_another_way_alone()
+    public void The_list_says_what_had_been_paid_by_each_month()
     {
+        var pc = Device("pc");
+        pc.Set(Dvd, null, null, null, 10m, "USD", new DateOnly(2025, 3, 5));
+        pc.Set(BluRay, null, null, null, 5m, "USD", new DateOnly(2026, 1, 20));
+        var html = InsuranceList.Html([], [new("movie", "dvd", "Example Movie", 1999), new("movie", "bluray", "Example Movie", 1999)], pc, new DateTime(2026, 2, 1));
+
+        Assert.Contains($"<tr><td>2025-03</td><td class=\"n\">{10m.ToString("N2")}</td></tr>", html);
+        Assert.Contains($"<tr><td>2026-01</td><td class=\"n\">{15m.ToString("N2")}</td></tr>", html);
+    }
+
+    [Fact]
+    public void Returning_leaves_a_price_written_another_way_alone()    {
         var folder = HistoryFiles.FolderIn(Path.Combine(_dir, "synced"), "discs");
         Directory.CreateDirectory(folder);
         File.WriteAllText(Path.Combine(folder, "belongings-phone.jsonl"), """
