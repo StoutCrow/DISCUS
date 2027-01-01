@@ -263,5 +263,5 @@ public partial class MainWindow
     }
 
     private void ToolsGuideButton_Click(object sender, RoutedEventArgs e) =>
-        new ToolsGuideWindow { Owner = this }.ShowDialog();
+        new ToolsGuideWindow { Owner = this.Shown() }.ShowDialog();
 }

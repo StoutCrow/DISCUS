@@ -154,7 +154,7 @@ public partial class DigitizeWindow : Window
     private void Open_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Open a recording of one side", Filter = "Sound files|*.wav;*.flac;*.mp3;*.m4a|All files|*.*" };
-        if (dialog.ShowDialog(this) != true)
+        if (dialog.ShowDialog(this.Shown()) != true)
             return;
         _recording = dialog.FileName;
         _clipped = false;

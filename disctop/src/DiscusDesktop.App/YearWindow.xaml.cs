@@ -112,7 +112,7 @@ public partial class YearWindow : Window
         {
             Title = "Save your year as a picture", Filter = "PNG picture|*.png", FileName = $"Year in music {year}.png",
         };
-        if (dialog.ShowDialog(this) != true)
+        if (dialog.ShowDialog(this.Shown()) != true)
             return;
         try
         {
@@ -133,7 +133,7 @@ public partial class YearWindow : Window
             MessageBox.Show(this, "No music was played that year.", Title);
             return;
         }
-        Posters.Save(this, Posters.Tour(year, y.Artists.Select(a => a.Name).ToList(), $"{Count(y.Plays, "play")} \u00b7 {Spent(y.Time)}"),
+        Posters.Save(this.Shown(), Posters.Tour(year, y.Artists.Select(a => a.Name).ToList(), $"{Count(y.Plays, "play")} \u00b7 {Spent(y.Time)}"),
             $"Tour poster {year}");
     }
 
@@ -147,7 +147,7 @@ public partial class YearWindow : Window
             return;
         }
         var songs = month.Songs.Select(s => (s.Last.Song.Artist is { Length: > 0 } by ? $"{s.Last.Song.Title} - {by}" : s.Last.Song.Title, s.Plays)).ToList();
-        Posters.Save(this, Posters.Receipt($"{from:d} to {DateTime.Today:d}", songs, month.Plays, month.Time),
+        Posters.Save(this.Shown(), Posters.Receipt($"{from:d} to {DateTime.Today:d}", songs, month.Plays, month.Time),
             $"Listening receipt {DateTime.Today:yyyy-MM-dd}", scale: 3);
     }
 

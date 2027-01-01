@@ -40,7 +40,7 @@ public partial class MainWindow
             Filter = "Web page (*.html)|*.html",
             FileName = $"Insurance list {DateTime.Today:yyyy-MM-dd}.html",
         };
-        if (dialog.ShowDialog(this) != true)
+        if (dialog.ShowDialog(this.Shown()) != true)
             return null;
         try
         {

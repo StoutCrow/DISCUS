@@ -25,7 +25,8 @@ public sealed record PreservationBundleRequest(
     string? CoverImagePath = null,
     string? DiscPhotoPath = null,
     IReadOnlyList<string>? BookletScanPaths = null,
-    string? AppVersion = null);
+    string? AppVersion = null,
+    string? RunoutPhotoPath = null);
 
 public sealed record PreservationBundleResult(
     string OutputPath,
@@ -188,6 +189,7 @@ public static class PreservationBundle
 
         CopyScan(request.CoverImagePath, "cover");
         CopyScan(request.DiscPhotoPath, "disc-photo");
+        CopyScan(request.RunoutPhotoPath, "runout");
         if (request.BookletScanPaths is { Count: > 0 } pages)
         {
             for (var i = 0; i < pages.Count; i++)

@@ -197,6 +197,7 @@ public sealed class PreservationAndCreditsTests : IDisposable
             Tracks: tracks,
             CoverImagePath: cover,
             DiscPhotoPath: discPhoto,
+            RunoutPhotoPath: discPhoto,
             BookletScanPaths: [booklet1, booklet2],
             AppVersion: "1.0.0-test");
 
@@ -206,7 +207,7 @@ public sealed class PreservationAndCreditsTests : IDisposable
         Assert.True(File.Exists(zipPath));
         Assert.True(result.IsZip);
         Assert.Equal(2, result.AudioFilesCopied);
-        Assert.Equal(4, result.ScanFilesCopied);
+        Assert.Equal(5, result.ScanFilesCopied);
         Assert.Equal(2, result.LyricsFilesWritten);
         Assert.Equal(1, result.VideoFilesCopied);
 

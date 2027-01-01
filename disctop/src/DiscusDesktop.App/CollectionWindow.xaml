@@ -579,8 +579,6 @@
                       ToolTip="What you own that has no copy in your music library" Checked="Fill_Changed" Unchecked="Fill_Changed"/>
             <CheckBox x:Name="Stickers" Content="Stickers" VerticalAlignment="Center" Margin="16,0,0,4" Foreground="{DynamicResource TextFg}"
                       ToolTip="Price stickers on sleeves that are lent out or never played" Checked="Looks_Changed" Unchecked="Looks_Changed"/>
-            <Button x:Name="WallButton" Content="Wall poster..." Style="{StaticResource Btn}" Margin="16,0,0,4" Click="Wall_Click"
-                    ToolTip="One picture of the cover of every disc you own"/>
             <CheckBox x:Name="Worn" Content="Worn sleeves" VerticalAlignment="Center" Margin="16,0,0,4" Foreground="{DynamicResource TextFg}"
                       ToolTip="Records you play often get ring wear" Checked="Looks_Changed" Unchecked="Looks_Changed"/>
             <CheckBox x:Name="Wished" Content="Wish list" VerticalAlignment="Center" Margin="16,0,16,4" Foreground="{DynamicResource TextFg}"
@@ -610,6 +608,8 @@
             <Button x:Name="LendingButton" Content="Lent and value &#x25BE;" Style="{StaticResource Btn}" Margin="0,0,8,4" Click="LendingButton_Click"/>
             <Button x:Name="SpinTonightButton" Content="Spin tonight" Style="{StaticResource Btn}" Margin="0,0,8,4" Click="SpinTonight_Click"
                     ToolTip="Pick up to 3 random owned discs from this shelf"/>
+            <Button x:Name="WallButton" Content="Wall poster..." Style="{StaticResource Btn}" Margin="0,0,8,4" Click="Wall_Click"
+                    ToolTip="One picture of the cover of every disc you own"/>
             <Button x:Name="AudioFolder" Content="Audiobook folder..." Visibility="Collapsed" Style="{StaticResource Btn}" Margin="0,0,0,4" Click="AudioFolder_Click"/>
         </WrapPanel>
         <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="0,8" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"/>

@@ -633,7 +633,14 @@ public partial class CollectionWindow
                 return;
             }
             var songs = result.Tracks;
-            new RecordSurfaceWindow(_main, disc.Name, songs, i => _ = _main.PlayDiscAsync(songs, AnalogLook.Vinyl, i)).ShowDialog();
+            int? picked = null;
+            new RecordSurfaceWindow(_main, disc.Name, songs, i => picked = i).ShowDialog();
+            // a pick closes the drawing and the case, and the record goes on the player
+            if (picked is { } song)
+            {
+                CloseCase();
+                await _main.PlayDiscAsync(songs, AnalogLook.Vinyl, song);
+            }
         }
         catch (Exception ex)
         {
@@ -837,7 +844,7 @@ public partial class CollectionWindow
             Filter = "Pictures|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff;*.webp;*.heic|All files|*.*",
             Multiselect = true,
         };
-        if (dialog.ShowDialog(this) != true || dialog.FileNames.Length == 0)
+        if (dialog.ShowDialog(this.Shown()) != true || dialog.FileNames.Length == 0)
             return;
 
         var existingDetail = disc.Detail ?? _main.DiscDetails.Lookup()(FormatName, disc.Group.Artist, disc.Group.Name)

@@ -930,7 +930,7 @@ internal sealed partial class PhotoEditWindow : Window
     private void Pick()
     {
         var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Open a picture", Filter = "Pictures|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff;*.webp;*.heic|All files|*.*" };
-        if (dialog.ShowDialog(this) == true)
+        if (dialog.ShowDialog(this.Shown()) == true)
             Open(dialog.FileName);
     }
 
@@ -939,7 +939,7 @@ internal sealed partial class PhotoEditWindow : Window
         if (await Make() is not { } jpeg)
             return;
         var dialog = new Microsoft.Win32.SaveFileDialog { Filter = "JPEG picture (*.jpg)|*.jpg", FileName = "Edited picture.jpg", OverwritePrompt = true };
-        if (dialog.ShowDialog(this) != true)
+        if (dialog.ShowDialog(this.Shown()) != true)
             return;
         try
         {

@@ -23,7 +23,13 @@ internal sealed class RecordSurfaceWindow : Window
         SetResourceReference(ForegroundProperty, "TextFg");
         SetResourceReference(FontFamilyProperty, "UiFont");
 
-        var disc = new Disc(songs, play) { Margin = new Thickness(20) };
+        void Pick(int song)
+        {
+            play(song);
+            Close();
+        }
+
+        var disc = new Disc(songs, Pick) { Margin = new Thickness(20) };
         AutomationProperties.SetName(disc, "The record. The same songs are listed beside it.");
         var list = new StackPanel { Margin = new Thickness(0, 20, 16, 20) };
         for (var i = 0; i < songs.Count; i++)
@@ -35,7 +41,7 @@ internal sealed class RecordSurfaceWindow : Window
                 HorizontalContentAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 4),
             };
             row.SetResourceReference(StyleProperty, "Btn");
-            row.Click += (_, _) => play(index);
+            row.Click += (_, _) => Pick(index);
             row.MouseEnter += (_, _) => disc.Point(index);
             row.GotKeyboardFocus += (_, _) => disc.Point(index);
             list.Children.Add(row);

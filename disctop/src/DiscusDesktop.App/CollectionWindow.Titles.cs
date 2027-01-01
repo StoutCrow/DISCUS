@@ -419,7 +419,7 @@ public partial class CollectionWindow
             Filter = "CSV file (*.csv)|*.csv|All files|*.*",
             DefaultExt = ".csv",
         };
-        if (dialog.ShowDialog(this) != true)
+        if (dialog.ShowDialog(this.Shown()) != true)
             return;
 
         try
@@ -443,7 +443,7 @@ public partial class CollectionWindow
     private void ImportCsv_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Import a Discogs collection", Filter = "CSV file (*.csv)|*.csv|All files|*.*" };
-        if (dialog.ShowDialog(this) != true)
+        if (dialog.ShowDialog(this.Shown()) != true)
             return;
         try
         {
@@ -505,7 +505,7 @@ public partial class CollectionWindow
             Filter = "HTML file|*.html|All files|*.*",
             DefaultExt = ".html",
         };
-        if (dialog.ShowDialog(this) != true)
+        if (dialog.ShowDialog(this.Shown()) != true)
             return;
 
         try

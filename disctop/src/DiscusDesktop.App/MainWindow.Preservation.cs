@@ -103,6 +103,7 @@ public partial class MainWindow
             Tracks: trackInputs,
             CoverImagePath: coverPath,
             DiscPhotoPath: discPhotoPath,
+            RunoutPhotoPath: Photos.PathOf(detail?.RunoutPhoto),
             BookletScanPaths: bookletPaths,
             AppVersion: typeof(MainWindow).Assembly.GetName().Version?.ToString());
 

@@ -209,7 +209,7 @@ public partial class MusicVideoWindow : Window
             if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
                 dialog.InitialDirectory = dir;
         }
-        if (dialog.ShowDialog(this) == true)
+        if (dialog.ShowDialog(this.Shown()) == true)
         {
             LocalPathBox.Text = dialog.FileName;
             RefreshStatus();

@@ -714,7 +714,7 @@ public partial class CollectionWindow : Window
         var dialog = new Window
         {
             Title = "Spin tonight",
-            Owner = this,
+            Owner = this.Shown(),
             Width = 540,
             SizeToContent = SizeToContent.Height,
             ResizeMode = ResizeMode.NoResize,

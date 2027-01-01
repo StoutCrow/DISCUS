@@ -329,7 +329,7 @@ public partial class MixtapeWindow : Window
             Filter = "HTML file|*.html|All files|*.*",
             DefaultExt = ".html",
         };
-        if (dialog.ShowDialog(this) != true)
+        if (dialog.ShowDialog(this.Shown()) != true)
             return;
         try
         {
