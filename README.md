@@ -28,6 +28,16 @@
   <img src="docs/posters/discus-lyrics-poster.png" alt="DISCUS poster: synced lyrics" width="30%" />
 </p>
 
+<p align="center">
+  <img src="docs/posters/discus-orbital-matchbox-poster.png" alt="DISCUS poster: Orbital Grooves as a matchbox" width="30%" />
+  &nbsp;
+  <img src="docs/posters/discus-type-names-poster.png" alt="DISCUS poster: the type labels in big letters" width="30%" />
+  &nbsp;
+  <img src="docs/posters/discus-midnight-disc-poster.png" alt="DISCUS poster: a disc at midnight" width="30%" />
+</p>
+
+<p align="center"><a href="docs/posters/README.md">See all the posters</a></p>
+
 > *Rendered deterministically (no AI image generation) from DISCUS's own procedural analog hardware art, SVG logo, 3D CSS/Canvas lighting, and copyright-free demo-library screenshots. Concept poster drafts are archived in [`docs/posters/`](docs/posters/), and CC0 3D models with studio-lit promotional annotated renders are in [`docs/3d-assets/`](docs/3d-assets/).*
 
 ---
@@ -55,6 +65,36 @@ See [docs/TRAILERS.md](docs/TRAILERS.md) for YouTube upload titles, descriptions
 | [`discus-web/`](discus-web/) | **Discus Web** | Self-hosted Web & iOS Safari PWA | Vanilla HTML / CSS / JS + Nginx / Docker |
 
 > **Optional Add-On:** **Discus Downloader** (OrpheusDL GUI integration for Disctop) lives in a separate private repository (`StoutCrow/Discus-Downloader`).
+
+---
+
+## Screenshots
+
+Real screens of all four apps. The songs, artists and covers are made up for these pictures.
+
+### Disctop (Windows)
+
+| Simple | Complex |
+| :---: | :---: |
+| ![Disctop's Home in Simple](docs/screenshots/disctop-home-simple.jpg) | ![Disctop's Home in Complex](docs/screenshots/disctop-home-complex.jpg) |
+| Home in Simple: still, with a plain seek bar. | Home in Complex. Below, the web app asks for a CD. |
+
+![Disctop's player in Complex](docs/screenshots/disctop-player.jpg)
+
+The player in Complex: a spinning cover, lyrics that light up word by word, and the Grooves visualizer behind them.
+
+### Discus TV (Android TV)
+
+![Discus TV's player](docs/screenshots/tv-player.jpg)
+
+The same song from the sofa: the waveform, the lyrics and every button in reach of the remote.
+
+### Discus (Android) and Discus Web (iPhone and browsers)
+
+| Discus | Discus | Discus Web | Discus Web |
+| :---: | :---: | :---: | :---: |
+| ![The phone's player](docs/screenshots/phone-player.jpg) | ![Lyrics on the phone](docs/screenshots/phone-lyrics.jpg) | ![The web app's player](docs/screenshots/web-player.jpg) | ![An album in the web app](docs/screenshots/web-album-labels.jpg) |
+| The player in Complex. | Lyrics in place of the cover. | The same player in a browser. | Labels for a remaster, a live take and a demo. |
 
 ---
 
