@@ -64,6 +64,11 @@ internal sealed class StudioMixer : ISampleProvider
                 var mine = clips.Where(c => c.Lane == i).ToList();
                 used[i] = mine.Count > 0;
                 _lanes[i].Set(mine, audio, end);
+                if (used[i] && !_plan.Used[i]) // an empty track was not being read: bring it to where the others are
+                {
+                    _lanes[i].Position = _frame / (double)TrackSlot.Rate;
+                    _effects[i].Clear();
+                }
                 _effects[i].Set(tracks[i], beat * 0.75);
             }
             _plan = new(used, heard, (long)Math.Ceiling(end * TrackSlot.Rate), beat);
@@ -71,6 +76,19 @@ internal sealed class StudioMixer : ISampleProvider
     }
 
     public int Read(float[] buffer, int offset, int count)
+    {
+        var done = 0;
+        while (done < count) // a loop goes round inside one read, so no gap is heard
+        {
+            var read = Fill(buffer, offset + done, count - done);
+            if (read == 0)
+                break;
+            done += read;
+        }
+        return done;
+    }
+
+    private int Fill(float[] buffer, int offset, int count)
     {
         lock (_gate)
         {

@@ -116,7 +116,16 @@ internal sealed partial class PhotoEditWindow : Window
             actions.Children.Add(button);
         }
         if (use is not null)
-            Action(use, async () => { if (await Make() is { } jpeg) { Result = jpeg; DialogResult = true; } });
+            Action(use, async () =>
+            {
+                actions.IsEnabled = false; // one press
+                var jpeg = await Make();
+                actions.IsEnabled = true;
+                if (jpeg is null || !IsVisible) // closed meanwhile
+                    return;
+                Result = jpeg;
+                DialogResult = true;
+            });
         Action("Save a copy...", SaveCopy);
         Action("Open...", Pick);
         Action("Reset", Reset);

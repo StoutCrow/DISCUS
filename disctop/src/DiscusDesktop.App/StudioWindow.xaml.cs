@@ -254,6 +254,7 @@ public partial class StudioWindow : Window
             _timeline.Bpm = bpm;
         else if (BpmBox.Text.Trim().Length == 0)
             _timeline.Bpm = 0;
+        _renderer.Set(_clips, AudioOf, _tracks, _timeline.Bpm); // the metronome and echo follow
     }
 
     private void BeatSnap_Changed(object sender, RoutedEventArgs e)

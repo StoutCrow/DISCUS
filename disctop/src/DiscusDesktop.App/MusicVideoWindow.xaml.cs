@@ -191,7 +191,7 @@ public partial class MusicVideoWindow : Window
             RefreshStatus();
     }
 
-    // the browser does the searching; a link found there can be pasted into the server box
+    // the browser does the searching and shows the video; the stage here plays video files and direct links, not web pages
     private void Search_Click(object sender, RoutedEventArgs e) =>
         MainWindow.OpenInBrowser("https://www.youtube.com/results?search_query=" + Uri.EscapeDataString($"{_track.Artist} {_track.Title} official video".Trim()));
 
