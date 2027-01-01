@@ -491,6 +491,14 @@
                         <StackPanel VerticalAlignment="Bottom">
                             <TextBlock x:Name="AlbumTitle" FontSize="30" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
                             <TextBlock x:Name="AlbumSubtitle" Foreground="{DynamicResource SubtleFg}" TextTrimming="CharacterEllipsis" Margin="0,2,0,12"/>
+                            <ScrollViewer x:Name="AlbumAboutBox" MaxHeight="150" Margin="0,0,0,12" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <TextBlock x:Name="AlbumAboutText" TextWrapping="Wrap" LineHeight="19" AutomationProperties.LiveSetting="Polite"/>
+                                    <TextBlock Margin="0,4,0,0">
+                                        <Hyperlink x:Name="AlbumAboutLink" RequestNavigate="AlbumAboutLink_Navigate"><Run x:Name="AlbumAboutSource"/></Hyperlink>
+                                    </TextBlock>
+                                </StackPanel>
+                            </ScrollViewer>
                             <WrapPanel> <!-- wraps in a narrow window rather than cut a button off -->
                                 <Button x:Name="AlbumPlayButton" Content="Play" Style="{StaticResource Pill}" Click="AlbumPlayButton_Click"/>
                                 <Button Content="&#xE8B1;" Style="{StaticResource IconBtn}" Click="AlbumShuffleButton_Click"
@@ -499,6 +507,8 @@
                                         AutomationProperties.Name="Add all to queue" ToolTip="Add all to queue"/>
                                 <Button Content="&#xE720;" Style="{StaticResource IconBtn}" Click="BarLyricsButton_Click"
                                         AutomationProperties.Name="Lyrics panel" ToolTip="Lyrics"/>
+                                <Button x:Name="AlbumAboutButton" Content="About" Style="{StaticResource Btn}" Click="AlbumAboutButton_Click"
+                                        ToolTip="Look up a description of this album (sends its artist and name)"/>
                                 <Button x:Name="AlbumMoreButton" Content="&#xE712;" Style="{StaticResource IconBtn}" Click="AlbumMoreButton_Click"
                                         AutomationProperties.Name="More for this list" ToolTip="More"/>
                             </WrapPanel>

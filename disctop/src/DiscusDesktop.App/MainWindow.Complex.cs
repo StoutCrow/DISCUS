@@ -273,6 +273,7 @@ public partial class MainWindow
         }
         var first = _shown[0];
         AlbumHeader.Visibility = Visibility.Visible;
+        ShowAbout(group);
         AlbumCover.Subject = first;
         AlbumTitle.Text = group.Name;
         var artists = _shown.Select(t => t.Artist).Where(a => !string.IsNullOrWhiteSpace(a)).Distinct().Take(2).ToList();

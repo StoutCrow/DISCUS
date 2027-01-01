@@ -298,6 +298,32 @@ public sealed partial class SongInfoClient
         return null;
     }
 
+    /// <summary>What has been written about an album, from TheAudioDB or else Last.fm. Only an answer naming this artist and
+    /// this album counts; null when there is none.</summary>
+    public async Task<ArtistBio?> AlbumAboutAsync(string artist, string album, CancellationToken ct = default)
+    {
+        var (first, title) = (ArtistAlbums.FirstArtist(artist), ArtistAlbums.TitleKey(album));
+        if (first.Length == 0 || title.Length == 0)
+            return null;
+        bool Same(string? by, string? name) =>
+            ArtistAlbums.Key(by ?? "") == ArtistAlbums.Key(first) && ArtistAlbums.TitleKey(name ?? "") == title;
+        var asked = Esc(ArtistAlbums.BareTitle(album));
+        if (await JsonAsync($"https://www.theaudiodb.com/api/v1/json/2/searchalbum.php?s={Esc(first)}&a={asked}", ct) is { } root
+            && Items(root, "album").FirstOrDefault(a => Same(Str(a, "strArtist"), Str(a, "strAlbum"))) is { ValueKind: JsonValueKind.Object } found
+            && Str(found, "strDescriptionEN") is { Length: > 0 } about)
+            return new ArtistBio(about.Replace("\r", "").Trim(), $"https://www.theaudiodb.com/album/{Str(found, "idAlbum")}");
+        if (!string.IsNullOrWhiteSpace(LastFmApiKey) && await JsonAsync(
+                $"https://ws.audioscrobbler.com/2.0/?method=album.getinfo&artist={Esc(first)}&album={asked}&api_key={Esc(LastFmApiKey)}&format=json", ct) is { } lfm
+            && Inside(lfm, "album") is { } l && Same(Str(l, "artist"), Str(l, "name"))
+            && Inside(l, "wiki") is { } wiki && Str(wiki, "summary") is { Length: > 0 } summary)
+        {
+            var link = summary.IndexOf("<a ", StringComparison.Ordinal);
+            var text = (link < 0 ? summary : summary[..link]).Trim();
+            return text.Length > 0 ? new ArtistBio(text, Str(l, "url") ?? "https://www.last.fm/") : null;
+        }
+        return null;
+    }
+
     private async Task<LinerNotes?> DeezerLinerAsync(string artist, string album, int songs, CancellationToken ct)
     {
         var (first, title) = (ArtistAlbums.FirstArtist(artist), ArtistAlbums.TitleKey(album));
