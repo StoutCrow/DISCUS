@@ -88,6 +88,12 @@ android {
     sourceSets {
         main.java.srcDirs += "${projectDir}/src/main/kotlin"
         test.java.srcDirs += "${projectDir}/src/test/kotlin"
+        // the files the phone and TV apps have in common
+        def shared = new File(rootDir.parentFile, 'shared/app/src')
+        main.java.srcDirs += ["${shared}/main/kotlin", "${shared}/main/java"]
+        test.java.srcDirs += ["${shared}/test/kotlin", "${shared}/test/java"]
+        main.kotlin.srcDirs += ["${shared}/main/kotlin", "${shared}/main/java"]
+        test.kotlin.srcDirs += ["${shared}/test/kotlin", "${shared}/test/java"]
     }
 
     packagingOptions {
