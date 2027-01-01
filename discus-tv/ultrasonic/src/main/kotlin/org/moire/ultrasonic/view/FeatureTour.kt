@@ -123,7 +123,11 @@ class TourLayer private constructor(
     private val onBack = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() = close(skipped = true)
     }
-    private val gone = Runnable { if (find(steps[at]) == null) leave() }
+    private var going = false
+    private val gone = Runnable {
+        going = false
+        if (find(steps[at]) == null) leave()
+    }
 
     private class Under(val view: View, val spoken: Int, val focusable: Int?)
 
@@ -172,8 +176,8 @@ class TourLayer private constructor(
     override fun onPreDraw(): Boolean {
         val control = find(steps[at])
         if (control == null) {
-            removeCallbacks(gone)
-            postDelayed(gone, GONE_MS)
+            if (!going) postDelayed(gone, GONE_MS)
+            going = true
             return true
         }
         if (card.height == 0 || card.isLayoutRequested) return true
@@ -245,7 +249,8 @@ class TourLayer private constructor(
             was.focusable?.let { (was.view as ViewGroup).descendantFocusability = it }
         }
         content.removeView(this)
-        before?.takeIf { it.isShown }?.requestFocus()
+        val last = before?.takeIf { it.isShown }
+        if (last != null) last.requestFocus() else if (!isInTouchMode) content.requestFocus()
     }
 
     companion object {
