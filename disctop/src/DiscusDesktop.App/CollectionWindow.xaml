@@ -477,7 +477,7 @@
                                     </Border.Background>
                                 </Border>
                                 <!-- book/comic reading progress bar -->
-                                <ProgressBar Value="{Binding ProgressPercent}" Maximum="100" Height="4" VerticalAlignment="Bottom"
+                                <ProgressBar Value="{Binding ProgressPercent, Mode=OneWay}" Maximum="100" Height="4" VerticalAlignment="Bottom"
                                              Visibility="{Binding HasProgressBar, Converter={StaticResource BoolToVis}}"
                                              Foreground="{DynamicResource AccentBrush}" Background="#66000000" BorderThickness="0" IsHitTestVisible="False"/>
                             </Grid>
