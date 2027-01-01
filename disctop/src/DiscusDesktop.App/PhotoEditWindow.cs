@@ -26,14 +26,27 @@ internal sealed partial class PhotoEditWindow : Window
         ("Arrow", "M0,38 L60,38 60,15 100,50 60,85 60,62 0,62 Z"),
         ("Sparkle", "M50,0 C55,35 65,45 100,50 C65,55 55,65 50,100 C45,65 35,55 0,50 C35,45 45,35 50,0 Z"),
         ("Bubble", "M5,5 L95,5 95,70 45,70 20,95 25,70 5,70 Z"),
+        ("Triangle", "M50,0 L100,92 0,92 Z"),
+        ("Square", "M0,0 L100,0 100,100 0,100 Z M10,10 L10,90 90,90 90,10 Z"),
+        ("Lightning", "M58,0 L18,56 46,56 38,100 82,40 52,40 Z"),
+        ("Note", "M38,8 L90,0 90,70 A16,13 0 1 1 78,58 L78,18 50,23 50,82 A16,13 0 1 1 38,70 Z"),
+        ("Disc", "M50,0 A50,50 0 1 1 49.9,0 Z M50,38 A12,12 0 1 0 50.1,38 Z"),
+        ("Moon", "M60,0 A50,50 0 1 0 100,70 A40,40 0 0 1 60,0 Z"),
+        ("Tick", "M0,55 L14,41 36,63 86,13 100,27 36,91 Z"),
+        ("Cross", "M14,0 L50,36 86,0 100,14 64,50 100,86 86,100 50,64 14,100 0,86 36,50 0,14 Z"),
     ];
+
+    private static readonly string[] Fonts = ["Segoe UI", "Georgia", "Times New Roman", "Courier New", "Impact", "Comic Sans MS", "Segoe Script", "Consolas"];
 
     private static readonly int[] Swatches =
         [0x101010, 0x707070, 0xF2F0EA, 0xFFFFFF, 0xC62828, 0xE8483C, 0xF08A24, 0xFFD27A, 0x4F7D4A, 0x0F2A1D, 0x009688, 0x073B4C, 0x1D3F8F, 0x3D7BD9, 0x2B1340, 0x8E44AD];
 
     private readonly Image _image = new() { Stretch = Stretch.Uniform, Margin = new Thickness(12), Focusable = false };
     private readonly TextBlock _said = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly ComboBox _filter = new(), _effect = new(), _band = new(), _shape = new(), _area = new(), _mark = new();
+    private readonly ComboBox _filter = new(), _effect = new(), _band = new(), _shape = new(), _area = new(), _mark = new(), _font = new();
+    private readonly CheckBox _erase = new() { Content = "Erase paint", Margin = new Thickness(0, 4, 0, 4) };
+    private readonly Canvas _curve = new() { Width = 260, Height = 160, Background = Brushes.Transparent, Margin = new Thickness(0, 0, 0, 8), Cursor = Cursors.Hand };
+    private int _curvePoint = -1;
     private readonly ListBox _layers = new() { MaxHeight = 90 };
     private readonly TextBox _name = new(), _words = new() { Text = "Your words" };
     private readonly List<Action> _show = []; // each puts one control where the edit says
@@ -114,7 +127,8 @@ internal sealed partial class PhotoEditWindow : Window
         Own("Colour split", 0, l => l.Shift, (l, v) => l with { Shift = v });
 
         var curves = Page("Curve");
-        Head(curves, "Curve: how bright each level comes out");
+        Head(curves, "Curve: drag the points");
+        BuildCurve(curves);
         string[] points = ["Blacks", "Darks", "Middle", "Lights", "Whites"];
         for (var i = 0; i < points.Length; i++)
         {
@@ -153,6 +167,7 @@ internal sealed partial class PhotoEditWindow : Window
         var brush = Bar(0.01, 0.3, _brush);
         brush.ValueChanged += (_, e) => _brush = e.NewValue;
         Row(area, "Brush size", brush);
+        area.Children.Add(_erase);
         Slide(area, "Soft edge", 0, 1, e => e.Soft, (e, v) => e with { Soft = v });
         Buttons(area, ("Clear paint", () => Change(_edit with { Strokes = [] })));
         Note(area, "Pick where the changes show, then drag on the picture.");
@@ -224,6 +239,50 @@ internal sealed partial class PhotoEditWindow : Window
             Open(path);
         else
             _said.Text = "Open a picture to start.";
+    }
+
+    // five points to drag, with the line through them
+    private void BuildCurve(Panel page)
+    {
+        var line = new System.Windows.Shapes.Polyline { StrokeThickness = 2 };
+        line.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "TextFg");
+        var border = new System.Windows.Shapes.Rectangle { Width = 260, Height = 160, StrokeThickness = 1 };
+        border.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "DividerBrush");
+        _curve.Children.Add(border);
+        _curve.Children.Add(line);
+        var dots = Enumerable.Range(0, 5).Select(_ => new System.Windows.Shapes.Ellipse { Width = 10, Height = 10 }).ToList();
+        foreach (var dot in dots)
+        {
+            dot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "TextFg");
+            _curve.Children.Add(dot);
+        }
+        void Move(Point at)
+        {
+            if (_curvePoint >= 0)
+                Change(_edit with { Curve = Replaced(_edit.Curve, _curvePoint, Math.Clamp(1 - at.Y / 160, 0, 1)) }, _curve);
+        }
+        _curve.MouseLeftButtonDown += (_, e) =>
+        {
+            var at = e.GetPosition(_curve);
+            _curvePoint = Math.Clamp((int)Math.Round(at.X / 260 * 4), 0, 4);
+            _curve.CaptureMouse();
+            _last = default;
+            Move(at);
+        };
+        _curve.MouseMove += (_, e) => { if (e.LeftButton == MouseButtonState.Pressed) { _last = (_curve, Environment.TickCount64); Move(e.GetPosition(_curve)); } };
+        _curve.MouseLeftButtonUp += (_, _) => _curve.ReleaseMouseCapture();
+        _curve.LostMouseCapture += (_, _) => { _curvePoint = -1; _last = default; };
+        _show.Add(() =>
+        {
+            var table = _edit.Table();
+            line.Points = [.. Enumerable.Range(0, 53).Select(i => new Point(i * 5, 160 - table[Math.Min(255, i * 5)] / 255.0 * 160))];
+            for (var i = 0; i < 5; i++)
+            {
+                Canvas.SetLeft(dots[i], i * 65 - 5);
+                Canvas.SetTop(dots[i], 160 - _edit.Curve[i] * 160 - 5);
+            }
+        });
+        page.Children.Add(_curve);
     }
 
     private void BuildEffects(StackPanel page)
@@ -314,7 +373,7 @@ internal sealed partial class PhotoEditWindow : Window
             var kind = PhotoEffect.All.FirstOrDefault(k => k.Name == layer?.Name);
             _effect.SelectedIndex = PhotoEffect.All.Select(k => k.Name).ToList().IndexOf(layer?.Name ?? "None");
             (amount.IsEnabled, size.IsEnabled, angle.IsEnabled, colours.IsEnabled) = (layer is not null, kind.Size, kind.Angle, kind.Inks);
-            sets.SelectedIndex = -1;
+            sets.SelectedIndex = PhotoEffect.Palettes.ToList().FindIndex(p => layer is not null && (p.Dark, p.Middle, p.Light) == (layer.Dark, layer.Middle, layer.Light));
             _layers.ItemsSource = _edit.Effects.Select((x, i) => $"{i + 1}. {x.Name}").ToList();
             _layers.SelectedIndex = layer is null ? -1 : _layer;
         });
@@ -328,7 +387,15 @@ internal sealed partial class PhotoEditWindow : Window
             if (!_setting && Picked is { Shape: "" } mark)
                 Change(_edit with { Marks = Replaced(_edit.Marks, _picked, mark with { Words = _words.Text }) }, _words);
         };
-        Buttons(page, ("Add words", () => AddMark(new(_words.Text, "", 0.5, 0.5, 0.09, Swatches[_ink]))));
+        _font.ItemsSource = Fonts;
+        _font.SelectedIndex = 0;
+        _font.SelectionChanged += (_, _) =>
+        {
+            if (!_setting && Picked is { Shape: "" } mark && _font.SelectedItem is string font)
+                Change(_edit with { Marks = Replaced(_edit.Marks, _picked, mark with { Font = font }) });
+        };
+        Row(page, "Font", _font);
+        Buttons(page, ("Add words", () => AddMark(new(_words.Text, "", 0.5, 0.5, 0.09, Swatches[_ink], (string)_font.SelectedItem))));
         var stickers = new WrapPanel();
         foreach (var (name, data) in Stickers)
         {
@@ -366,8 +433,12 @@ internal sealed partial class PhotoEditWindow : Window
             _mark.ItemsSource = _edit.Marks.Select((m, i) => $"{i + 1}. {(m.Shape.Length > 0 ? m.Shape : m.Words)}").ToList();
             _mark.SelectedIndex = _picked;
             size.IsEnabled = Picked is not null;
-            if (Picked is { Shape: "" } words && _words.Text != words.Words)
-                _words.Text = words.Words;
+            if (Picked is { Shape: "" } words)
+            {
+                _font.SelectedItem = words.Font;
+                if (_words.Text != words.Words)
+                    _words.Text = words.Words;
+            }
         });
     }
 
@@ -656,8 +727,11 @@ internal sealed partial class PhotoEditWindow : Window
         var frame = Frame(edit, pictureWidth, pictureHeight);
         var drawn = new DrawingVisual();
         using (var dc = drawn.RenderOpen())
+        {
+            dc.DrawRectangle(Brushes.Black, null, new Rect(-200, -200, frame.Width + 400, frame.Height + 400));
             foreach (var stroke in edit.Strokes)
             {
+                var ink = stroke.Erase ? Brushes.Black : Brushes.White;
                 var points = new List<Point>();
                 for (var i = 0; i + 1 < stroke.Points.Length; i += 2)
                 {
@@ -666,18 +740,19 @@ internal sealed partial class PhotoEditWindow : Window
                 }
                 var wide = stroke.Size * Math.Max(frame.W, frame.H) * frame.Place.Transform(new Vector(1, 0)).Length;
                 if (points.Count == 1)
-                    dc.DrawEllipse(Brushes.White, null, points[0], wide / 2, wide / 2);
-                var pen = new Pen(Brushes.White, wide) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+                    dc.DrawEllipse(ink, null, points[0], wide / 2, wide / 2);
+                var pen = new Pen(ink, wide) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
                 for (var i = 1; i < points.Count; i++)
                     dc.DrawLine(pen, points[i - 1], points[i]);
             }
+        }
         var soft = edit.Soft * 0.03 * Math.Max(frame.Width, frame.Height);
         if (soft >= 1)
             drawn.Effect = new System.Windows.Media.Effects.BlurEffect { Radius = soft };
         var pixels = Rendered(drawn, frame.Width, frame.Height);
         var mask = new byte[frame.Width * frame.Height];
         for (var i = 0; i < mask.Length; i++)
-            mask[i] = pixels[i * 4 + 3];
+            mask[i] = pixels[i * 4 + 2];
         return mask;
     }
 
@@ -695,7 +770,7 @@ internal sealed partial class PhotoEditWindow : Window
         else
         {
             var text = new FormattedText(mark.Words.Length > 0 ? mark.Words : " ", System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-                new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), size, Brushes.Black, 1);
+                new Typeface(new FontFamily(mark.Font), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), size, Brushes.Black, 1);
             shape = text.BuildGeometry(new(centre.X - text.Width / 2, centre.Y - text.Height / 2));
             return (shape, new(centre.X - text.Width / 2, centre.Y - text.Height / 2, text.Width, text.Height));
         }
@@ -796,7 +871,7 @@ internal sealed partial class PhotoEditWindow : Window
         {
             var p = OnOriginal(at);
             _stroke = new object();
-            Change(_edit with { Strokes = [.. _edit.Strokes, new([p.X, p.Y], _brush)] }, _stroke);
+            Change(_edit with { Strokes = [.. _edit.Strokes, new([p.X, p.Y], _brush, _erase.IsChecked == true)] }, _stroke);
         }
         else if (_tabs["Text"].Tab.IsChecked == true)
         {

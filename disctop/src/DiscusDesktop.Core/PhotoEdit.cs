@@ -6,10 +6,10 @@ namespace DiscusDesktop.Core;
 public sealed record PhotoBand(double Hue = 0, double Saturation = 0, double Light = 0);
 
 /// <summary>A brush stroke: x,y pairs as shares of the original picture, so cropping and turning do not move it.</summary>
-public sealed record PhotoStroke(double[] Points, double Size);
+public sealed record PhotoStroke(double[] Points, double Size, bool Erase = false);
 
 /// <summary>Words, or a shape when <paramref name="Shape"/> is named. Place and size are shares of the finished picture.</summary>
-public sealed record PhotoMark(string Words, string Shape, double X, double Y, double Size, int Colour);
+public sealed record PhotoMark(string Words, string Shape, double X, double Y, double Size, int Colour, string Font = "Segoe UI");
 
 /// <summary>Everything done to a photo. Never changed in place, which is what makes undo simple.</summary>
 public sealed record PhotoEdit
@@ -37,7 +37,7 @@ public sealed record PhotoEdit
     public double Soft { get; init; } = 0.5;
     public PhotoMark[] Marks { get; init; } = [];
 
-    public const int MostEffects = 4;
+    public const int MostEffects = 8;
     public static readonly IReadOnlyList<string> BandNames = ["Reds", "Oranges", "Yellows", "Greens", "Aquas", "Blues", "Purples"];
     private static readonly double[] BandHues = [0, 30, 60, 120, 180, 240, 290];
 

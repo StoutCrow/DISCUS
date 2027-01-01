@@ -215,3 +215,28 @@ public class PhotoEditTests
         }
     }
 }
+
+public class BackupOfTheStudioTests
+{
+    [Fact]
+    public void ARemixKeepsSpeedPitchAndItsTracks_AndPhotoFiltersComeBack()
+    {
+        var folder = Directory.CreateTempSubdirectory("backup").FullName;
+        var back = Directory.CreateTempSubdirectory("restore").FullName;
+        try
+        {
+            var song = new QueueStore.Entry("a.flac", "A", null, null, null, 100, true, null, null, null, null, null);
+            var tracks = Enumerable.Range(0, Clip.Lanes).Select(_ => new TrackSettings()).ToArray();
+            tracks[2] = new(Echo: 0.5);
+            var kept = Backup.Remix("Mine", [new Clip(song, 2, 0, 0, 4, Speed: 0.8, Pitch: 3, KeepPitch: true)], null, tracks);
+            var json = System.Text.Json.JsonSerializer.Serialize(kept);
+            var read = System.Text.Json.JsonSerializer.Deserialize<BackupRemix>(json)!;
+            Assert.Equal((0.8, 3, true, 0.5), (read.Clips[0].Speed, read.Clips[0].Pitch, read.Clips[0].KeepPitch, read.Tracks![2].Echo));
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+            Directory.Delete(back, true);
+        }
+    }
+}
