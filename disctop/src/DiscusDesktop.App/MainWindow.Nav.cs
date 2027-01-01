@@ -23,10 +23,10 @@ public partial class MainWindow
 {
     private (Button Header, Panel Items, string Name, string Label)[] NavGroups =>
     [
-        (MixingGroup, MixingPanel, "Mixing", "Tools & mixing"),
-        (TidyGroup, TidyPanel, "Tidy up", "Library care"),
+        (MixingGroup, MixingPanel, "Mixing", "Mixing"),
+        (TidyGroup, TidyPanel, "Tidy up", "Tidy up"),
         (ListeningGroup, ListeningPanel, "Listening", "Listening"),
-        (AddGroup, AddPanel, "Add music", "Import & add"),
+        (AddGroup, AddPanel, "Add music", "Add music"),
     ];
 
     private void HomeButton_Click(object sender, RoutedEventArgs e) => ShowHome();

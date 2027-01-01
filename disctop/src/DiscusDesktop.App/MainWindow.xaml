@@ -58,6 +58,8 @@
             <Setter Property="MinHeight" Value="32"/>
             <Setter Property="Padding" Value="10,0,8,0"/>
             <Setter Property="app:Motion.Tactile" Value="Nav"/>
+            <!-- Text rows: without this a button keeps the system 1px border. -->
+            <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -208,7 +210,7 @@
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource SideDivider}" Margin="10,2,10,6"/>
-                    <Button x:Name="ToolsGuideButton" Content="Tools &amp; shortcuts" Click="ToolsGuideButton_Click" Style="{StaticResource SideNavBtn}"
+                    <Button x:Name="ToolsGuideButton" Content="Help &amp; shortcuts" Click="ToolsGuideButton_Click" Style="{StaticResource SideNavBtn}"
                             local:NavIcon.Data="M12 3 A9 9 0 1 0 12 21 A9 9 0 1 0 12 3 M9.5 9.5 A2.5 2.5 0 0 1 14.5 9.5 C14.5 11.2 12 11.8 12 13.5 M12 16.5 H12.01"
                             ToolTip="Quick reference for Disctop's tools and keyboard shortcuts"/>
                     <Button x:Name="SettingsButton" Content="Settings" Click="SettingsButton_Click" Style="{StaticResource SideNavBtn}"

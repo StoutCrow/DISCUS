@@ -1,7 +1,7 @@
 <Window x:Class="DiscusDesktop.App.ToolsGuideWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Tools &amp; shortcuts" Width="740" Height="640" MinWidth="560" MinHeight="420"
+        Title="Help &amp; shortcuts" Width="740" Height="640" MinWidth="560" MinHeight="420"
         ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource BackdropBrush}" Foreground="{DynamicResource TextFg}"
         FontFamily="{DynamicResource UiFont}" FontSize="13">
@@ -54,7 +54,7 @@
         </DockPanel>
 
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
-            <TextBlock Text="Tools &amp; shortcuts" FontSize="22" FontWeight="SemiBold"/>
+            <TextBlock Text="Help &amp; shortcuts" FontSize="22" FontWeight="SemiBold"/>
             <TextBlock Text="A quick map of Disctop's studio tools, library care, physical shelves, and keyboard shortcuts."
                        Foreground="{DynamicResource SubtleFg}" Margin="0,4,0,0" TextWrapping="Wrap"/>
         </StackPanel>

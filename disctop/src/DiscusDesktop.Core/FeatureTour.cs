@@ -17,7 +17,7 @@ public static class FeatureTour
         new("analog", "Analog", "Turns the cover into a record, CD or tape player."),
         new("labels", "Labels", "Tells a single from an album, and a remaster from the original."),
         new("collection", "Collection", "Your albums as records, CDs and tapes on a shelf."),
-        new("burn", "Burn a CD", "Tools & mixing puts your songs on a real disc."),
+        new("burn", "Burn a CD", "Mixing puts your songs on a real disc."),
         new("settings", "Settings", "Everything else is here, and so is this tour."),
     ];
 
