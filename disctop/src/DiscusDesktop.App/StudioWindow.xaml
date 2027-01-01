@@ -61,11 +61,11 @@
         <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"
                    AutomationProperties.LiveSetting="Polite"/>
         <Grid DockPanel.Dock="Bottom" Margin="0,8,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <StackPanel x:Name="ClipPanel" Grid.Column="0" IsEnabled="False">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <StackPanel x:Name="ClipPanel" Grid.Row="0" IsEnabled="False">
             <WrapPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,0,14,0">
                     <TextBlock Text="Volume" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -116,7 +116,7 @@
                     <Button x:Name="RemoveButton" Content="Remove" Style="{StaticResource Quiet}" Margin="0" Click="Remove_Click" ToolTip="Delete"/>
                 </StackPanel>
             </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12,0,0,4">
+            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,4">
                 <TextBlock Text="BPM" VerticalAlignment="Center" Margin="0,0,6,0"/>
                 <TextBox x:Name="BpmBox" Width="48" Text="120" VerticalContentAlignment="Center" TextAlignment="Center" Margin="0,0,4,0"
                          TextChanged="Bpm_Changed" AutomationProperties.Name="BPM" ToolTip="Beats per minute for the beat grid (0 = off)"/>
