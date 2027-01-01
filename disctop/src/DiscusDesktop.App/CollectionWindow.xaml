@@ -768,6 +768,8 @@
                         <Button x:Name="CaseExportButton" Content="Export bundle..." Style="{StaticResource Btn}" Margin="0,0,8,0" ToolTip="Export self-contained preservation bundle (.zip)" Click="CaseExport_Click"/>
                         <Button x:Name="CaseDetailsButton" Content="Details..." Style="{StaticResource Btn}" Margin="0,0,8,0" Click="CaseDetails_Click"/>
                         <Button x:Name="CaseOpenAlbumButton" Content="Open album page" Style="{StaticResource Btn}" Margin="0,0,8,0" Click="CaseOpenAlbum_Click"/>
+                        <Button x:Name="CaseSurfaceButton" Content="Record surface" Style="{StaticResource Btn}" Margin="0,0,8,0" Click="CaseSurface_Click"
+                                ToolTip="The album drawn as grooves; click a song to play it"/>
                         <Button x:Name="CasePlayOwnButton" Content="Play my own disc" Style="{StaticResource Btn}" Margin="0,0,8,0" Click="CasePlayOwn_Click"/>
                         <Button x:Name="CasePlayButton" Content="Play" Style="{StaticResource Pill}" Click="CasePlay_Click"/>
                     </StackPanel>

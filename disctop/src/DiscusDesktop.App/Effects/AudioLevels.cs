@@ -11,6 +11,7 @@ internal static class AudioLevels
 {
     private const int RingSize = 32768; // 0.74 s at 44.1 kHz; a power of two
     private static readonly float[] Ring = new float[RingSize];
+    private static readonly float[] Side = new float[RingSize]; // left less right, for the stereo scope
     private static int _write, _block;
     private static double _fedAt;
     private static readonly object Mark = new();
@@ -31,6 +32,7 @@ internal static class AudioLevels
         for (var i = 0; i + 1 < count; i += 2)
         {
             Ring[w] = (buffer[offset + i] + buffer[offset + i + 1]) * 0.5f;
+            Side[w] = (buffer[offset + i] - buffer[offset + i + 1]) * 0.5f;
             w = (w + 1) & (RingSize - 1);
         }
         lock (Mark)
@@ -40,7 +42,8 @@ internal static class AudioLevels
     /// <summary>Copies the <paramref name="dest"/>.Length samples being heard now, oldest first. The sound card takes the audio in
     /// big blocks (150 ms), so the reading point moves on with the clock between them instead of jumping once a block: when a
     /// block is handed over, the one before it has just started to play.</summary>
-    public static void Snapshot(float[] dest)
+    /// <param name="side">Takes half of left less right for the same moments; as long as <paramref name="dest"/>.</param>
+    public static void Snapshot(float[] dest, float[]? side = null)
     {
         int write, block;
         double fedAt;
@@ -50,7 +53,11 @@ internal static class AudioLevels
         var end = write - 2 * block + Math.Min(since, block * 3 / 2);
         var start = end - dest.Length;
         for (var i = 0; i < dest.Length; i++)
+        {
             dest[i] = Ring[(start + i) & (RingSize - 1)];
+            if (side is not null)
+                side[i] = Side[(start + i) & (RingSize - 1)];
+        }
     }
 }
 

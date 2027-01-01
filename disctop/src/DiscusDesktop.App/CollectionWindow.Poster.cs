@@ -30,6 +30,6 @@ public partial class CollectionWindow
         }
         WallButton.IsEnabled = true;
         Say();
-        Posters.Save(Window.GetWindow(this) ?? _main, Posters.Wall(discs), "My record wall", scale: 1.5);
+        Posters.Save(_main, Posters.Wall(discs), "My record wall", scale: 1.5);
     }
 }

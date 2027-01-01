@@ -176,15 +176,23 @@ public partial class MainWindow
         _visualPick.ToolTip = "Choose a visual ([ and ] step through them)";
         _visualPick.Click += (_, _) => ShowMenu(_visualPick, Enum.GetValues<ScreenVisual>()
             .Select(v => (Ticked(v == _visualView.Visual, ScreenVisuals.Name(v)), (Action)(() => PickVisual(v)))).ToList());
+        var scope = new StereoScope { Visibility = Visibility.Collapsed };
+        var scopeButton = TopButton("Stereo scope", "Stereo scope");
+        scopeButton.ToolTip = "Show left against right over the visual";
+        scopeButton.Click += (_, _) =>
+        {
+            scope.Visibility = scope.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+            scopeButton.Content = scope.Visibility == Visibility.Visible ? "\u2713 Stereo scope" : "Stereo scope";
+        };
         _visualScreen = TopButton("", "Full screen");
         _visualScreen.Click += (_, _) => ToggleVisualScreen();
-        var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { _visualPick, _visualScreen } };
+        var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { scopeButton, _visualPick, _visualScreen } };
         _visualBack.HorizontalAlignment = HorizontalAlignment.Left;
         _visualTop = new Grid { VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(16), Children = { _visualBack, right } };
         _visualLayer = new Grid
         {
             Background = Brushes.Black, Focusable = true, FocusVisualStyle = null, Visibility = Visibility.Collapsed, Opacity = 0,
-            Children = { _visualView, _visualTop },
+            Children = { _visualView, scope, _visualTop },
         };
         AutomationProperties.SetName(_visualLayer, "Visualizer");
         Grid.SetColumnSpan(_visualLayer, 2);
