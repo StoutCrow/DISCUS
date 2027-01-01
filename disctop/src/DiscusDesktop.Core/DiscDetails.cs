@@ -79,6 +79,17 @@ public sealed class DiscDetails(string settingsDir, string? sharedRoot = null)
             Save(changes);
     }
 
+    /// <summary>Saves details for discs that have none, written once. Lines with nothing to say are left out.</summary>
+    public void AddNew(IEnumerable<DiscDetail> details)
+    {
+        var winners = Winners();
+        var added = details.Where(d => d.Said != new DiscDetail(d.Format, d.Artist, d.Album).Said
+                && (!winners.TryGetValue(d.Key, out var here) || here.Removed == true))
+            .Select(d => Stamp(d, winners.GetValueOrDefault(d.Key), removed: false)).ToList();
+        if (added.Count > 0)
+            Save(added);
+    }
+
     internal int PutBack(IEnumerable<DiscDetail> details, string? into) =>
         PutBack(details, into, (here, d) => Stamp(d, here.GetValueOrDefault(d.Key), removed: false));
 

@@ -232,6 +232,17 @@ public sealed partial class OwnedDiscs
     /// <summary>Adds a disc, or changes what is known about it.</summary>
     public void Add(OwnedDisc disc) => Save([Changed(Winners(), disc, removed: false)]);
 
+    /// <summary>Adds those not on the shelf yet, written once, and returns them.</summary>
+    public IReadOnlyList<OwnedDisc> AddNew(IEnumerable<OwnedDisc> discs)
+    {
+        var winners = Winners();
+        var added = discs.Where(d => !winners.TryGetValue((d.Format, d.Key), out var here) || here.Removed == true)
+            .Select(d => Changed(winners, d, removed: false)).ToList();
+        if (added.Count > 0)
+            Save(added);
+        return added;
+    }
+
     /// <param name="after">The new line is at least newer than this, whatever the clocks say.</param>
     private void Add(OwnedDisc disc, long after, bool removed) => Save([Changed(Winners(), disc, removed, after: after)]);
 

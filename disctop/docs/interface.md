@@ -40,6 +40,8 @@ Do not add a top-level place. Use these homes.
 | Get music (queue, progress, history) | An add-on (`AddOns.cs`); without it nothing of it shows. Add music, Get music. Finding happens in Search |
 | Editing a song's info, one or many | One page, "Edit song info": Tidy up, and "Edit info..." in the menu of a song, album, artist or genre. Every menu opens it with `ShowMetadata(songs)` |
 | Barcode scan | Add music |
+| Import a Discogs collection (CSV) | "Import Discogs CSV..." on the Music shelf, beside Export |
+| Year in music as a picture | "Save as picture..." on the Year in music page |
 | Movies, TV shows and games you own | Disc collection: Music, Movies & TV, Games, Books at its top; Movies & TV has a filter for movies or shows. "Add a movie or show..." and "Add a game..." are there too (`docs/owned-discs.md`) |
 | My rating, status and play time of a movie, show or game | the page that opens from its case. The shelf shows stars and hours under the title and can sort by them |
 | Books and comics you own | the Books shelf, with a filter for books, comics or audiobooks. "Add a book..." is there; Scan a barcode knows an ISBN and opens the same page. How far you are is at the top of a book's page and under its title on the shelf |

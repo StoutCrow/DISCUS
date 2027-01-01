@@ -403,6 +403,9 @@ public partial class CollectionWindow
             };
             _exportButton.Click += ExportCsv_Click;
             Tools.Children.Add(_exportButton);
+            var import = new Button { Content = "Import Discogs CSV...", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 4) };
+            import.Click += ImportCsv_Click;
+            Tools.Children.Add(import);
         }
     }
 
@@ -433,6 +436,40 @@ public partial class CollectionWindow
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Status.Text = $"Could not export CSV: {ex.Message}";
+        }
+    }
+
+    private void ImportCsv_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Import a Discogs collection", Filter = "CSV file (*.csv)|*.csv|All files|*.*" };
+        if (dialog.ShowDialog(this) != true)
+            return;
+        try
+        {
+            var read = DiscogsImport.Read(File.ReadAllText(dialog.FileName));
+            _main.Discs.Read();
+            var have = _main.Discs.All().Select(d => (d.Format, d.Key)).ToHashSet();
+            var fresh = read.Rows.Where(r => !have.Contains((r.Disc.Format, r.Disc.Key))).ToList();
+            var said = $"{fresh.Count} to add, {read.Rows.Count - fresh.Count} already on your shelf"
+                + (read.Others > 0 ? $", {read.Others} not a record, CD or tape" : "") + ".";
+            if (fresh.Count == 0)
+            {
+                Status.Text = $"Nothing to import: {said}";
+                return;
+            }
+            var first = string.Join("\n", fresh.Take(8).Select(r => $"{r.Disc.Artist} - {r.Disc.Album} ({r.Disc.Format})"));
+            var more = fresh.Count > 8 ? $"\nand {fresh.Count - 8} more" : "";
+            if (MessageBox.Show(this, $"{said}\n\n{first}{more}\n\nAdd them to your shelf?", dialog.Title,
+                    MessageBoxButton.OKCancel) != MessageBoxResult.OK)
+                return;
+            var added = _main.Discs.AddNew(fresh.Select(r => r.Disc));
+            _main.DiscDetails.AddNew(fresh.Select(r => r.Details));
+            RefreshDiscs();
+            Status.Text = $"Added {added.Count} discs from {Path.GetFileName(dialog.FileName)}.";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException)
+        {
+            Status.Text = $"Could not import: {ex.Message}";
         }
     }
 
