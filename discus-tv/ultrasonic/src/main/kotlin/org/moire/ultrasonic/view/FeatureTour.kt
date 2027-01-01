@@ -29,7 +29,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
-import com.google.android.material.color.MaterialColors
 import kotlin.math.max
 import kotlin.math.min
 import org.moire.ultrasonic.R
@@ -109,7 +108,7 @@ class TourLayer private constructor(
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 2 * density
-        color = MaterialColors.getColor(card, RING)
+        color = Color.WHITE // it lies on the shade, in every theme
     }
     private val dimmed = Path().apply { fillType = Path.FillType.EVEN_ODD }
     private val ring = RectF()
@@ -254,7 +253,6 @@ class TourLayer private constructor(
     }
 
     companion object {
-        private val RING = R.attr.tvAccent
         private const val SHADE = 166
         private const val EDGE = 4f
         private const val GAP = 12f
