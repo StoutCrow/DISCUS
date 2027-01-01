@@ -31,6 +31,7 @@
     <ProjectReference Include="..\..\src\DiscusDesktop.App\DiscusDesktop.App.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
     <!-- The real player is tested against the mock server's WAV. -->
     <Compile Include="..\..\src\DiscusDesktop.App\NAudioPlayer.cs" Link="NAudioPlayer.cs" />
+    <Compile Include="..\..\src\DiscusDesktop.App\FlacCut.cs" Link="FlacCut.cs" />
     <Compile Include="..\..\src\DiscusDesktop.App\AudioEngine.cs" Link="AudioEngine.cs" />
     <Compile Include="..\..\src\DiscusDesktop.App\PracticeAudio.cs" Link="PracticeAudio.cs" />
     <Compile Include="..\..\src\DiscusDesktop.App\SoundOutput.cs" Link="SoundOutput.cs" />

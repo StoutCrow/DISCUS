@@ -12,6 +12,18 @@ public partial class MainWindow
     private ShelfPictures? _shelfPictures;
     private bool _findingPictures;
 
+    private void DigitizeButton_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        if (App.Settings.MusicFolder is not { Length: > 0 } music || !System.IO.Directory.Exists(music))
+        {
+            System.Windows.MessageBox.Show(this, "Choose a music folder first, with Add music folder.", "Digitize a record or tape");
+            return;
+        }
+        Discs.Read();
+        DiscDetails.Read();
+        new DigitizeWindow(this, music, Discs.All(), DiscDetails).Show();
+    }
+
     internal DiscDetails DiscDetails => _discDetails ??= new DiscDetails(App.SettingsDir, App.Settings.HistoryFolder);
 
     internal ShelfPhotos Photos => _shelfPhotos ??= new ShelfPhotos(App.SettingsDir, App.Settings.HistoryFolder);
