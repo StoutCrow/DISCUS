@@ -114,7 +114,7 @@ try {
   await step("another device's queue is offered", `
     const a = get("auth"), id = get("queue").songs[0].id; $("audio").pause(); await w(1500);
     await fetch("/music/rest/savePlayQueue?" + new URLSearchParams({ u: a.u, t: a.t, s: a.s, v: "1.16.1", c: "Disctop test", f: "json", id, current: id, position: 30000 }));
-    document.dispatchEvent(new Event("visibilitychange")); await until(() => !$("handoff").hidden, "offer"); ok($("handoff").textContent.includes("Continue from Disctop test"), $("handoff").textContent);`, "handoff");
+    document.dispatchEvent(new Event("visibilitychange")); await until(() => !$("handoff").hidden && $("handoff").textContent.includes("Continue from Disctop test"), "offer, shown: " + $("handoff").textContent);`, "handoff");
   await step("and carries on at its place", `q("#handoff .primary").click(); await until(() => $("audio").currentTime > 29, "place"); return $("audio").currentTime;`);
   await step("settings page", `await go("#settings"); await until(() => q(".settings"), "settings"); ok($("view").textContent.includes("Reactivity") || q('[aria-label="Reactivity"]'), "options");`, "settings");
   await step("light theme and a fixed accent", `set("theme", "light"); set("accent", "teal"); location.reload();`);
