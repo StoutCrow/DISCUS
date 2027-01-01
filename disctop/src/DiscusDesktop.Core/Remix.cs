@@ -6,7 +6,7 @@ namespace DiscusDesktop.Core;
 /// <summary>A stretch of one song on the studio's timeline. <see cref="Start"/> is where it lies in the remix,
 /// <see cref="In"/> where in the song it begins; all in seconds. The song itself is only pointed to.</summary>
 public sealed record Clip(QueueStore.Entry Song, int Lane, double Start, double In, double Length,
-    double Volume = 1, double FadeIn = 0, double FadeOut = 0, FadeCurve FadeCurve = FadeCurve.Smooth)
+    double Volume = 1, double FadeIn = 0, double FadeOut = 0, FadeCurve FadeCurve = FadeCurve.Smooth, double Speed = 1)
 {
     public const int Lanes = 4;
     public const double Shortest = 0.2;
@@ -21,7 +21,16 @@ public sealed record Clip(QueueStore.Entry Song, int Lane, double Start, double 
         return $"{tenths / 600}:{tenths % 600 / 10.0:00.0}";
     }
 
-    private double SongLength => Song.Seconds > 0 ? Song.Seconds : In + Length;
+    // <see cref="In"/> and <see cref="Length"/> count the song as heard: at this speed
+    private double SongLength => Song.Seconds > 0 ? Song.Seconds / Speed : In + Length;
+
+    /// <summary>The same stretch of the song played faster or slower, pitch and all, as a turntable does.</summary>
+    public Clip WithSpeed(double speed)
+    {
+        speed = Math.Clamp(speed, 0.5, 2);
+        var by = Speed / speed;
+        return this with { Speed = speed, In = In * by, Length = Math.Max(Shortest, Length * by) };
+    }
 
     public Clip MovedTo(int lane, double start) => this with { Lane = Math.Clamp(lane, 0, Lanes - 1), Start = Math.Max(0, start) };
 
@@ -223,7 +232,7 @@ public static class RemixFile
         {
             var clips = JsonSerializer.Deserialize<Contents>(File.ReadAllText(path))?.Clips;
             return clips?.Where(c => c is { Song: not null } && double.IsFinite(c.Start + c.In + c.Length) && c.Length > 0 && c.In >= 0)
-                .Select(c => c.MovedTo(c.Lane, c.Start)).ToList();
+                .Select(c => c.MovedTo(c.Lane, c.Start) with { Speed = c.Speed is >= 0.5 and <= 2 ? c.Speed : 1 }).ToList();
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {

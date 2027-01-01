@@ -73,7 +73,7 @@ public partial class StudioWindow : Window
 
     private static string AudioKey(QueueStore.Entry song) => (song.Local ? "l:" : "s:") + song.Id;
 
-    private SongAudio? AudioOf(Clip c) => _audio.GetValueOrDefault(AudioKey(c));
+    private SongAudio? AudioOf(Clip c) => _audio.GetValueOrDefault(AudioKey(c))?.AtSpeed(c.Speed);
 
     private async void Load(Clip clip)
     {
@@ -157,6 +157,7 @@ public partial class StudioWindow : Window
         FadeInSlider.Value = Current?.FadeIn ?? 0;
         FadeOutSlider.Value = Current?.FadeOut ?? 0;
         FadeCurveBox.SelectedIndex = (int)(Current?.FadeCurve ?? FadeCurve.Smooth);
+        SpeedBox.SelectedIndex = Array.IndexOf(ClipSpeeds, Current?.Speed ?? 1);
         _showing = false;
         VolumeText.Text = $"{(Current?.Volume ?? 1) * 100:0}%";
         FadeInText.Text = $"{Current?.FadeIn ?? 0:0.#} s";
@@ -180,6 +181,19 @@ public partial class StudioWindow : Window
         _dirty = true;
         Replace(_timeline.SelectedIndex, sender == VolumeSlider ? clip with { Volume = e.NewValue }
             : sender == FadeInSlider ? clip with { FadeIn = e.NewValue } : clip with { FadeOut = e.NewValue });
+    }
+
+    private static readonly double[] ClipSpeeds = [0.8, 0.85, 0.9, 0.95, 1, 1.05, 1.1, 1.15, 1.2, 1.25];
+
+    private void Speed_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_showing || Current is not { } clip || SpeedBox.SelectedIndex < 0)
+            return;
+        var speed = ClipSpeeds[SpeedBox.SelectedIndex];
+        if (clip.Speed == speed)
+            return;
+        Keep();
+        Replace(_timeline.SelectedIndex, clip.WithSpeed(speed));
     }
 
     private void FadeCurve_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
@@ -685,7 +699,7 @@ public partial class StudioWindow : Window
         Say("Making the song for your phone...");
         try
         {
-            await Task.Run(() => RemixRenderer.Send(made, name, clips, c => audio.GetValueOrDefault(AudioKey(c))));
+            await Task.Run(() => RemixRenderer.Send(made, name, clips, c => audio.GetValueOrDefault(AudioKey(c))?.AtSpeed(c.Speed)));
             Say($"{name} is in the shared folder. It shows in Discus under Remixes once your phone has synced.");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException
@@ -702,7 +716,7 @@ public partial class StudioWindow : Window
             return;
         var dialog = new SaveFileDialog
         {
-            Filter = "WAV audio (*.wav)|*.wav",
+            Filter = "WAV audio (*.wav)|*.wav|MP3 audio (*.mp3)|*.mp3|AAC audio (*.m4a)|*.m4a",
             InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
             FileName = _file is null ? "My remix" : Path.GetFileNameWithoutExtension(_file),
         };
@@ -726,7 +740,7 @@ public partial class StudioWindow : Window
         Say("Exporting...");
         try
         {
-            await Task.Run(() => RemixRenderer.Export(path, clips, c => audio.GetValueOrDefault(AudioKey(c))));
+            await Task.Run(() => RemixRenderer.Export(path, clips, c => audio.GetValueOrDefault(AudioKey(c))?.AtSpeed(c.Speed)));
             Say($"Exported to {path}");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)

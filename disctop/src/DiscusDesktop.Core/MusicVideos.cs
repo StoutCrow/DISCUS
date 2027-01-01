@@ -54,6 +54,37 @@ public sealed class MusicVideosStore
     public string FilePath => _filePath;
 
     /// <summary>Canonical key matching <see cref="UnifiedLibrary"/> normalization (<c>artist|album|title</c>, or <c>artist|title</c> when album is absent) so local and server copies share one video identity.</summary>
+    private static readonly string[] VideoEndings = [".mp4", ".mkv", ".webm", ".mov", ".m4v", ".avi", ".wmv"];
+
+    /// <summary>A video kept with the song: in its folder or a "Videos" or "Music Videos" folder there, named like the
+    /// song's file or its title ("Artist - Title (Official Video)"). Null when none is clearly it.</summary>
+    public static string? FindFor(string? songPath, string? title)
+    {
+        var folder = Path.GetDirectoryName(songPath);
+        var name = Plain(Path.GetFileNameWithoutExtension(songPath));
+        var wanted = Plain(title);
+        if (string.IsNullOrEmpty(folder) || name.Length == 0)
+            return null;
+        try
+        {
+            var videos = new[] { folder, Path.Combine(folder, "Videos"), Path.Combine(folder, "Music Videos") }
+                .Where(Directory.Exists).SelectMany(Directory.EnumerateFiles)
+                .Where(f => VideoEndings.Contains(Path.GetExtension(f).ToLowerInvariant()))
+                .Select(f => (File: f, Name: Plain(Path.GetFileNameWithoutExtension(f)))).ToList();
+            return videos.FirstOrDefault(v => v.Name == name).File
+                ?? (wanted.Length > 0 ? videos.FirstOrDefault(v => v.Name == wanted || v.Name.EndsWith(" " + wanted, StringComparison.Ordinal)
+                    || v.Name.Contains(" " + wanted + " official", StringComparison.Ordinal)).File : null);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+
+        // lower case, one space between words: brackets and dashes do not count
+        static string Plain(string? text) => string.Join(" ", new string((text ?? "").Select(c => char.IsLetterOrDigit(c) ? char.ToLowerInvariant(c) : ' ').ToArray())
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries));
+    }
+
     public static string SongKey(Track track)
     {
         ArgumentNullException.ThrowIfNull(track);

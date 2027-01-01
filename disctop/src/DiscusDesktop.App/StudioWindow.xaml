@@ -94,6 +94,21 @@
                     </ComboBox>
                 </StackPanel>
             </WrapPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,14,0">
+                    <TextBlock Text="Speed" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ComboBox x:Name="SpeedBox" SelectionChanged="Speed_Changed" AutomationProperties.Name="Clip speed" ToolTip="Faster or slower; the pitch moves with it">
+                        <ComboBoxItem Content="80%"/>
+                        <ComboBoxItem Content="85%"/>
+                        <ComboBoxItem Content="90%"/>
+                        <ComboBoxItem Content="95%"/>
+                        <ComboBoxItem Content="100%"/>
+                        <ComboBoxItem Content="105%"/>
+                        <ComboBoxItem Content="110%"/>
+                        <ComboBoxItem Content="115%"/>
+                        <ComboBoxItem Content="120%"/>
+                        <ComboBoxItem Content="125%"/>
+                    </ComboBox>
+                </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                     <Button x:Name="SplitButton" Content="Split" Style="{StaticResource Quiet}" Click="Split_Click" ToolTip="Cut at the playhead (S)"/>
                     <Button x:Name="RepeatClipButton" Content="Repeat" Style="{StaticResource Quiet}" Click="Repeat_Click" ToolTip="Copy straight after (D)"/>

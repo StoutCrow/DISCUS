@@ -26,6 +26,7 @@ public partial class TitleWindow
         PictureFacts.Text = _was is { } t && _disc is null ? string.Join(" \u00b7 ", new[] { t.FormatName, t.By, t.Year?.ToString() }.Where(s => s is not null)) : _disc is { } d ? string.Join(" \u00b7 ", new[] { d.Artist, d.Year?.ToString() }.Where(s => !string.IsNullOrEmpty(s))) : "";
         PhotoButton.Visibility = If(owned);
         PhotoRemove.Visibility = If(owned && _photo is not null);
+        PhotoTurn.Visibility = If(owned && photo is not null);
         PicturePart.Visibility = If(owned || found is not null);
 
         PictureCredit.Inlines.Clear();
@@ -68,6 +69,32 @@ public partial class TitleWindow
         {
             if (jpeg is null)
                 Status.Text = $"{Path.GetFileName(dialog.FileName)} is not a picture this PC can read.";
+            else
+            {
+                _photo = _main.Photos.Keep(jpeg);
+                ShowPicture();
+                ShowAlready();
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Status.Text = $"Could not keep the photo: {ex.Message}";
+        }
+    }
+
+    // a turned photo is another file under another name, so no photo is ever written over
+    private async void PhotoTurn_Click(object sender, RoutedEventArgs e)
+    {
+        if (_main.Photos.PathOf(_photo) is not { } path)
+            return;
+        var old = _photo;
+        var jpeg = await Task.Run(() => DiaryPictures.Shrink(path, 1200, quarterTurn: true));
+        if (_photo != old)
+            return;
+        try
+        {
+            if (jpeg is null)
+                Status.Text = "The photo could not be turned.";
             else
             {
                 _photo = _main.Photos.Keep(jpeg);

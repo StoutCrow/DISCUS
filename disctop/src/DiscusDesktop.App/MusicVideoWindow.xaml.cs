@@ -87,7 +87,8 @@ public partial class MusicVideoWindow : Window
         {
             CutPicker.SelectedIndex = 0;
             _selectedCutId = "default";
-            LocalPathBox.Text = "";
+            // one kept with the song is filled in; nothing is linked until Save
+            LocalPathBox.Text = MusicVideosStore.FindFor(_track.Id, _track.Title) ?? "";
             ServerUrlBox.Text = "";
             VideoTitleBox.Text = "Main Cut";
             SetMode(VideoSourceMode.Both);

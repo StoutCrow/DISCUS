@@ -26,6 +26,27 @@ internal sealed class SongAudio
         return floats;
     }
 
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<double, SongAudio> _speeds = new();
+
+    /// <summary>This song played at <paramref name="speed"/>, made once and kept.</summary>
+    public SongAudio AtSpeed(double speed) => speed == 1 || speed <= 0 ? this : _speeds.GetOrAdd(speed, s =>
+    {
+        var frames = (int)(Samples.Length / 2 / s);
+        var samples = new short[frames * 2];
+        for (var f = 0; f < frames; f++)
+        {
+            var at = f * s;
+            var (a, b) = ((int)at, Math.Min((int)at + 1, Samples.Length / 2 - 1));
+            var part = at - a;
+            for (var side = 0; side < 2; side++)
+                samples[f * 2 + side] = (short)(Samples[a * 2 + side] * (1 - part) + Samples[b * 2 + side] * part);
+        }
+        var peaks = new float[(int)(Peaks.Length / s)];
+        for (var i = 0; i < peaks.Length; i++)
+            peaks[i] = Peaks[Math.Min(Peaks.Length - 1, (int)(i * s))];
+        return new SongAudio { Samples = samples, Peaks = peaks };
+    });
+
     public static SongAudio Load(string uri)
     {
         using var slot = TrackSlot.Open(uri, 1f);
@@ -270,7 +291,25 @@ internal sealed class RemixRenderer : ISampleProvider
     {
         var renderer = new RemixRenderer { MasterGain = masterGain };
         renderer.Set(clips, audio);
-        var part = path + ".part";
+        var kind = System.IO.Path.GetExtension(path).ToLowerInvariant();
+        var part = path + ".part" + kind; // Media Foundation picks the format by the ending
+        if (kind is ".mp3" or ".m4a")
+        {
+            try
+            {
+                MediaFoundationApi.Startup();
+                if (kind == ".mp3")
+                    MediaFoundationEncoder.EncodeToMp3(renderer.ToWaveProvider16(), part, 256_000);
+                else
+                    MediaFoundationEncoder.EncodeToAac(renderer.ToWaveProvider16(), part, 256_000);
+                System.IO.File.Move(part, path, true);
+            }
+            finally
+            {
+                System.IO.File.Delete(part);
+            }
+            return;
+        }
         try
         {
             using (var writer = new WaveFileWriter(part, new WaveFormat(TrackSlot.Rate, 16, 2)))
