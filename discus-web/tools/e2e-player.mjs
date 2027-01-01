@@ -59,6 +59,18 @@ try {
   await send("Page.navigate", { url: app }); await sleep(1500);
 
   await step("sign in", `const f = $("login"); f.u.value = "admin"; f.p.value = "discus-test"; f.requestSubmit(); await until(() => !$("app").hidden && q("#tabs"), "signed in"); for (let i = 0; i < 6 && !q("#view .grid"); i++) { await w(1500); await go("#home"); q("#tabs a").click(); } ok(q("#view .grid"), "empty library");`, "home");
+  await step("the tour opens on Home and points at each control", `
+    await until(() => q("#tour"), "tour"); const at = () => { const r = q("#tour .ring").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+    for (const [n, sel] of [["Library", "#libraryTab"], ["Settings", "#gear"], ["Play something", "#view .bar .primary"]]) {
+      ok($("tourTitle").textContent === n, n + ", said: " + $("tourTitle").textContent); const r = q(sel).getBoundingClientRect(), [x, y] = at(); ok(Math.abs(x - r.x - r.width / 2) < 2 && Math.abs(y - r.y - r.height / 2) < 2, "ring is off " + sel);
+      const c = q("#tour .card").getBoundingClientRect(); ok(c.x >= 0 && c.right <= innerWidth && c.y >= 0 && c.bottom <= innerHeight, "label off screen at " + n);
+      if (n !== "Play something") q("#tour .primary").click();
+    }
+    q("#tour .moves button:nth-of-type(2)").click(); ok($("tourTitle").textContent === "Settings", "Back");`, "tour-home");
+  await step("and goes on in the player", `q("#tour .primary").click(); q("#tour .primary").click(); await w(100); ok(!q("#tour") && get("tour") === "player", "closed"); await album("Tones"); q(".head .primary").click(); await until(() => !$("audio").paused, "playing"); $("open").click(); await until(() => q("#tour"), "tour"); ok($("tourTitle").textContent === "Simple and Complex", $("tourTitle").textContent); ok(!$("audio").paused, "the music plays on"); q("#tour .primary").click(); await w(200);`, "tour-player");
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await step("Esc skips it for good, and only it", `await w(200); ok(!q("#tour") && get("tour") === "done" && !$("player").hidden, get("tour")); $("close").click(); $("open").click(); await w(700); ok(!q("#tour"), "again"); $("close").click();`);
+  await step("Settings plays it again", `await go("#settings"); all("button").find(b => b.textContent === "Feature tour").click(); await until(() => q("#tour"), "tour"); all("#tour button").find(b => b.textContent === "Skip").click(); await w(100); ok(get("tour") === "done", "skipped"); await go("#albums"); await go("#home"); await w(500); ok(!q("#tour"), "again");`);
   await step("Simple: plain cover, no Analog, no sweep", `
     set("analog", true); await album("Tones"); q(".head .primary").click(); await until(() => !$("audio").paused, "playing");
     $("open").click(); await w(700);
@@ -116,6 +128,11 @@ try {
     await fetch("/music/rest/savePlayQueue?" + new URLSearchParams({ u: a.u, t: a.t, s: a.s, v: "1.16.1", c: "Disctop test", f: "json", id, current: id, position: 30000 }));
     document.dispatchEvent(new Event("visibilitychange")); await until(() => !$("handoff").hidden && $("handoff").textContent.includes("Continue from Disctop test"), "offer, shown: " + $("handoff").textContent);`, "handoff");
   await step("and carries on at its place", `q("#handoff .primary").click(); await until(() => $("audio").currentTime > 29, "place"); return $("audio").currentTime;`);
+  await step("the offer leaves when another song starts here", `
+    const a = get("auth"), songs = get("queue").songs; $("audio").pause(); await w(1500); $("close").click(); await album("Tones"); const other = all("#view .songs .song-play").at(-1), id = all("#view .songs [data-song]")[0].dataset.song;
+    await fetch("/music/rest/savePlayQueue?" + new URLSearchParams({ u: a.u, t: a.t, s: a.s, v: "1.16.1", c: "Disctop test", f: "json", id, current: id, position: 9000 }));
+    document.dispatchEvent(new Event("visibilitychange")); await until(() => !$("handoff").hidden, "offer");
+    other.click(); await until(() => $("handoff").hidden, "gone"); $("audio").pause(); document.dispatchEvent(new Event("visibilitychange")); await w(900); ok($("handoff").hidden, "offered twice"); $("open").click();`);
   await step("settings page", `await go("#settings"); await until(() => q(".settings"), "settings"); ok($("view").textContent.includes("Reactivity") || q('[aria-label="Reactivity"]'), "options");`, "settings");
   await step("light theme and a fixed accent", `set("theme", "light"); set("accent", "teal"); location.reload();`);
   await sleep(2000);
