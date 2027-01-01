@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The feature tour: the same words, in the same order, as the other Discus apps (Disctop's FeatureTour.cs). -->
+<resources>
+    <string name="tour.title">Feature tour</string>
+    <string name="tour.summary">A few labels on the main features</string>
+    <string name="tour.skip">Skip</string>
+    <string name="tour.back">Back</string>
+    <string name="tour.next">Next</string>
+    <string name="tour.done">Done</string>
+    <string name="tour.count">%1$d of %2$d</string>
+    <string name="tour.collection">Library</string>
+    <string name="tour.collection_text">Your songs, and your albums as records, CDs and tapes.</string>
+    <string name="tour.settings">Simple and Complex</string>
+    <string name="tour.settings_text">Complex adds the visualizer and Analog. Pick it here, or play this tour again.</string>
+    <string name="tour.play">Play something</string>
+    <string name="tour.play_text">Open the player with a song in it, and the tour goes on there.</string>
+    <string name="tour.visualizer">Visualizer</string>
+    <string name="tour.visualizer_text">Shapes that move with the song.</string>
+    <string name="tour.lyrics">Lyrics</string>
+    <string name="tour.lyrics_text">The words follow the song as it plays.</string>
+    <string name="tour.analog">Analog</string>
+    <string name="tour.analog_text">Turns the cover into a record, CD or tape player.</string>
+    <string name="tour.labels">Labels</string>
+    <string name="tour.labels_text">Tells a single from an album, and a remaster from the original.</string>
+</resources>

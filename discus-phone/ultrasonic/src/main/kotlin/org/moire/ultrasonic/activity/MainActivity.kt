@@ -112,6 +112,7 @@ import org.moire.ultrasonic.util.toMediaItem
 import org.moire.ultrasonic.view.BehindPlayer
 import org.moire.ultrasonic.view.PageBackdrop
 import org.moire.ultrasonic.view.PageMotion
+import org.moire.ultrasonic.view.TourLayer
 import org.moire.ultrasonic.view.TurningLogo
 import org.moire.ultrasonic.view.analog.UserTouch
 import timber.log.Timber
@@ -173,7 +174,14 @@ class MainActivity : ScopeActivity() {
         UserTouch.seen.tryEmit(Unit)
     }
 
+    /** Also when a dialog closes, such as the first welcome. */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) tour.look()
+    }
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (TourLayer.isUp(this)) return super.dispatchTouchEvent(event) // no swipe to another tab
         if (event.actionMasked == MotionEvent.ACTION_DOWN) arrivedBySwipe = false
         val taken = tabSwiper.onTouch(event) { super.dispatchTouchEvent(it) }
         return taken || super.dispatchTouchEvent(event)
@@ -198,6 +206,7 @@ class MainActivity : ScopeActivity() {
     private val downloadManager: DownloadManager by inject()
 
     private var currentFragmentId: Int = 0
+    private val tour by lazy { PhoneTour(this, playback) { currentFragmentId } }
     private var currentEntryId: String? = null
     private val pageMotion = PageMotion()
     private var cachedServerCount: Int = 0
@@ -303,6 +312,7 @@ class MainActivity : ScopeActivity() {
             } else {
                 if (!nowPlayingHidden) showNowPlaying()
             }
+            tour.look()
         }
 
         val content = findViewById<View>(R.id.navigation_content)

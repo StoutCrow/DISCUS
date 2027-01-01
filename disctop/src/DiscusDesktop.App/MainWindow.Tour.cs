@@ -126,6 +126,7 @@ public partial class MainWindow
         t.Shade.Data = new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(window), new RectangleGeometry(at, 8, 8));
         t.Ring.Margin = new Thickness(at.X, at.Y, 0, 0);
         (t.Ring.Width, t.Ring.Height) = (at.Width, at.Height);
+        t.Card.Margin = new Thickness(0); // the last place would count as part of its size
         t.Card.Measure(new Size(t.Card.Width, double.PositiveInfinity));
         var (x, y) = FeatureTour.Place(at.X, at.Y, at.Width, at.Height, t.Card.Width, t.Card.DesiredSize.Height, window.Width, window.Height);
         t.Card.Margin = new Thickness(x, y, 0, 0);

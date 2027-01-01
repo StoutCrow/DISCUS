@@ -370,6 +370,9 @@ function handOver(wait) {
 setInterval(() => !audio.paused && handOver(0), 20000);
 audio.addEventListener("pause", () => handOver(1000));
 
+let answered = () => {};
+// playing something else here is an answer too, as on the phone
+audio.addEventListener("play", () => $("handoff").hidden || answered());
 async function readHandoff() {
   if (!auth || !(store.get("shareQueue") ?? true)) return;
   const saved = (await ask("getPlayQueue"))?.playQueue;
@@ -379,7 +382,7 @@ async function readHandoff() {
   const bar = $("handoff");
   bar.hidden = !offer;
   if (!offer) return;
-  const done = () => { store.set("handoffAnswered", offer.changed); bar.hidden = true; };
+  const done = answered = () => { store.set("handoffAnswered", offer.changed); bar.hidden = true; };
   bar.replaceChildren(
     h("span", {}, h("b", {}, offer.songs[offer.index].title), h("small", {}, `Continue from ${offer.from}`)),
     h("button", { className: "primary", onclick: () => {

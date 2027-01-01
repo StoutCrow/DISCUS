@@ -12,12 +12,12 @@ public static class FeatureTour
     public static readonly IReadOnlyList<TourStep> Steps =
     [
         new("modes", "Simple and Complex", "Simple is the plain player. Complex adds the visualizer and Analog."),
-        new("visualizer", "Visualizer", "Open the full player to see shapes that move with the song."),
+        new("visualizer", "Visualizer", "Shapes that move with the song, in the full player."),
         new("lyrics", "Lyrics", "The words follow the song as it plays."),
         new("analog", "Analog", "Turns the cover into a record, CD or tape player."),
         new("labels", "Labels", "Tells a single from an album, and a remaster from the original."),
         new("collection", "Collection", "Your albums as records, CDs and tapes on a shelf."),
-        new("burn", "Burn a CD", "Puts your songs on a real disc."),
+        new("burn", "Burn a CD", "Tools & mixing puts your songs on a real disc."),
         new("settings", "Settings", "Everything else is here, and so is this tour."),
     ];
 

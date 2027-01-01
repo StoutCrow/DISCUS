@@ -249,6 +249,7 @@ class TvSettings(host: TvActivity) : TvScreen(host) {
         rows.row(R.string.tv_pair, { host.paired.all.value.joinToString { it.name } }) {
             host.push(TvPair(host))
         }
+        rows.row(R.string.tour_title, { text(R.string.tour_summary) }) { host.replayTour() }
         rows.row(R.string.tv_origins_credits, { text(R.string.tv_origins_credits_value) }) {
             MaterialAlertDialogBuilder(host)
                 .setTitle(R.string.tv_origins_credits)

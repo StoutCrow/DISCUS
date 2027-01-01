@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One label of the feature tour (FeatureTour.kt), for the remote. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="440dp" android:layout_height="wrap_content" android:background="@drawable/tour_card"
+    android:orientation="vertical" android:padding="20dp">
+
+    <TextView android:id="@+id/tour_title" style="@style/Tv.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" />
+    <TextView android:id="@+id/tour_text" style="@style/Tv.Text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:maxLines="6" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:gravity="center_vertical">
+        <TextView android:id="@+id/tour_count" style="@style/Tv.Subtle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:id="@+id/tour_skip" style="@style/Tv.Button" android:text="@string/tour.skip" />
+        <TextView android:id="@+id/tour_back" style="@style/Tv.Button" android:text="@string/tour.back" />
+        <TextView android:id="@+id/tour_next" style="@style/Tv.Filled" android:layout_marginEnd="0dp" android:text="@string/tour.next" />
+    </LinearLayout>
+</LinearLayout>
