@@ -169,6 +169,7 @@ public partial class MainWindow
 
     private void TickMachine()
     {
+        ShowRoomLight(); // the evening comes while it is open
         UpdateAnalogPosition(); // the clock goes on while the music is paused
         if (!_screen)
             return;

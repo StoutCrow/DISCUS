@@ -243,8 +243,9 @@ public partial class MainWindow
         _machineLayer = new Grid
         {
             Background = new SolidColorBrush(Color.FromRgb(0x07, 0x07, 0x08)), Focusable = true, FocusVisualStyle = null, Visibility = Visibility.Collapsed,
-            Children = { player, close },
+            Children = { player, _roomLight, close },
         };
+        ShowRoomLight();
         KeyboardNavigation.SetTabNavigation(_machineLayer, KeyboardNavigationMode.Cycle);
         Grid.SetColumnSpan(_machineLayer, 2);
         Grid.SetRowSpan(_machineLayer, 3);
@@ -257,6 +258,23 @@ public partial class MainWindow
     }
 
     private Button? _machineClose;
+    private readonly System.Windows.Shapes.Rectangle _roomLight = new() { IsHitTestVisible = false };
+    private int _roomLightHour = -1;
+
+    /// <summary>Light falling from the upper left, as the hour has it (<see cref="RoomLight"/>).</summary>
+    private void ShowRoomLight()
+    {
+        var hour = DateTime.Now.Hour;
+        if (hour == _roomLightHour)
+            return;
+        _roomLightHour = hour;
+        var (r, g, b, strength) = RoomLight.At(hour);
+        _roomLight.Fill = new RadialGradientBrush
+        {
+            Center = new Point(0.15, 0), GradientOrigin = new Point(0.15, 0), RadiusX = 1.1, RadiusY = 1.2,
+            GradientStops = [new GradientStop(Color.FromArgb(strength, r, g, b), 0), new GradientStop(Color.FromArgb(0, r, g, b), 1)],
+        };
+    }
 
     /// <summary>What lies behind the big player is not drawn, so it costs nothing.</summary>
     private void CoverTheRest()
