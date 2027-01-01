@@ -15,13 +15,28 @@
         a:paddingEnd="16dp"
         a:paddingBottom="8dp">
 
-        <TextView
-            a:id="@+id/tour_title"
+        <LinearLayout
             a:layout_width="match_parent"
             a:layout_height="wrap_content"
-            a:accessibilityHeading="true"
-            a:textAppearance="?attr/textAppearanceTitleMedium"
-            a:textColor="?attr/colorOnSurface" />
+            a:baselineAligned="true">
+
+            <TextView
+                a:id="@+id/tour_title"
+                a:layout_width="0dp"
+                a:layout_height="wrap_content"
+                a:layout_weight="1"
+                a:accessibilityHeading="true"
+                a:textAppearance="?attr/textAppearanceTitleMedium"
+                a:textColor="?attr/colorOnSurface" />
+
+            <TextView
+                a:id="@+id/tour_count"
+                a:layout_width="wrap_content"
+                a:layout_height="wrap_content"
+                a:layout_marginStart="12dp"
+                a:textAppearance="?attr/textAppearanceBodySmall"
+                a:textColor="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
 
         <TextView
             a:id="@+id/tour_text"
@@ -35,15 +50,7 @@
         <LinearLayout
             a:layout_width="match_parent"
             a:layout_height="wrap_content"
-            a:gravity="center_vertical">
-
-            <TextView
-                a:id="@+id/tour_count"
-                a:layout_width="0dp"
-                a:layout_height="wrap_content"
-                a:layout_weight="1"
-                a:textAppearance="?attr/textAppearanceBodySmall"
-                a:textColor="?attr/colorOnSurfaceVariant" />
+            a:gravity="center_vertical|end">
 
             <com.google.android.material.button.MaterialButton
                 a:id="@+id/tour_skip"
