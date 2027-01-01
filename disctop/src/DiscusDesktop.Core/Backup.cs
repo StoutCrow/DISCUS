@@ -106,7 +106,7 @@ public sealed partial class Backup
         nameof(AppSettings.ServerUrl), nameof(AppSettings.Username), nameof(AppSettings.SyncServerUrl), nameof(AppSettings.SyncUsername),
         nameof(AppSettings.SpotifyClientId), nameof(AppSettings.ShareSteamGames), nameof(AppSettings.FlickEnabled), nameof(AppSettings.RemoteEnabled), nameof(AppSettings.FlickSharedNetworks), nameof(AppSettings.HandoffSeen),
         nameof(AppSettings.OutputDevice), nameof(AppSettings.Speakers), nameof(AppSettings.RoomTrims), nameof(AppSettings.RecentSearches), nameof(AppSettings.MusicFolder), nameof(AppSettings.Other),
-        nameof(AppSettings.HistoryFolder), nameof(AppSettings.AudiobookFolder), nameof(AppSettings.BackupFolder), nameof(AppSettings.MiniLeft), nameof(AppSettings.MiniTop),
+        nameof(AppSettings.HistoryFolder), nameof(AppSettings.AudiobookFolder), nameof(AppSettings.BackupFolder), nameof(AppSettings.MiniLeft), nameof(AppSettings.MiniTop), nameof(AppSettings.TourSeen),
     };
 
     private readonly Dictionary<string, byte[]> _entries = new(StringComparer.Ordinal);

@@ -21,6 +21,7 @@
                 <Button Content="Phone" Style="{StaticResource MenuBtn}" MinHeight="44" FontSize="15" Click="Topic_Click"/>
                 <Button Content="Backup" Style="{StaticResource MenuBtn}" MinHeight="44" FontSize="15" Click="Topic_Click"/>
                 <Button Content="Updates" Style="{StaticResource MenuBtn}" MinHeight="44" FontSize="15" Click="Topic_Click"/>
+                <Button Content="Feature tour" Style="{StaticResource MenuBtn}" MinHeight="44" FontSize="15" Click="Tour_Click"/>
             </StackPanel>
             
 

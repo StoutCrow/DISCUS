@@ -10,6 +10,7 @@ import { createDeck, MACHINES, FINISHES, RECORDS } from "./analog.js";
 import { createVisualizer, chosen, VISUALIZERS, ACCENTS, COVER_STYLES, DECK_STYLES, INTENSITIES, VIZ_QUALITIES } from "./visualizer.js";
 import { CLIENT, SPEEDS, SLEEPS, handoffOffer, handoffSave, fromLrclib, lessLike, listening, plainBio } from "./play.js";
 import { createSound, levelsAt, placeholder } from "./sound.js";
+import { createTour } from "./tour.js";
 
 // Same origin as Navidrome, so no server address lives in the code.
 const API = "/music";
@@ -369,6 +370,9 @@ function handOver(wait) {
 setInterval(() => !audio.paused && handOver(0), 20000);
 audio.addEventListener("pause", () => handOver(1000));
 
+let answered = () => {};
+// playing something else here is an answer too, as on the phone
+audio.addEventListener("play", () => $("handoff").hidden || answered());
 async function readHandoff() {
   if (!auth || !(store.get("shareQueue") ?? true)) return;
   const saved = (await ask("getPlayQueue"))?.playQueue;
@@ -378,7 +382,7 @@ async function readHandoff() {
   const bar = $("handoff");
   bar.hidden = !offer;
   if (!offer) return;
-  const done = () => { store.set("handoffAnswered", offer.changed); bar.hidden = true; };
+  const done = answered = () => { store.set("handoffAnswered", offer.changed); bar.hidden = true; };
   bar.replaceChildren(
     h("span", {}, h("b", {}, offer.songs[offer.index].title), h("small", {}, `Continue from ${offer.from}`)),
     h("button", { className: "primary", onclick: () => {
@@ -1423,9 +1427,19 @@ function showPlayer(open) {
   if (!open) full(null);
   $("player").hidden = !open;
   $("app").inert = open;
-  if (open) { drawTime(); drawLook(); showPane(pane); }
+  if (open) { drawTime(); drawLook(); showPane(pane); if (current()) setTimeout(() => $("player").hidden || tour("player"), 450); } // once it has slid up
   else { cancelAnimationFrame(frame); viz.setActive(false); }
 }
+
+// what each step of the feature tour points at
+const tour = createTour(h, store, key => ({
+  library: () => $("libraryTab"),
+  settings: () => $("gear"),
+  play: () => ($("mini").hidden ? document.querySelector("#view .bar .primary") : $("mini")),
+  modes: () => $("more"),
+  lyrics: () => document.querySelector('[data-pane="lyrics"]'),
+  labels: () => $("badge"),
+}[key]()));
 
 const SLIDE = { duration: 380, easing: "cubic-bezier(.4, 0, .2, 1)" };
 
@@ -2139,6 +2153,8 @@ const views = {
       h("p", { className: "muted" }, "While music plays with the player open. Tap anywhere to leave it."),
       ...[["Clock", "fullClock"], ["Title and artist", "fullDetails"], ["Lyrics", "fullLyrics"], ["Sound quality", "fullQuality"], ["Next song", "fullNext"]]
         .map(([text, key]) => toggleRow(text, key, () => {}, true)),
+      h("h2", {}, "Help"),
+      h("button", { className: "wide", onclick: () => { store.set("tour", "home"); location.hash = "#home"; } }, "Feature tour"),
       h("h2", {}, "Origins & Credits"),
       h("div", { className: "origins-panel" },
         h("p", {}, h("strong", {}, "Ultrasonic Heritage (GPLv3)"), " — Honoring the 2009 Ultrasonic Subsonic client and its open-source GPLv3 lineage."),
@@ -2326,6 +2342,7 @@ async function route(fresh) {
       ...(offline ? [h("a", { className: "row edge", href: "#saved" }, "Saved songs")] : []));
   }
   $("view").removeAttribute("aria-busy");
+  if (shown === "#home" && $("player").hidden) tour("home");
 
   function view(arg) { return views[name](arg); }
 }

@@ -103,6 +103,8 @@ public sealed record ModeProfile(
 public sealed class AppSettings
 {
     public AppMode Mode { get; set; } = AppMode.Simple;
+    /// <summary>The feature tour was finished or skipped, so it does not open by itself again.</summary>
+    public bool TourSeen { get; set; }
 
     /// <summary>The remembered server address and user name (the password lives in Windows Credential Manager); null after Sign out.</summary>
     public string? ServerUrl { get; set; }

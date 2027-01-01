@@ -678,3 +678,14 @@ b.labeled .edition-badge { flex: none; }
 .wall small { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .platter { width: 100%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: repeating-radial-gradient(circle, #0b0b0c 0 2px, #1c1c1f 2px 3px); animation: spin 6s linear infinite; animation-delay: var(--turn, 0s); }
 .platter img { width: 42%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
+
+/* the feature tour (tour.js): the ring's shadow dims the rest of the page */
+#tour { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--text); overflow: hidden; }
+#tour::backdrop { background: none; }
+#tour .ring { position: absolute; border: 2px solid var(--accent); border-radius: 8px; box-shadow: 0 0 0 200vmax rgb(0 0 0 / .6); pointer-events: none; }
+#tour .card { position: absolute; width: min(320px, 100vw - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 16px; border: 1px solid var(--accent); border-radius: 12px; background: var(--bg); }
+#tour h2 { padding: 0 0 4px; }
+#tour .moves { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+#tour .moves small { margin-right: auto; }
+#tour .moves button { padding: 0 14px; border-radius: 6px; }
+#tour .moves button:not(.primary) { background: var(--button); }

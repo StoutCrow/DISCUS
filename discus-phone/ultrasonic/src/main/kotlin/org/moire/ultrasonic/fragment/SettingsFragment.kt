@@ -84,6 +84,7 @@ import org.moire.ultrasonic.util.TimeSpanPreference
 import org.moire.ultrasonic.util.TimeSpanPreferenceDialogFragmentCompat
 import org.moire.ultrasonic.util.UiMode
 import org.moire.ultrasonic.util.UiUtil.toast
+import org.moire.ultrasonic.view.FeatureTour
 import timber.log.Timber
 
 /**
@@ -382,6 +383,11 @@ class SettingsFragment :
         }
         findPreference<Preference>("car_dream")?.setOnPreferenceClickListener {
             openScreenSavers()
+            true
+        }
+        findPreference<Preference>("featureTour")?.setOnPreferenceClickListener {
+            FeatureTour.replay()
+            if (!nav.popBackStack(R.id.mainFragment, false)) nav.navigate(R.id.mainFragment)
             true
         }
         findPreference<Preference>("originsCredits")?.setOnPreferenceClickListener {

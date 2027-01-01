@@ -846,6 +846,11 @@
     </PreferenceScreen>
 
     <Preference
+        a:key="featureTour"
+        a:summary="@string/tour.summary"
+        a:title="@string/tour.title"
+        app:iconSpaceReserved="false"/>
+    <Preference
         a:key="originsCredits"
         a:summary="@string/about.origins_summary"
         a:title="@string/about.origins_title"

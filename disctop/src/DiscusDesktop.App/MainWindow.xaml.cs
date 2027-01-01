@@ -127,6 +127,7 @@ public partial class MainWindow : Window
         InitRemote();
         InitFind();
         InitAir();
+        InitTour();
 
         (App.Settings.Mode == AppMode.Complex ? ComplexMode : SimpleMode).IsChecked = true;
         _ready = true;
@@ -279,6 +280,11 @@ public partial class MainWindow : Window
     /// because lists use Space to select and a binding would also swallow spaces typed in text fields.</summary>
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (_tour is not null)
+        {
+            e.Handled = TourKey(e.Key);
+            return;
+        }
         if (_find is { IsVisible: true })
             return; // the search has its own keys; Esc must not close what is under it
         if (_shownPage is { Source: not HomeWindow } && PageLayer.IsKeyboardFocusWithin)

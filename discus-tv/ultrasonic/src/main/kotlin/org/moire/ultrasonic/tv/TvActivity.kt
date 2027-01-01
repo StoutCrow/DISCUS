@@ -77,6 +77,9 @@ import org.moire.ultrasonic.util.CommunicationError
 import org.moire.ultrasonic.util.Constants
 import org.moire.ultrasonic.util.SongText
 import org.moire.ultrasonic.util.Waveforms
+import org.moire.ultrasonic.view.FeatureTour
+import org.moire.ultrasonic.view.TourLayer
+import org.moire.ultrasonic.view.TourPart
 import timber.log.Timber
 
 /**
@@ -280,6 +283,36 @@ class TvActivity : AppCompatActivity() {
         }
     }
 
+    private val offerTour = Runnable {
+        val top = screens.lastOrNull()
+        when {
+            // A question first; its end looks again.
+            !hasWindowFocus() -> Unit
+
+            top is TvHome -> TourLayer.offer(this, TourPart.HOME, TvTour.home(this))
+
+            top is TvPlayer && playback.snapshot.value.currentMediaItem != null ->
+                TourLayer.offer(this, TourPart.PLAYER, TvTour.player(this))
+        }
+    }
+
+    /** The feature tour, once the screen that opened has come to rest. */
+    private fun lookForTour() {
+        root.removeCallbacks(offerTour)
+        root.postDelayed(offerTour, TvTour.REST_MS)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) lookForTour()
+    }
+
+    /** From Settings. */
+    fun replayTour() {
+        FeatureTour.replay()
+        goTo(null)
+    }
+
     /** The side menu marks where you are; the player and the first sign-in have none. */
     private fun showRail() {
         val shown = screens.lastOrNull()
@@ -287,6 +320,7 @@ class TvActivity : AppCompatActivity() {
             if (shown?.bare == true || screens.firstOrNull() !is TvHome) View.GONE else View.VISIBLE
         val place = screens.lastOrNull { it.place != null }?.place
         TvPlace.entries.forEach { findViewById<View>(it.item).isActivated = it == place }
+        lookForTour()
     }
 
     override fun onUserInteraction() {
@@ -337,6 +371,7 @@ class TvActivity : AppCompatActivity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (TourLayer.isUp(this)) return super.onKeyDown(keyCode, event)
         if (screens.lastOrNull()?.onKey(keyCode) == true) return true
         if (keyCode == KeyEvent.KEYCODE_MENU && currentFocus?.performLongClick() == true) {
             return true
