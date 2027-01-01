@@ -38,7 +38,10 @@
 
                 <TextBlock Grid.Row="1" Text="Local file" VerticalAlignment="Center" Foreground="{DynamicResource SubtleFg}"/>
                 <TextBox x:Name="LocalPathBox" Grid.Row="1" Grid.Column="1" Margin="0,0,8,6" AutomationProperties.Name="Local video file" TextChanged="Inputs_Changed"/>
-                <Button Grid.Row="1" Grid.Column="2" Content="Browse..." Style="{StaticResource Btn}" Margin="0,0,0,6" Click="BrowseButton_Click"/>
+                <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Margin="0,0,0,6">
+                    <Button Content="Browse..." Style="{StaticResource Btn}" Margin="0,0,6,0" Click="BrowseButton_Click"/>
+                    <Button Content="Search online" Style="{StaticResource Btn}" Margin="0" Click="Search_Click" ToolTip="Look for the video in your browser: only the artist and title are sent"/>
+                </StackPanel>
 
                 <TextBlock Grid.Row="2" Text="Server URL" VerticalAlignment="Center" Foreground="{DynamicResource SubtleFg}"/>
                 <TextBox x:Name="ServerUrlBox" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,6"

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -27,6 +27,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\DiscusDesktop.Core\DiscusDesktop.Core.csproj" />
+    <!-- Built first, not linked: ShelfSmokeTests runs its exe. -->
+    <ProjectReference Include="..\..\src\DiscusDesktop.App\DiscusDesktop.App.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
     <!-- The real player is tested against the mock server's WAV. -->
     <Compile Include="..\..\src\DiscusDesktop.App\NAudioPlayer.cs" Link="NAudioPlayer.cs" />
     <Compile Include="..\..\src\DiscusDesktop.App\AudioEngine.cs" Link="AudioEngine.cs" />
@@ -34,6 +36,7 @@
     <Compile Include="..\..\src\DiscusDesktop.App\SoundOutput.cs" Link="SoundOutput.cs" />
     <Compile Include="..\..\src\DiscusDesktop.App\OpusWaveStream.cs" Link="OpusWaveStream.cs" />
     <Compile Include="..\..\src\DiscusDesktop.App\RemixAudio.cs" Link="RemixAudio.cs" />
+    <Compile Include="..\..\src\DiscusDesktop.App\StudioMixer.cs" Link="StudioMixer.cs" />
     <Compile Include="..\..\src\DiscusDesktop.App\Effects\AudioLevels.cs" Link="AudioLevels.cs" />
     <Compile Include="..\..\src\DiscusDesktop.App\RecycleBin.cs" Link="RecycleBin.cs" />
     <Compile Include="..\..\tools\visuals\Hlsl.cs" Link="Hlsl.cs" />

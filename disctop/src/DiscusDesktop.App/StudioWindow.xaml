@@ -8,6 +8,29 @@
         <Style x:Key="Quiet" TargetType="Button" BasedOn="{StaticResource Btn}">
             <Setter Property="Background" Value="Transparent"/>
         </Style>
+        <Style x:Key="Switch" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{DynamicResource TextFg}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd" Background="{DynamicResource FieldBg}" CornerRadius="{DynamicResource ControlRadius}" Padding="{TemplateBinding Padding}" MinHeight="22">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBg}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBg}"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
     <DockPanel Margin="24,8,24,12">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
@@ -21,9 +44,9 @@
                 <Button x:Name="PhoneButton" Content="Send to phone..." Style="{StaticResource Quiet}" Click="Phone_Click" ToolTip="Put the finished remix in the folder you share with your phone. Your music folder is left alone."/>
                 <Button x:Name="ExportButton" Content="Export..." Style="{StaticResource Btn}" Margin="0" Click="Export_Click"/>
             </WrapPanel>
-            <WrapPanel VerticalAlignment="Center">
-                <TextBlock x:Name="TimeText" VerticalAlignment="Center" Margin="8,0,16,0" FontSize="20" Typography.NumeralAlignment="Tabular"/>
-                <Grid Width="280">
+            <DockPanel VerticalAlignment="Center">
+                <TextBlock x:Name="TimeText" DockPanel.Dock="Left" VerticalAlignment="Center" Margin="8,0,16,0" FontSize="20" Typography.NumeralAlignment="Tabular"/>
+                <Grid MaxWidth="280">
                     <TextBox x:Name="AddBox" MinHeight="36" VerticalContentAlignment="Center" AutomationProperties.Name="Add a song to the remix"
                              ToolTip="Type a title, artist or album. The song goes in at the playhead (Ctrl+F)"
                              GotKeyboardFocus="AddBox_Focused" PreviewMouseLeftButtonUp="AddBox_Pressed" TextChanged="AddBox_TextChanged" PreviewKeyDown="AddBox_Key"/>
@@ -55,17 +78,29 @@
                         </Border>
                     </Popup>
                 </Grid>
-            </WrapPanel>
+            </DockPanel>
         </DockPanel>
 
         <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"
                    AutomationProperties.LiveSetting="Polite"/>
         <Grid DockPanel.Dock="Bottom" Margin="0,8,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <StackPanel x:Name="ClipPanel" Grid.Column="0" IsEnabled="False">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsEnabled="{Binding IsEnabled, ElementName=ClipPanel}" Visibility="{Binding Visibility, ElementName=ClipPanel}">
+                    <Button x:Name="SplitButton" Content="Split" Style="{StaticResource Quiet}" Click="Split_Click" ToolTip="Cut at the playhead (S)"/>
+                    <Button x:Name="RepeatClipButton" Content="Repeat" Style="{StaticResource Quiet}" Click="Repeat_Click" ToolTip="Copy straight after (D)"/>
+                    <Button x:Name="AlignButton" Content="Auto-align" Style="{StaticResource Quiet}" Click="Align_Click" ToolTip="Align the selected clip's start/overlap to the nearest beat"/>
+                    <Button x:Name="RemoveButton" Content="Remove" Style="{StaticResource Quiet}" Margin="0" Click="Remove_Click" ToolTip="Delete"/>
+                </StackPanel>
+            <StackPanel Orientation="Horizontal" Grid.Row="0" HorizontalAlignment="Left" Margin="0,0,0,6">
+                <RadioButton x:Name="ClipPick" Style="{StaticResource Segment}" Content="Clip" IsChecked="True" GroupName="Panel" Checked="PanelPick_Checked" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <RadioButton x:Name="TrackPick" Style="{StaticResource Segment}" Content="Track 1" GroupName="Panel" Checked="PanelPick_Checked" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            </StackPanel>
+            <WrapPanel x:Name="TrackPanel" Grid.Row="1" Visibility="Collapsed"/>
+            <StackPanel x:Name="ClipPanel" Grid.Row="1" IsEnabled="False">
             <WrapPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,0,14,0">
                     <TextBlock Text="Volume" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -93,15 +128,32 @@
                         <ComboBoxItem Content="Sharp"/>
                     </ComboBox>
                 </StackPanel>
-            </WrapPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                    <Button x:Name="SplitButton" Content="Split" Style="{StaticResource Quiet}" Click="Split_Click" ToolTip="Cut at the playhead (S)"/>
-                    <Button x:Name="RepeatClipButton" Content="Repeat" Style="{StaticResource Quiet}" Click="Repeat_Click" ToolTip="Copy straight after (D)"/>
-                    <Button x:Name="AlignButton" Content="Auto-align" Style="{StaticResource Quiet}" Click="Align_Click" ToolTip="Align the selected clip's start/overlap to the nearest beat"/>
-                    <Button x:Name="RemoveButton" Content="Remove" Style="{StaticResource Quiet}" Margin="0" Click="Remove_Click" ToolTip="Delete"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,14,0">
+                    <TextBlock Text="Speed" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ComboBox x:Name="SpeedBox" Width="74" SelectionChanged="Speed_Changed" AutomationProperties.Name="Clip speed" ToolTip="Faster or slower">
+                        <ComboBoxItem Content="80%"/>
+                        <ComboBoxItem Content="85%"/>
+                        <ComboBoxItem Content="90%"/>
+                        <ComboBoxItem Content="95%"/>
+                        <ComboBoxItem Content="100%"/>
+                        <ComboBoxItem Content="105%"/>
+                        <ComboBoxItem Content="110%"/>
+                        <ComboBoxItem Content="115%"/>
+                        <ComboBoxItem Content="120%"/>
+                        <ComboBoxItem Content="125%"/>
+                    </ComboBox>
                 </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,14,0">
+                    <TextBlock Text="Pitch" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ComboBox x:Name="PitchBox" Width="56" SelectionChanged="Pitch_Changed" AutomationProperties.Name="Clip pitch, semitones" ToolTip="Semitones up or down"/>
+                </StackPanel>
+                <CheckBox x:Name="KeepPitchBox" Content="Keep pitch" VerticalAlignment="Center" Click="KeepPitch_Click" ToolTip="Speed changes the tempo only"/>
+            </WrapPanel>
             </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12,0,0,4">
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,4">
+                <Button Content="Add file..." Style="{StaticResource Quiet}" Click="AddFile_Click"/>
+                <ToggleButton x:Name="LoopButton" Style="{StaticResource Switch}" Content="Loop" Padding="8,2" Margin="0,0,6,0" Click="Loop_Click" ToolTip="Play the picked clip's stretch round and round"/>
+                <ToggleButton x:Name="MetronomeButton" Style="{StaticResource Switch}" Content="Click" Padding="8,2" Margin="0,0,14,0" Click="Metronome_Click" ToolTip="Metronome; never in the export"/>
                 <TextBlock Text="BPM" VerticalAlignment="Center" Margin="0,0,6,0"/>
                 <TextBox x:Name="BpmBox" Width="48" Text="120" VerticalContentAlignment="Center" TextAlignment="Center" Margin="0,0,4,0"
                          TextChanged="Bpm_Changed" AutomationProperties.Name="BPM" ToolTip="Beats per minute for the beat grid (0 = off)"/>
@@ -117,12 +169,17 @@
             </StackPanel>
         </Grid>
         <Grid>
-        <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Focusable="False"
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Canvas x:Name="Headers" Width="76" ClipToBounds="True"/>
+        <ScrollViewer x:Name="Scroller" Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Focusable="False"
                       PreviewMouseWheel="Timeline_Wheel" ScrollChanged="Timeline_Scrolled"
                       ToolTip="Drag a clip to move it, its edge to trim it. Overlap two on a lane to cross-fade. Ctrl+wheel zooms.">
             <ContentControl x:Name="TimelineHost" Focusable="False"/>
         </ScrollViewer>
-        <StackPanel x:Name="EmptyBlock" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440" IsHitTestVisible="False">
+        <StackPanel x:Name="EmptyBlock" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440" IsHitTestVisible="False">
             <TextBlock Text="Start with a song" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
             <TextBlock TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource SubtleFg}"
                        Text="Type its name in the box above. Or right-click a song anywhere in Disctop and choose Add to remix studio. Then drag, trim and split it here, and put more songs under or after it."/>

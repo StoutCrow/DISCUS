@@ -6,7 +6,9 @@
     a:clipToPadding="false"
     a:paddingHorizontal="16dp"
     a:paddingTop="8dp"
-    a:scrollbars="none">
+    a:scrollbars="none"
+    a:requiresFadingEdge="horizontal"
+    a:fadingEdgeLength="32dp">
 
     <LinearLayout
         a:layout_width="wrap_content"

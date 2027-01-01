@@ -49,9 +49,10 @@ public sealed record BackupMade(string Type, int Version, string Device, string 
 /// <summary>A playlist made on this PC without a server (<see cref="OwnPlaylists"/>).</summary>
 public sealed record BackupOwnPlaylist(string Id, string Name, long ChangedAt, List<BackupSong> Songs);
 
-public sealed record BackupClip(BackupSong Song, int Lane, double Start, double In, double Length, double Volume = 1, double FadeIn = 0, double FadeOut = 0);
+public sealed record BackupClip(BackupSong Song, int Lane, double Start, double In, double Length, double Volume = 1, double FadeIn = 0, double FadeOut = 0,
+    double Speed = 1, int Pitch = 0, bool KeepPitch = false);
 
-public sealed record BackupRemix(string Name, List<BackupClip> Clips);
+public sealed record BackupRemix(string Name, List<BackupClip> Clips, List<TrackSettings>? Tracks = null);
 
 public sealed record BackupRemixes(List<BackupRemix> Remixes);
 
@@ -259,10 +260,13 @@ public sealed partial class Backup
         if (Read<Dictionary<string, DiscStore.Kept>>("disc-songs.json", "Record sides") is { Count: > 0 } sides)
             backup.Put("disc-songs.json", sides);
 
+        if (Read<Dictionary<string, PhotoEdit>>("photo-filters.json", "Photo filters") is { Count: > 0 } filters)
+            backup.Put("photo-filters.json", filters);
+
         var remixes = new List<BackupRemix>();
         foreach (var file in Files(Path.Combine(folder, "remixes"), "*" + RemixFile.Extension))
             if (RemixFile.Load(file) is { } clips)
-                remixes.Add(Remix(Path.GetFileNameWithoutExtension(file), clips, music));
+                remixes.Add(Remix(Path.GetFileNameWithoutExtension(file), clips, music, RemixFile.Tracks(file)));
             else
                 notSaved.Add($"Remix {Path.GetFileNameWithoutExtension(file)}: the file could not be read");
         backup.Put("remixes.json", new BackupRemixes(remixes));
@@ -424,8 +428,9 @@ public sealed partial class Backup
     internal static BackupOwnPlaylist Own(OwnPlaylist l, string? music) =>
         new(l.Id, l.Name, l.ChangedAt, l.Songs.Select(e => BackupSong.Of(e, music)).ToList());
 
-    internal static BackupRemix Remix(string name, IEnumerable<Clip> clips, string? music) => new(name,
-        clips.Select(c => new BackupClip(BackupSong.Of(c.Song, music), c.Lane, c.Start, c.In, c.Length, c.Volume, c.FadeIn, c.FadeOut)).ToList());
+    public static BackupRemix Remix(string name, IEnumerable<Clip> clips, string? music, TrackSettings[]? tracks = null) => new(name,
+        clips.Select(c => new BackupClip(BackupSong.Of(c.Song, music), c.Lane, c.Start, c.In, c.Length, c.Volume, c.FadeIn, c.FadeOut, c.Speed, c.Pitch, c.KeepPitch)).ToList(),
+        tracks is not null && tracks.Any(t => t != new TrackSettings()) ? [.. tracks] : null);
 
     /// <summary>False when the file is there but cannot be read or is damaged; a file that is not there is an empty one.</summary>
     internal static bool ReadFile<T>(string path, out T? value) where T : class, new()
@@ -537,7 +542,7 @@ public sealed partial class Backup
         && endings.Any(e => name.EndsWith(e, StringComparison.OrdinalIgnoreCase));
 
     private static bool Known(string name) => name is "backup.json" or "likes.json" or "playlists.json" or "made.json" or "remixes.json" or "discs.jsonl" or "disc-details.jsonl" or "titles.jsonl" or "title-notes.jsonl" or "watch.jsonl" or "belongings.jsonl" or "diary.jsonl"
-        or "wishes.jsonl" or "truck.jsonl" or "barcodes.jsonl" or "disc-songs.json" or "history.jsonl" or "air.json" or "followed.json" or "disctop.json"
+        or "wishes.jsonl" or "truck.jsonl" or "barcodes.jsonl" or "disc-songs.json" or "photo-filters.json" or "history.jsonl" or "air.json" or "followed.json" or "disctop.json"
         || name.StartsWith("tapes/", StringComparison.Ordinal) && Plain(name[6..], ".jpg", ".png")
         || name.StartsWith("lyrics/", StringComparison.Ordinal) && Plain(name[7..], ".lrc")
         || name.StartsWith("shelf-photos/", StringComparison.Ordinal) && Plain(name[13..], ".jpg")

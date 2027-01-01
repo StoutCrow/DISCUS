@@ -252,7 +252,7 @@ internal sealed class AnalogDeck : FrameworkElement
         var token = ++_painting;
         await Task.Delay(60); // a window being sized asks many times
         var window = Window.GetWindow(this);
-        if (window is not null && (!window.IsActive || !window.IsVisible || window.WindowState == WindowState.Minimized))
+        if (window is not null && (!window.IsVisible || window.WindowState == WindowState.Minimized))
             return;
         foreach (var look in new[] { _look }.Concat([AnalogLook.Vinyl, AnalogLook.Cd, AnalogLook.Cassette]).Distinct().ToArray())
         {

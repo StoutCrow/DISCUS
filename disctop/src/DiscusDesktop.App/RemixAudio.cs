@@ -26,6 +26,32 @@ internal sealed class SongAudio
         return floats;
     }
 
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(double, int, bool), SongAudio> _changed = new();
+
+    // what a clip asks of its song; all the ways of asking for nothing are one
+    private static (double Speed, int Pitch, bool Keep) Asked(Clip c) =>
+        c.Speed == 1 && c.Pitch == 0 ? (1, 0, false) : (c.Speed, c.Pitch, c.KeepPitch);
+
+    /// <summary>The song as this clip plays it; null while that has not been made.</summary>
+    public SongAudio? Made(Clip c) => Asked(c) == (1, 0, false) ? this : _changed.GetValueOrDefault(Asked(c));
+
+    /// <summary>Lets go of the versions no clip has any more; each is as big as the song.</summary>
+    public void Keep(IEnumerable<Clip> used)
+    {
+        var wanted = used.Select(Asked).ToHashSet();
+        foreach (var key in _changed.Keys.Where(k => !wanted.Contains(k)))
+            _changed.TryRemove(key, out _);
+    }
+
+    /// <summary>The song as this clip plays it, made once and kept.</summary>
+    public SongAudio For(Clip c) => Asked(c) == (1, 0, false) ? this : _changed.GetOrAdd(Asked(c), key =>
+    {
+        var samples = Dsp.Change(Samples, key.Item1, key.Item2, key.Item3);
+        var peaks = new float[(int)(Peaks.Length / key.Item1)];
+        for (var i = 0; i < peaks.Length; i++)
+            peaks[i] = Peaks[Math.Min(Peaks.Length - 1, (int)(i * key.Item1))];
+        return new SongAudio { Samples = samples, Peaks = peaks };
+    });
     public static SongAudio Load(string uri)
     {
         using var slot = TrackSlot.Open(uri, 1f);
@@ -171,7 +197,7 @@ internal sealed class RemixRenderer : ISampleProvider
     }
 
     /// <summary>The clips to play; safe while playing. A clip whose song has no audio is silent.</summary>
-    public void Set(IReadOnlyList<Clip> clips, Func<Clip, SongAudio?> audio)
+    public void Set(IReadOnlyList<Clip> clips, Func<Clip, SongAudio?> audio, double? until = null)
     {
         static long F(double seconds) => (long)Math.Round(seconds * TrackSlot.Rate);
         var parts = new List<Part>();
@@ -189,7 +215,7 @@ internal sealed class RemixRenderer : ISampleProvider
             && Math.Abs(a.Clip.GainAt(a.Clip.Length) - b.Clip.GainAt(0)) < 0.001;
         _mix = new(parts.Select(p => p with { Opens = p.Start + p.Shift > 0 && !parts.Any(o => GoesOn(o, p)),
             Closes = p.End + p.Shift < p.Samples.Length / 2 && !parts.Any(o => GoesOn(p, o)) }).ToArray(),
-            clips.Count == 0 ? 0 : (long)Math.Ceiling(clips.Max(c => c.End) * TrackSlot.Rate));
+            (long)Math.Ceiling((until ?? (clips.Count == 0 ? 0 : clips.Max(c => c.End))) * TrackSlot.Rate));
     }
 
     /// <summary>Ends (returns 0) after the last clip.</summary>
@@ -266,11 +292,41 @@ internal sealed class RemixRenderer : ISampleProvider
     }
 
     /// <summary>Writes the whole remix as a 16-bit WAV file. <paramref name="path"/> must not be one of the songs.</summary>
-    public static void Export(string path, IReadOnlyList<Clip> clips, Func<Clip, SongAudio?> audio, float masterGain = DefaultMasterGain)
+    /// <summary>The clips alone, with no desk: one track, plain.</summary>
+    private static RemixRenderer Plain(IReadOnlyList<Clip> clips, Func<Clip, SongAudio?> audio, float masterGain)
     {
         var renderer = new RemixRenderer { MasterGain = masterGain };
         renderer.Set(clips, audio);
-        var part = path + ".part";
+        return renderer;
+    }
+
+    public static void Export(string path, IReadOnlyList<Clip> clips, Func<Clip, SongAudio?> audio, float masterGain = DefaultMasterGain) =>
+        Export(path, Plain(clips, audio, masterGain));
+
+    public static void Send(MadeFile made, string name, IReadOnlyList<Clip> clips, Func<Clip, SongAudio?> audio, float masterGain = DefaultMasterGain) =>
+        Send(made, name, Plain(clips, audio, masterGain));
+
+    public static void Export(string path, ISampleProvider renderer)
+    {
+        var kind = System.IO.Path.GetExtension(path).ToLowerInvariant();
+        var part = path + ".part" + kind; // Media Foundation picks the format by the ending
+        if (kind is ".mp3" or ".m4a")
+        {
+            try
+            {
+                MediaFoundationApi.Startup();
+                if (kind == ".mp3")
+                    MediaFoundationEncoder.EncodeToMp3(renderer.ToWaveProvider16(), part, 256_000);
+                else
+                    MediaFoundationEncoder.EncodeToAac(renderer.ToWaveProvider16(), part, 256_000);
+                System.IO.File.Move(part, path, true);
+            }
+            finally
+            {
+                System.IO.File.Delete(part);
+            }
+            return;
+        }
         try
         {
             using (var writer = new WaveFileWriter(part, new WaveFormat(TrackSlot.Rate, 16, 2)))
@@ -289,10 +345,8 @@ internal sealed class RemixRenderer : ISampleProvider
     }
 
     /// <summary>Makes the remix an AAC song, a tenth of the size of a WAV, and hands it to the phone's folder.</summary>
-    public static void Send(MadeFile made, string name, IReadOnlyList<Clip> clips, Func<Clip, SongAudio?> audio, float masterGain = DefaultMasterGain)
+    public static void Send(MadeFile made, string name, ISampleProvider renderer)
     {
-        var renderer = new RemixRenderer { MasterGain = masterGain };
-        renderer.Set(clips, audio);
         var song = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"disctop-{Guid.NewGuid():N}.m4a");
         try
         {

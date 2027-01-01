@@ -269,6 +269,7 @@
                             <Button x:Name="StudioButton" Content="Remix studio" Click="StudioButton_Click" Style="{StaticResource SideSubBtn}"
                                     local:NavIcon.Data="M3 12 H6 L8 6 L11 18 L14 9 L16 15 L18 12 H21"
                                     ToolTip="Cut and layer songs"/>
+                            <Button x:Name="PhotoEditorButton" Content="Photo editor" Click="PhotoEditor_Click" Style="{StaticResource SideSubBtn}"/>
                             <Button x:Name="TransitionsButton" Content="Transitions  &#x25BE;" AutomationProperties.Name="Transitions" Click="TransitionsButton_Click" Style="{StaticResource SideSubBtn}"
                                     local:NavIcon.Data="M3 18 C8 18 10 6 15 6 H21 M3 6 C8 6 10 18 15 18 H21"
                                     ToolTip="How one song goes into the next"/>

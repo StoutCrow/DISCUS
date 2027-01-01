@@ -35,6 +35,7 @@ public static partial class BackupRestore
         ("truck", "Truck list", "truck.jsonl"),
         ("diary", "Concerts and events", "diary.jsonl"),
         ("sides", "Record sides", "disc-songs.json"),
+        ("photoFilters", "Your photo filters", "photo-filters.json"),
         ("plays", "Listening history", "history.jsonl"),
         ("air", "Radio stations and podcasts", "air.json"),
         ("followed", "Followed playlists", "followed.json"),
@@ -174,6 +175,7 @@ public static partial class BackupRestore
             "tapes" => Tapes(),
             "own" => OwnLists(),
             "sides" => Sides(),
+            "photoFilters" => PhotoFilters(),
             "remixes" => Remixes(),
             "lyrics" => Lyrics(),
             "discs" => Discs(wishes: false),
@@ -466,6 +468,30 @@ public static partial class BackupRestore
             return (added, different, 0);
         }
 
+        private (int, int, int)? PhotoFilters()
+        {
+            if (backup.Get<Dictionary<string, PhotoEdit>>("photo-filters.json") is not { } items)
+                return null;
+            var here = Read<Dictionary<string, PhotoEdit>>("photo-filters.json");
+            var (added, different) = (0, 0);
+            foreach (var (name, filter) in items.Where(i => i.Value is not null))
+            {
+                if (!here.TryGetValue(name, out var old))
+                {
+                    here[name] = filter;
+                    added++;
+                }
+                else if (Text(old) != Text(filter))
+                {
+                    different++;
+                    if (useBackup)
+                        here[name] = filter;
+                }
+            }
+            Write("photo-filters.json", here, added > 0 || different > 0 && useBackup);
+            return (added, different, 0);
+        }
+
         private (int, int, int)? Remixes()
         {
             if (backup.Items<BackupRemix>("remixes.json", "remixes") is not { } items)
@@ -476,11 +502,12 @@ public static partial class BackupRestore
             {
                 var unfound = 0;
                 var clips = r.Clips.Where(c => Good(c?.Song) && c.Length > 0 && c.In >= 0)
-                    .Select(c => new Clip(Songs.Point(c.Song, ref unfound), c.Lane, c.Start, c.In, c.Length, c.Volume, c.FadeIn, c.FadeOut).MovedTo(c.Lane, c.Start)).ToList();
+                    .Select(c => new Clip(Songs.Point(c.Song, ref unfound), c.Lane, c.Start, c.In, c.Length, c.Volume, c.FadeIn, c.FadeOut,
+                          Speed: Math.Clamp(c.Speed, 0.5, 2), Pitch: Math.Clamp(c.Pitch, -12, 12), KeepPitch: c.KeepPitch).MovedTo(c.Lane, c.Start)).ToList();
                 var file = Path.Combine("remixes", r.Name + RemixFile.Extension);
                 if (!File.Exists(Path.Combine(folder, file)))
                     added++;
-                else if (RemixFile.Load(Path.Combine(folder, file)) is not { } old || Text(Backup.Remix(r.Name, old, _settings.MusicFolder)) != Text(r))
+                else if (RemixFile.Load(Path.Combine(folder, file)) is not { } old || Text(Backup.Remix(r.Name, old, _settings.MusicFolder, RemixFile.Tracks(Path.Combine(folder, file)))) != Text(r))
                 {
                     different++;
                     if (!useBackup)
@@ -489,7 +516,7 @@ public static partial class BackupRestore
                 else
                     continue;
                 missing += unfound;
-                if (into is not null && RemixFile.Save(Path.Combine(into, file), clips) is { } problem)
+                if (into is not null && RemixFile.Save(Path.Combine(into, file), clips, r.Tracks is { Count: Clip.Lanes } tracks ? [.. tracks] : null) is { } problem)
                     throw new IOException(problem);
             }
             return (added, different, missing);

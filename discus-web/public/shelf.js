@@ -15,10 +15,14 @@ export const MACHINES = [
 
 export const albumKey = (artist, album) => `${normalize(artist)}|${normalize(album) || String(album ?? "").trim()}`;
 export const discKey = d => `${d.format}|${albumKey(d.artist, d.album)}`;
-export const TITLE_KINDS = ["movie", "game", "book", "boardgame", "console", "card", "item"];
+export const TITLE_KINDS = ["movie", "game", "book", "boardgame", "console", "tech", "card", "item"];
 export const BOOK_FORMATS = [["paperback", "Paperback"], ["hardcover", "Hardcover"], ["issue", "Single issue"], ["ebook", "E-book"], ["audiobook", "Audiobook"]];
 export const BOARD_FORMATS = [["game", "Game"], ["expansion", "Expansion"]];
 export const CONSOLE_FORMATS = [["console", "Console"], ["handheld", "Handheld"], ["accessory", "Accessory"]];
+export const TECH_FORMATS = [["phone", "Phone"], ["computer", "Computer"], ["tablet", "Tablet"], ["player", "Player"], ["audio", "Audio"], ["other", "Other"]];
+// consoles and technology are one shelf, Devices, and stay two kinds: a new line gets the kind of its format
+export const isDeviceKind = kind => kind === "console" || kind === "tech";
+export const deviceKind = format => (TECH_FORMATS.some(([word]) => word === format) ? "tech" : "console");
 export const CARDS = ["Pokémon", "Magic: The Gathering", "Yu-Gi-Oh!", "One Piece", "Lorcana", "Digimon", "Star Wars: Unlimited", "Baseball", "Basketball", "Football", "Hockey", "Soccer"];
 /** What two facts or notes are told apart by before the year: in a named collection, the collection too. */
 export const nameKey = (kind, title, format) => kind === "item" ? `item|${plain(format)}|${plain(title)}` : `${kind}|${plain(title)}`;
@@ -631,3 +635,13 @@ export function buildCueSheet({ item, record, album, songs = [] }) {
   });
   return `${lines.join("\n")}\n`;
 }
+
+/* ---------- looking up books: Open Library (docs/owned-discs.md, "Looking up books") ---------- */
+
+/** A line's `cover` is Open Library's number for it; one typed on the web is an address. */
+export const coverUrl = cover => (Number.isInteger(cover) && cover > 0 ? `https://covers.openlibrary.org/b/id/${cover}-M.jpg?default=false` : cover);
+/** `isbn` is 13 digits, and wins over the title. */
+export const bookSearchUrl = (isbn, title) => "https://openlibrary.org/search.json?" + new URLSearchParams({
+  q: isbn ? `isbn:${isbn}` : title, limit: 10, fields: "key,title,author_name,first_publish_year,cover_i,number_of_pages_median" });
+export const bookResults = body => (body?.docs || []).filter(d => d.title).map(d => ({
+  title: d.title, by: (d.author_name || []).join(", "), year: d.first_publish_year, pages: d.number_of_pages_median, cover: d.cover_i }));

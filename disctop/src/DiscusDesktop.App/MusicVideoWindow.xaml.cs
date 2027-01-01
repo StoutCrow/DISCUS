@@ -87,7 +87,8 @@ public partial class MusicVideoWindow : Window
         {
             CutPicker.SelectedIndex = 0;
             _selectedCutId = "default";
-            LocalPathBox.Text = "";
+            // one kept with the song is filled in; nothing is linked until Save
+            LocalPathBox.Text = MusicVideosStore.FindFor(_track.Id, _track.Title, _track.Artist) ?? "";
             ServerUrlBox.Text = "";
             VideoTitleBox.Text = "Main Cut";
             SetMode(VideoSourceMode.Both);
@@ -189,6 +190,10 @@ public partial class MusicVideoWindow : Window
         if (IsLoaded)
             RefreshStatus();
     }
+
+    // the browser does the searching and shows the video; the stage here plays video files and direct links, not web pages
+    private void Search_Click(object sender, RoutedEventArgs e) =>
+        MainWindow.OpenInBrowser("https://www.youtube.com/results?search_query=" + Uri.EscapeDataString($"{_track.Artist} {_track.Title} official video".Trim()));
 
     private void BrowseButton_Click(object sender, RoutedEventArgs e)
     {

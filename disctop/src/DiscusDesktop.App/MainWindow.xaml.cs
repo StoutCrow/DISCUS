@@ -151,6 +151,11 @@ public partial class MainWindow : Window
     {
         await ShowCachedLibraryAsync(); // the last scan and kept songs show before anything touches the network
 #if DEBUG
+        if (App.Smoking)
+        {
+            await OpenEveryShelfAsync();
+            return;
+        }
         if (await AutoStartAsync())
             return;
 #endif
@@ -165,6 +170,20 @@ public partial class MainWindow : Window
     }
 
 #if DEBUG
+    private async Task OpenEveryShelfAsync()
+    {
+        foreach (var kind in ShelfKind.Shelves.Select(k => k.Word).Prepend("")) // "" is the music discs
+        {
+            ShowShelf(kind);
+            await Task.Delay(500); // long enough for its rows to be built and drawn
+        }
+        var tools = 0;
+#if DEBUG
+        tools = await SmokeToolsAsync() ? 0 : 3;
+#endif
+        Application.Current.Shutdown(tools);
+    }
+
     /// <summary>Debug builds only, for automated checks: DISCUS_LOCAL_DIR scans a folder; DISCUS_AUTOCONNECT=1 connects using
     /// DISCUS_TEST_URL, DISCUS_TEST_USER and the password in DISCUS_TEST_PASS (the only place a password is read from),
     /// without remembering anything unless DISCUS_TEST_REMEMBER=1 (then it saves like the Connect button, which is how Sign out and
@@ -381,7 +400,7 @@ public partial class MainWindow : Window
         ApplyBehind();
     }
 
-    private bool StageHidden => _visualsOpen || !IsActive || !IsVisible || WindowState == WindowState.Minimized;
+    private bool StageHidden => _visualsOpen || !IsVisible || WindowState == WindowState.Minimized;
 
     /// <summary>A 1 Hz progress timer while the window is not focused (animations are one-shot, so none run in the background).</summary>
     private void ApplyActivity()
@@ -1136,7 +1155,7 @@ public partial class MainWindow : Window
     // redrawn every frame only while music plays in a window somebody can see
     private void UpdateLogo()
     {
-        var turning = _playback.State == PlaybackState.Playing && !_visualsOpen && IsActive && IsVisible && WindowState != WindowState.Minimized;
+        var turning = _playback.State == PlaybackState.Playing && !_visualsOpen && IsVisible && WindowState != WindowState.Minimized;
         if (turning)
             Logo.StopRollOut();
         if (turning != _logoTurning)

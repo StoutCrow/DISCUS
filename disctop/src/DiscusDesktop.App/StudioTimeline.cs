@@ -11,7 +11,8 @@ namespace DiscusDesktop.App;
 /// trim it. Keys are the window's.</summary>
 internal sealed class StudioTimeline : FrameworkElement
 {
-    private const double Ruler = 24, ShortestLane = 72, Edge = 8, Snap = 8, Slop = 4, Title = 20;
+    public const double RulerHeight = 24;
+    private const double Ruler = RulerHeight, ShortestLane = 60, Edge = 8, Snap = 8, Slop = 4, Title = 20;
 
     private readonly DrawingVisual _line = new(); // the playhead: moving it does not redraw the waveforms
     private ClipDrag? _drag;
@@ -44,7 +45,7 @@ internal sealed class StudioTimeline : FrameworkElement
     private void CountLanes()
     {
         if (_drag is null)
-            _lanes = Math.Clamp((_clips.Count == 0 ? 0 : _clips.Max(c => c.Lane)) + 2, 2, Core.Clip.Lanes);
+            _lanes = Math.Clamp((_clips.Count == 0 ? 0 : _clips.Max(c => c.Lane)) + 2, 4, Core.Clip.Lanes);
     }
 
     public int SelectedIndex
@@ -106,6 +107,9 @@ internal sealed class StudioTimeline : FrameworkElement
     protected override int VisualChildrenCount => 1;
 
     protected override Visual GetVisualChild(int index) => _line;
+
+    public int LaneCount => _lanes;
+    public double LaneHeight => Lane;
 
     private double Lane => Math.Max(ShortestLane, Math.Floor((_height - Ruler) / _lanes));
 

@@ -129,10 +129,6 @@
 
             <TextView android:id="@+id/tv_full" style="@style/Tv.Button" android:layout_marginEnd="8dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:text="@string/stage.full" />
             <TextView android:id="@+id/tv_analog" style="@style/Tv.Button" android:layout_marginEnd="8dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:text="@string/stage.analog" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
-
             <TextView android:id="@+id/tv_visualizer" style="@style/Tv.Button" android:layout_marginEnd="8dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:text="@string/tv.visualizer" />
             <TextView android:id="@+id/tv_visual_cycle" style="@style/Tv.Button" android:ellipsize="end" android:maxLines="1" android:layout_marginEnd="8dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:visibility="gone" />
         </LinearLayout>

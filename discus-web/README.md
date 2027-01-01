@@ -42,12 +42,22 @@ Disctop's collection, in the same shared format (`docs/owned-discs.md`, `docs/wi
   from several places counted once; sort by name, year, format or machine, rating or play time.
 - **Turntable** finish and record colour are in Settings.
 
-**What is entered on the iPhone stays on that iPhone.** The synced folder is not reachable from the web,
-so nothing is shared with Disctop or the Android app, and their entries (Steam games included) do not
-show. Safari can delete it, the same way it can delete saved songs. Signing out keeps it.
+**What is entered on the iPhone stays on that iPhone.** Disctop and the Android app do not get it.
+Safari can delete it, the same way it can delete saved songs. Signing out keeps it.
+
+**Books can be looked up** by ISBN or title (**Look up** in the add form). Only that is sent, to Open Library,
+and only when tapped.
+
+**Barcodes can be scanned** with the camera (**Scan with camera** in the disc and book add forms; the page must be
+served over HTTPS). The picture stays on the phone. For a disc, the number alone is sent to MusicBrainz to fill in
+the artist and album; for a book, to Open Library.
+
+**Their shelves can show here**, read only, when the server runs `shelves/server.mjs` beside the synced folder
+(`deploy/compose.yaml`, profile `shelves`). It answers only a Navidrome sign-in named in `SHELF_USERS`. Photos
+are not included. Changing or removing such an entry here changes it on this iPhone only.
 
 **Also on the shelves**, in the same shared formats: books, comics and audiobooks (with how far you are),
-board games, consoles, trading cards and collections you name; lending, what was paid and an insurance
+board games, devices, trading cards and collections you name; lending, what was paid and an insurance
 list; collection stats and games of the year. **Library, Concerts** is a diary of events with tickets,
 photos and the songs played.
 
@@ -57,8 +67,8 @@ back, which only adds. Disctop reads the same format. Tickets and photos are in 
 Audiobooks cannot be played (the phone cannot reach the files), there is no yearly music recap or hours
 per year (they need the PC's files), and books are typed, not looked up.
 
-Not in this version: posters, Steam pictures, looking up years on Wikidata or barcodes on MusicBrainz
-(each needs the app allowed to call that outside site), scanning barcodes with the camera, Play my own
+Not in this version: posters, Steam pictures, looking up years on Wikidata
+(each needs the app allowed to call that outside site), Play my own
 disc and liner notes.
 
 **Also here:** internet radio, listening stats, a turntable wall and Spin tonight, playlists that can be

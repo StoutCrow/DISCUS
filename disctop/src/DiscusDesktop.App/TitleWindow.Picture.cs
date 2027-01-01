@@ -26,6 +26,7 @@ public partial class TitleWindow
         PictureFacts.Text = _was is { } t && _disc is null ? string.Join(" \u00b7 ", new[] { t.FormatName, t.By, t.Year?.ToString() }.Where(s => s is not null)) : _disc is { } d ? string.Join(" \u00b7 ", new[] { d.Artist, d.Year?.ToString() }.Where(s => !string.IsNullOrEmpty(s))) : "";
         PhotoButton.Visibility = If(owned);
         PhotoRemove.Visibility = If(owned && _photo is not null);
+        PhotoTurn.Visibility = If(owned && photo is not null);
         PicturePart.Visibility = If(owned || found is not null);
 
         PictureCredit.Inlines.Clear();
@@ -81,6 +82,25 @@ public partial class TitleWindow
         }
     }
 
+    // an edited photo is another file under another name, so no photo is ever written over
+    private void PhotoEdit_Click(object sender, RoutedEventArgs e)
+    {
+        if (_main.Photos.PathOf(_photo) is not { } path)
+            return;
+        var editor = new PhotoEditWindow(path, "Use this photo", 1200) { Owner = _main };
+        if (editor.ShowDialog() != true || editor.Result is not { } jpeg)
+            return;
+        try
+        {
+            _photo = _main.Photos.Keep(jpeg);
+            ShowPicture();
+            ShowAlready();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Status.Text = $"Could not keep the photo: {ex.Message}";
+        }
+    }
     private void PhotoRemove_Click(object sender, RoutedEventArgs e)
     {
         _photo = null;

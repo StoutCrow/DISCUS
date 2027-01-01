@@ -81,6 +81,8 @@ public partial class MainWindow
         return near.DistinctBy(UnifiedLibrary.DedupeKey).Take(20).ToList();
     }
 
+    private void PhotoEditor_Click(object sender, System.Windows.RoutedEventArgs e) => new PhotoEditWindow(null) { Owner = this }.Show();
+
     /// <summary>Opens the remix studio, or brings it forward, and adds <paramref name="add"/> to it.</summary>
     private void ShowStudio(params IReadOnlyList<Track> add)
     {

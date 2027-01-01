@@ -1,3 +1,13 @@
 include ':core:domain'
 include ':core:subsonic-api'
 include ':ultrasonic'
+
+// core is shared by the phone and TV apps; each builds its own copy of the output
+project(':core').projectDir = new File(rootDir.parentFile, 'shared/core')
+project(':core:domain').projectDir = new File(rootDir.parentFile, 'shared/core/domain')
+project(':core:subsonic-api').projectDir = new File(rootDir.parentFile, 'shared/core/subsonic-api')
+gradle.beforeProject { p ->
+    if (p.path.startsWith(':core')) {
+        p.layout.buildDirectory.set(new File(rootDir, 'build/shared' + p.path.replace(':', '/')))
+    }
+}

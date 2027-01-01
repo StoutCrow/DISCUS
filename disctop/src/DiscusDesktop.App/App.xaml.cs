@@ -31,6 +31,7 @@ public partial class App : Application
         if (Environment.GetEnvironmentVariable("DISCUS_SETTINGS_DIR") is { Length: > 0 } dir)
             SettingsDir = dir;
 #endif
+        CatchErrors(); // once the folder for the log is known
         FinishRestore(e.Args); // before anything has read a file of the settings folder
         Settings = AppSettings.Load(SettingsPath);
         DiscusDesktop.Core.Metadata.SongInfoClient.Answers = new(Path.Combine(SettingsDir, "musicbrainz-answers"));

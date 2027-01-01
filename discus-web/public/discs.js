@@ -4,19 +4,20 @@ import { shelves, isBurnedMix, fmt } from "./lib.js";
 import * as s from "./shelf.js";
 import { lineStore } from "./store.js";
 import { offerFile } from "./give.js";
+import { scanBarcode } from "./scan.js";
 
 const KINDS = [["record", "Records"], ["cd", "CDs"], ["tape", "Tapes"]];
 const WORD = { record: "record", cd: "CD", tape: "tape" };
 const KEPT = "What you enter here stays on this phone.";
 const SHELVES = [["music", "Music"], ["movie", "Movies & TV"], ["game", "Games"], ["book", "Books"]];
-const MORE = [["boardgame", "Board games"], ["console", "Consoles"], ["card", "Trading cards"]];
+const MORE = [["boardgame", "Board games"], ["console", "Devices"], ["card", "Trading cards"]];
 const SORTS = {
   music: [["name", "A to Z"], ["year", "Year"], ["genre", "Genre"]],
   movie: [["name", "A to Z"], ["year", "Year"], ["genre", "Format"], ["rating", "My rating"]],
   game: [["name", "A to Z"], ["year", "Year"], ["genre", "Machine"], ["rating", "My rating"], ["played", "Play time"]],
   book: [["name", "A to Z"], ["year", "Year"], ["genre", "Format"], ["rating", "My rating"]],
   boardgame: [["name", "A to Z"], ["year", "Year"], ["genre", "Kind"], ["rating", "My rating"]],
-  console: [["name", "A to Z"], ["year", "Year"], ["genre", "Kind"], ["rating", "My rating"]],
+  console: [["name", "A to Z"], ["year", "Year"], ["genre", "Kind"]], // a device is not rated
   card: [["name", "A to Z"], ["year", "Year"], ["genre", "Game or sport"], ["rating", "My rating"]],
   item: [["name", "A to Z"], ["year", "Year"], ["rating", "My rating"]],
 };
@@ -26,10 +27,11 @@ const KIND = {
   game: { formats: null, add: "Add a game…", page: "Add a game", empty: "No games yet. Add each one you own.", words: ["game", "games"], shelf: "Games" },
   book: { formats: s.BOOK_FORMATS, by: "Author", add: "Add a book…", page: "Add a book", empty: "No books yet. Add each one you own.", words: ["book", "books"], shelf: "Books" },
   boardgame: { formats: s.BOARD_FORMATS, by: "Made by", add: "Add a board game…", page: "Add a board game", empty: "No board games yet. Add each one you own.", words: ["board game", "board games"], shelf: "Board games" },
-  console: { formats: s.CONSOLE_FORMATS, by: "Made by", add: "Add a console…", page: "Add a console", empty: "No consoles yet. Add each one you own.", words: ["console or accessory", "consoles and accessories"], shelf: "Consoles" },
+  console: { formats: [...s.CONSOLE_FORMATS, ...s.TECH_FORMATS], by: "Made by", add: "Add a device…", page: "Add a device", empty: "No devices yet. Add the consoles, phones, computers and players you own.", words: ["device", "devices"], shelf: "Devices" },
   card: { formats: null, add: "Add a card…", page: "Add a card", empty: "No cards yet. Add each one you own.", words: ["card", "cards"], shelf: "Trading cards" },
   item: { formats: null, add: "Add to this collection…", page: "Add to a collection", empty: "Nothing here yet. Add the first one, or it is not kept.", words: ["thing", "things"] },
 };
+KIND.tech = KIND.console;
 const STATUSES = {
   movie: [["planned", "Want to watch"], ["started", "Watching"], ["finished", "Watched"], ["stopped", "Stopped"]],
   game: [["planned", "Want to play"], ["started", "Playing"], ["finished", "Finished"], ["stopped", "Stopped"]],
@@ -54,6 +56,13 @@ export function collection(ui) {
   // a page that changed the shelf leaves it to be drawn again, whole, so that it comes back at the same place
   let changedElsewhere = false;
   const staleShelf = () => { changedElsewhere = true; ui.stale("#discs"); };
+  /** A button that reads the barcode with the camera, where the browser lends one to a page. */
+  const camera = (message, use) => navigator.mediaDevices?.getUserMedia && h("button", { type: "button", className: "quiet", onclick: async () => {
+    let code;
+    try { code = await scanBarcode(h); }
+    catch { return void message.replaceChildren("The camera could not be opened. Allow it for this site, or type the number."); }
+    if (code) await use(code);
+  } }, "Scan with camera");
 
   const steam = () => s.steamGames(others("steam"));
   const today = () => { const d = new Date(), two = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
@@ -596,14 +605,14 @@ export function collection(ui) {
       const fmtRaw = String(item.format || "").toLowerCase();
       const isCart = kind === "game" && /(switch|n64|snes|nes|game boy|gba|ds|3ds|vita|mega drive|cart)/i.test(fmtRaw);
       const isVhs = kind === "movie" && fmtRaw === "vhs";
-      const isHardware = kind === "console";
+      const isHardware = s.isDeviceKind(kind);
       const mediaTabLabel = isHardware ? "Hardware" : isCart ? "Cartridge" : isVhs ? "Cassette" : kind === "movie" || kind === "game" ? "Disc" : "Edition";
       const tabs = [["front", "Front"], ["inside", "Inside"], ["back", "Back"], ["media", mediaTabLabel], ["notes", "Notes"]];
       let side = "front", flipAnim = null, photoPage = 0;
       const tabBar = h("div", { className: "seg", role: "tablist" });
       const flipInner = h("div", { className: "flip-inner" });
       const stage = h("div", { className: "flip-stage" }, flipInner);
-      const photos = s.parseBookletUrls([item.cover, ...(item.bookletUrls || [])]);
+      const photos = s.parseBookletUrls([s.coverUrl(item.cover), ...(item.bookletUrls || [])]);
       const pState = STATUSES[kind] ? s.progressState(item.work?.status) : "";
       const far = s.farText(item.work?.far);
       const specs = [
@@ -690,7 +699,7 @@ export function collection(ui) {
           h("dl", { className: "liner-dl" }, specs.flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])),
           h("div", { className: "tools" },
             h("button", { type: "button", className: "quiet", onclick: () => { modal.close(); location.hash = `#title/${encodeURIComponent(item.id)}`; } }, "Edit details…"),
-            !item.steam && h("button", { type: "button", className: "quiet", onclick: () => { modal.close(); location.hash = lendHref(s.thingOfTitle(item)); } }, "Lending & price…")));
+            !item.steam && h("button", { type: "button", className: "quiet", onclick: () => { modal.close(); location.hash = lendHref(s.thingOfTitle(item.line)); } }, "Lending & price…")));
       }
 
       function renderSide() {
@@ -724,7 +733,7 @@ export function collection(ui) {
 
     function titles() {
       const kind = kindOf(), shelfBook = book(), about = KIND[kind], belongings = winning("belongings");
-      const owned = current("titles").filter(t => t.kind === kind && (kind !== "item" || s.nameKey(kind, "", t.format) === s.nameKey(kind, "", collectionName())));
+      const owned = current("titles").filter(t => (kind === "console" ? s.isDeviceKind(t.kind) : t.kind === kind) && (kind !== "item" || s.nameKey(kind, "", t.format) === s.nameKey(kind, "", collectionName())));
       const isBook = kind === "book";
       const onSteam = kind === "game" ? steam() : [];
       const shows = kind === "movie" ? owned.filter(t => t.tv).length : 0;
@@ -735,12 +744,12 @@ export function collection(ui) {
       const hasProgress = ["movie", "game", "book"].includes(kind);
       const progressFilter = hasProgress ? (choice.progress || "") : "";
       const items = [
-        ...owned.map(t => ({ id: s.titleKey(t), name: t.title, year: t.year || 0, second: !!(shows && t.tv),
+        ...owned.map(t => ({ ...t, line: t, id: s.titleKey(t), name: t.title, year: t.year || 0, second: !!(shows && t.tv),
           format: about.formats?.find(([word]) => word === t.format)?.[1] || t.format,
           by: t.by, director: t.director, cast: t.cast, series: t.series, issue: t.issue,
           paired: t.paired, battery: t.battery, warranty: t.warranty,
           count: t.count, comic: !!t.comic, audio: t.format === "audiobook",
-          work: shelfBook.of(kind, t.title, t.year, t.format),
+          work: shelfBook.of(t.kind, t.title, t.year, t.format),
           loan: loanInfo(belongings, s.thingOfTitle(t)),
           lent: lentTo(belongings, s.thingOfTitle(t)) })),
         ...onSteam.map(g => ({ id: `steam:${g.appId}`, name: g.title, year: 0, second: true, steam: true, format: "Steam", work: shelfBook.of("game", g.title) })),
@@ -770,7 +779,8 @@ export function collection(ui) {
           className: "disc title-case",
           onclick: e => { e.preventDefault(); inspectTitle(item, kind); },
         },
-          h("span", { className: "case" }, h("span", { className: "format" }, item.format), h("span", { className: "name" }, item.name)),
+          h("span", { className: "case" }, h("span", { className: "format" }, item.format), h("span", { className: "name" }, item.name),
+            item.cover && h("img", { className: "case-cover", src: s.coverUrl(item.cover), alt: "", loading: "lazy", onerror: e => e.target.remove() })),
           h("b", {}, item.name),
           byline && h("small", {}, byline),
           pct > 0 && h("span", { className: "progress-bar", ariaHidden: "true" }, h("span", { style: `width:${pct}%` })),
@@ -921,7 +931,9 @@ export function collection(ui) {
 
     // a server that is slow to answer does not keep the page away
     await Promise.race([load(), new Promise(done => setTimeout(done, 1500))]);
-    return [shelfChoice, tools, h("div", { className: "count" }, note, add), h("p", { className: "tools" }, h("a", { className: "quiet button", href: "#loans" }, "Lent and value"), statsLink), area];
+    const loans = h("a", { className: "quiet button", href: "#loans" }, "Lent and value");
+    // one row when there is nothing else to put beside it
+    return [shelfChoice, tools, h("div", { className: "count" }, note, statsLink.hidden && loans, add), !statsLink.hidden && h("p", { className: "tools" }, loans, statsLink), area].filter(Boolean);
   }
 
   /* ---------- the page of one movie, show or game ---------- */
@@ -932,7 +944,7 @@ export function collection(ui) {
     let was = !fresh && !game ? current("titles").find(t => s.titleKey(t) === id) : null;
     if (!fresh && !game && !was) return ["Not here", [empty("This is no longer on your shelf.")]];
     const kind = fresh ? id.slice(4).split(":")[0] : game ? "game" : was.kind;
-    const movie = kind === "movie", gaming = kind === "game", isBook = kind === "book", isDevice = kind === "console", about = KIND[kind], choice = choices();
+    const movie = kind === "movie", gaming = kind === "game", isBook = kind === "book", isDevice = s.isDeviceKind(kind), about = KIND[kind], choice = choices();
     const extra = !movie && !gaming; // the newer shelves: a count, and no machine
     let work = was ? book().of(kind, was.title, was.year, was.format) : game ? book().of("game", game.title) : null;
 
@@ -962,7 +974,8 @@ export function collection(ui) {
     const paired = input({ value: was?.paired || "", maxLength: 200, placeholder: "e.g. PS5, TV HDMI 2" });
     const battery = input({ value: was?.battery || "", maxLength: 200, placeholder: "e.g. Good, replaced 2025" });
     const warranty = input({ value: was?.warranty || "", maxLength: 200, placeholder: "e.g. Until 2027-05" });
-    const coverInput = input({ value: was?.cover || "", maxLength: 500, placeholder: "https://… (photo or cover URL)" });
+    let found = was?.cover; // Open Library's number, when there is one
+    const coverInput = input({ value: typeof found === "string" ? found : "", maxLength: 500, placeholder: "https://… (photo or cover URL)" });
     const bookletInput = h("textarea", { rows: 2, value: (was?.bookletUrls || []).join("\n"), placeholder: "https://… (additional photos / manual pages, one per line)" });
     const counted = input({ value: was?.count || "", maxLength: 5, inputMode: "numeric", placeholder: "1" });
     const isbn = input({ value: was?.barcode || "", maxLength: 20, inputMode: "numeric" });
@@ -1058,6 +1071,34 @@ export function collection(ui) {
       return row;
     }
 
+    /* a book's details from Open Library, only when asked: nothing but the ISBN or the title is sent */
+    const matches = h("div", { className: "field", ariaLive: "polite" });
+    const lookUp = h("button", { type: "button", className: "quiet", onclick: async () => {
+      const code = barcodeNow(), title = name.value.trim();
+      if (!code && !title) return matches.replaceChildren(h("p", {}, "Type a title or an ISBN first."));
+      lookUp.disabled = true;
+      matches.replaceChildren(h("p", { className: "muted" }, "Looking…"));
+      try {
+        const res = await fetch(s.bookSearchUrl(code, title), { signal: AbortSignal.timeout(15000) });
+        if (!res.ok) throw new Error();
+        const books = s.bookResults(await res.json());
+        matches.replaceChildren(...(books.length ? books.map(book => h("button", { type: "button", className: "quiet", onclick: () => {
+          name.value = book.title;
+          by.value = book.by;
+          year.value = book.year || "";
+          if (book.pages) pages.value = last.value = book.pages;
+          coverInput.value = "";
+          found = book.cover;
+          matches.replaceChildren(h("p", { className: "muted" }, "Filled in. Check it, then save."));
+          check();
+        } }, [book.title, book.by, book.year].filter(Boolean).join(" · "))) : [h("p", {}, "Open Library does not have it. Type it in.")]),
+          h("a", { href: "https://openlibrary.org", target: "_blank", rel: "noreferrer" }, "From Open Library"));
+      } catch {
+        matches.replaceChildren(h("p", {}, "Open Library did not answer. Try again, or type it in."));
+      }
+      lookUp.disabled = false;
+    } }, "Look up");
+
     const number = (box, most) => {
       const text = box.value.trim();
       if (!text) return 0;
@@ -1093,7 +1134,7 @@ export function collection(ui) {
       const at = about.formats ? format : machine.value.trim();
       if (!name.value.trim() || !at || (year.value.trim() && !yearNow())) return null;
       const same = was && was.title === name.value.trim() && was.year === yearNow();
-      return { kind, format: at, title: name.value.trim(), year: yearNow(), barcode: isBook ? barcodeNow() : was?.barcode,
+      return { kind: isDevice ? s.deviceKind(at) : kind, format: at, title: name.value.trim(), year: yearNow(), barcode: isBook ? barcodeNow() : was?.barcode,
         wikidata: same ? was.wikidata : undefined, tv: movie && tv ? true : undefined,
         by: about.by ? by.value.trim() || undefined : was?.by,
         director: movie ? director.value.trim() || undefined : was?.director,
@@ -1105,7 +1146,7 @@ export function collection(ui) {
         paired: isDevice ? paired.value.trim() || undefined : was?.paired,
         battery: isDevice ? battery.value.trim() || undefined : was?.battery,
         warranty: isDevice ? warranty.value.trim() || undefined : was?.warranty,
-        cover: coverInput.value.trim() || undefined,
+        cover: coverInput.value.trim() || (typeof found === "number" ? found : undefined),
         bookletUrls: s.parseBookletUrls(bookletInput.value),
         count: extra && whole(counted) > 1 ? whole(counted) : undefined };
     }
@@ -1153,7 +1194,7 @@ export function collection(ui) {
     /** Only what was changed on this page, so what another device changed meanwhile stays. */
     function changedNotes() {
       const facts = [], stars = +rating.value;
-      if (stars !== (work?.rating || 0)) facts.push(stars ? { what: "rating", value: stars } : { what: "rating", removed: true });
+      if (!isDevice && stars !== (work?.rating || 0)) facts.push(stars ? { what: "rating", value: stars } : { what: "rating", removed: true });
       let state = status.value, date = state ? day.value : "";
       if (movie && tv) {
         const read = work?.facts.find(f => f.what === "progress");
@@ -1192,7 +1233,7 @@ export function collection(ui) {
       if (game) return save("notes", s.factLines(book().of("game", game.title), facts));
       const item = itemNow(), titlesNow = winning("titles");
       // only the rating or time was changed: a newer title line would undo what another device did meanwhile
-      const untouched = was && ["format", "title", "year", "tv", "by", "director", "cast", "comic", "pages", "series", "issue", "paired", "battery", "warranty", "count", "barcode"].every(k => (was[k] || undefined) === (item[k] || undefined));
+      const untouched = was && ["cover", "bookletUrls", "kind", "format", "title", "year", "tv", "by", "director", "cast", "comic", "pages", "series", "issue", "paired", "battery", "warranty", "count", "barcode"].every(k => String(was[k] || "") === String(item[k] || ""));
       if (!untouched) {
         const lines = [];
         if (was && s.titleKey(was) !== s.titleKey(item)) lines.push(s.changed(titlesNow.get(s.titleKey(was)), was, { removed: true }));
@@ -1200,11 +1241,11 @@ export function collection(ui) {
         save("titles", lines);
       }
       let shelfBook = book();
-      let now = shelfBook.of(kind, item.title, item.year, item.format);
+      let now = shelfBook.of(item.kind, item.title, item.year, item.format);
       if (work && work.key !== now.key) {
         save("notes", s.movedFacts(work, now, shelfBook));
         shelfBook = book();
-        now = shelfBook.of(kind, item.title, item.year, item.format);
+        now = shelfBook.of(item.kind, item.title, item.year, item.format);
       }
       if (was) moveBelongings(s.thingOfTitle(was), s.thingOfTitle(item));
       save("notes", s.factLines(now, facts));
@@ -1218,7 +1259,9 @@ export function collection(ui) {
       if (item && (movie || gaming)) store.set("discs", { ...choices(), [movie ? "format" : "machine"]: item.format });
       if (item && kind === "item") store.set("discs", { ...choices(), shelf: `item:${item.format}` });
       if (was || game) return history.back();
-      name.value = year.value = by.value = director.value = cast.value = seasonInput.value = episodeInput.value = series.value = issue.value = paired.value = battery.value = warranty.value = counted.value = isbn.value = pages.value = "";
+      name.value = year.value = by.value = director.value = cast.value = seasonInput.value = episodeInput.value = series.value = issue.value = paired.value = battery.value = warranty.value = counted.value = isbn.value = pages.value = coverInput.value = "";
+      found = undefined;
+      matches.replaceChildren();
       comic.checked = false;
       work = null;
       showNotes();
@@ -1240,6 +1283,13 @@ export function collection(ui) {
       isBook && field("Series", series),
       isBook && field("Vol. / Issue #", issue),
       isBook && field("ISBN, if you like", isbn),
+      isBook && camera(matches, code => {
+        isbn.value = code;
+        check();
+        lookUp.click();
+      }),
+      isBook && lookUp,
+      isBook && matches,
       isBook && field("Pages", pages),
       isBook && h("label", { className: "check" }, comic, h("span", {}, "Comic, graphic novel or manga")),
       isDevice && field("Paired / Connected to", paired),
@@ -1248,7 +1298,7 @@ export function collection(ui) {
       !game && field("Photo / cover URL", coverInput),
       !game && field("Additional photo / manual URLs", bookletInput),
       !game && extra && field("How many", counted),
-      field("My rating", rating),
+      !isDevice && field("My rating", rating),
       STATUSES[kind] && h("div", { className: "field" }, h("span", {}, "Quick status"), quickPills),
       STATUSES[kind] && field("Status", status),
       STATUSES[kind] && dayRow,
@@ -1370,6 +1420,24 @@ export function collection(ui) {
       field("Album", album),
       field("Year it first came out", year),
       field("Barcode, if you like", barcode),
+      camera(message, async code => {
+        barcode.value = code;
+        check();
+        if (album.value.trim()) return;
+        message.textContent = "Looking up the barcode\u2026";
+        try {
+          const res = await fetch(`https://musicbrainz.org/ws/2/release?query=barcode:${code}&fmt=json&limit=1`, { signal: AbortSignal.timeout(15000) });
+          const release = (await res.json()).releases?.[0];
+          if (!release) return void (message.textContent = "MusicBrainz does not know this barcode. Type the album in.");
+          album.value = release.title || "";
+          artist.value ||= (release["artist-credit"] || []).map(c => c.name + (c.joinphrase || "")).join("");
+          year.value ||= /^\d{4}/.exec(release.date || "")?.[0] || "";
+          check();
+          message.textContent = "Filled in from MusicBrainz. Check it, then add it.";
+        } catch {
+          message.textContent = "MusicBrainz did not answer. The barcode is kept; type the album in.";
+        }
+      }),
       field("Edition (e.g. Original, Remaster)", edition),
       field("Producer", producer),
       field("Mastering", mastering),

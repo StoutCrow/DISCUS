@@ -50,7 +50,7 @@ public partial class MainWindow
             var root = (Grid)Stage.Parent;
             root.Children.Insert(root.Children.IndexOf(Stage) + 1, _behind);
         }
-        _behind.Opacity = ThemeManager.Dark ? 0.26 : 0.14; // the words over it stay readable
+        _behind.Opacity = ThemeManager.Dark ? 0.18 : 0.10; // the words over it stay readable
         _behind.Visibility = Visibility.Visible;
         _behind.Show(visual);
         ColourBehind();
@@ -245,7 +245,7 @@ public partial class MainWindow
     /// <summary>Drawn only where somebody can see it.</summary>
     private void ApplyVisualFrames()
     {
-        if ((_visualsOpen || _visualLayer!.Visibility == Visibility.Visible) && IsActive && IsVisible && WindowState != WindowState.Minimized)
+        if ((_visualsOpen || _visualLayer!.Visibility == Visibility.Visible) && IsVisible && WindowState != WindowState.Minimized)
         {
             AudioLevels.Enabled = true;
             _visualView!.Start();

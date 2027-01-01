@@ -28,9 +28,10 @@ public partial class StudioWindow : Window
     private readonly Func<MadeFile?> _phone;
 
     private readonly StudioTimeline _timeline = new();
-    private readonly RemixRenderer _renderer = new() { MasterGain = RemixRenderer.DefaultMasterGain };
+    private readonly StudioMixer _renderer = new() { MasterGain = RemixRenderer.DefaultMasterGain };
     private readonly Dictionary<string, SongAudio?> _audio = []; // null while loading or when it could not be read
-    private readonly Stack<List<Clip>> _undo = new(), _redo = new();
+    private readonly Stack<State> _undo = new(), _redo = new();
+    private TrackSettings[] _tracks = PlainTracks();
     private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromMilliseconds(30) };
     private List<Clip> _clips = [];
     private IWavePlayer? _output;
@@ -47,7 +48,12 @@ public partial class StudioWindow : Window
         TimelineHost.Content = _timeline;
         _timeline.Audio = AudioOf;
         _timeline.Missing = c => _audio.ContainsKey(AudioKey(c)) ? "reading..." : "could not be read";
-        _timeline.Selected += _ => ShowClip();
+        _timeline.Selected += index =>
+        {
+            ShowClip();
+            if (index >= 0)
+                PickTrack(_clips[index].Lane);
+        };
         _timeline.HeadMoved += Seek;
         _timeline.Changing += Keep;
         _timeline.Changed += Join;
@@ -62,6 +68,7 @@ public partial class StudioWindow : Window
         SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
         Closing += OnClosing;
         Closed += (_, _) => Stop();
+        BuildDaw();
         Apply();
     }
 
@@ -73,8 +80,36 @@ public partial class StudioWindow : Window
 
     private static string AudioKey(QueueStore.Entry song) => (song.Local ? "l:" : "s:") + song.Id;
 
-    private SongAudio? AudioOf(Clip c) => _audio.GetValueOrDefault(AudioKey(c));
+    /// <summary>The clip's song at the clip's speed; null while it is read or made.</summary>
+    private SongAudio? AudioOf(Clip c)
+    {
+        if (_audio.GetValueOrDefault(AudioKey(c)) is not { } audio)
+            return null;
+        if (audio.Made(c) is { } made)
+            return made;
+        _ = MakeAsync(audio, c);
+        return null;
+    }
 
+    private readonly HashSet<(SongAudio, double, int, bool)> _making = [];
+
+    // remaking a whole song takes long enough to be felt, so never on the window's thread
+    private async Task MakeAsync(SongAudio audio, Clip clip)
+    {
+        var key = (audio, clip.Speed, clip.Pitch, clip.KeepPitch);
+        if (!_making.Add(key))
+            return;
+        try
+        {
+            await Task.Run(() => audio.For(clip));
+            _making.Remove(key);
+            Apply();
+        }
+        catch (OutOfMemoryException)
+        {
+            Say("There is not enough memory to change that song."); // not tried again
+        }
+    }
     private async void Load(Clip clip)
     {
         await ReadAsync(clip.Song);
@@ -112,7 +147,7 @@ public partial class StudioWindow : Window
     /// <summary>Called before a change, for Undo.</summary>
     private void Keep()
     {
-        _undo.Push([.. _clips]);
+        _undo.Push(Now());
         if (_undo.Count > UndoKept)
         {
             var newest = _undo.Take(UndoKept).Reverse().ToList();
@@ -125,8 +160,10 @@ public partial class StudioWindow : Window
 
     private void Apply()
     {
+        foreach (var (key, audio) in _audio)
+            audio?.Keep(_clips.Where(c => AudioKey(c) == key));
         _timeline.Clips = _clips.ToList();
-        _renderer.Set(_clips, AudioOf);
+        _renderer.Set(_clips, AudioOf, _tracks, _timeline.Bpm);
         EmptyBlock.Visibility = _clips.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         (UndoButton.IsEnabled, RedoButton.IsEnabled) = (_undo.Count > 0, _redo.Count > 0);
         ShowClip();
@@ -143,7 +180,7 @@ public partial class StudioWindow : Window
     /// before this change are on the undo stack.</summary>
     private void Join(int index, Clip clip)
     {
-        _clips = Core.Clip.Joined(_undo.Peek(), index, clip);
+        _clips = Core.Clip.Joined(_undo.Peek().Clips, index, clip);
         Apply();
     }
 
@@ -157,6 +194,9 @@ public partial class StudioWindow : Window
         FadeInSlider.Value = Current?.FadeIn ?? 0;
         FadeOutSlider.Value = Current?.FadeOut ?? 0;
         FadeCurveBox.SelectedIndex = (int)(Current?.FadeCurve ?? FadeCurve.Smooth);
+        SpeedBox.SelectedIndex = Array.IndexOf(ClipSpeeds, Current?.Speed ?? 1);
+        PitchBox.SelectedIndex = (Current?.Pitch ?? 0) + 12;
+        KeepPitchBox.IsChecked = Current?.KeepPitch == true;
         _showing = false;
         VolumeText.Text = $"{(Current?.Volume ?? 1) * 100:0}%";
         FadeInText.Text = $"{Current?.FadeIn ?? 0:0.#} s";
@@ -182,6 +222,19 @@ public partial class StudioWindow : Window
             : sender == FadeInSlider ? clip with { FadeIn = e.NewValue } : clip with { FadeOut = e.NewValue });
     }
 
+    private static readonly double[] ClipSpeeds = [0.8, 0.85, 0.9, 0.95, 1, 1.05, 1.1, 1.15, 1.2, 1.25];
+
+    private void Speed_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_showing || Current is not { } clip || SpeedBox.SelectedIndex < 0)
+            return;
+        var speed = ClipSpeeds[SpeedBox.SelectedIndex];
+        if (clip.Speed == speed)
+            return;
+        Keep();
+        Join(_timeline.SelectedIndex, clip.WithSpeed(speed)); // its length changed, as by a trim
+    }
+
     private void FadeCurve_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (_showing || Current is not { } clip || FadeCurveBox.SelectedIndex < 0)
@@ -201,6 +254,7 @@ public partial class StudioWindow : Window
             _timeline.Bpm = bpm;
         else if (BpmBox.Text.Trim().Length == 0)
             _timeline.Bpm = 0;
+        _renderer.Set(_clips, AudioOf, _tracks, _timeline.Bpm); // the metronome and echo follow
     }
 
     private void BeatSnap_Changed(object sender, RoutedEventArgs e)
@@ -396,12 +450,13 @@ public partial class StudioWindow : Window
 
     private void Redo() => Swap(_redo, _undo);
 
-    private void Swap(Stack<List<Clip>> from, Stack<List<Clip>> to)
+    private void Swap(Stack<State> from, Stack<State> to)
     {
         if (from.Count == 0)
             return;
-        to.Push([.. _clips]);
-        _clips = from.Pop();
+        to.Push(Now());
+        var back = from.Pop();
+        (_clips, _tracks) = (back.Clips, back.Tracks);
         if (_timeline.SelectedIndex >= _clips.Count)
             _timeline.SelectedIndex = -1;
         _lastSlider = default;
@@ -427,7 +482,11 @@ public partial class StudioWindow : Window
         }
         if (focus is System.Windows.Controls.TextBox)
             return; // typing
-        if (ctrl && e.Key == Key.F)
+        if (ctrl && e.Key == Key.C)
+            Copy();
+        else if (ctrl && e.Key == Key.V)
+            Paste();
+        else if (ctrl && e.Key == Key.F)
             AddBox.Focus();
         else if (ctrl && e.Key == Key.Z)
             Undo();
@@ -602,7 +661,7 @@ public partial class StudioWindow : Window
                 return false;
             path = dialog.FileName;
         }
-        if (RemixFile.Save(path, _clips) is { } error)
+        if (RemixFile.Save(path, _clips, _tracks) is { } error)
         {
             Say(error);
             return false;
@@ -642,6 +701,7 @@ public partial class StudioWindow : Window
             return;
         }
         Stop();
+        _tracks = RemixFile.Tracks(path);
         (_clips, _file, _dirty) = (clips, path, false);
         _undo.Clear();
         _redo.Clear();
@@ -685,7 +745,8 @@ public partial class StudioWindow : Window
         Say("Making the song for your phone...");
         try
         {
-            await Task.Run(() => RemixRenderer.Send(made, name, clips, c => audio.GetValueOrDefault(AudioKey(c))));
+            var mix = Mix(clips, audio);
+            await Task.Run(() => RemixRenderer.Send(made, name, mix()));
             Say($"{name} is in the shared folder. It shows in Discus under Remixes once your phone has synced.");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException
@@ -702,7 +763,7 @@ public partial class StudioWindow : Window
             return;
         var dialog = new SaveFileDialog
         {
-            Filter = "WAV audio (*.wav)|*.wav",
+            Filter = "WAV audio (*.wav)|*.wav|MP3 audio (*.mp3)|*.mp3|AAC audio (*.m4a)|*.m4a",
             InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
             FileName = _file is null ? "My remix" : Path.GetFileNameWithoutExtension(_file),
         };
@@ -726,14 +787,19 @@ public partial class StudioWindow : Window
         Say("Exporting...");
         try
         {
-            await Task.Run(() => RemixRenderer.Export(path, clips, c => audio.GetValueOrDefault(AudioKey(c))));
+            var mix = Mix(clips, audio);
+            await Task.Run(() => RemixRenderer.Export(path, mix()));
             Say($"Exported to {path}");
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException
+            or InvalidOperationException or System.Runtime.InteropServices.COMException) // the last two: no encoder
         {
             Say($"Could not export: {ex.Message}");
         }
-        ExportButton.IsEnabled = true;
+        finally
+        {
+            ExportButton.IsEnabled = true;
+        }
     }
 
     private void OnClosing(object? sender, CancelEventArgs e) => e.Cancel = !MayDiscard();
