@@ -286,8 +286,11 @@ class TvActivity : AppCompatActivity() {
     private val offerTour = Runnable {
         val top = screens.lastOrNull()
         when {
-            !hasWindowFocus() -> Unit // a question first; its end looks again
+            // A question first; its end looks again.
+            !hasWindowFocus() -> Unit
+
             top is TvHome -> TourLayer.offer(this, TourPart.HOME, TvTour.home(this))
+
             top is TvPlayer && playback.snapshot.value.currentMediaItem != null ->
                 TourLayer.offer(this, TourPart.PLAYER, TvTour.player(this))
         }
