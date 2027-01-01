@@ -121,7 +121,6 @@ public partial class CollectionWindow
         // Action buttons
         CaseExportButton.Visibility = Visibility.Visible;
         CasePlayButton.Visibility = disc.Missing ? Visibility.Collapsed : Visibility.Visible;
-        CaseSurfaceButton.Visibility = !disc.Missing && disc.Look == AnalogLook.Vinyl ? Visibility.Visible : Visibility.Collapsed;
         CasePlayOwnButton.Visibility = disc.OwnedHere ? Visibility.Visible : Visibility.Collapsed;
         CasePlayOwnButton.Content = $"Play my own {FormatWord}";
         CaseDetailsButton.Visibility = Record(disc) is null ? Visibility.Collapsed : Visibility.Visible;
@@ -618,36 +617,6 @@ public partial class CollectionWindow
         _ = PlayDiscFromShelfAsync(disc);
     }
 
-    private async void CaseSurface_Click(object sender, RoutedEventArgs e)
-    {
-        if (_caseDisc is not { } disc)
-            return;
-        try
-        {
-            var result = await _service.GroupTracksAsync(disc.Group);
-            if (_closed || _caseDisc != disc)
-                return;
-            if (result.Tracks.Count == 0)
-            {
-                CaseStatusText.Text = result.Message ?? $"No songs found for {disc.Name}.";
-                return;
-            }
-            var songs = result.Tracks;
-            int? picked = null;
-            new RecordSurfaceWindow(_main, disc.Name, songs, i => picked = i).ShowDialog();
-            // a pick closes the drawing and the case, and the record goes on the player
-            if (picked is { } song)
-            {
-                CloseCase();
-                await _main.PlayDiscAsync(songs, AnalogLook.Vinyl, song);
-            }
-        }
-        catch (Exception ex)
-        {
-            CaseStatusText.Text = $"Could not draw {disc.Name}: {ex.Message}";
-        }
-    }
-
     private void CasePlayOwn_Click(object sender, RoutedEventArgs e)
     {
         if (_caseDisc is { } disc)
@@ -975,7 +944,6 @@ public partial class CollectionWindow
 
         CaseExportButton.Visibility = Visibility.Collapsed;
         CasePlayButton.Visibility = Visibility.Collapsed;
-        CaseSurfaceButton.Visibility = Visibility.Collapsed;
         CasePlayOwnButton.Visibility = Visibility.Collapsed;
         CaseOpenAlbumButton.Visibility = Visibility.Collapsed;
         CaseDetailsButton.Visibility = Visibility.Visible;

@@ -242,7 +242,7 @@ public sealed class PreservationAndCreditsTests : IDisposable
         Assert.Equal("042282852229", root.GetProperty("provenance").GetProperty("barcode").GetString());
         Assert.Equal("PDO UK", root.GetProperty("provenance").GetProperty("pressingPlant").GetString());
         Assert.Equal("Kevin Metcalfe", root.GetProperty("credits").GetProperty("masteringEngineer").GetString());
-        Assert.Equal(4, root.GetProperty("scans").GetArrayLength());
+        Assert.Equal(5, root.GetProperty("scans").GetArrayLength());
         Assert.Equal(1, root.GetProperty("musicVideos").GetArrayLength());
     }
 }

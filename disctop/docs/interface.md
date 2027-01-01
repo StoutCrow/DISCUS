@@ -46,7 +46,6 @@ Do not add a top-level place. Use these homes.
 | Year in music as a picture | "Save as picture..." on the Year in music page |
 | Year as a tour poster; the last 30 days as a receipt | "Tour poster..." and "Receipt..." on the Year in music page |
 | Shelf by color, stickers, worn sleeves, only on disc, wall poster | the choices above the Music discs shelf |
-| Record surface | "Record surface" in the case of a record |
 | Runout photo | "Details..." of a disc, below Matrix / runout |
 | Album description | "About" on the album page |
 | Stereo scope | "Stereo scope" in the full-screen visualizer |

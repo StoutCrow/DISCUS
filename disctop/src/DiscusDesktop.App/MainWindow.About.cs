@@ -38,7 +38,7 @@ public partial class MainWindow
             ShowAboutText("Looking...", null);
             try
             {
-                about = await new SongInfoClient(_http).AlbumAboutAsync(_aboutArtist, _aboutAlbum);
+                about = await FindAboutAsync(_aboutArtist, _aboutAlbum, _shown.Count);
             }
             catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
             {
@@ -52,11 +52,24 @@ public partial class MainWindow
             ShowAboutText(about?.Text ?? "No description of this album was found.", about?.Url);
     }
 
+    /// <summary>The start of the Wikipedia story the liner notes keep, else what TheAudioDB or Last.fm say, else the story
+    /// looked up now.</summary>
+    private async Task<ArtistBio?> FindAboutAsync(string artist, string album, int songs)
+    {
+        static ArtistBio? Story(LinerNotes? notes) =>
+            notes?.Story.FirstOrDefault(s => s.Heading.Length == 0) is { Text.Length: > 0 } intro ? new ArtistBio(intro.Text, notes.StoryUrl) : null;
+        var kept = new LinerStore(System.IO.Path.Combine(App.SettingsDir, "liner-notes")).Kept(artist, album);
+        if (Story(kept) is { } here)
+            return here;
+        var client = new SongInfoClient(_http);
+        return await client.AlbumAboutAsync(artist, album) ?? Story(await client.LinerAsync(artist, album, songs, 0));
+    }
+
     private void ShowAboutText(string text, string? url)
     {
         AlbumAboutText.Text = text;
         AlbumAboutLink.NavigateUri = url is null ? null : new Uri(url);
-        AlbumAboutSource.Text = url is null ? "" : url.Contains("last.fm") ? "From Last.fm" : "From TheAudioDB";
+        AlbumAboutSource.Text = url is null ? "" : url.Contains("last.fm") ? "From Last.fm" : url.Contains("wikipedia.org") ? "From Wikipedia" : "From TheAudioDB";
     }
 
     private void AlbumAboutLink_Navigate(object sender, RequestNavigateEventArgs e)
