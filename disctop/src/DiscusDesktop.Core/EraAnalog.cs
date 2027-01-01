@@ -26,7 +26,7 @@ public static class EraAnalog
     public const int BurnedCdRCutoffYear = 1998;
 
     /// <summary>Rest angle (degrees) when the turntable tonearm is parked off the record.</summary>
-    public const double TonearmRestAngle = -28.0;
+    public const double TonearmRestAngle = -8.0;
 
     /// <summary>Slight lift angle offset (degrees) when the turntable is paused on a groove.</summary>
     public const double TonearmPauseLiftAngle = 2.2;

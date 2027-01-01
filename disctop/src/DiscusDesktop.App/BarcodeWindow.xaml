@@ -5,7 +5,9 @@
         Background="{DynamicResource BackdropBrush}" Foreground="{DynamicResource TextFg}"
         FontFamily="{DynamicResource UiFont}" FontSize="13">
     <DockPanel Margin="24,12,24,16">
-        <StackPanel DockPanel.Dock="Bottom" MaxWidth="560" HorizontalAlignment="Left">
+        <!-- the line says the fields above scroll under it; without it a half-seen box looks broken -->
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0">
+        <StackPanel MaxWidth="560" HorizontalAlignment="Left">
             <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}"
                     Padding="2" Margin="0,8,0,0" HorizontalAlignment="Left">
                 <StackPanel x:Name="Formats" Orientation="Horizontal">
@@ -23,6 +25,7 @@
                 <Button x:Name="ClearButton" Content="Clear" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Clear_Click"/>
             </WrapPanel>
         </StackPanel>
+        </Border>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel MaxWidth="560" HorizontalAlignment="Left">
             <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}" Margin="0,0,0,12"

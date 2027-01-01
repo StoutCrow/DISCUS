@@ -380,7 +380,7 @@
             <Grid x:Name="SearchHost" VerticalAlignment="Center" MinWidth="240" MaxWidth="720" HorizontalAlignment="Stretch" Margin="0,0,12,0">
                 <TextBox x:Name="SearchBox" TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown" AutomationProperties.Name="Search"
                          PreviewMouseLeftButtonDown="SearchBox_Pressed"/>
-                <TextBlock x:Name="SearchHint" Text="Search everything (Ctrl+F or Ctrl+K)" Style="{StaticResource Placeholder}"/>
+                <TextBlock x:Name="SearchHint" Text="Search (Ctrl+K)" Style="{StaticResource Placeholder}"/>
             </Grid>
 
             <!-- The sign-in fields wait here; Settings borrows them while it is open. -->
