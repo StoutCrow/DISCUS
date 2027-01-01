@@ -691,7 +691,7 @@ export function collection(ui) {
           h("dl", { className: "liner-dl" }, specs.flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])),
           h("div", { className: "tools" },
             h("button", { type: "button", className: "quiet", onclick: () => { modal.close(); location.hash = `#title/${encodeURIComponent(item.id)}`; } }, "Edit details…"),
-            !item.steam && h("button", { type: "button", className: "quiet", onclick: () => { modal.close(); location.hash = lendHref(s.thingOfTitle(item)); } }, "Lending & price…")));
+            !item.steam && h("button", { type: "button", className: "quiet", onclick: () => { modal.close(); location.hash = lendHref(s.thingOfTitle(item.line)); } }, "Lending & price…")));
       }
 
       function renderSide() {
@@ -736,12 +736,12 @@ export function collection(ui) {
       const hasProgress = ["movie", "game", "book"].includes(kind);
       const progressFilter = hasProgress ? (choice.progress || "") : "";
       const items = [
-        ...owned.map(t => ({ id: s.titleKey(t), name: t.title, year: t.year || 0, second: !!(shows && t.tv),
+        ...owned.map(t => ({ ...t, line: t, id: s.titleKey(t), name: t.title, year: t.year || 0, second: !!(shows && t.tv),
           format: about.formats?.find(([word]) => word === t.format)?.[1] || t.format,
           by: t.by, director: t.director, cast: t.cast, series: t.series, issue: t.issue,
           paired: t.paired, battery: t.battery, warranty: t.warranty,
           count: t.count, comic: !!t.comic, audio: t.format === "audiobook",
-          work: shelfBook.of(kind, t.title, t.year, t.format),
+          work: shelfBook.of(t.kind, t.title, t.year, t.format),
           loan: loanInfo(belongings, s.thingOfTitle(t)),
           lent: lentTo(belongings, s.thingOfTitle(t)) })),
         ...onSteam.map(g => ({ id: `steam:${g.appId}`, name: g.title, year: 0, second: true, steam: true, format: "Steam", work: shelfBook.of("game", g.title) })),

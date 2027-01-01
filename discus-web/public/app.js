@@ -2383,7 +2383,7 @@ async function readShelves() {
   const who = auth.u;
   try {
     const res = await fetch(`shelves?${url("ping").split("?")[1]}`, { signal: AbortSignal.timeout(10000) });
-    if (!res.ok) return;
+    if (res.status !== 200) return; // 204: no such service here
     const files = await res.json();
     if (auth?.u !== who || JSON.stringify(files) === JSON.stringify(store.get("shared"))) return;
     store.set("shared", files);

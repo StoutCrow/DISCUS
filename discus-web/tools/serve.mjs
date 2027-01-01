@@ -25,7 +25,7 @@ http.createServer(async (req, res) => {
     return req.pipe(up);
   }
   const path = new URL(req.url, "http://x").pathname;
-  if (shelves && path === "/discus/shelves") return shelves(req, res);
+  if (path === "/discus/shelves") return shelves ? shelves(req, res) : res.writeHead(204).end();
   if (path !== "/discus" && !path.startsWith("/discus/")) { res.writeHead(404); return res.end(); }
   const file = normalize(join(root, path.slice("/discus".length + 1) || "index.html"));
   try {
