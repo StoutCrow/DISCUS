@@ -356,7 +356,7 @@ public partial class MainWindow
             _machine?.Deck.SetPlaybackState(playing, stopped);
         }
         var coasting = !playing && Motion.ShouldAnimate(this) && _analogInertia.IsCoasting;
-        var on = analog && !_visualsOpen && (playing || coasting) && IsActive && IsVisible && WindowState != WindowState.Minimized && SystemParameters.ClientAreaAnimation;
+        var on = analog && !_visualsOpen && (playing || coasting) && IsVisible && WindowState != WindowState.Minimized && SystemParameters.ClientAreaAnimation;
         AudioLevels.Enabled = ThemeManager.Profile.Effects || _visualsOpen || on && _machineOpen && Look == AnalogLook.Cassette;
         if (on == _framing)
             return;

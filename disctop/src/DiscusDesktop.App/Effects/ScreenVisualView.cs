@@ -90,7 +90,7 @@ internal sealed class ScreenVisualView : Grid
     private void OnWindowActivity(object? sender, EventArgs e) => SyncLoop();
     private void OnWindowVisible(object? sender, DependencyPropertyChangedEventArgs e) => SyncLoop();
 
-    private bool WindowReady => _hostWindow is null || (_hostWindow.IsActive && _hostWindow.IsVisible && _hostWindow.WindowState != WindowState.Minimized);
+    private bool WindowReady => _hostWindow is null || (_hostWindow.IsVisible && _hostWindow.WindowState != WindowState.Minimized);
 
     private void SyncLoop()
     {

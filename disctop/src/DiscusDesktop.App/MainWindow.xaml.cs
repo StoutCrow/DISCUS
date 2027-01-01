@@ -396,7 +396,7 @@ public partial class MainWindow : Window
         ApplyBehind();
     }
 
-    private bool StageHidden => _visualsOpen || !IsActive || !IsVisible || WindowState == WindowState.Minimized;
+    private bool StageHidden => _visualsOpen || !IsVisible || WindowState == WindowState.Minimized;
 
     /// <summary>A 1 Hz progress timer while the window is not focused (animations are one-shot, so none run in the background).</summary>
     private void ApplyActivity()
@@ -1151,7 +1151,7 @@ public partial class MainWindow : Window
     // redrawn every frame only while music plays in a window somebody can see
     private void UpdateLogo()
     {
-        var turning = _playback.State == PlaybackState.Playing && !_visualsOpen && IsActive && IsVisible && WindowState != WindowState.Minimized;
+        var turning = _playback.State == PlaybackState.Playing && !_visualsOpen && IsVisible && WindowState != WindowState.Minimized;
         if (turning)
             Logo.StopRollOut();
         if (turning != _logoTurning)

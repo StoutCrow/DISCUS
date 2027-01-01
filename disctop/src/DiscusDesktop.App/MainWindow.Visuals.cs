@@ -245,7 +245,7 @@ public partial class MainWindow
     /// <summary>Drawn only where somebody can see it.</summary>
     private void ApplyVisualFrames()
     {
-        if ((_visualsOpen || _visualLayer!.Visibility == Visibility.Visible) && IsActive && IsVisible && WindowState != WindowState.Minimized)
+        if ((_visualsOpen || _visualLayer!.Visibility == Visibility.Visible) && IsVisible && WindowState != WindowState.Minimized)
         {
             AudioLevels.Enabled = true;
             _visualView!.Start();
