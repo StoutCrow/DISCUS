@@ -48,6 +48,10 @@ Safari can delete it, the same way it can delete saved songs. Signing out keeps 
 **Books can be looked up** by ISBN or title (**Look up** in the add form). Only that is sent, to Open Library,
 and only when tapped.
 
+**Barcodes can be scanned** with the camera (**Scan with camera** in the disc and book add forms; the page must be
+served over HTTPS). The picture stays on the phone. For a disc, the number alone is sent to MusicBrainz to fill in
+the artist and album; for a book, to Open Library.
+
 **Their shelves can show here**, read only, when the server runs `shelves/server.mjs` beside the synced folder
 (`deploy/compose.yaml`, profile `shelves`). It answers only a Navidrome sign-in named in `SHELF_USERS`. Photos
 are not included. Changing or removing such an entry here changes it on this iPhone only.
@@ -63,8 +67,8 @@ back, which only adds. Disctop reads the same format. Tickets and photos are in 
 Audiobooks cannot be played (the phone cannot reach the files), there is no yearly music recap or hours
 per year (they need the PC's files), and books are typed, not looked up.
 
-Not in this version: posters, Steam pictures, looking up years on Wikidata or barcodes on MusicBrainz
-(each needs the app allowed to call that outside site), scanning barcodes with the camera, Play my own
+Not in this version: posters, Steam pictures, looking up years on Wikidata
+(each needs the app allowed to call that outside site), Play my own
 disc and liner notes.
 
 **Also here:** internet radio, listening stats, a turntable wall and Spin tonight, playlists that can be

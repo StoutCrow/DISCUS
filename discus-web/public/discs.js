@@ -4,6 +4,7 @@ import { shelves, isBurnedMix, fmt } from "./lib.js";
 import * as s from "./shelf.js";
 import { lineStore } from "./store.js";
 import { offerFile } from "./give.js";
+import { scanBarcode } from "./scan.js";
 
 const KINDS = [["record", "Records"], ["cd", "CDs"], ["tape", "Tapes"]];
 const WORD = { record: "record", cd: "CD", tape: "tape" };
@@ -55,6 +56,13 @@ export function collection(ui) {
   // a page that changed the shelf leaves it to be drawn again, whole, so that it comes back at the same place
   let changedElsewhere = false;
   const staleShelf = () => { changedElsewhere = true; ui.stale("#discs"); };
+  /** A button that reads the barcode with the camera, where the browser lends one to a page. */
+  const camera = (message, use) => navigator.mediaDevices?.getUserMedia && h("button", { type: "button", className: "quiet", onclick: async () => {
+    let code;
+    try { code = await scanBarcode(h); }
+    catch { return void message.replaceChildren("The camera could not be opened. Allow it for this site, or type the number."); }
+    if (code) await use(code);
+  } }, "Scan with camera");
 
   const steam = () => s.steamGames(others("steam"));
   const today = () => { const d = new Date(), two = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
@@ -923,7 +931,9 @@ export function collection(ui) {
 
     // a server that is slow to answer does not keep the page away
     await Promise.race([load(), new Promise(done => setTimeout(done, 1500))]);
-    return [shelfChoice, tools, h("div", { className: "count" }, note, add), h("p", { className: "tools" }, h("a", { className: "quiet button", href: "#loans" }, "Lent and value"), statsLink), area];
+    const loans = h("a", { className: "quiet button", href: "#loans" }, "Lent and value");
+    // one row when there is nothing else to put beside it
+    return [shelfChoice, tools, h("div", { className: "count" }, note, statsLink.hidden && loans, add), !statsLink.hidden && h("p", { className: "tools" }, loans, statsLink), area].filter(Boolean);
   }
 
   /* ---------- the page of one movie, show or game ---------- */
@@ -1273,6 +1283,11 @@ export function collection(ui) {
       isBook && field("Series", series),
       isBook && field("Vol. / Issue #", issue),
       isBook && field("ISBN, if you like", isbn),
+      isBook && camera(matches, code => {
+        isbn.value = code;
+        check();
+        lookUp.click();
+      }),
       isBook && lookUp,
       isBook && matches,
       isBook && field("Pages", pages),
@@ -1405,6 +1420,24 @@ export function collection(ui) {
       field("Album", album),
       field("Year it first came out", year),
       field("Barcode, if you like", barcode),
+      camera(message, async code => {
+        barcode.value = code;
+        check();
+        if (album.value.trim()) return;
+        message.textContent = "Looking up the barcode\u2026";
+        try {
+          const res = await fetch(`https://musicbrainz.org/ws/2/release?query=barcode:${code}&fmt=json&limit=1`, { signal: AbortSignal.timeout(15000) });
+          const release = (await res.json()).releases?.[0];
+          if (!release) return void (message.textContent = "MusicBrainz does not know this barcode. Type the album in.");
+          album.value = release.title || "";
+          artist.value ||= (release["artist-credit"] || []).map(c => c.name + (c.joinphrase || "")).join("");
+          year.value ||= /^\d{4}/.exec(release.date || "")?.[0] || "";
+          check();
+          message.textContent = "Filled in from MusicBrainz. Check it, then add it.";
+        } catch {
+          message.textContent = "MusicBrainz did not answer. The barcode is kept; type the album in.";
+        }
+      }),
       field("Edition (e.g. Original, Remaster)", edition),
       field("Producer", producer),
       field("Mastering", mastering),

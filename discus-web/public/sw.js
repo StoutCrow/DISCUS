@@ -3,7 +3,7 @@
 const CACHE = "discus-shell";
 // Raise ART when the pictures in art/ change, so that phones fetch them again.
 const ART = 2;
-const FILES = ["./", "app.js", "lib.js", "offline.js", "discs.js", "shelf.js", "store.js", "give.js", "diary.js", "backup.js", "mix.js", "analog.js", "visualizer.js", "sound.js", "play.js", "tour.js", "style.css", "icon.svg", "note.svg", "note-light.svg", "icon-dark.svg", "icon-light.svg", "icon-180.png", "icon-512.png", "manifest.webmanifest",
+const FILES = ["./", "app.js", "lib.js", "offline.js", "discs.js", "shelf.js", "store.js", "give.js", "diary.js", "backup.js", "mix.js", "analog.js", "visualizer.js", "sound.js", "play.js", "tour.js", "scan.js", "style.css", "icon.svg", "note.svg", "note-light.svg", "icon-dark.svg", "icon-light.svg", "icon-180.png", "icon-512.png", "manifest.webmanifest",
   "art/cd-body.png", "art/cd-hub.png", "art/cd-turning.png", "art/cd-well.png", "art/tape-body.png", "art/tape-glass.png", "art/tape-hub.png", "art/tape-next.png", "art/tape-pause.png", "art/tape-play.png", "art/tape-prev.png", "art/tape-inside.png", "art/tape-pack.png", "art/tape-shell.png", "art/vinyl-arm.png", "art/vinyl-body.png", "art/vinyl-platter.png", "art/vinyl-shadow.png", "art/vinyl-turning.png"];
 
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => skipWaiting())));
