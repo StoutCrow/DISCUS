@@ -1,10 +1,10 @@
 # Builds a copy with its install and undo scripts into one folder. Needs the .NET 10 Desktop Runtime to run.
 # The default folder is where the installed app looks for updates, so running this is how an update is offered.
 param(
-    [string]$Out = (Join-Path $PSScriptRoot '..\..\..\DiscusDesktop-update'),
+    [string]$Out = (Join-Path $PSScriptRoot '..\..\..\..\DiscusDesktop-update'),
     [string]$Configuration = 'Release', # Debug only for testing the updater
     # The Get music add-on's source. It is built in whenever it is there, so an update never leaves it out by mistake. '' leaves it out.
-    [string]$AddOn = (Join-Path $PSScriptRoot '..\..\..\DiscusDesktop-getmusic')
+    [string]$AddOn = (Join-Path $PSScriptRoot '..\..\..\..\DiscusDesktop-getmusic')
 )
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $PSScriptRoot '..\..'
