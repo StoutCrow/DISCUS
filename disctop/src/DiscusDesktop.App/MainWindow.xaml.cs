@@ -151,6 +151,11 @@ public partial class MainWindow : Window
     {
         await ShowCachedLibraryAsync(); // the last scan and kept songs show before anything touches the network
 #if DEBUG
+        if (App.Smoking)
+        {
+            await OpenEveryShelfAsync();
+            return;
+        }
         if (await AutoStartAsync())
             return;
 #endif
@@ -165,6 +170,16 @@ public partial class MainWindow : Window
     }
 
 #if DEBUG
+    private async Task OpenEveryShelfAsync()
+    {
+        foreach (var kind in ShelfKind.Shelves.Select(k => k.Word).Prepend("")) // "" is the music discs
+        {
+            ShowShelf(kind);
+            await Task.Delay(500); // long enough for its rows to be built and drawn
+        }
+        Application.Current.Shutdown(0);
+    }
+
     /// <summary>Debug builds only, for automated checks: DISCUS_LOCAL_DIR scans a folder; DISCUS_AUTOCONNECT=1 connects using
     /// DISCUS_TEST_URL, DISCUS_TEST_USER and the password in DISCUS_TEST_PASS (the only place a password is read from),
     /// without remembering anything unless DISCUS_TEST_REMEMBER=1 (then it saves like the Connect button, which is how Sign out and
