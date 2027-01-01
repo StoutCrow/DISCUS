@@ -141,15 +141,77 @@ public partial class CleanupWindow : Window
         var missing = MissingTab.IsChecked == true;
         CopyList.Visibility = copies ? Visibility.Visible : Visibility.Collapsed;
         MissingList.Visibility = missing ? Visibility.Visible : Visibility.Collapsed;
-        LowList.Visibility = !copies && !missing ? Visibility.Visible : Visibility.Collapsed;
+        var health = HealthTab.IsChecked == true;
+        LowList.Visibility = !copies && !missing && !health ? Visibility.Visible : Visibility.Collapsed;
+        HealthList.Visibility = HealthButton.Visibility = health ? Visibility.Visible : Visibility.Collapsed;
         AcrossCheck.Visibility = RemoveButton.Visibility = copies ? Visibility.Visible : Visibility.Collapsed;
         var count = copies ? CopyList.Items.Count : missing ? MissingList.Items.Count : LowList.Items.Count;
+        if (health)
+        {
+            NoteText.Text = _healthSaid;
+            CountTicked();
+            return;
+        }
         NoteText.Text = count == 0
             ? (copies ? "No copies found." : missing ? "Every song has a title, artist, album and cover." : "No low quality songs found.")
             : copies ? "Tick what to remove. Ticked files go to this PC's Recycle Bin, and your sync removes the server's copy too. The server may lose that file's stars, play count and playlist entries."
             : missing ? "Each button opens that window, where you see what was found before anything is saved."
             : "Lossy files with a low bitrate for their format. Nothing here is changed or removed.";
         CountTicked();
+    }
+
+    private string _healthSaid = "Reads every file to find ones that went bad on disk. The first check remembers them; later checks compare. It can take a while, and closing this window stops it.";
+
+    private async void HealthButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy)
+            return;
+        HealthButton.IsEnabled = false;
+        var ct = _closed.Token;
+        var progress = new Progress<int>(n =>
+        {
+            if (!ct.IsCancellationRequested && HealthTab.IsChecked == true)
+                NoteText.Text = _healthSaid = $"Checked {n} of {_files.Count}...";
+        });
+        try
+        {
+            var files = _files.Select(f => f.Path).ToList();
+            var found = await Task.Run(() => new LibraryHealth(System.IO.Path.Combine(App.SettingsDir, "health.json"))
+                .Check(files, path => Plays(path, ct), progress, ct), ct);
+            HealthList.ItemsSource = found.Select(p => p with { Path = Short(p.Path) }).ToList();
+            HealthTab.Content = $"Health ({found.Count})";
+            _healthSaid = found.Count == 0 ? $"All {files.Count} files are fine." : $"{found.Count} of {files.Count} files need a look. Nothing was changed.";
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _healthSaid = $"The check could not be saved: {ex.Message}";
+        }
+        HealthButton.IsEnabled = true;
+        ShowTab();
+    }
+
+    /// <summary>Decodes the whole file, without playing it.</summary>
+    private static bool Plays(string path, CancellationToken stop)
+    {
+        try
+        {
+            using NAudio.Wave.WaveStream reader = path.EndsWith(".opus", StringComparison.OrdinalIgnoreCase)
+                ? new OpusWaveStream(path)
+                : new NAudio.Wave.MediaFoundationReader(path);
+            var block = new byte[1 << 16];
+            long total = 0;
+            for (int read; (read = reader.Read(block, 0, block.Length)) > 0; total += read)
+                stop.ThrowIfCancellationRequested();
+            return total > 0;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return false; // decoders fail in many ways on a damaged file
+        }
     }
 
     private void CountTicked() => RemoveButton.IsEnabled = !_busy && _items.Any(i => i.Rows.Any(r => r.Include));

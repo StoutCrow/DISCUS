@@ -19,6 +19,7 @@
             <RadioButton x:Name="CopiesTab" Content="Copies" Style="{StaticResource Tab}" IsChecked="True" Checked="Tab_Checked"/>
             <RadioButton x:Name="MissingTab" Content="Missing info" Style="{StaticResource Tab}" Checked="Tab_Checked"/>
             <RadioButton x:Name="LowTab" Content="Low quality" Style="{StaticResource Tab}" Checked="Tab_Checked"/>
+            <RadioButton x:Name="HealthTab" Content="Health" Style="{StaticResource Tab}" Checked="Tab_Checked"/>
         </StackPanel>
 
         <TextBlock x:Name="NoteText" DockPanel.Dock="Top" Margin="0,0,0,8" TextWrapping="Wrap"/>
@@ -28,6 +29,7 @@
         <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0" LastChildFill="False">
             <Button x:Name="CheckButton" DockPanel.Dock="Left" Content="Check again" Style="{StaticResource Btn}" Click="CheckButton_Click"/>
             <Button DockPanel.Dock="Right" Content="Close" Style="{StaticResource Btn}" Margin="0" IsCancel="True" Click="CloseButton_Click"/>
+            <Button x:Name="HealthButton" DockPanel.Dock="Right" Content="Check file health" Style="{StaticResource Btn}" Click="HealthButton_Click" Visibility="Collapsed"/>
             <Button x:Name="RemoveButton" DockPanel.Dock="Right" Content="Remove ticked..." Style="{StaticResource Btn}" Click="RemoveButton_Click" IsEnabled="False"/>
         </DockPanel>
 
@@ -66,6 +68,18 @@
                                 <TextBlock Text="{Binding Path}" Margin="0,2,0,0" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"/>
                             </StackPanel>
                         </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <ListBox x:Name="HealthList" Style="{StaticResource List}" AutomationProperties.Name="Files with problems"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,4">
+                            <TextBlock Text="{Binding What}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Path}" Margin="0,2,0,0" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"/>
+                        </StackPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
