@@ -329,6 +329,20 @@
                                 </Border>
                             </Grid>
                         </Border>
+                        <!-- ring wear and scuffed corners, on a record played often -->
+                        <Canvas x:Name="Wear" Width="132" Height="132" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                Opacity="{Binding Wear}" IsHitTestVisible="False" Visibility="Collapsed">
+                            <Ellipse Canvas.Left="5" Canvas.Top="5" Width="122" Height="122" Stroke="#99E9E2D0" StrokeThickness="2" StrokeDashArray="9 2 3 4 14 6"/>
+                            <Ellipse Canvas.Left="8" Canvas.Top="8" Width="116" Height="116" Stroke="#55E9E2D0" StrokeThickness="1" StrokeDashArray="3 9 20 5"/>
+                            <Polygon Points="0,0 15,0 0,15" Fill="#AAE9E2D0"/>
+                            <Polygon Points="132,132 114,132 132,114" Fill="#AAE9E2D0"/>
+                            <Polygon Points="0,132 11,132 0,123" Fill="#88E9E2D0"/>
+                        </Canvas>
+                        <Border x:Name="Sticker" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6,0,0,8" Background="#FFF4D35E"
+                                CornerRadius="2" Padding="6,2" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform><RotateTransform Angle="-7"/></Border.RenderTransform>
+                            <TextBlock Text="{Binding Sticker}" FontSize="10.5" FontWeight="Bold" Foreground="#FF2B2416"/>
+                        </Border>
                     </Grid>
                     <!-- clear of the plank, which the row draws behind -->
                     <TextBlock Text="{Binding Name}" Margin="0,16,0,0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFg}"/>
@@ -342,6 +356,8 @@
                 <DataTrigger Binding="{Binding Look}" Value="Cassette"><Setter TargetName="Tape" Property="Visibility" Value="Visible"/></DataTrigger>
                 <DataTrigger Binding="{Binding IsBurnedMixtape}" Value="True"><Setter TargetName="BurnedCdLook" Property="Visibility" Value="Visible"/></DataTrigger>
                 <DataTrigger Binding="{Binding OwnedText}" Value="{x:Null}"><Setter TargetName="Yours" Property="Visibility" Value="Collapsed"/></DataTrigger>
+                <DataTrigger Binding="{Binding Sticker}" Value="{x:Null}"><Setter TargetName="Sticker" Property="Visibility" Value="Collapsed"/></DataTrigger>
+                <DataTrigger Binding="{Binding Look}" Value="Vinyl"><Setter TargetName="Wear" Property="Visibility" Value="Visible"/></DataTrigger>
                 <DataTrigger Binding="{Binding PulledToday}" Value="True">
                     <Setter TargetName="DiscArtGrid" Property="RenderTransform">
                         <Setter.Value>
@@ -540,6 +556,7 @@
                     <RadioButton x:Name="RatingSort" Content="My rating" Tag="Rating" GroupName="ShelfSort" Style="{StaticResource Segment}" Checked="Sort_Checked"/>
                     <RadioButton x:Name="PlayedSort" Content="Play time" Tag="Played" GroupName="ShelfSort" Style="{StaticResource Segment}" Checked="Sort_Checked"/>
                     <RadioButton x:Name="SeriesSort" Content="Series" Tag="Series" GroupName="ShelfSort" Style="{StaticResource Segment}" Checked="Sort_Checked" Visibility="Collapsed"/>
+                    <RadioButton x:Name="ColorSort" Content="Color" Tag="Color" GroupName="ShelfSort" Style="{StaticResource Segment}" Checked="Sort_Checked"/>
                     <RadioButton x:Name="PlaceSort" Content="Where kept" Tag="Place" GroupName="ShelfSort" Style="{StaticResource Segment}" Checked="Sort_Checked"/>
                 </StackPanel>
             </Border>
@@ -558,6 +575,12 @@
                       Checked="Marking_Changed" Unchecked="Marking_Changed"/>
             <CheckBox x:Name="OnlyMine" Content="Only mine" VerticalAlignment="Center" Margin="0,0,0,4" Foreground="{DynamicResource TextFg}"
                       Checked="OnlyMine_Changed" Unchecked="OnlyMine_Changed"/>
+            <CheckBox x:Name="OnlyDisc" Content="Only on disc" VerticalAlignment="Center" Margin="16,0,0,4" Foreground="{DynamicResource TextFg}"
+                      ToolTip="What you own that has no copy in your music library" Checked="Fill_Changed" Unchecked="Fill_Changed"/>
+            <CheckBox x:Name="Stickers" Content="Stickers" VerticalAlignment="Center" Margin="16,0,0,4" Foreground="{DynamicResource TextFg}"
+                      ToolTip="Price stickers on sleeves that are lent out or never played" Checked="Looks_Changed" Unchecked="Looks_Changed"/>
+            <CheckBox x:Name="Worn" Content="Worn sleeves" VerticalAlignment="Center" Margin="16,0,0,4" Foreground="{DynamicResource TextFg}"
+                      ToolTip="Records you play often get ring wear" Checked="Looks_Changed" Unchecked="Looks_Changed"/>
             <CheckBox x:Name="Wished" Content="Wish list" VerticalAlignment="Center" Margin="16,0,16,4" Foreground="{DynamicResource TextFg}"
                       Checked="OnlyMine_Changed" Unchecked="OnlyMine_Changed"/>
             </StackPanel>

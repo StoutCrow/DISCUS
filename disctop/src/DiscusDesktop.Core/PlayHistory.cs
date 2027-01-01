@@ -246,6 +246,11 @@ public sealed partial class PlayHistory
         return normAlbum.Length > 0 ? $"{normArtist}|{normAlbum}" : "";
     }
 
+    /// <summary>How many songs of each album were played, by <see cref="AlbumKey"/>.</summary>
+    public Dictionary<string, int> AlbumPlays() => All.Where(p => !string.IsNullOrWhiteSpace(p.Song.Album))
+        .GroupBy(p => AlbumKey(p.Song.AlbumArtist ?? p.Song.Artist, p.Song.Album), StringComparer.Ordinal)
+        .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
+
     /// <summary>Normalized artist|album keys for albums played since <paramref name="since"/>.</summary>
     public HashSet<string> RecentAlbumKeys(DateTime since)
     {

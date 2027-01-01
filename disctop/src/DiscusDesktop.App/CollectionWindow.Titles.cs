@@ -99,10 +99,11 @@ public partial class CollectionWindow
         ThirdSort.Content = titles ? ShelfKind.Of(_kind).FormatLabel : "Genre";
         ThirdSort.Visibility = _kind == OwnedTitle.Item ? Visibility.Collapsed : Visibility.Visible; // all of one collection
         var rated = titles && ShelfKind.HasRating(_kind);
+        ColorSort.Visibility = titles ? Visibility.Collapsed : Visibility.Visible; // album covers only
         RatingSort.Visibility = rated ? Visibility.Visible : Visibility.Collapsed;
         PlayedSort.Visibility = _kind == OwnedTitle.Game ? Visibility.Visible : Visibility.Collapsed;
         SeriesSort.Visibility = _kind == OwnedTitle.Book ? Visibility.Visible : Visibility.Collapsed;
-        if (_sort == ShelfSort.Rating && !rated || _sort == ShelfSort.Played && _kind != OwnedTitle.Game || _sort == ShelfSort.Genre && _kind == OwnedTitle.Item)
+        if (_sort == ShelfSort.Rating && !rated || _sort == ShelfSort.Played && _kind != OwnedTitle.Game || _sort == ShelfSort.Genre && _kind == OwnedTitle.Item || _sort == ShelfSort.Color && titles)
             Sorts.Children.OfType<RadioButton>().First().IsChecked = true;
         (FromFirst.Content, FromSecond.Content) = _kind switch { OwnedTitle.Movie => ("Movies", "TV shows"), OwnedTitle.Book => ("Books", "Comics"), OwnedTitle.Tech => ("Consoles", "Other devices"), _ => ("On disc", "Steam") };
         FromThird.Visibility = _kind == OwnedTitle.Book ? Visibility.Visible : Visibility.Collapsed;

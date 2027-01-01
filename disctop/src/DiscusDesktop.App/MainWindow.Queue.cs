@@ -108,6 +108,8 @@ public partial class MainWindow
         return App.Settings.PlayLocalFirst;
     }
 
+    internal Dictionary<string, int> AlbumPlays() => _history.AlbumPlays();
+
     internal HashSet<string> PulledTodayAlbumKeys()
     {
         var keys = _history.RecentAlbumKeys(DateTime.Now.Date);

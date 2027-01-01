@@ -27,6 +27,8 @@ public partial class CollectionWindow : Window
         public string? Kept { get; init; }
         public DiscDetail? Detail { get; init; }
         public bool PulledToday { get; init; }
+        public string? Sticker { get; init; }
+        public double Wear { get; init; }
         public string Name => group.Name;
         public Track? Cover => group.Cover;
         public string Byline => sort == ShelfSort.Year && group.Year > 0
@@ -91,6 +93,8 @@ public partial class CollectionWindow : Window
                 var text = group.Artist is { Length: > 0 } ? $"{Name} by {group.Artist}" : Name;
                 if (group.Year > 0)
                     text += $", {group.Year}";
+                if (Sticker is not null)
+                    text += Sticker == "Lent" ? ", lent out" : ", never played";
                 return OwnedText is { } own ? $"{text}. {own.Replace("\n", ". ")}" : text;
             }
         }
@@ -198,6 +202,7 @@ public partial class CollectionWindow : Window
         Check(Looks, _skeuomorphic ? "Shelf" : "Clean");
         Check(Lightings, _lighting.ToString());
         Check(Sorts, _sort.ToString());
+        (Stickers.IsChecked, Worn.IsChecked) = (App.Settings.ShelfStickers, App.Settings.WornSleeves);
         Check(From, _from);
         _ = main.Airwaves; // it is what reads the pictures of Steam games
         ShowOther();
@@ -284,9 +289,18 @@ public partial class CollectionWindow : Window
         var details = _main.DiscDetails.Lookup();
         DiscDetail? Of(LibraryGroup g) => details(FormatName, g.Artist, g.Name);
         shown = shown.Where(g => Found(g, Of(g))).ToList();
+        if (OnlyDisc.IsChecked == true)
+            shown = shown.Where(g => whole && unseen.Contains(g) && of(g).HasFlag(format)).ToList();
+        var plays = App.Settings.ShelfStickers || App.Settings.WornSleeves ? _main.AlbumPlays() : [];
+        var lent = App.Settings.ShelfStickers
+            ? _main.Belongings.Loans().Where(l => l.Kind == Belonging.Disc && l.Format == FormatName)
+                .Select(l => OwnedDisc.KeyOf(l.Artist ?? "", l.Title)).ToHashSet()
+            : [];
+        if (_sort == ShelfSort.Color)
+            _ = FindHues(shown);
         var records = _main.Discs.All().Where(d => d.Format == FormatName).ToDictionary(d => d.Key);
         var pulledToday = _main.PulledTodayAlbumKeys();
-        Shelves.ItemsSource = DiscShelves.Arrange(shown, _sort, _perShelf, g => Of(g)?.Place)
+        Shelves.ItemsSource = DiscShelves.Arrange(shown, _sort, _perShelf, g => Of(g)?.Place, g => _hues.GetValueOrDefault(g, DiscShelves.NoCover))
             .Select(s => new Row(s.Heading, s.Albums.Select(g =>
             {
                 var detail = Of(g);
@@ -297,6 +311,11 @@ public partial class CollectionWindow : Window
                     Kept = detail?.Place,
                     Detail = detail,
                     PulledToday = pulledToday.Contains(albumKey),
+                    Sticker = !App.Settings.ShelfStickers ? null
+                        : lent.Contains(OwnedDisc.KeyOf(g.Artist, g.Name)) ? "Lent"
+                        : of(g).HasFlag(format) && !_added.Contains(g) && !plays.ContainsKey(albumKey) ? "Never played" : null,
+                    // bare at first; fully worn after some sixty songs played
+                    Wear = App.Settings.WornSleeves ? Math.Min(1, Math.Sqrt(plays.GetValueOrDefault(albumKey) / 60.0)) : 0,
                 };
             }).ToList(), template))
             .ToList();
@@ -391,6 +410,40 @@ public partial class CollectionWindow : Window
         if (_main is null || sort == _sort)
             return;
         _sort = sort;
+        Fill();
+    }
+
+    private void Fill_Changed(object sender, RoutedEventArgs e) => Fill();
+
+    private void Looks_Changed(object sender, RoutedEventArgs e)
+    {
+        var (stickers, worn) = (Stickers.IsChecked == true, Worn.IsChecked == true);
+        if (stickers == App.Settings.ShelfStickers && worn == App.Settings.WornSleeves)
+            return; // being set as the page opens
+        (App.Settings.ShelfStickers, App.Settings.WornSleeves) = (stickers, worn);
+        App.Settings.Save(App.SettingsPath);
+        Fill();
+    }
+
+    // each cover's colour, worked out once and kept while the page is open; the shelf is set again when all are in
+    private readonly Dictionary<LibraryGroup, double> _hues = [];
+    private bool _findingHues;
+
+    private async Task FindHues(IReadOnlyList<LibraryGroup> albums)
+    {
+        var wanted = albums.Where(g => g.Cover is not null && !_hues.ContainsKey(g)).ToList();
+        if (wanted.Count == 0 || _findingHues)
+            return;
+        _findingHues = true;
+        foreach (var group in wanted)
+        {
+            var image = await CoverCache.LargeAsync(group.Cover!, 64);
+            if (_closed)
+                return;
+            _hues[group] = image is null ? DiscShelves.NoCover
+                : CoverCache.AccentOf(image) is { } c ? DiscShelves.Hue(c.R, c.G, c.B) : DiscShelves.Grey;
+        }
+        _findingHues = false;
         Fill();
     }
 
