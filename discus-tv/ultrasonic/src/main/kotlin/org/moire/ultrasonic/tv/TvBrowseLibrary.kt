@@ -48,6 +48,7 @@ private enum class Tab(val title: Int) {
     FAVORITES(R.string.main_songs_starred),
     RANDOM(R.string.main_songs_random),
     DOWNLOADS(R.string.menu_downloads),
+    MUSIC_DISCS(R.string.tv_shelf_music_discs),
     MOVIES_TV(R.string.tv_shelf_movies_tv),
     GAMES(R.string.tv_shelf_games),
     BOOKS_COMICS(R.string.tv_shelf_books_comics),
@@ -57,6 +58,7 @@ private enum class Tab(val title: Int) {
 
     val shelfKind: TvShelfKind?
         get() = when (this) {
+            MUSIC_DISCS -> TvShelfKind.MUSIC_DISCS
             MOVIES_TV -> TvShelfKind.MOVIES_TV
             GAMES -> TvShelfKind.GAMES
             BOOKS_COMICS -> TvShelfKind.BOOKS_COMICS
@@ -171,6 +173,7 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
             Tab.RANDOM -> songs(library.randomSongs(), R.string.empty_random)
 
             Tab.DOWNLOADS,
+            Tab.MUSIC_DISCS,
             Tab.MOVIES_TV,
             Tab.GAMES,
             Tab.BOOKS_COMICS,
@@ -457,12 +460,16 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
             val changed = withContext(Dispatchers.IO) {
                 shelfSource.refresh(get<ActiveServerProvider>(ActiveServerProvider::class.java).getActiveServer())
             }
-            if (changed) currentTab.shelfKind?.let(::showNonMusicShelf)
+            if (changed) {
+                currentTab.shelfKind?.let(::showNonMusicShelf)
+                if (currentTab == Tab.YEAR_IN_MEDIA) showYearInMedia()
+            }
         }
     }
 
     private fun showYearInMedia() {
         view.setBackgroundColor(host.getColor(R.color.tv_page))
+        askForShelves()
         val stats = shelfStore.yearInMedia()
         items.layoutManager = LinearLayoutManager(host)
         val lines = stats.summaryLines()

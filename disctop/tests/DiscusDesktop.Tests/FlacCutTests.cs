@@ -20,7 +20,18 @@ public sealed class FlacCutTests : IDisposable
                 writer.WriteSample(0.25f * MathF.Sin(i / 20f));
         var flac = Path.Combine(_dir, "song.flac");
 
-        FlacCut.Write(wav, flac, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2.5));
+        FlacCut.Write(wav, flac, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2.5), part =>
+        {
+            using var file = TagLib.File.Create(part);
+            file.Tag.Title = "A song";
+            file.Save();
+        });
+
+        using (var tagged = TagLib.File.Create(flac))
+        {
+            Assert.Equal("A song", tagged.Tag.Title);
+            Assert.Equal(1.5, tagged.Properties.Duration.TotalSeconds, 1);
+        }
 
         using var read = new MediaFoundationReader(flac);
         var buffer = new byte[read.WaveFormat.AverageBytesPerSecond];

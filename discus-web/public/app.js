@@ -2105,7 +2105,7 @@ const views = {
       offline && h("a", { className: "row", href: "#saved" }, "Saved offline"),
       used && h("p", { className: "muted" }, `${size(used.usage)} used of about ${size(used.quota)} the phone allows.`),
       h("h2", {}, "Your collection"),
-      h("p", { className: "muted" }, "Discs, shelves, loans and the diary are kept only on this phone, and Safari can delete them. Save a copy now and then."),
+      h("p", { className: "muted" }, "Discs, shelves, loans and the diary are kept on this phone, and Safari can delete them. Save a copy now and then."),
       offerFile(h, "Save a copy", () => makeCopy(store)),
       loadCopy(),
       h("h2", {}, "Colours"),

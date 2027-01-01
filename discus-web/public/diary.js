@@ -151,7 +151,7 @@ export function diary(ui) {
       field("Date", boxes.date), field("Last day", boxes.endDate), field("Venue", boxes.venue), field("City", boxes.city),
       field("Seat", boxes.seat), field("Price", boxes.price), field("Went with", boxes.with), field("My rating", boxes.rating),
       field("Notes", boxes.notes), message, saveButton,
-      h("p", { className: "muted" }, "What you enter here stays on this phone."));
+      h("p", { className: "muted" }, "Kept on this phone. If your server shares shelves, your other devices get it too."));
     check();
     if (fresh) return ["Add an event", [form]];
 

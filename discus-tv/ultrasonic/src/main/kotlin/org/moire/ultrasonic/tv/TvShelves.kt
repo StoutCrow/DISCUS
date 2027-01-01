@@ -46,6 +46,7 @@ enum class TvShelfKind(
     @param:StringRes val labelRes: Int,
     val supportsProgress: Boolean = true
 ) {
+    MUSIC_DISCS("music_discs", R.string.tv_shelf_music_discs, false),
     MOVIES_TV("movies_tv", R.string.tv_shelf_movies_tv, true),
     GAMES("games", R.string.tv_shelf_games, true),
     BOOKS_COMICS("books_comics", R.string.tv_shelf_books_comics, true),
@@ -177,6 +178,8 @@ data class TvShelfItem(
     }
 
     fun cardSubtitle(): String = when (kind) {
+        TvShelfKind.MUSIC_DISCS -> listOfNotNull(author, format, year?.toString()).joinToString(" · ")
+
         TvShelfKind.MOVIES_TV -> listOfNotNull(
             format,
             seasonEpisodeTag(),
@@ -213,6 +216,8 @@ data class TvShelfItem(
         val header = listOfNotNull(format, year?.toString()).joinToString(" · ")
         if (header.isNotBlank()) add(header)
         when (kind) {
+            TvShelfKind.MUSIC_DISCS -> author?.let { add("Artist: $it") }
+
             TvShelfKind.MOVIES_TV -> {
                 seasonEpisodeTag()?.let { add("Episode: $it") }
                 director?.takeIf { it.isNotBlank() }?.let { add("Director: $it") }

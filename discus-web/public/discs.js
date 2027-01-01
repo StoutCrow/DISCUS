@@ -1,5 +1,5 @@
 // The disc collection (Disctop's): records, CDs and tapes, movies and TV, and games, with ratings, statuses and
-// play times. What is entered here stays on this phone, in the shared format, ready for when sharing exists.
+// play times. What is entered here is kept on this phone in the shared format; app.js sends it to the shelf service.
 import { shelves, isBurnedMix, fmt } from "./lib.js";
 import * as s from "./shelf.js";
 import { lineStore } from "./store.js";
@@ -8,7 +8,7 @@ import { scanBarcode } from "./scan.js";
 
 const KINDS = [["record", "Records"], ["cd", "CDs"], ["tape", "Tapes"]];
 const WORD = { record: "record", cd: "CD", tape: "tape" };
-const KEPT = "What you enter here stays on this phone.";
+const KEPT = "Kept on this phone. If your server shares shelves, your other devices get it too.";
 const SHELVES = [["music", "Music"], ["movie", "Movies & TV"], ["game", "Games"], ["book", "Books"]];
 const MORE = [["boardgame", "Board games"], ["console", "Devices"], ["card", "Trading cards"]];
 const SORTS = {

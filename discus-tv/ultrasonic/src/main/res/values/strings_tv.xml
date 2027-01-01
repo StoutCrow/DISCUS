@@ -136,6 +136,7 @@
     <string name="tv.progress_in_progress">In progress</string>
     <string name="tv.progress_finished">Finished</string>
     <string name="tv.status_label">Progress</string>
+    <string name="tv.shelf_music_discs">Music discs</string>
     <string name="tv.shelf_movies_tv">Movies &amp; TV</string>
     <string name="tv.shelf_games">Games</string>
     <string name="tv.shelf_books_comics">Books &amp; Comics</string>

@@ -32,9 +32,20 @@ class TvShelfSourceTest {
                 "belongings",
                 JSONArray().put(file("""{"kind":"movie","format":"dvd","title":"Fargo","what":"loan","who":"Sam"}"""))
             )
+            .put(
+                "discs",
+                JSONArray().put(
+                    file("""{"format":"record","artist":"Pink Floyd","album":"Animals","changedAt":1798380000000}""")
+                )
+            )
             .toString()
 
-        val item = parseShelves(answer).single()
+        val (disc, item) = parseShelves(answer)
+
+        assertEquals("Animals", disc.title)
+        assertEquals("Pink Floyd \u00b7 Record", disc.cardSubtitle())
+        // finished, with no date: not one of this year's
+        assertEquals(0, item.finishedYear)
 
         assertEquals("Fargo", item.title)
         assertEquals("DVD", item.format)

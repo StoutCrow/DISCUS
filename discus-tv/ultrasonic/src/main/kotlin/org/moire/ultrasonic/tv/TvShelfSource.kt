@@ -99,6 +99,24 @@ private fun winners(all: List<JSONObject>, key: (JSONObject) -> String): List<JS
         )
     }.filterNot { it.optBoolean("removed") }
 
+private const val YEAR_DIGITS = 4
+
+/** The music discs: one line for each album on each format. */
+private fun discs(files: JSONObject): List<TvShelfItem> = winners(lines(files, "discs")) {
+    "${it.optString("format")}|${plain(it.optString("artist"))}|${plain(it.optString("album"))}"
+}.mapNotNull { line ->
+    val album = text(line, "album") ?: return@mapNotNull null
+    val artist = text(line, "artist")
+    val format = line.optString("format")
+    TvShelfItem(
+        id = "disc|${plain(format)}|${plain(artist.orEmpty())}|${plain(album)}",
+        kind = TvShelfKind.MUSIC_DISCS,
+        title = album,
+        format = if (format == "cd") "CD" else format.replaceFirstChar(Char::uppercase),
+        author = artist
+    )
+}
+
 private fun year(line: JSONObject) = line.optInt("year").takeIf { it > 0 }
 
 private fun text(line: JSONObject, name: String) =
@@ -113,25 +131,30 @@ fun parseShelves(answer: String): List<TvShelfItem> {
     }.groupBy(::name)
     val loans = winners(lines(files, "belongings").filter { it.optString("what") == "loan" }) {
         "${name(it)}|${plain(it.optString("format"))}|${year(it)}"
-    }.associateBy { "${name(it)}|${plain(it.optString("format"))}" }
+    }.groupBy { "${name(it)}|${plain(it.optString("format"))}" }
 
-    return winners(lines(files, "titles")) {
+    return discs(files) + winners(lines(files, "titles")) {
         "${name(it)}|${plain(it.optString("format"))}|${year(it)}"
     }.mapNotNull { line ->
         val kind = KINDS[line.optString("kind")] ?: return@mapNotNull null
         val title = text(line, "title") ?: return@mapNotNull null
         val format = line.optString("format")
-        val status = statuses[name(line)]?.firstOrNull {
-            year(it) == null || year(line) == null || year(it) == year(line)
-        }
+        fun sameYear(other: JSONObject) =
+            year(other) == null || year(line) == null || year(other) == year(line)
+        val status = statuses[name(line)]?.firstOrNull(::sameYear)
+        val progress = ShelfProgress.parse(status?.optString("value"))
         TvShelfItem(
             id = "${name(line)}|${plain(format)}|${year(line)}",
             kind = kind,
             title = title,
             format = FORMAT_NAMES[format] ?: format.replaceFirstChar(Char::uppercase),
             year = year(line),
-            progress = ShelfProgress.parse(status?.optString("value")),
-            lentTo = loans["${name(line)}|${plain(format)}"]?.let { text(it, "who") },
+            progress = progress,
+            // 0 when it is not known when: not counted as finished this year
+            finishedYear = status?.takeIf { progress == ShelfProgress.FINISHED }
+                ?.optString("date")?.take(YEAR_DIGITS)?.toIntOrNull() ?: 0,
+            lentTo = loans["${name(line)}|${plain(format)}"]?.firstOrNull(::sameYear)
+                ?.let { text(it, "who") },
             director = text(line, "director"),
             author = text(line, "by").takeIf { kind == TvShelfKind.BOOKS_COMICS },
             totalPages = line.optInt("pages").takeIf { it > 0 },
