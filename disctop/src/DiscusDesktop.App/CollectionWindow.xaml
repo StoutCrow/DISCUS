@@ -649,15 +649,6 @@
                     <StackPanel Margin="0,4,0,16">
                         <TextBlock x:Name="Heading" Text="{Binding Heading}" FontSize="16" FontWeight="SemiBold" Margin="2,4,0,12" Foreground="{DynamicResource TextFg}"/>
                         <Grid>
-                            <!-- recessed bookcase backdrop in Shelf mode (tinted by shelf lighting mood) -->
-                            <Border Height="150" VerticalAlignment="Top" Margin="0,0,8,0" CornerRadius="4"
-                                    BorderBrush="#1A000000" BorderThickness="1,1,1,0" IsHitTestVisible="False"
-                                    Background="{Binding BackdropBrush}"
-                                    Visibility="{Binding ShelfVisible}"/>
-                            <!-- overhead shelf lighting pool -->
-                            <Border Height="150" VerticalAlignment="Top" Margin="0,0,8,0" CornerRadius="4" IsHitTestVisible="False"
-                                    Background="{Binding LightOverlayBrush}"
-                                    Visibility="{Binding ShelfVisible}"/>
                             <!-- walnut wood-grain plank + deep under-shelf drop shadow in Shelf mode -->
                             <StackPanel VerticalAlignment="Top" Margin="0,146,8,0" IsHitTestVisible="False"
                                         Opacity="{Binding PlankOpacity}"

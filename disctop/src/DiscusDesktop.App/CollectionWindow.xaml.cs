@@ -108,8 +108,6 @@ public partial class CollectionWindow : Window
     private sealed record Row(string? Heading, IReadOnlyList<object> Discs, DataTemplate Template)
     {
         public Visibility ShelfVisible => _skeuomorphic ? Visibility.Visible : Visibility.Collapsed;
-        public Brush BackdropBrush => GetBackdropBrush(_lighting);
-        public Brush LightOverlayBrush => GetLightOverlayBrush(_lighting);
         public double PlankOpacity => _lighting == ShelfLighting.Darkroom ? 0.82 : 1.0;
     }
 
@@ -121,45 +119,24 @@ public partial class CollectionWindow : Window
     private static ShelfLighting _lighting = ShelfLighting.Warm;
     private static readonly HashSet<string> _recentlySpun = [];
 
-    private static readonly Brush WarmBackdrop = FrozenBrush(new LinearGradientBrush(
-        [new GradientStop(Color.FromArgb(0x36, 0x20, 0x10, 0x04), 0), new GradientStop(Color.FromArgb(0x1C, 0x2E, 0x19, 0x09), 0.3), new GradientStop(Color.FromArgb(0x2E, 0x18, 0x0B, 0x03), 1)],
-        new Point(0, 0), new Point(0, 1)));
-    private static readonly Brush StudioBackdrop = FrozenBrush(new LinearGradientBrush(
-        [new GradientStop(Color.FromArgb(0x26, 0x00, 0x00, 0x00), 0), new GradientStop(Color.FromArgb(0x10, 0x00, 0x00, 0x00), 0.3), new GradientStop(Color.FromArgb(0x20, 0x00, 0x00, 0x00), 1)],
-        new Point(0, 0), new Point(0, 1)));
-    private static readonly Brush DarkroomBackdrop = FrozenBrush(new LinearGradientBrush(
-        [new GradientStop(Color.FromArgb(0x70, 0x05, 0x07, 0x0F), 0), new GradientStop(Color.FromArgb(0x4C, 0x0A, 0x0E, 0x18), 0.35), new GradientStop(Color.FromArgb(0x64, 0x04, 0x06, 0x0C), 1)],
-        new Point(0, 0), new Point(0, 1)));
+    // One even wash behind the whole shelf page, coming in over the first strip so it has no edge. Boxes behind each row
+    // started and stopped hard.
+    private static readonly Brush WarmWall = Wash(Color.FromArgb(0x16, 0xFF, 0xB0, 0x60));
+    private static readonly Brush StudioWall = Wash(Color.FromArgb(0x0C, 0xFF, 0xFF, 0xFF));
+    private static readonly Brush DarkroomWall = Wash(Color.FromArgb(0x5C, 0x05, 0x08, 0x14));
 
-    private static readonly Brush WarmLight = FrozenBrush(new LinearGradientBrush(
-        [new GradientStop(Color.FromArgb(0x28, 0xFF, 0xB8, 0x6B), 0), new GradientStop(Color.FromArgb(0x0B, 0xFF, 0xB8, 0x6B), 0.45), new GradientStop(Color.FromArgb(0x00, 0xFF, 0xB8, 0x6B), 1)],
-        new Point(0.5, 0), new Point(0.5, 1)));
-    private static readonly Brush StudioLight = FrozenBrush(new LinearGradientBrush(
-        [new GradientStop(Color.FromArgb(0x1E, 0xFF, 0xFF, 0xFF), 0), new GradientStop(Color.FromArgb(0x07, 0xFF, 0xFF, 0xFF), 0.45), new GradientStop(Color.FromArgb(0x00, 0xFF, 0xFF, 0xFF), 1)],
-        new Point(0.5, 0), new Point(0.5, 1)));
-    private static readonly Brush DarkroomLight = FrozenBrush(new LinearGradientBrush(
-        [new GradientStop(Color.FromArgb(0x18, 0x7A, 0x98, 0xFF), 0), new GradientStop(Color.FromArgb(0x05, 0x7A, 0x98, 0xFF), 0.45), new GradientStop(Color.FromArgb(0x00, 0x7A, 0x98, 0xFF), 1)],
-        new Point(0.5, 0), new Point(0.5, 1)));
-
-    private static Brush FrozenBrush(Brush brush)
+    private static Brush Wash(Color colour)
     {
+        var brush = new LinearGradientBrush(Color.FromArgb(0, colour.R, colour.G, colour.B), colour, new Point(0, 0), new Point(0, 120))
+        {
+            MappingMode = BrushMappingMode.Absolute,
+        };
         brush.Freeze();
         return brush;
     }
 
-    private static Brush GetBackdropBrush(ShelfLighting mood) => mood switch
-    {
-        ShelfLighting.Studio => StudioBackdrop,
-        ShelfLighting.Darkroom => DarkroomBackdrop,
-        _ => WarmBackdrop,
-    };
-
-    private static Brush GetLightOverlayBrush(ShelfLighting mood) => mood switch
-    {
-        ShelfLighting.Studio => StudioLight,
-        ShelfLighting.Darkroom => DarkroomLight,
-        _ => WarmLight,
-    };
+    private void ShowWall() => RootGrid.Background = !_skeuomorphic ? null
+        : _lighting switch { ShelfLighting.Studio => StudioWall, ShelfLighting.Darkroom => DarkroomWall, _ => WarmWall };
 
     internal static bool IsBurnedMixtapeDisc(string? name, string? artist, string? edition, string? label, string? note, string? genre)
     {
@@ -259,6 +236,7 @@ public partial class CollectionWindow : Window
 
     private void Fill()
     {
+        ShowWall();
         PosterCredit.Visibility = Visibility.Collapsed;
         if (_kind.Length > 0)
         {
