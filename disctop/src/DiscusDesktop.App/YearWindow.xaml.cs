@@ -4,6 +4,8 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using DiscusDesktop.Core;
 
 namespace DiscusDesktop.App;
@@ -16,6 +18,7 @@ public partial class YearWindow : Window
     private readonly IReadOnlyList<CollectionStats.Entry> _shelf;
     private readonly PlayMonths _months;
     private readonly string _steamAsOf = "";
+    private UIElement[]? _chart;
 
     internal YearWindow(MainWindow owner, PlayHistory history)
     {
@@ -51,6 +54,7 @@ public partial class YearWindow : Window
             Source.Text += " Games count once you give one a status with a day, or play it after Disctop has seen its play time.";
             Counts.Text = "Play some music and it is counted here.";
             Span.Visibility = Visibility.Collapsed;
+            SaveButton.Visibility = Visibility.Collapsed;
         }
         SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
         PreviewKeyDown += (_, e) =>
@@ -63,6 +67,7 @@ public partial class YearWindow : Window
     private void Fill(int year)
     {
         Sections.Children.Clear();
+        _chart = null;
         var summary = CollectionStats.YearInMedia(_history, _shelf, _months, year);
         var mediaRows = Section("Year in Media");
         void MediaRow(string label, string value)
@@ -98,6 +103,57 @@ public partial class YearWindow : Window
         Games(year);
         if (y.Periods.Count > 1)
             Chart(y);
+    }
+
+    private void Save_Click(object sender, RoutedEventArgs e)
+    {
+        var year = YearChoice.Children.OfType<RadioButton>().FirstOrDefault(c => c.IsChecked == true)?.Tag;
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Save your year as a picture", Filter = "PNG picture|*.png", FileName = $"Year in music {year}.png",
+        };
+        if (dialog.ShowDialog(this) != true)
+            return;
+        try
+        {
+            using var file = System.IO.File.Create(dialog.FileName);
+            Picture().Save(file);
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, $"The picture could not be saved: {ex.Message}", Title);
+        }
+    }
+
+    /// <summary>The whole year at twice the screen size, without the day by day chart.</summary>
+    private PngBitmapEncoder Picture()
+    {
+        const double edge = 32;
+        var chart = _chart ?? [];
+        foreach (var part in chart)
+            part.Visibility = Visibility.Collapsed;
+        try
+        {
+            Card.UpdateLayout();
+            var size = new Size(Card.ActualWidth + 2 * edge, Card.ActualHeight + 2 * edge);
+            var drawing = new DrawingVisual();
+            using (var dc = drawing.RenderOpen())
+            {
+                dc.DrawRectangle(Background, null, new Rect(size));
+                var card = new VisualBrush(Card) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top };
+                dc.DrawRectangle(card, null, new Rect(edge, edge, Card.ActualWidth, Card.ActualHeight));
+            }
+            var bitmap = new RenderTargetBitmap((int)(size.Width * 2), (int)(size.Height * 2), 192, 192, PixelFormats.Pbgra32);
+            bitmap.Render(drawing);
+            var png = new PngBitmapEncoder();
+            png.Frames.Add(BitmapFrame.Create(bitmap));
+            return png;
+        }
+        finally
+        {
+            foreach (var part in chart)
+                part.Visibility = Visibility.Visible;
+        }
     }
 
     private static string SpanText(PlayHistory.YearReview y)
@@ -169,6 +225,7 @@ public partial class YearWindow : Window
     private void Chart(PlayHistory.YearReview y)
     {
         var rows = Section(y.ByDay ? "Day by day" : "Month by month");
+        _chart = [Sections.Children[^2], rows]; // the heading and its rows
         var most = Math.Max(1, y.Periods.Max(p => p.Time.TotalSeconds));
         foreach (var (start, time) in y.Periods)
         {

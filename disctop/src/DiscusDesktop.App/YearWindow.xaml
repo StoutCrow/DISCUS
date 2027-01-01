@@ -11,8 +11,10 @@
         </Border>
         <TextBlock x:Name="Source" DockPanel.Dock="Bottom" Margin="0,12,16,0" TextWrapping="Wrap"
                    Foreground="{DynamicResource SubtleFg}"/>
+        <Button x:Name="SaveButton" DockPanel.Dock="Bottom" Content="Save as picture..." Style="{StaticResource Btn}"
+                HorizontalAlignment="Left" Margin="0,12,0,0" Click="Save_Click"/>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="0,0,16,0">
+            <StackPanel x:Name="Card" Margin="0,0,16,0">
                 <TextBlock x:Name="Span" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"/>
                 <TextBlock x:Name="Headline" FontSize="32" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0"/>
                 <TextBlock x:Name="Counts" TextWrapping="Wrap" FontSize="15" Margin="0,4,0,0"/>
