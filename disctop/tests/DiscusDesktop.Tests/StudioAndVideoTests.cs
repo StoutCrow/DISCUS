@@ -27,8 +27,9 @@ public class StudioAndVideoTests
             File.WriteAllText(Path.Combine(folder, "Holiday.mp4"), "");
             var song = Path.Combine(folder, "03 night drive.flac");
 
-            Assert.Equal(found, MusicVideosStore.FindFor(song, "Night Drive"));
-            Assert.Null(MusicVideosStore.FindFor(song, "Night"));
+            Assert.Equal(found, MusicVideosStore.FindFor(song, "Night Drive", "Artist"));
+            Assert.Null(MusicVideosStore.FindFor(Path.Combine(folder, "x.flac"), "Night", "Artist"));
+            Assert.Null(MusicVideosStore.FindFor(Path.Combine(folder, "y.flac"), "Drive", "Artist"));
         }
         finally
         {

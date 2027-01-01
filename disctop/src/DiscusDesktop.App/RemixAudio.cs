@@ -28,6 +28,15 @@ internal sealed class SongAudio
 
     private readonly System.Collections.Concurrent.ConcurrentDictionary<double, SongAudio> _speeds = new();
 
+    public SongAudio? Made(double speed) => speed == 1 || speed <= 0 ? this : _speeds.GetValueOrDefault(speed);
+
+    /// <summary>Lets go of the speeds no clip has any more; each is as big as the song.</summary>
+    public void KeepSpeeds(IReadOnlySet<double> used)
+    {
+        foreach (var speed in _speeds.Keys.Where(s => !used.Contains(s)))
+            _speeds.TryRemove(speed, out _);
+    }
+
     /// <summary>This song played at <paramref name="speed"/>, made once and kept.</summary>
     public SongAudio AtSpeed(double speed) => speed == 1 || speed <= 0 ? this : _speeds.GetOrAdd(speed, s =>
     {

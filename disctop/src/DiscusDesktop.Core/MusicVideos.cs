@@ -58,11 +58,12 @@ public sealed class MusicVideosStore
 
     /// <summary>A video kept with the song: in its folder or a "Videos" or "Music Videos" folder there, named like the
     /// song's file or its title ("Artist - Title (Official Video)"). Null when none is clearly it.</summary>
-    public static string? FindFor(string? songPath, string? title)
+    public static string? FindFor(string? songPath, string? title, string? artist)
     {
         var folder = Path.GetDirectoryName(songPath);
         var name = Plain(Path.GetFileNameWithoutExtension(songPath));
         var wanted = Plain(title);
+        var full = Plain($"{artist} {title}");
         if (string.IsNullOrEmpty(folder) || name.Length == 0)
             return null;
         try
@@ -71,9 +72,10 @@ public sealed class MusicVideosStore
                 .Where(Directory.Exists).SelectMany(Directory.EnumerateFiles)
                 .Where(f => VideoEndings.Contains(Path.GetExtension(f).ToLowerInvariant()))
                 .Select(f => (File: f, Name: Plain(Path.GetFileNameWithoutExtension(f)))).ToList();
+            // the title alone, or with the artist before it; either may be followed by "official ..."
+            bool Is(string video, string song) => song.Length > 0 && (video == song || video.StartsWith(song + " official", StringComparison.Ordinal));
             return videos.FirstOrDefault(v => v.Name == name).File
-                ?? (wanted.Length > 0 ? videos.FirstOrDefault(v => v.Name == wanted || v.Name.EndsWith(" " + wanted, StringComparison.Ordinal)
-                    || v.Name.Contains(" " + wanted + " official", StringComparison.Ordinal)).File : null);
+                ?? (wanted.Length > 0 ? videos.FirstOrDefault(v => Is(v.Name, full) || Is(v.Name, wanted)).File : null);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

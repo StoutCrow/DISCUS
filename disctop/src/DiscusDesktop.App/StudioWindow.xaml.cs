@@ -73,7 +73,35 @@ public partial class StudioWindow : Window
 
     private static string AudioKey(QueueStore.Entry song) => (song.Local ? "l:" : "s:") + song.Id;
 
-    private SongAudio? AudioOf(Clip c) => _audio.GetValueOrDefault(AudioKey(c))?.AtSpeed(c.Speed);
+    /// <summary>The clip's song at the clip's speed; null while it is read or made.</summary>
+    private SongAudio? AudioOf(Clip c)
+    {
+        if (_audio.GetValueOrDefault(AudioKey(c)) is not { } audio)
+            return null;
+        if (audio.Made(c.Speed) is { } made)
+            return made;
+        _ = MakeAsync(audio, c.Speed);
+        return null;
+    }
+
+    private readonly HashSet<(SongAudio, double)> _making = [];
+
+    // resampling a whole song takes long enough to be felt, so never on the window's thread
+    private async Task MakeAsync(SongAudio audio, double speed)
+    {
+        if (!_making.Add((audio, speed)))
+            return;
+        try
+        {
+            await Task.Run(() => audio.AtSpeed(speed));
+            _making.Remove((audio, speed));
+            Apply();
+        }
+        catch (OutOfMemoryException)
+        {
+            Say("There is not enough memory to change that song's speed."); // not tried again
+        }
+    }
 
     private async void Load(Clip clip)
     {
@@ -125,6 +153,8 @@ public partial class StudioWindow : Window
 
     private void Apply()
     {
+        foreach (var (key, audio) in _audio)
+            audio?.KeepSpeeds(_clips.Where(c => AudioKey(c) == key).Select(c => c.Speed).ToHashSet());
         _timeline.Clips = _clips.ToList();
         _renderer.Set(_clips, AudioOf);
         EmptyBlock.Visibility = _clips.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -193,7 +223,7 @@ public partial class StudioWindow : Window
         if (clip.Speed == speed)
             return;
         Keep();
-        Replace(_timeline.SelectedIndex, clip.WithSpeed(speed));
+        Join(_timeline.SelectedIndex, clip.WithSpeed(speed)); // its length changed, as by a trim
     }
 
     private void FadeCurve_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
@@ -743,11 +773,15 @@ public partial class StudioWindow : Window
             await Task.Run(() => RemixRenderer.Export(path, clips, c => audio.GetValueOrDefault(AudioKey(c))?.AtSpeed(c.Speed)));
             Say($"Exported to {path}");
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException
+            or InvalidOperationException or System.Runtime.InteropServices.COMException) // the last two: no encoder
         {
             Say($"Could not export: {ex.Message}");
         }
-        ExportButton.IsEnabled = true;
+        finally
+        {
+            ExportButton.IsEnabled = true;
+        }
     }
 
     private void OnClosing(object? sender, CancelEventArgs e) => e.Cancel = !MayDiscard();
