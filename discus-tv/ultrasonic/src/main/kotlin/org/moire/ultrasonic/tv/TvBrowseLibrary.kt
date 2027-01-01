@@ -26,7 +26,9 @@ import kotlinx.coroutines.withContext
 import org.moire.ultrasonic.R
 import org.moire.ultrasonic.adapters.PageHeader
 import org.moire.ultrasonic.adapters.SectionBinder.Section
+import org.koin.java.KoinJavaComponent.get
 import org.moire.ultrasonic.api.subsonic.models.AlbumListType
+import org.moire.ultrasonic.data.ActiveServerProvider
 import org.moire.ultrasonic.domain.Album
 import org.moire.ultrasonic.domain.ArtistOrIndex
 import org.moire.ultrasonic.domain.Genre
@@ -75,7 +77,9 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
     private val views: ViewGroup = view.findViewById(R.id.tv_views)
     private val filtersBar: View = view.findViewById(R.id.tv_filters_bar)
     private val filters: ViewGroup = view.findViewById(R.id.tv_filters)
-    private val shelfStore by lazy { TvShelfStore(host) }
+    private val shelfSource by lazy { TvShelfSource(host) }
+    private val shelfStore by lazy { TvShelfStore(host, shelfSource::items) }
+    private var shelvesAsked = false
     private var currentTab = Tab.ALBUMS
     private var releaseFilter = ReleaseFilter.ALL
     private var progressFilter = ShelfProgressFilter.ALL
@@ -392,6 +396,7 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
 
     private fun showNonMusicShelf(kind: TvShelfKind) {
         view.setBackgroundColor(host.getColor(R.color.tv_page))
+        askForShelves()
         val entries = shelfStore.itemsFor(kind, progressFilter)
         items.layoutManager = LinearLayoutManager(host)
         val adapter = TvList<TvShelfItem>(R.layout.tv_shelf_card) { card, item, _ ->
@@ -442,6 +447,18 @@ class TvLibraryScreen(host: TvActivity) : TvScreen(host) {
             }
         )
         note.isVisible = entries.isEmpty()
+    }
+
+    /** Once for each visit to the library; the shelf on show is redrawn when it changed. */
+    private fun askForShelves() {
+        if (shelvesAsked) return
+        shelvesAsked = true
+        scope.launch {
+            val changed = withContext(Dispatchers.IO) {
+                shelfSource.refresh(get<ActiveServerProvider>(ActiveServerProvider::class.java).getActiveServer())
+            }
+            if (changed) currentTab.shelfKind?.let(::showNonMusicShelf)
+        }
     }
 
     private fun showYearInMedia() {
