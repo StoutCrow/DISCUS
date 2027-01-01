@@ -62,6 +62,7 @@ public enum VisualizerPreset
     Aurora,
     Ripples,
     Bars,
+    MilkDrop,
 }
 
 /// <summary>How much Complex moves with the sound, as in every Discus app.</summary>

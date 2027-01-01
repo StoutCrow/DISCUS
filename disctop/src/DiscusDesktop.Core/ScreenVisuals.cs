@@ -12,6 +12,7 @@ public enum ScreenVisual
     Pixels,
     Particles,
     Bars,
+    MilkDrop,
 }
 
 public static class ScreenVisuals

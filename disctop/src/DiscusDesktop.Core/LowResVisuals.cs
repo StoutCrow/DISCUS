@@ -9,6 +9,7 @@ public static class VisualizerPresets
         VisualizerPreset.Grooves, VisualizerPreset.OrbitalGrooves, VisualizerPreset.Landscape, VisualizerPreset.Ink, VisualizerPreset.Aurora,
         VisualizerPreset.Ripples, VisualizerPreset.LcdPixels, VisualizerPreset.Particles, VisualizerPreset.Bars,
         VisualizerPreset.UnknownPleasures, VisualizerPreset.ColourField, VisualizerPreset.Plasma, VisualizerPreset.Warp,
+        VisualizerPreset.MilkDrop,
     ];
 
     /// <summary>The full-screen visual that also draws this preset behind the player; null for one the backdrop draws itself.</summary>
@@ -20,6 +21,7 @@ public static class VisualizerPresets
         VisualizerPreset.Aurora => ScreenVisual.Aurora,
         VisualizerPreset.Ripples => ScreenVisual.Ripples,
         VisualizerPreset.Bars => ScreenVisual.Bars,
+        VisualizerPreset.MilkDrop => ScreenVisual.MilkDrop,
         _ => null,
     };
 
@@ -33,7 +35,7 @@ public static class VisualizerPresets
 
     /// <summary>Every preset, without the two computed ones (Plasma, Warp) while effects are reduced.</summary>
     public static IReadOnlyList<VisualizerPreset> Available(bool reduced) =>
-        InOrder.Where(p => !reduced || p is not (VisualizerPreset.Plasma or VisualizerPreset.Warp)).ToList();
+        InOrder.Where(p => !reduced || p is not (VisualizerPreset.Plasma or VisualizerPreset.Warp or VisualizerPreset.MilkDrop)).ToList();
 
     /// <summary>The preset <paramref name="by"/> places on from <paramref name="current"/>, going round.</summary>
     public static VisualizerPreset Step(VisualizerPreset current, int by, bool reduced)

@@ -28,6 +28,7 @@ internal sealed class ScreenVisualView : Grid
     private readonly VisualMotion _motion = new();
     private readonly EffectStepper[] _stepsOf = [.. Enum.GetValues<ScreenVisual>().Select(_ => new EffectStepper(Scales.Length - 1))]; // each has its own weight
     private readonly StageLog _log = new();
+    private MilkDropView? _milk; // made when first shown, as it starts a browser
     private readonly double[] _colours = new double[12];
     private (byte R, byte G, byte B)[] _wanted = ScreenVisuals.Colours([], null);
     private bool _running, _hooked, _fresh = true;
@@ -41,7 +42,6 @@ internal sealed class ScreenVisualView : Grid
         ClipToBounds = true;
         if (RenderCapability.IsPixelShaderVersionSupported(3, 0))
         {
-            _canvas.Effect = _effect;
             _effect.Levels = new ImageBrush(_levels);
             _effect.Noise = new ImageBrush(Table());
             _host.Children.Add(_canvas);
@@ -131,7 +131,23 @@ internal sealed class ScreenVisualView : Grid
             return;
         Visual = visual;
         _still = 0;
-        Swap(() => _effect.Load(visual));
+        Swap(() =>
+        {
+            if (visual == ScreenVisual.MilkDrop)
+            {
+                if (_milk is null)
+                    Children.Add(_milk = new MilkDropView());
+            }
+            else
+            {
+                _effect.Load(visual);
+                if (_plain is null)
+                    _canvas.Effect = _effect; // only with a shader in it, or drawing it throws
+            }
+            _host.Visibility = visual == ScreenVisual.MilkDrop ? Visibility.Hidden : Visibility.Visible;
+            if (_milk is not null)
+                _milk.Visibility = visual == ScreenVisual.MilkDrop ? Visibility.Visible : Visibility.Collapsed;
+        });
         Steps.Restart();
     }
 
@@ -161,6 +177,8 @@ internal sealed class ScreenVisualView : Grid
         _running = false;
         UnhookLoop();
     }
+
+    public void NextPreset() => _milk?.NextPreset();
 
     private void Swap(Action change)
     {
@@ -212,6 +230,11 @@ internal sealed class ScreenVisualView : Grid
 
     private void Draw(double dt, bool playing, bool calm)
     {
+        if (Visual == ScreenVisual.MilkDrop)
+        {
+            _milk?.Draw(dt, playing);
+            return;
+        }
         _time += dt;
         _spectrum.Update(dt, playing);
         _motion.Step(dt, _spectrum.Bass, _spectrum.Mid, _spectrum.High, _spectrum.Beat, playing, calm);

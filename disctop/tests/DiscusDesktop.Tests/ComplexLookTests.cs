@@ -107,7 +107,7 @@ public class ComplexLookTests
         // Orbital Grooves is drawn, not computed, so it is still offered while reduced
         Assert.Equal(VisualizerPreset.Grooves, VisualizerPresets.Step(VisualizerPreset.ColourField, 1, true));
         Assert.Equal(VisualizerPreset.Plasma, VisualizerPresets.Step(VisualizerPreset.ColourField, 1, false));
-        Assert.Equal(VisualizerPreset.Warp, VisualizerPresets.Step(VisualizerPreset.Grooves, -1, false)); // the list wraps round to its last preset
+        Assert.Equal(VisualizerPreset.MilkDrop, VisualizerPresets.Step(VisualizerPreset.Grooves, -1, false)); // the list wraps round to its last preset
         Assert.Contains(VisualizerPresets.Step(VisualizerPreset.Warp, 1, true), VisualizerPresets.Available(true));
         Assert.Equal(VisualizerPreset.Landscape, VisualizerPresets.Step(VisualizerPreset.OrbitalGrooves, 1, true));
     }
@@ -145,7 +145,7 @@ public class ComplexLookTests
                 _ => p.ToString(),
             }));
         Assert.Equal(Enum.GetValues<VisualizerPreset>().Length, VisualizerPresets.InOrder.Distinct().Count());
-        Assert.Equal(Enum.GetValues<ScreenVisual>().Select(ScreenVisuals.Name), ["Grooves", "Orbital Grooves", "Landscape", "Ink", "Aurora", "Ripples", "LCD Pixels", "Particles", "Bars"]);
+        Assert.Equal(Enum.GetValues<ScreenVisual>().Select(ScreenVisuals.Name), ["Grooves", "Orbital Grooves", "Landscape", "Ink", "Aurora", "Ripples", "LCD Pixels", "Particles", "Bars", "MilkDrop"]);
         Assert.True(VisualizerPresets.Gain(Reactivity.Calm) < 1 && VisualizerPresets.Gain(Reactivity.Vivid) > 1);
     }
 }

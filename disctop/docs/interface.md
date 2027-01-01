@@ -171,3 +171,7 @@ Ease in and out. Never block input while moving. With system animations off, eve
 ## Converting files
 
 "Convert files" under "Add music" turns audio and video into FLAC, MP3, AAC, Opus, WAV, MP4 or MKV with the FFmpeg installed on the computer. The originals are never changed, and an existing file is never overwritten.
+
+## MilkDrop
+
+"MilkDrop" is one of the full-screen visuals and one of the visuals behind the player. It is drawn by [Butterchurn](https://github.com/jberg/butterchurn) (MIT) in a WebView2 view. The preset changes about every 20 seconds; in full screen, N or the visual's menu moves on at once. It is left out while effects are reduced.

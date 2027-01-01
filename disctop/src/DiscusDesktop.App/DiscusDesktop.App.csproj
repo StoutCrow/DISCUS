@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
     <PackageReference Include="NAudio" Version="2.2.1" />
     <PackageReference Include="Concentus" Version="2.2.3" />
     <PackageReference Include="Concentus.OggFile" Version="1.0.7" />
@@ -34,6 +35,8 @@
   <ItemGroup>
     <Resource Include="Assets\icons\*.ico" />
     <Resource Include="Effects\Visuals\*.ps" />
+    <!-- read from disk by the browser view (MilkDropView) -->
+    <Content Include="Assets\milkdrop\*" Link="milkdrop\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

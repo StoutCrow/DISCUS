@@ -175,7 +175,8 @@ public partial class MainWindow
         _visualPick = TopButton("", "Visualizer");
         _visualPick.ToolTip = "Choose a visual ([ and ] step through them)";
         _visualPick.Click += (_, _) => ShowMenu(_visualPick, Enum.GetValues<ScreenVisual>()
-            .Select(v => (Ticked(v == _visualView.Visual, ScreenVisuals.Name(v)), (Action)(() => PickVisual(v)))).ToList());
+            .Select(v => (Ticked(v == _visualView.Visual, ScreenVisuals.Name(v)), (Action)(() => PickVisual(v))))
+            .Concat(_visualView.Visual == ScreenVisual.MilkDrop ? [("Next MilkDrop preset (N)", (Action)_visualView.NextPreset)] : []).ToList());
         var scope = new StereoScope { Visibility = Visibility.Collapsed };
         var scopeButton = TopButton("Stereo scope", "Stereo scope");
         scopeButton.ToolTip = "Show left against right over the visual";
@@ -195,7 +196,7 @@ public partial class MainWindow
             Children = { _visualView, scope, _visualTop },
         };
         AutomationProperties.SetName(_visualLayer, "Visualizer");
-        Grid.SetColumnSpan(_visualLayer, 2);
+        Grid.SetColumnSpan(_visualLayer, 3); // the queue column too
         Grid.SetRowSpan(_visualLayer, 5);
         var root = (Grid)Stage.Parent;
         root.Children.Insert(root.Children.IndexOf(MiniPlayer), _visualLayer); // under the bar, over the rest
@@ -355,6 +356,9 @@ public partial class MainWindow
                 return true;
             case Key.OemCloseBrackets:
                 PickVisual(ScreenVisuals.Step(_visualView!.Visual, 1));
+                return true;
+            case Key.N when _visualView!.Visual == ScreenVisual.MilkDrop:
+                _visualView.NextPreset();
                 return true;
             case Key.OemPipe or Key.OemBackslash:
                 return true; // the backdrop's key
