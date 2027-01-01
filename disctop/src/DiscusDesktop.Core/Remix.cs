@@ -6,9 +6,9 @@ namespace DiscusDesktop.Core;
 /// <summary>A stretch of one song on the studio's timeline. <see cref="Start"/> is where it lies in the remix,
 /// <see cref="In"/> where in the song it begins; all in seconds. The song itself is only pointed to.</summary>
 public sealed record Clip(QueueStore.Entry Song, int Lane, double Start, double In, double Length,
-    double Volume = 1, double FadeIn = 0, double FadeOut = 0, FadeCurve FadeCurve = FadeCurve.Smooth, double Speed = 1)
+    double Volume = 1, double FadeIn = 0, double FadeOut = 0, FadeCurve FadeCurve = FadeCurve.Smooth, double Speed = 1, int Pitch = 0, bool KeepPitch = false)
 {
-    public const int Lanes = 4;
+    public const int Lanes = 8;
     public const double Shortest = 0.2;
 
     [JsonIgnore]
@@ -207,15 +207,26 @@ public static class RemixFile
 {
     public const string Extension = ".discusmix";
 
-    private sealed record Contents(int Version, List<Clip> Clips);
+    private sealed record Contents(int Version, List<Clip> Clips, List<TrackSettings>? Tracks = null);
+
+    /// <summary>The mixer strips, one a lane; plain ones for a remix that has none.</summary>
+    public static TrackSettings[] Tracks(string path)
+    {
+        List<TrackSettings>? kept = null;
+        try { kept = JsonSerializer.Deserialize<Contents>(File.ReadAllText(path))?.Tracks; }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { }
+        return Enumerable.Range(0, Clip.Lanes).Select(i => kept?.ElementAtOrDefault(i) ?? new TrackSettings()).ToArray();
+    }
 
     /// <summary>Returns what went wrong, or null.</summary>
-    public static string? Save(string path, IReadOnlyList<Clip> clips)
+    public static string? Save(string path, IReadOnlyList<Clip> clips, IReadOnlyList<TrackSettings>? tracks = null)
     {
         try
         {
+            // a caller that only has the clips, such as restoring a backup, leaves the mixer as it was
+            tracks ??= File.Exists(path) ? Tracks(path) : null;
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-            File.WriteAllText(path + ".new", JsonSerializer.Serialize(new Contents(1, clips.ToList())));
+            File.WriteAllText(path + ".new", JsonSerializer.Serialize(new Contents(1, clips.ToList(), tracks?.ToList())));
             File.Move(path + ".new", path, true);
             return null;
         }
