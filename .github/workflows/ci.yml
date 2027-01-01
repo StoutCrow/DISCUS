@@ -40,7 +40,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Unit tests
         working-directory: ${{ matrix.app }}
-        run: bash ./gradlew testDebugUnitTest
+        run: bash ./gradlew ciTest testDebugUnitTest
 
   web:
     runs-on: ubuntu-latest
