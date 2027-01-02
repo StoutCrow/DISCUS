@@ -145,7 +145,7 @@ See the [changelog](CHANGELOG.md) and the [roadmap](ROADMAP.md).
 
 ## Download
 
-[**DISCUS 1.0.0**](https://github.com/StoutCrow/DISCUS/releases/tag/v1.0.0) has two downloads:
+[**DISCUS 1.0.1**](https://github.com/StoutCrow/DISCUS/releases/tag/v1.0.1) has two downloads:
 
 - **Disctop for Windows (64-bit)**: needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). Unzip it and run `install.ps1`, or start `app\DiscusDesktop.App.exe` without installing.
 - **Discus for Android phones (Android 8 or newer)**: open the `.apk` on the phone and allow the install.
