@@ -30,9 +30,12 @@ internal static class Moments
 
     private static DropShadowEffect Shadow(double depth = 10) => new() { BlurRadius = depth * 2.4, ShadowDepth = depth, Direction = 270, Opacity = 0.55 };
 
+    // simple mode is still and plain
+    private static bool Alive(DependencyObject at) => ThemeManager.Profile.Effects && Motion.ShouldAnimate(at);
+
     private static Canvas? Layer(DependencyObject at)
     {
-        if (!Motion.ShouldAnimate(at) || Window.GetWindow(at)?.Content is not Grid root)
+        if (!Alive(at) || Window.GetWindow(at)?.Content is not Grid root)
             return null;
         if (root.Children.OfType<Canvas>().FirstOrDefault(c => c.Name == "MomentLayer") is { } there)
             return there;
@@ -422,7 +425,7 @@ internal static class Moments
     /// <summary>A photo coming up like an instant print: pushed out white, shaken, brown first and then in full colour.</summary>
     public static void Develop(Grid over)
     {
-        if (!Motion.ShouldAnimate(over))
+        if (!Alive(over))
             return;
         var blank = new Rectangle { Fill = Ink(0xF4, 0xF2, 0xEC), IsHitTestVisible = false };
         var brown = new Rectangle { Fill = Ink(0x8A, 0x5F, 0x38), IsHitTestVisible = false };
@@ -450,7 +453,7 @@ internal static class Moments
     /// <summary>Scissors run round a piece of a photo, then it lifts off and drops into the pile.</summary>
     public static void Snip(Canvas over, BitmapSource piece, Rect at)
     {
-        if (!Motion.ShouldAnimate(over))
+        if (!Alive(over))
             return;
         var dashes = new Rectangle { Stroke = Brushes.White, StrokeThickness = 2, StrokeDashArray = [4, 3] };
         Put(over, dashes, at, 620);
@@ -478,6 +481,170 @@ internal static class Moments
         lift.BeginAnimation(ScaleTransform.ScaleXProperty, size);
         lift.BeginAnimation(ScaleTransform.ScaleYProperty, size);
         cut.BeginAnimation(UIElement.OpacityProperty, Path((580, 0), (600, 1), (1300, 1), (1440, 0)));
+    }
+
+    /// <summary>What is taken off the shelf breaks: a disc or record cracks from where it is struck and flies apart, a tape
+    /// splits and spills its ribbon. <paramref name="kind"/> is "record", "disc" or "tape".</summary>
+    public static void Break(FrameworkElement over, ImageSource? art, string kind)
+    {
+        if (Layer(over) is not { } layer)
+            return;
+        if (kind == "tape")
+        {
+            SpillTape(layer);
+            return;
+        }
+        const double size = 300, radius = size / 2;
+        var middle = new Point(layer.ActualWidth / 2, layer.ActualHeight / 2);
+        var home = new Rect(middle.X - radius, middle.Y - radius, size, size);
+        var record = kind == "record";
+
+        Grid Face()
+        {
+            var face = new Grid { Width = size, Height = size };
+            face.Children.Add(new Ellipse { Fill = record ? Ink(14, 14, 16) : new LinearGradientBrush(Color.FromRgb(0xE2, 0xE6, 0xEC), Color.FromRgb(0x9A, 0xA2, 0xB2), 45), Stroke = Ink(255, 255, 255, 110), StrokeThickness = 1.5 });
+            if (record)
+                for (var r = 280; r > 130; r -= 9)
+                    face.Children.Add(new Ellipse { Width = r, Height = r, Stroke = Ink(255, 255, 255, 30), StrokeThickness = 0.8 });
+            var label = record ? 112.0 : 284;
+            if (art is not null || record)
+                face.Children.Add(new Ellipse { Width = label, Height = label, Fill = art is null ? Ink(132, 51, 38) : new ImageBrush(art) { Stretch = Stretch.UniformToFill } });
+            face.Children.Add(new Ellipse { Width = record ? 10 : 82, Height = record ? 10 : 82, Fill = record ? Ink(190, 190, 196) : Ink(212, 217, 224, 235) });
+            if (!record)
+                face.Children.Add(new Ellipse { Width = 40, Height = 40, Fill = Ink(20, 20, 24) });
+            face.Children.Add(new Ellipse { Fill = new LinearGradientBrush([new GradientStop(Color.FromArgb(0, 255, 255, 255), 0.3), new GradientStop(Color.FromArgb(64, 255, 255, 255), 0.45), new GradientStop(Color.FromArgb(0, 255, 255, 255), 0.6)], new Point(0, 0), new Point(1, 1)) });
+            return face;
+        }
+
+        // the cracks all run from where it was struck to the rim, each one ragged
+        var random = new Random();
+        var struck = new Point(radius + random.Next(30, 70), radius - random.Next(30, 70));
+        const int count = 9;
+        var cracks = new List<(List<Point> Line, double At)>();
+        for (var i = 0; i < count; i++)
+        {
+            var angle = (i + random.NextDouble() * 0.6) * Math.PI * 2 / count;
+            var (sin, cos) = Math.SinCos(angle);
+            // how far along this direction the rim is
+            double dx = struck.X - radius, dy = struck.Y - radius, b = dx * cos + dy * sin;
+            var far = -b + Math.Sqrt(b * b - (dx * dx + dy * dy - radius * radius));
+            var line = new List<Point> { struck };
+            for (var step = 1; step <= 5; step++)
+            {
+                var jag = step == 5 ? 0 : random.NextDouble() * 18 - 9;
+                line.Add(new Point(struck.X + cos * far * step / 5 - sin * jag, struck.Y + sin * far * step / 5 + cos * jag));
+            }
+            cracks.Add((line, Math.Atan2(line[^1].Y - radius, line[^1].X - radius)));
+        }
+
+        var shake = new TranslateTransform();
+        var pop = new ScaleTransform(0.4, 0.4, radius, radius);
+        var whole = Face();
+        whole.RenderTransform = new TransformGroup { Children = { pop, shake } };
+        whole.Effect = Shadow(14);
+        Put(layer, whole, home, 760);
+        var grow = Path((0, 0.4), (220, 1.06), (300, 1));
+        pop.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
+        pop.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
+        shake.BeginAnimation(TranslateTransform.XProperty, Path((330, 0), (370, -7), (410, 6), (450, -4), (490, 3), (530, 0)));
+        whole.BeginAnimation(UIElement.OpacityProperty, Path((0, 1), (700, 1), (720, 0)));
+
+        var drawn = new Canvas();
+        var n = 0;
+        foreach (var (line, _) in cracks)
+        {
+            var crack = new Polyline { Points = [.. line], Stroke = Brushes.White, StrokeThickness = 2.2, Opacity = 0 };
+            crack.BeginAnimation(UIElement.OpacityProperty, Path((330 + n * 28, 0), (350 + n * 28, 1)));
+            n++;
+            drawn.Children.Add(crack);
+        }
+        Put(layer, drawn, home, 720);
+        Ripple(layer, new Point(home.X + struck.X, home.Y + struck.Y), 170, Color.FromArgb(230, 255, 255, 255), 320);
+
+        for (var i = 0; i < count; i++)
+        {
+            var (line, from) = cracks[i];
+            var (next, to) = cracks[(i + 1) % count];
+            if (to <= from)
+                to += Math.PI * 2;
+            var shape = new StreamGeometry();
+            using (var g = shape.Open())
+            {
+                g.BeginFigure(struck, true, true);
+                g.PolyLineTo(line.Skip(1).ToList(), true, false);
+                for (var k = 1; k <= 8; k++) // round the rim to the next crack
+                {
+                    var a = from + (to - from) * k / 8;
+                    g.LineTo(new Point(radius + Math.Cos(a) * radius, radius + Math.Sin(a) * radius), true, false);
+                }
+                g.PolyLineTo(Enumerable.Reverse(next).Skip(1).ToList(), true, false);
+            }
+            var piece = Face();
+            piece.Clip = shape;
+            var heading = (from + to) / 2;
+            var move = new TranslateTransform();
+            var turn = new RotateTransform(0, radius + Math.Cos(heading) * radius * 0.6, radius + Math.Sin(heading) * radius * 0.6);
+            piece.RenderTransform = new TransformGroup { Children = { turn, move } };
+            piece.Opacity = 0;
+            Put(layer, piece, home, 2000);
+            var throwX = Math.Cos(heading) * (90 + random.Next(110));
+            var throwY = Math.Sin(heading) * (60 + random.Next(70));
+            move.BeginAnimation(TranslateTransform.XProperty, Path((700, 0), (1150, throwX), (1900, throwX * 1.35)));
+            move.BeginAnimation(TranslateTransform.YProperty, Path((700, 0), (1100, throwY - 30), (1900, throwY + 420)));
+            turn.BeginAnimation(RotateTransform.AngleProperty, Path((700, 0), (1900, random.Next(-200, 200))));
+            piece.BeginAnimation(UIElement.OpacityProperty, Path((690, 0), (700, 1), (1500, 1), (1900, 0)));
+        }
+        Scatter(layer, new Rect(home.X + struck.X - 20, home.Y + struck.Y - 20, 40, 40), 46, Ink(230, 238, 250), 690, 30, -50, 260);
+    }
+
+    private static void SpillTape(Canvas layer)
+    {
+        var at = new Rect((layer.ActualWidth - 300) / 2, (layer.ActualHeight - 190) / 2, 300, 190);
+        var random = new Random();
+        foreach (var side in new[] { -1, 1 })
+        {
+            var half = new Grid();
+            half.Children.Add(new Border { Background = Ink(38, 36, 40), CornerRadius = new CornerRadius(10) });
+            half.Children.Add(new Border { Background = Ink(0xF1, 0xEA, 0xD8), Margin = new Thickness(22, 16, 22, 70), CornerRadius = new CornerRadius(6) });
+            foreach (var x in new[] { -56, 56 })
+                half.Children.Add(new Ellipse { Width = 46, Height = 46, Fill = Ink(232, 228, 218), Stroke = Ink(20, 18, 18), StrokeThickness = 9, Margin = new Thickness(x * 2, 20, 0, 0) });
+            half.Clip = new PathGeometry([new PathFigure(new Point(side < 0 ? 0 : 300, 0),
+            [
+                new PolyLineSegment([new(160, 0), new(138, 50), new(162, 96), new(140, 140), new(156, 190), new(side < 0 ? 0 : 300, 190)], true),
+            ], true)]);
+            var move = new TranslateTransform();
+            var turn = new RotateTransform(0, 150, 190);
+            half.RenderTransform = new TransformGroup { Children = { turn, move } };
+            Put(layer, half, at, 2100);
+            move.BeginAnimation(TranslateTransform.XProperty, Path((0, 0), (60, -6), (120, 6), (180, -5), (240, 0), (420, 0), (900, side * 90), (1900, side * 130)));
+            move.BeginAnimation(TranslateTransform.YProperty, Path((900, 0), (1950, 380)));
+            turn.BeginAnimation(RotateTransform.AngleProperty, Path((420, 0), (900, side * 16), (1900, side * 55)));
+            half.BeginAnimation(UIElement.OpacityProperty, Path((0, 1), (1600, 1), (1950, 0)));
+        }
+        // loops of brown ribbon springing out and dropping
+        for (var i = 0; i < 4; i++)
+        {
+            var start = new Point(at.X + 150, at.Y + 120);
+            var reach = (i % 2 == 0 ? -1 : 1) * (90 + random.Next(150));
+            var loop = new System.Windows.Shapes.Path
+            {
+                Stroke = Ink(86, 56, 40), StrokeThickness = 6,
+                Data = new PathGeometry([new PathFigure(start,
+                [
+                    new BezierSegment(new(start.X + reach, start.Y - 190 + i * 40), new(start.X - reach * 0.7, start.Y + 40), new(start.X + reach * 0.9, start.Y + 120 + random.Next(80)), true),
+                ], false)]),
+            };
+            var grow = new ScaleTransform(0, 0, start.X, start.Y);
+            var drop = new TranslateTransform();
+            loop.RenderTransform = new TransformGroup { Children = { grow, drop } };
+            Put(layer, loop, new Rect(0, 0, layer.ActualWidth, layer.ActualHeight), 2100);
+            var spring = Path((400 + i * 60, 0), (800 + i * 60, 1.1), (950 + i * 60, 1));
+            grow.BeginAnimation(ScaleTransform.ScaleXProperty, spring);
+            grow.BeginAnimation(ScaleTransform.ScaleYProperty, spring);
+            drop.BeginAnimation(TranslateTransform.YProperty, Path((1100, 0), (2000, 240)));
+            loop.BeginAnimation(UIElement.OpacityProperty, Path((0, 0), (400 + i * 60, 0), (420 + i * 60, 1), (1600, 1), (2050, 0)));
+        }
+        Scatter(layer, new Rect(at.X + 130, at.Y, 40, at.Height), 26, Ink(60, 56, 62), 420, 20, -40, 220);
     }
 
     /// <summary>A stage behind a song from a concert's setlist: lamps and beams that flare with the music, and a crowd that jumps on
@@ -555,7 +722,8 @@ internal static class Moments
         {
             CompositionTarget.Rendering -= Frame;
             last = TimeSpan.Zero;
-            if (stage.IsVisible && Motion.ShouldAnimate(stage))
+            stage.Opacity = ThemeManager.Profile.Effects ? 1 : 0;
+            if (stage.IsVisible && Alive(stage))
                 CompositionTarget.Rendering += Frame;
         };
         return stage;

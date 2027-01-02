@@ -278,7 +278,24 @@ public partial class TitleWindow : Window
             else
                 _main.Titles.Remove(was);
         }))
+        {
+            Shatter(was);
             Close();
+        }
+    }
+
+    // a disc, record or tape taken off the shelf breaks in front of you; books, devices and downloads just go
+    private void Shatter(OwnedTitle was)
+    {
+        var format = (_disc?.Format ?? was.Format).ToLowerInvariant();
+        if (_disc is null && was.Kind is not (OwnedTitle.Movie or OwnedTitle.Game))
+            return;
+        var kind = format.Contains("cassette") || format.Contains("tape") || format == "vhs" ? "tape"
+            : format.Contains("vinyl") ? "record"
+            : format.Contains("digital") || format.Contains("cartridge") ? null
+            : "disc";
+        if (kind is not null && _main.Content is FrameworkElement over)
+            Moments.Break(over, _main.MiniArtSource(_main.Photos.PathOf(was.Photo)), kind);
     }
 
     private bool Changed(Action change)

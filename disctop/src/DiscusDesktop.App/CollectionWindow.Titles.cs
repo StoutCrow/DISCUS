@@ -372,7 +372,7 @@ public partial class CollectionWindow
         if (((FrameworkElement)sender).DataContext is not TitleItem item)
             return;
         var kind = item.Owned?.Kind ?? _kind;
-        if (kind is OwnedTitle.Game or OwnedTitle.Movie || item.Steam is not null || ShelfKind.IsDevice(kind))
+        if (kind is OwnedTitle.Game || (kind == OwnedTitle.Movie && ThemeManager.Profile.Effects) || item.Steam is not null || ShelfKind.IsDevice(kind))
         {
             OpenTitleCase(item, sender as Button);
             return;

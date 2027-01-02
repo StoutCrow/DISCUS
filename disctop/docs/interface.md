@@ -200,3 +200,4 @@ Shelves are picked in the sidebar, with empty ones and your own collections unde
 - The "Memories" visual shows the linked photos of the song, or all linked photos, drifting slowly.
 - Things move as what they stand for (Moments.cs): a record flies from its sleeve to the player, a book opens, new items unwrap, a concert ticket has its stub torn off, photos develop, cut pieces are snipped out, devices wake, and unplayed records blow off their dust. Songs from a setlist get stage lights and a crowd that follow the loudness. All of it stays still when motion is turned down.
 - Records, CDs, cassettes, films and games open as 3D cases (ObjectView.cs): drag to turn, scroll to zoom, double-click or Inside to open; the faces are printed with the cover, notes, track list and what is known about the copy. Text view keeps the flat page.
+- Removing a disc, record or tape from the collection breaks it on screen. Simple mode has no 3D cases and none of these animations.

@@ -19,7 +19,7 @@ internal sealed record CaseObject(double Width, double Height, double Depth, Col
 
 /// <summary>Shows a <see cref="CaseObject"/> in three dimensions: drag to turn it, roll the wheel to come closer, double-click to
 /// open or shut it.</summary>
-internal sealed class ObjectView : Border
+internal sealed partial class ObjectView : Border
 {
     private readonly Viewport3D _viewport = new() { ClipToBounds = true };
     private readonly PerspectiveCamera _camera = new() { FieldOfView = 28, LookDirection = new Vector3D(0, 0, -1) };
@@ -47,7 +47,12 @@ internal sealed class ObjectView : Border
     {
         Background = Brushes.Transparent; // so that it takes the mouse all over
         Cursor = Cursors.SizeAll;
-        Child = _viewport;
+        var shadow = new System.Windows.Shapes.Ellipse
+        {
+            Height = 34, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(170, 0, 170, 14), IsHitTestVisible = false,
+            Fill = new RadialGradientBrush(Color.FromArgb(120, 0, 0, 0), Color.FromArgb(0, 0, 0, 0)),
+        };
+        Child = new Grid { Children = { shadow, _viewport } };
         _viewport.Camera = _camera;
         var lights = new Model3DGroup
         {
@@ -69,10 +74,12 @@ internal sealed class ObjectView : Border
         var lid = new Model3DGroup();
         Box(lid, -w, w, -h, h, 0, d, Face(item.Front, 50), Face(item.Lid), shell, turnBack: item.HingeAtFoot);
         _hinge.Axis = item.HingeAtFoot ? new Vector3D(1, 0, 0) : new Vector3D(0, 1, 0);
+        LidParts(item, lid, w, h, d);
         lid.Transform = new RotateTransform3D(_hinge, item.HingeAtFoot ? new Point3D(0, -h, 0) : new Point3D(-w, 0, 0));
 
         _body = new Model3DGroup();
         Box(_body, -w, w, -h, h, -d, 0, Face(item.Tray), Face(item.Back, 30), shell);
+        TrayParts(item, _body, w, h, d);
         _body.Children.Add(Medium(item));
         _body.Children.Add(lid);
         _spine = Quad(Face(item.Spine), new(-w - 0.002, h, -d), new(-w - 0.002, -h, -d), new(-w - 0.002, -h, d), new(-w - 0.002, h, d));
@@ -131,6 +138,11 @@ internal sealed class ObjectView : Border
         _open += (_toOpen - _open) * (1 - Math.Exp(-dt * 5));
         if (_case?.Holds is Held.Record or Held.Disc && _open > 0.9 && Motion.ShouldAnimate(this))
             _turning.Angle = (_turning.Angle - dt * (_case.Holds == Held.Record ? 60 : 24)) % 360;
+        if (_case?.Holds is Held.Tape && _open > 0.9 && Motion.ShouldAnimate(this))
+        {
+            _reelLeft.Angle = (_reelLeft.Angle - dt * 70) % 360;
+            _reelRight.Angle = (_reelRight.Angle - dt * 110) % 360;
+        }
         Apply();
     }
 
@@ -265,17 +277,25 @@ internal sealed class ObjectView : Border
             case Held.Record or Held.Disc:
                 var radius = Math.Min(w, h) * (item.Holds == Held.Record ? 0.48 : 0.44);
                 var ring = Ring(face, radius, item.Holds == Held.Record ? radius * 0.025 : radius * 0.125, 0);
+                if (item.Holds == Held.Disc)
+                    ring.BackMaterial = Gloss(Color.FromRgb(196, 204, 218), 255);
                 if (item.Holds == Held.Record)
                     ring.BackMaterial = Plain(Color.FromRgb(14, 14, 16));
                 ring.Transform = new RotateTransform3D(_turning);
                 group.Children.Add(ring);
-                group.Transform = new Transform3DGroup { Children = { _slide, new TranslateTransform3D(0, 0, 0.006) } };
+                var sheen = Ring(Shine((byte)(item.Holds == Held.Record ? 90 : 60)), radius, radius * 0.34, 0.003);
+                sheen.BackMaterial = null;
+                group.Children.Add(sheen);
+                group.Transform = new Transform3DGroup { Children = { _slide, new TranslateTransform3D(0, 0, item.Holds == Held.Record ? 0.01 : 0.022) } };
                 break;
             case Held.Tape:
-                Box(group, -w * 0.46, w * 0.46, -h * 0.45, h * 0.45, 0.002, d * 0.34, face, Plain(Colors.Black), Plain(Color.FromRgb(28, 27, 30)));
+                Box(group, -w * 0.46, w * 0.46, -h * 0.45, h * 0.45, 0.002, d * 0.34, face, Plain(Colors.Black), Gloss(Color.FromRgb(28, 27, 30), 90));
+                TapeParts(group, w, h, d * 0.34);
                 break;
             default:
                 Box(group, -w * 0.15, w * 0.15, -h * 0.13, h * 0.13, 0.002, d * 0.3, face, Plain(Colors.Black), Plain(Color.FromRgb(40, 40, 44)));
+                for (var i = 0; i < 9; i++) // its gold contacts
+                    Block(group, -w * 0.11 + i * w * 0.0275, -h * 0.1, d * 0.3, w * 0.016, h * 0.035, 0.002, Gloss(Color.FromRgb(222, 180, 76), 220));
                 break;
         }
         return group;
