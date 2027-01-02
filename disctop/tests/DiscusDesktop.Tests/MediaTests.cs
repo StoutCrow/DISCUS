@@ -86,19 +86,19 @@ public sealed class MediaTests : IDisposable
     {
         const string id = "3fa85f64-5717-4562-b3fc-2c963f66afa6";
         var asked = "";
-        using var immich = new ImmichClient(ImmichClient.Address("nas:2283/api")!, "k", new Fake((request, body) =>
+        using var immich = new ImmichClient(ImmichClient.Address("nas:2283/photos")!, "k", new Fake((request, body) =>
         {
             Assert.Equal("k", request.Headers.GetValues("x-api-key").Single());
             asked = $"{request.RequestUri} {body}";
             return new(HttpStatusCode.OK)
             {
-                Content = new StringContent($"{{\"assets\":{{\"items\":[{{\"id\":\"{id}\",\"type\":\"VIDEO\",\"originalFileName\":\"a.mp4\",\"fileCreatedAt\":\"2026-05-01T20:00:00Z\"}}],\"nextPage\":\"2\"}}}}"),
+                Content = new StringContent($"{{\"assets\":{{\"items\":[{{\"id\":\"{id}\",\"type\":\"VIDEO\",\"originalFileName\":\"a.mp4\",\"fileCreatedAt\":\"2026-05-01T20:00:00Z\"}}],\"nextCursor\":\"c2\"}}}}"),
             };
         }));
-        var (items, more) = await immich.Search(1, id);
-        Assert.True(more && items.Single() is { Video: true, Name: "a.mp4", Taken.Year: 2026 });
+        var (items, next) = await immich.Search(null, id);
+        Assert.True(next == "c2" && items.Single() is { Video: true, Name: "a.mp4", Taken.Year: 2026 });
         Assert.StartsWith("http://nas:2283/api/search/metadata ", asked);
-        Assert.Contains($"\"albumIds\":[\"{id}\"]", asked);
+        Assert.Contains($"\"filter\":{{\"albumIds\":{{\"any\":[\"{id}\"]}}}}", asked);
         await Assert.ThrowsAsync<InvalidDataException>(() => immich.Picture("../users", false));
         Assert.Null(ImmichClient.Address("file:///c:/x"));
     }

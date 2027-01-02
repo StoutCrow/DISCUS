@@ -23,41 +23,51 @@ public sealed class ImmichClient : IDisposable
         _http.DefaultRequestHeaders.Add("x-api-key", key);
     }
 
-    /// <summary>The server's address from what was typed ("192.168.1.5:2283", with or without http or /api), or null.</summary>
+    /// <summary>The server's address from what was typed or pasted ("192.168.1.5:2283", or a page of its web app), or null.
+    /// Immich is always at the root of its address, so any path is a page and is dropped.</summary>
     public static Uri? Address(string typed)
     {
-        var text = typed.Trim().TrimEnd('/');
-        if (text.EndsWith("/api", StringComparison.OrdinalIgnoreCase))
-            text = text[..^4];
+        var text = typed.Trim();
         if (text.Length > 0 && !text.Contains("://"))
             text = "http://" + text;
-        return Uri.TryCreate(text + "/", UriKind.Absolute, out var address) && address.Scheme is "http" or "https" && address.UserInfo.Length == 0
-            ? address : null;
+        return Uri.TryCreate(text, UriKind.Absolute, out var address) && address.Scheme is "http" or "https" && address.UserInfo.Length == 0
+            ? new Uri(address.GetLeftPart(UriPartial.Authority) + "/") : null;
     }
 
-    /// <summary>Newest first, a page at a time (from 1): all, of one album, or taken between two times. More says there is a next
-    /// page.</summary>
-    public async Task<(IReadOnlyList<ImmichItem> Items, bool More)> Search(int page, string? album = null,
+    /// <summary>Newest first, a page at a time: all, of one album, or taken between two times. Next is what to pass for the page
+    /// after, null at the end. Needs Immich 3.2 or newer.</summary>
+    public async Task<(IReadOnlyList<ImmichItem> Items, string? Next)> Search(string? cursor = null, string? album = null,
         DateTimeOffset? from = null, DateTimeOffset? to = null, CancellationToken ct = default)
     {
-        var ask = new Dictionary<string, object> { ["page"] = page, ["size"] = PageSize, ["order"] = "desc" };
+        var filter = new Dictionary<string, object>();
         if (album is not null)
-            ask["albumIds"] = new[] { album };
+            filter["albumIds"] = new { any = new[] { album } };
+        var taken = new Dictionary<string, string>();
         if (from is { } after)
-            ask["takenAfter"] = after.UtcDateTime.ToString("O");
+            taken["gte"] = Moment(after);
         if (to is { } before)
-            ask["takenBefore"] = before.UtcDateTime.ToString("O");
+            taken["lt"] = Moment(before);
+        if (taken.Count > 0)
+            filter["takenAt"] = taken;
+        var ask = new Dictionary<string, object> { ["size"] = PageSize, ["orderBy"] = new { field = "fileCreatedAt", direction = "desc" } };
+        if (filter.Count > 0)
+            ask["filter"] = filter;
+        if (cursor is not null)
+            ask["cursor"] = cursor;
         using var reply = await _http.PostAsJsonAsync("api/search/metadata", ask, ct);
         Check(reply);
         using var json = JsonDocument.Parse(await reply.Content.ReadAsStringAsync(ct));
         var assets = json.RootElement.GetProperty("assets");
         var items = assets.GetProperty("items").EnumerateArray()
-            .Where(a => Text(a, "type") is "IMAGE" or "VIDEO")
+            // not the binned, the locked, or the moving half of a live photo
+            .Where(a => Text(a, "type") is "IMAGE" or "VIDEO" && Text(a, "visibility") is not ("hidden" or "locked")
+                        && !(a.TryGetProperty("isTrashed", out var binned) && binned.ValueKind == JsonValueKind.True))
             .Select(a => new ImmichItem(Id(Text(a, "id")), Text(a, "type") == "VIDEO", Text(a, "originalFileName") ?? "",
                 DateTimeOffset.TryParse(Text(a, "fileCreatedAt"), System.Globalization.CultureInfo.InvariantCulture, default, out var at) ? at : null))
             .ToList();
-        var more = assets.TryGetProperty("nextPage", out var next) && next.ValueKind != JsonValueKind.Null;
-        return (items, more);
+        return (items, Text(assets, "nextCursor"));
+
+        static string Moment(DateTimeOffset at) => at.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     public async Task<IReadOnlyList<ImmichAlbum>> Albums(CancellationToken ct = default)

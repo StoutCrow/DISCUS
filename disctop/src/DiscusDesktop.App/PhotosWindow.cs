@@ -188,7 +188,7 @@ internal sealed class PhotosWindow : MediaPage
         Said.Text = "Connecting\u2026";
         try
         {
-            await client.Search(1);
+            await client.Search();
             CredentialStore.Save(address.AbsoluteUri, KeyName, _key.Password.Trim());
             File.WriteAllText(Server, address.AbsoluteUri);
         }
@@ -249,26 +249,26 @@ internal sealed class PhotosWindow : MediaPage
     private async Task Recent(string? album, string title)
     {
         var load = Reset();
-        await More(1, album, title, load);
+        await More(null, album, title, load);
     }
 
-    private async Task More(int page, string? album, string title, int load)
+    private async Task More(string? cursor, string? album, string title, int load)
     {
         try
         {
             Said.Text = "Getting them\u2026";
-            var (found, more) = await _immich!.Search(page, album);
+            var (found, after) = await _immich!.Search(cursor, album);
             if (load != _load)
                 return;
             Said.Text = title;
             await Fill(found.Select(Of), load);
-            if (!more || load != _load)
+            if (after is null || load != _load)
                 return;
             Button next = null!;
             next = Tile(new TextBlock { Text = "Show more", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }, "Show more", () =>
             {
                 _grid.Children.Remove(next);
-                _ = More(page + 1, album, title, load);
+                _ = More(after, album, title, load);
             });
             _grid.Children.Add(next);
         }
@@ -359,7 +359,7 @@ internal sealed class PhotosWindow : MediaPage
             return found;
         try
         {
-            found.AddRange((await _immich.Search(1, null, days.From, days.To)).Items.Select(Of));
+            found.AddRange((await _immich.Search(null, null, days.From, days.To)).Items.Select(Of));
         }
         catch (Exception ex) when (IsTrouble(ex))
         {
