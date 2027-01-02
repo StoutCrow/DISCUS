@@ -432,32 +432,50 @@ internal sealed class PhotosWindow : MediaPage
         return ++_load;
     }
 
+    /// <summary>Every tile at once, then their small pictures, several at a time: one by one is slow from a server far off.</summary>
     private async Task Fill(IEnumerable<Item> items, int load)
     {
-        foreach (var item in items.ToList())
+        using var gate = new SemaphoreSlim(8);
+        var waiting = items.ToList().Select(item =>
         {
             var index = _items.Count;
             _items.Add(item);
-            var small = await Read(item, large: false);
-            if (load != _load)
-                return;
             var face = new Grid();
-            if (small is not null)
-                face.Children.Add(new Image { Source = small, Stretch = Stretch.UniformToFill });
-            if (item.Video || small is null)
-            {
-                var mark = new Border { Background = new SolidColorBrush(Color.FromArgb(170, 0, 0, 0)), VerticalAlignment = VerticalAlignment.Bottom, Padding = new Thickness(6, 3, 6, 3) };
-                mark.Child = new TextBlock { Text = (item.Video ? "\u25B6 " : "") + item.Name, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis };
-                face.Children.Add(mark);
-            }
+            if (item.Video)
+                face.Children.Add(Mark(item));
             _grid.Children.Add(Tile(face, item.Name, () =>
             {
                 _at = index;
                 Large(true);
             }));
-        }
+            return (item, face);
+        }).ToList();
         Sync();
+        await Task.WhenAll(waiting.Select(async tile =>
+        {
+            await gate.WaitAsync();
+            try
+            {
+                if (load != _load)
+                    return;
+                if (await Read(tile.item, large: false) is { } small)
+                    tile.face.Children.Insert(0, new Image { Source = small, Stretch = Stretch.UniformToFill });
+                else if (!tile.item.Video)
+                    tile.face.Children.Add(Mark(tile.item));
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }));
     }
+
+    /// <summary>The name across the foot of a tile, for a video or one with no picture.</summary>
+    private static Border Mark(Item item) => new()
+    {
+        Background = new SolidColorBrush(Color.FromArgb(170, 0, 0, 0)), VerticalAlignment = VerticalAlignment.Bottom, Padding = new Thickness(6, 3, 6, 3),
+        Child = new TextBlock { Text = (item.Video ? "\u25B6 " : "") + item.Name, Foreground = Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis },
+    };
 
     private static Button Tile(UIElement content, string name, Action click)
     {
