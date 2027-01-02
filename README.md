@@ -139,6 +139,8 @@ What differs on purpose: editing (song info, transitions, smart playlists, remix
 ### 3. Physical Media Shelves & Preservation Tools
 - **Type labels** (all four apps): Songs and albums say what they are: **Album**, **EP**, **Single**, **Live**, **Compilation**, **Soundtrack**, **Remaster**, **Deluxe**, **Remix**, **Demo** and more. A label comes from the file's tag, the words in the name or the length of the release, and is left out when none of them tell. How many of its songs are in the library never decides it. Albums, EPs and Singles can be listed apart.
 - **Non-Music Shelves**: Track **Movies & TV**, **Games** (with Steam, local Epic Games, and Xbox Live OpenXBL sync), **Books / Comics / Audiobooks** (with *Not Started / In Progress / Finished* progress), **Board Games**, **Consoles & Tech Hardware**, **Trading Cards**, and custom collections.
+- **Hands-on cases** (Disctop): 3D records, CDs, tapes and game cases with booklets, side B and a pencil for rewinding.
+- **History** (Disctop): when you listened, how the collection grew, and what happened on this day.
 - **All-Format Inspection**: Inspect CDs and jewel cases, vinyl slips, cassette decks, game cases, and hardware photos across all four apps.
 - **Extended Human Credits & Booklets**: Multi-page liner-notes booklet viewer, clickable credits (only those the files name), **Artist's Intent** mode, edition badges, A/B version/remaster comparison, and exportable **Preservation Manifests** (`.discusbackup`).
 
@@ -148,6 +150,9 @@ What differs on purpose: editing (song info, transitions, smart playlists, remix
 - **Multi-Room & Remote Control**: Pair Discus Phone and Discus TV over LAN/Tailscale for queue handoff, remote control, and synchronized multi-room speaker playback with per-room latency calibration.
 
 ---
+
+## What is new and what is next
+See the [changelog](CHANGELOG.md) and the [roadmap](ROADMAP.md).
 
 ## Download
 
