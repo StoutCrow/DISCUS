@@ -511,14 +511,14 @@
         <WrapPanel x:Name="Tools" DockPanel.Dock="Top" Margin="0,0,0,8">
             <Border x:Name="KindBox" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,12,4">
                 <StackPanel x:Name="Kinds" Orientation="Horizontal">
-                    <RadioButton Content="Music" Tag="" GroupName="ShelfKind" Style="{StaticResource Segment}" Checked="Kind_Checked"/>
-                    <RadioButton Content="Movies &amp; TV" Tag="movie" GroupName="ShelfKind" Style="{StaticResource Segment}" Checked="Kind_Checked"/>
-                    <RadioButton Content="Games" Tag="game" GroupName="ShelfKind" Style="{StaticResource Segment}" Checked="Kind_Checked"/>
-                    <RadioButton Content="Devices" Tag="tech" GroupName="ShelfKind" Style="{StaticResource Segment}" Checked="Kind_Checked"/>
-                    <RadioButton Content="Books" Tag="book" GroupName="ShelfKind" Style="{StaticResource Segment}" Checked="Kind_Checked"/>
+                    <RadioButton Visibility="Collapsed" Content="Music" Tag="" GroupName="ShelfKind" Style="{StaticResource Segment}" Checked="Kind_Checked"/>
+                    <RadioButton Visibility="Collapsed" Content="Movies &amp; TV" Tag="movie" GroupName="ShelfKind" Style="{StaticResource Segment}" Checked="Kind_Checked"/>
+                    <RadioButton Visibility="Collapsed" Content="Games" Tag="game" GroupName="ShelfKind" Style="{StaticResource Segment}" Checked="Kind_Checked"/>
+                    <RadioButton Visibility="Collapsed" Content="Devices" Tag="tech" GroupName="ShelfKind" Style="{StaticResource Segment}" Checked="Kind_Checked"/>
+                    <RadioButton Visibility="Collapsed" Content="Books" Tag="book" GroupName="ShelfKind" Style="{StaticResource Segment}" Checked="Kind_Checked"/>
                     <!-- the one picked from More, once there is one -->
                     <RadioButton x:Name="OtherKind" Tag="" GroupName="ShelfKind" Style="{StaticResource Segment}" Checked="Kind_Checked" Visibility="Collapsed"/>
-                    <Button x:Name="MoreKinds" Content="More &#x25BE;" AutomationProperties.Name="More shelves" Style="{StaticResource Btn}" Background="Transparent" Margin="0" Click="MoreKinds_Click"/>
+                    <Button x:Name="MoreKinds" Content="More &#x25BE;" Visibility="Collapsed" AutomationProperties.Name="More shelves" Style="{StaticResource Btn}" Background="Transparent" Margin="0" Click="MoreKinds_Click"/>
                 </StackPanel>
             </Border>
             <Border x:Name="FormatBox" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlRadius}" Padding="2" Margin="0,0,12,4">

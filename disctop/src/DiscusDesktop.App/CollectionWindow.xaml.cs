@@ -107,7 +107,7 @@ public partial class CollectionWindow : Window
 
     private sealed record Row(string? Heading, IReadOnlyList<object> Discs, DataTemplate Template)
     {
-        public Visibility ShelfVisible => _skeuomorphic ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility ShelfVisible => Dressed ? Visibility.Visible : Visibility.Collapsed;
         public double PlankOpacity => _lighting == ShelfLighting.Darkroom ? 0.82 : 1.0;
     }
 
@@ -115,6 +115,22 @@ public partial class CollectionWindow : Window
     private static AnalogLook? _lastFormat;
     private static bool _spines;
     private static bool _skeuomorphic = true;
+    // the planks, discs and walls belong to Complex mode; Simple shows the covers flat, whatever was picked there
+    private static bool Dressed => _skeuomorphic && ThemeManager.Profile.Effects;
+
+    /// <summary>The mode was switched with the shelf on show.</summary>
+    internal void Redress()
+    {
+        ApplyDress();
+        _perShelf = Fit();
+        Fill();
+    }
+
+    private void ApplyDress()
+    {
+        IsShelfMode = Dressed;
+        Looks.Visibility = ThemeManager.Profile.Effects ? Visibility.Visible : Visibility.Collapsed;
+    }
     private static ShelfSort _sort;
     private static ShelfLighting _lighting = ShelfLighting.Warm;
     private static readonly HashSet<string> _recentlySpun = [];
@@ -135,7 +151,7 @@ public partial class CollectionWindow : Window
         return brush;
     }
 
-    private void ShowWall() => RootGrid.Background = !_skeuomorphic ? null
+    private void ShowWall() => RootGrid.Background = !Dressed ? null
         : _lighting switch { ShelfLighting.Studio => StudioWall, ShelfLighting.Darkroom => DarkroomWall, _ => WarmWall };
 
     internal static bool IsBurnedMixtapeDisc(string? name, string? artist, string? edition, string? label, string? note, string? genre)
@@ -173,7 +189,7 @@ public partial class CollectionWindow : Window
     {
         InitializeComponent();
         (_main, _service, _look) = (main, service, _lastFormat ?? MainWindow.LastLook);
-        IsShelfMode = _skeuomorphic;
+        ApplyDress();
         Check(Formats, _look.ToString());
         Check(Views, _spines ? "Spines" : "Covers");
         Check(Looks, _skeuomorphic ? "Shelf" : "Clean");
@@ -263,7 +279,7 @@ public partial class CollectionWindow : Window
         var format = FormatOf(_look);
         var shown = _albums.Where(g => wishes ? want(g).HasFlag(format)
             : unseen.Contains(g) || OnlyMine.IsChecked == true ? of(g).HasFlag(format) : true).ToList();
-        var template = (DataTemplate)Resources[_spines ? "Spine" : _skeuomorphic ? "Disc" : "DiscClean"]!;
+        var template = (DataTemplate)Resources[_spines ? "Spine" : Dressed ? "Disc" : "DiscClean"]!;
         var details = _main.DiscDetails.Lookup();
         DiscDetail? Of(LibraryGroup g) => details(FormatName, g.Artist, g.Name);
         shown = shown.Where(g => Found(g, Of(g))).ToList();

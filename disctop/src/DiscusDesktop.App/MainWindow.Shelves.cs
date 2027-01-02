@@ -24,6 +24,13 @@ public partial class MainWindow
         _ => "M4 7 L12 3 L20 7 V17 L12 21 L4 17 Z M4 7 L12 11 L20 7 M12 11 V21",
     };
 
+    private void MoreShelves_Click(object sender, RoutedEventArgs e) => ShowChoices(MoreShelvesButton,
+    [
+        .. CollectionWindow.Others.Select(k => (ShelfKind.Of(k).Shelf, (Action)(() => ShowShelf(k)))),
+        .. Collections().Select(c => (c, (Action)(() => ShowShelf(OwnedTitle.Item, c)))),
+        ("New collection...", () => ShowTitlePage(OwnedTitle.Item, collection: "")),
+    ]);
+
     private void BuildShelfButtons()
     {
         foreach (var kind in ShelfKind.Shelves)
@@ -40,7 +47,7 @@ public partial class MainWindow
     }
 
     /// <summary>The shelves most people fill always have their entry; the rest show once they hold something, so the tools
-    /// below still fit a small screen. Every shelf is also in the collection's own More menu.</summary>
+    /// below still fit a small screen. The rest are under "More shelves".</summary>
     private static readonly string[] MainShelves = [OwnedTitle.Movie, OwnedTitle.Game, OwnedTitle.Book, OwnedTitle.Tech];
 
     private HashSet<string>? _filledKinds;
@@ -55,7 +62,7 @@ public partial class MainWindow
             }
             catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
             {
-                _filledKinds = []; // the shelves are still in the collection's More menu
+                _filledKinds = []; // the shelves are still under "More shelves"
             }
         }
         var shown = OnShelf ? CollectionWindow.ShownKind : null;

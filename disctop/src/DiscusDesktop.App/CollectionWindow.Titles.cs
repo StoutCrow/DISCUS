@@ -89,11 +89,14 @@ public partial class CollectionWindow
         _kind = kind;
         var titles = _kind.Length > 0;
         foreach (var tool in Tools.Children.OfType<UIElement>().Concat(DisplayPanel.Children.OfType<UIElement>()).Concat(ActionsPanel.Children.OfType<UIElement>()))
-            tool.Visibility = tool == KindBox || tool == Menus || tool == SortBox || tool == LendingButton || tool == FindPart || tool == AddTitle || tool == _exportButton || (tool == AudioFolder ? _kind == OwnedTitle.Book : tool == RenameButton ? _kind == OwnedTitle.Item && _collection.Length > 0
+            tool.Visibility = tool == Menus || tool == SortBox || tool == LendingButton || tool == FindPart || tool == AddTitle || tool == _exportButton || (tool == AudioFolder ? _kind == OwnedTitle.Book : tool == RenameButton ? _kind == OwnedTitle.Item && _collection.Length > 0
                 : tool == ShelfStats ? _kind is OwnedTitle.Movie or OwnedTitle.Game or OwnedTitle.Book
                 : tool == ProgressBox ? ProgressTracker.SupportsProgress(_kind)
                 : tool == LentOnly ? titles
                 : titles == (tool == FromBox)) ? Visibility.Visible : Visibility.Collapsed;
+        // the shelf is picked in the sidebar; only the name of a further one (a collection of your own) is shown here
+        var further = _kind == OwnedTitle.Item || Others.Contains(_kind);
+        KindBox.Visibility = further ? Visibility.Visible : Visibility.Collapsed;
         if (_findKind != _kind)
             ClearFind(); // a search or a genre of one shelf means nothing on the next
         ThirdSort.Content = titles ? ShelfKind.Of(_kind).FormatLabel : "Genre";
@@ -280,7 +283,7 @@ public partial class CollectionWindow
 
     private static string AddText => _kind == OwnedTitle.Item ? _collection.Length > 0 ? $"Add to {_collection}..." : "Add to a collection..." : TitleWindow.AddWords(_kind);
 
-    private static readonly string[] Others = [OwnedTitle.BoardGame, OwnedTitle.Card];
+    internal static readonly string[] Others = [OwnedTitle.BoardGame, OwnedTitle.Card];
 
     /// <summary>The shelf picked from More stands beside the first ones.</summary>
     private void ShowOther()

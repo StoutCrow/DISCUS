@@ -358,6 +358,7 @@ public partial class MainWindow : Window
         TrackList.Items.Refresh(); // thumbnails at this mode's size
         ApplyRightPanel();
         ApplyFullPlayerMode();
+        _shelf?.Redress();
         UpdateAlbumHeader();
         if (ThemeManager.Profile.Effects)
         {

@@ -180,7 +180,9 @@ Ease in and out. Never block input while moving. With system animations off, eve
 
 Under "Media" in the sidebar:
 
-- "Read a book or comic": PDF, EPUB and CBZ files; a file can also be dropped on the window. The place in an EPUB or CBZ is kept.
-- "Photos and videos": from a folder, or from your own Immich server, 3.2 or newer (address and an API key with asset.read, asset.view and album.read; the key is kept in Windows' credential store). It only reads. A photo or video can be linked to the song playing or to a concert. A song's menu and a concert's page have "Photos and videos", which also shows what Immich has from the concert's days. Links are kept on this PC only.
-- "Record the screen": the screen to MP4, with the computer's sound if ticked, never the microphone. Needs FFmpeg.
+- "Reader": PDF, EPUB and CBZ files; a file can also be dropped on the window. The place in an EPUB or CBZ is kept.
+- "Photos": from a folder, or from your own Immich server, 3.2 or newer (address and an API key with asset.read, asset.view and album.read; the key is kept in Windows' credential store). It only reads. A photo or video can be linked to the song playing or to a concert. A song's menu and a concert's page have "Photos and videos", which also shows what Immich has from the concert's days. Links are kept on this PC only.
+- "Screen record": the screen to MP4, with the computer's sound if ticked, never the microphone. Needs FFmpeg.
 - "Play on a TV": a video, song or photo to a DLNA TV on the same network.
+
+Shelves are picked in the sidebar, with empty ones and your own collections under "More shelves". In Simple mode the shelves show flat covers; planks, discs and walls are Complex mode's.
