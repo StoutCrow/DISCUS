@@ -342,6 +342,25 @@
                             <Polygon Points="132,132 114,132 132,114" Fill="#AAE9E2D0"/>
                             <Polygon Points="0,132 11,132 0,123" Fill="#88E9E2D0"/>
                         </Canvas>
+                        <Rectangle x:Name="Dust" Height="132" VerticalAlignment="Bottom" IsHitTestVisible="False" Visibility="Collapsed" Opacity="0.55">
+                            <Rectangle.Fill>
+                                <DrawingBrush TileMode="Tile" ViewportUnits="Absolute" Viewport="0,0,23,19">
+                                    <DrawingBrush.Drawing>
+                                        <GeometryDrawing Brush="#FFD6CAB4">
+                                            <GeometryDrawing.Geometry>
+                                                <GeometryGroup>
+                                                    <EllipseGeometry Center="3,4" RadiusX="0.9" RadiusY="0.9"/>
+                                                    <EllipseGeometry Center="14,2" RadiusX="0.5" RadiusY="0.5"/>
+                                                    <EllipseGeometry Center="19,11" RadiusX="1.1" RadiusY="0.8"/>
+                                                    <EllipseGeometry Center="8,15" RadiusX="0.6" RadiusY="0.6"/>
+                                                    <EllipseGeometry Center="12,9" RadiusX="0.4" RadiusY="0.4"/>
+                                                </GeometryGroup>
+                                            </GeometryDrawing.Geometry>
+                                        </GeometryDrawing>
+                                    </DrawingBrush.Drawing>
+                                </DrawingBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
                         <Border x:Name="Sticker" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6,0,0,8" Background="#FFF4D35E"
                                 CornerRadius="2" Padding="6,2" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5">
                             <Border.RenderTransform><RotateTransform Angle="-7"/></Border.RenderTransform>
@@ -360,7 +379,8 @@
                 <DataTrigger Binding="{Binding Look}" Value="Cassette"><Setter TargetName="Tape" Property="Visibility" Value="Visible"/></DataTrigger>
                 <DataTrigger Binding="{Binding IsBurnedMixtape}" Value="True"><Setter TargetName="BurnedCdLook" Property="Visibility" Value="Visible"/></DataTrigger>
                 <DataTrigger Binding="{Binding OwnedText}" Value="{x:Null}"><Setter TargetName="Yours" Property="Visibility" Value="Collapsed"/></DataTrigger>
-                <DataTrigger Binding="{Binding Sticker}" Value="{x:Null}"><Setter TargetName="Sticker" Property="Visibility" Value="Collapsed"/></DataTrigger>
+                <DataTrigger Binding="{Binding Dusty}" Value="True"><Setter TargetName="Dust" Property="Visibility" Value="Visible"/></DataTrigger>
+                    <DataTrigger Binding="{Binding Sticker}" Value="{x:Null}"><Setter TargetName="Sticker" Property="Visibility" Value="Collapsed"/></DataTrigger>
                 <DataTrigger Binding="{Binding Look}" Value="Vinyl"><Setter TargetName="Wear" Property="Visibility" Value="Visible"/></DataTrigger>
                 <DataTrigger Binding="{Binding PulledToday}" Value="True">
                     <Setter TargetName="DiscArtGrid" Property="RenderTransform">
@@ -467,7 +487,7 @@
         </DataTemplate>
         <!-- One movie, game or other thing: a case with its name on it, or its picture when there is one. -->
         <DataTemplate x:Key="Title">
-            <Button Width="128" Click="Title_Click" ContextMenuOpening="Title_Menu" Cursor="Hand" AutomationProperties.Name="{Binding Spoken}" ToolTip="{Binding Spoken}"
+            <Button Width="128" Click="Title_Click" MouseEnter="Thing_Enter" ContextMenuOpening="Title_Menu" Cursor="Hand" AutomationProperties.Name="{Binding Spoken}" ToolTip="{Binding Spoken}"
                     Template="{StaticResource DiscButton}">
                 <StackPanel Width="112">
                     <Grid Height="146">

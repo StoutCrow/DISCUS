@@ -1378,11 +1378,14 @@ public partial class MainWindow : Window
         var hasPrevious = previous is not null && !ReferenceEquals(previous, CoverImage.Source);
         CoverOld.BeginAnimation(OpacityProperty, null);
         CoverOld.Source = hasPrevious ? previous : null;
-        Motion.CrossfadeSlide(CoverImage, hasPrevious ? CoverOld : null, offsetX, ms: MotionTimings.CoverSwapMs, fromScale: 1.0, outgoingMs: profile.Effects ? MotionTimings.CoverSwapMs : 260);
+        Motion.CrossfadeSlide(CoverImage, hasPrevious ? CoverOld : null, App.Settings.CrossfadeSeconds > 0 ? offsetX * 5 : offsetX,
+            ms: App.Settings.CrossfadeSeconds > 0 ? Math.Min(2000, App.Settings.CrossfadeSeconds * 500) : MotionTimings.CoverSwapMs, fromScale: 1.0, outgoingMs: profile.Effects ? MotionTimings.CoverSwapMs : 260);
 
         var hasPrevMini = prevMini is not null && !ReferenceEquals(prevMini, MiniCover.Source);
         MiniCoverOld.BeginAnimation(OpacityProperty, null);
         MiniCoverOld.Source = hasPrevMini ? prevMini : null;
-        Motion.CrossfadeSlide(MiniCover, hasPrevMini ? MiniCoverOld : null, miniOffsetX, ms: MotionTimings.MiniCoverSwapMs, fromScale: 1.0);
+        var handover = App.Settings.CrossfadeSeconds > 0; // as long as the sound takes, up to two seconds
+        Motion.CrossfadeSlide(MiniCover, hasPrevMini ? MiniCoverOld : null, handover ? miniOffsetX * 5 : miniOffsetX,
+            ms: handover ? Math.Min(2000, App.Settings.CrossfadeSeconds * 500) : MotionTimings.MiniCoverSwapMs, fromScale: 1.0);
     }
 }

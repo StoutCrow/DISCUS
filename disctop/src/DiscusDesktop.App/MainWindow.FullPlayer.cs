@@ -49,6 +49,7 @@ public partial class MainWindow
         NowSwitch.Visibility = Visibility.Collapsed;
         ApplyBarExtras(); // like, dislike and favorite are under the disc already
 
+        UnfoldLyrics();
         FullPlayer.Visibility = Visibility.Visible;
         ApplyFullLayout();
         UpdateUpNext();
@@ -173,6 +174,29 @@ public partial class MainWindow
         UpdateConcertIndicator();
     }
 
+    private Canvas? _beams;
+    private bool _unfolds;
+
+    // called when the full player opens; the lyrics unfold each time they come into view
+    private void UnfoldLyrics()
+    {
+        if (_unfolds)
+            return;
+        _unfolds = true;
+        LyricsView.IsVisibleChanged += (_, _) =>
+        {
+            if (!_full || !LyricsView.IsVisible || !Motion.ShouldAnimate(this))
+                return;
+            var fold = new ScaleTransform(1, 0.05);
+            (LyricsView.RenderTransform, LyricsView.RenderTransformOrigin) = (fold, new Point(0.5, 0));
+            var open = new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames();
+            foreach (var (at, value) in new[] { (0, 0.04), (200, 0.36), (300, 0.34), (500, 0.7), (600, 0.68), (820, 1.03), (940, 1.0) })
+                open.KeyFrames.Add(new System.Windows.Media.Animation.EasingDoubleKeyFrame(value, TimeSpan.FromMilliseconds(at), Motion.CubicOut));
+            open.Completed += (_, _) => LyricsView.RenderTransform = Transform.Identity;
+            fold.BeginAnimation(ScaleTransform.ScaleYProperty, open);
+        };
+    }
+
     private StackPanel? _remembered;
     private WrapPanel? _memories;
     private TextBlock? _note;
@@ -244,7 +268,12 @@ public partial class MainWindow
         }
         Motion.Enter(shown, fromY: 12, ms: 260);
 
-        static async Task Fill(System.Windows.Controls.Image image, string asset) => image.Source = await PhotosWindow.Picture(asset, large: false);
+        static async Task Fill(System.Windows.Controls.Image image, string asset)
+        {
+            image.Source = await PhotosWindow.Picture(asset, large: false);
+            if (image.Parent is Grid face)
+                Moments.Develop(face);
+        }
     }
 
     // the concert the song was played at: what, where, and where in the night it came
@@ -253,6 +282,13 @@ public partial class MainWindow
         UpdateMemories();
         var current = _playback.Current;
         _concertMatch = current is null ? null : Diary.FindConcertsForSong(current.Title, current.Artist).FirstOrDefault();
+        if (_concertMatch is not null && _beams is null)
+            FullPlayer.Children.Insert(0, _beams = Moments.Stage(() => _playback.State == DiscusDesktop.Core.PlaybackState.Playing ? Loudness().Level : 0));
+        if (_beams is not null)
+        {
+            Grid.SetColumnSpan(_beams, Math.Max(1, FullPlayer.ColumnDefinitions.Count));
+            _beams.Visibility = _concertMatch is null ? Visibility.Collapsed : Visibility.Visible;
+        }
         if (_concertMatch is null)
         {
             if (_concertButton is not null)
@@ -280,10 +316,12 @@ public partial class MainWindow
         System.Windows.Automation.AutomationProperties.SetName(_concertButton, $"From your {_concertMatch.Name} setlist");
         _concertButton.Visibility = Visibility.Visible;
     }
-    private void ConcertButton_Click(object sender, RoutedEventArgs e)
+    private async void ConcertButton_Click(object sender, RoutedEventArgs e)
     {
         if (_concertMatch is not { } match)
             return;
+        await Moments.TearTicket(this.Content as FrameworkElement ?? NowExtra, match.Name,
+            string.Join(" \u00B7 ", new[] { match.Info.Date, match.Info.Venue, match.Info.City }.Where(s => !string.IsNullOrWhiteSpace(s))));
         CloseFullPlayer(animate: false);
         var diary = _pages.Find(p => p.Source is DiaryWindow)?.Source as DiaryWindow ?? new DiaryWindow(this);
         ShowPage(diary);

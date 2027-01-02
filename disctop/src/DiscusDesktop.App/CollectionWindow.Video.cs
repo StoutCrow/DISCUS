@@ -87,6 +87,13 @@ public partial class CollectionWindow
         RefreshTitles();
     }
 
+    private async Task OpenThenRead(OwnedTitle book, object tile)
+    {
+        if (_main.BookFileOf(book) is not null && tile is FrameworkElement spot)
+            await Moments.OpenBook(spot, book.Title);
+        _main.ReadBook(book);
+    }
+
     private void Title_Menu(object sender, ContextMenuEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: TitleItem item } tile)
@@ -100,7 +107,7 @@ public partial class CollectionWindow
         }
         if (item.Owned is { Kind: OwnedTitle.Book, Format: not "audiobook" } book)
         {
-            choices.Add(("Read", () => _main.ReadBook(book)));
+            choices.Add(("Read", () => _ = OpenThenRead(book, tile)));
             if (_main.BookFileOf(book) is not null)
                 choices.Add(("Use another file...", () => _main.ReadBook(book, again: true)));
         }

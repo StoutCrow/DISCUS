@@ -540,6 +540,13 @@ internal sealed class AnalogDeck : FrameworkElement
     private void TriggerSeekSpin(double direction)
     {
         _seekSpinVelocity = (direction >= 0 ? 1 : -1) * 760.0;
+        if (!Motion.ShouldAnimate(this))
+            return;
+        var hop = Motion.CreateDouble(_armLift.ScaleX, 1.07, 170, Motion.CubicOut);
+        hop.AutoReverse = true;
+        hop.FillBehavior = System.Windows.Media.Animation.FillBehavior.Stop;
+        _armLift.BeginAnimation(ScaleTransform.ScaleXProperty, hop);
+        _armLift.BeginAnimation(ScaleTransform.ScaleYProperty, hop);
     }
 
     private void TriggerDiscSwap(int direction)

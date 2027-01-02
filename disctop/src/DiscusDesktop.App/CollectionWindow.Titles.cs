@@ -211,6 +211,7 @@ public partial class CollectionWindow
         };
         var template = (DataTemplate)Resources["Title"]!;
         Arrive();
+        Unwrap();
         Shelves.ItemsSource = sections.SelectMany(s => s.Items.Chunk(_perShelf)
             .Select((plank, i) => new Row(i == 0 && s.Heading.Length > 0 ? s.Heading : null, plank, template))).ToList();
 
@@ -397,6 +398,39 @@ public partial class CollectionWindow
     }
 
     private Button? _fromPhoto;
+
+    private void Thing_Enter(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: TitleItem { Owned: { } owned } } tile && ShelfKind.IsDevice(owned.Kind))
+            Moments.Wake(tile);
+    }
+
+    private static readonly HashSet<string> Unwrapped = [];
+
+    // 11: what was added in the last two minutes arrives in its wrap, once
+    private void Unwrap()
+    {
+        var since = DateTimeOffset.UtcNow.AddMinutes(-2).ToUnixTimeMilliseconds();
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle, () =>
+        {
+            Walk(Shelves);
+
+            void Walk(DependencyObject at)
+            {
+                for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(at); i++)
+                {
+                    var child = System.Windows.Media.VisualTreeHelper.GetChild(at, i);
+                    if (child is Button { DataContext: TitleItem { Owned: { } owned } } tile)
+                    {
+                        if (owned.AddedAt > since && Unwrapped.Add(owned.Key))
+                            Moments.Unwrap(tile);
+                    }
+                    else
+                        Walk(child);
+                }
+            }
+        });
+    }
 
     private void EnsureQrMenuItem()
     {

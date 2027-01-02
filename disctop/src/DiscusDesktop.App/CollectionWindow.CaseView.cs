@@ -611,6 +611,10 @@ public partial class CollectionWindow
             return;
         }
 
+        if (disc.Dusty)
+            Moments.BlowDust(CaseCard);
+        if (_look == AnalogLook.Vinyl)
+            Moments.RecordToPlayer(CaseCard, _main.MiniArt, _main.MiniArtSource(disc.Picture));
         var backdropFade = Motion.CreateDouble(1.0, 0.0, 220, Motion.CubicOut);
         CaseOverlay.BeginAnimation(OpacityProperty, backdropFade, HandoffBehavior.SnapshotAndReplace);
         Motion.FlyToPlayer(CaseCard, liftY: -18, flyY: 165, endScale: 0.60, ms: 230, onCompleted: CloseCase);

@@ -522,7 +522,11 @@ internal sealed class PhotosWindow : MediaPage
         {
             var picture = await Read(item, large: true);
             if (Still())
+            {
                 _image.Source = picture;
+                if (!_timer.IsEnabled)
+                    Moments.Develop(_large);
+            }
             return;
         }
         try

@@ -129,8 +129,10 @@ internal sealed class CutWindow : Window
                 _name.Focus();
             return;
         }
+        var piece = new CroppedBitmap(_photo, new Int32Rect(left, top, wide, high));
+        Moments.Snip(_over, piece, new Rect(Canvas.GetLeft(_box), Canvas.GetTop(_box), _box.Width, _box.Height));
         var encoder = new JpegBitmapEncoder { QualityLevel = 90 };
-        encoder.Frames.Add(BitmapFrame.Create(new CroppedBitmap(_photo, new Int32Rect(left, top, wide, high))));
+        encoder.Frames.Add(BitmapFrame.Create(piece));
         using var bytes = new MemoryStream();
         encoder.Save(bytes);
         if (Naming)

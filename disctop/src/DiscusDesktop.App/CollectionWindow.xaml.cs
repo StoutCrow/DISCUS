@@ -28,6 +28,7 @@ public partial class CollectionWindow : Window
         public DiscDetail? Detail { get; init; }
         public bool PulledToday { get; init; }
         public string? Sticker { get; init; }
+        public bool Dusty { get; init; }
         public double Wear { get; init; }
         public string Name => group.Name;
         public Track? Cover => group.Cover;
@@ -306,6 +307,7 @@ public partial class CollectionWindow : Window
                     Kept = detail?.Place,
                     Detail = detail,
                     PulledToday = pulledToday.Contains(albumKey),
+                    Dusty = App.Settings.WornSleeves && plays.Count > 0 && !plays.ContainsKey(albumKey),
                     Sticker = !App.Settings.ShelfStickers ? null
                         : lent.Contains(OwnedDisc.KeyOf(g.Artist, g.Name)) ? "Lent"
                         : of(g).HasFlag(format) && !_added.Contains(g) && !plays.ContainsKey(albumKey) ? "Never played" : null,
@@ -610,6 +612,7 @@ public partial class CollectionWindow : Window
     private static void Move(Button button, bool away)
     {
         var content = (FrameworkElement)button.Content;
+        Lean(content, away);
         Turn(content, "RecordLabel", away, 1.8);
         Turn(content, "ReelLeft", away, 1.2);
         Turn(content, "ReelRight", away, 1.2);
@@ -628,6 +631,21 @@ public partial class CollectionWindow : Window
         shift.BeginAnimation(property, new DoubleAnimation(to, time) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
         if (record is null && LogicalTreeHelper.FindLogicalNode(content, "SpineShadow") is FrameworkElement shadow)
             shadow.BeginAnimation(OpacityProperty, new DoubleAnimation(away ? 0.65 : button.DataContext is Disc { PulledToday: true } ? 0.35 : 0.0, time) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+    }
+
+    private static void Lean(FrameworkElement content, bool on)
+    {
+        if (LogicalTreeHelper.FindLogicalNode(content, "Vinyl") is not FrameworkElement { IsVisible: true } sleeve || !Motion.ShouldAnimate(sleeve))
+            return;
+        if (sleeve.RenderTransform is not TransformGroup { IsFrozen: false } moved)
+        {
+            sleeve.RenderTransformOrigin = new Point(0.5, 1);
+            sleeve.RenderTransform = moved = new TransformGroup { Children = { new SkewTransform(), new TranslateTransform() } };
+        }
+        var lean = (SkewTransform)moved.Children[0];
+        var up = (TranslateTransform)moved.Children[1];
+        lean.BeginAnimation(SkewTransform.AngleXProperty, Motion.CreateDouble(lean.AngleX, on ? -7 : 0, 220));
+        up.BeginAnimation(TranslateTransform.YProperty, Motion.CreateDouble(up.Y, on ? -12 : 0, 220));
     }
 
     // round and round while pointed at; it stops where it is
@@ -697,6 +715,13 @@ public partial class CollectionWindow : Window
         {
             if (source is not null && Motion.ShouldAnimate(source))
             {
+                if (source is FrameworkElement { DataContext: Disc taken })
+                {
+                    if (taken.Dusty)
+                        Moments.BlowDust(source);
+                    if (_look == AnalogLook.Vinyl && !_spines)
+                        Moments.RecordToPlayer(source, _main.MiniArt, _main.MiniArtSource(taken.Picture));
+                }
                 Motion.FlyToPlayer(source, liftY: -20, flyY: 160, endScale: 0.58, ms: 240,
                     onCompleted: () => Motion.ResetFly(source, fadeIn: true));
             }

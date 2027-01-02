@@ -198,3 +198,4 @@ Shelves are picked in the sidebar, with empty ones and your own collections unde
 - Straighten photo (four clicked corners) and Remove background (plain backgrounds only) are in a thing's right-click menu.
 - "Write a note" on a song; the note, the linked photos and the concert (date, venue, place in the setlist) show top right in the full player.
 - The "Memories" visual shows the linked photos of the song, or all linked photos, drifting slowly.
+- Things move as what they stand for (Moments.cs): a record flies from its sleeve to the player, a book opens, new items unwrap, a concert ticket has its stub torn off, photos develop, cut pieces are snipped out, devices wake, and unplayed records blow off their dust. Songs from a setlist get stage lights and a crowd that follow the loudness. All of it stays still when motion is turned down.

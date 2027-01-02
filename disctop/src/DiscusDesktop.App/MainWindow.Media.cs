@@ -38,6 +38,19 @@ public partial class MainWindow
     private PhotosWindow OpenPhotos() => Keep(ref _photos, () => new PhotosWindow(this), () => _photos = null);
 
     private MediaLinks? _links;
+    internal FrameworkElement MiniArt => MiniCover;
+    internal System.Windows.Media.ImageSource? MiniArtSource(string? file)
+    {
+        if (file is null || !File.Exists(file))
+            return null;
+        var picture = new System.Windows.Media.Imaging.BitmapImage();
+        picture.BeginInit();
+        picture.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+        picture.DecodePixelWidth = 200;
+        picture.UriSource = new Uri(file);
+        picture.EndInit();
+        return picture;
+    }
     internal MediaLinks Links => _links ??= new MediaLinks(App.SettingsDir);
     internal Track? PlayingSong => _playback.Current;
     internal void PauseMusic() => _playback.Pause();
