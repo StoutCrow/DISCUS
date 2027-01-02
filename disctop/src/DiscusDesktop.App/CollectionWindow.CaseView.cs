@@ -136,6 +136,7 @@ public partial class CollectionWindow
             disc.Group.Year > 0 ? $"{disc.Group.Year}" : null,
         }.Where(s => s is { Length: > 0 }));
         LoadCaseTracklist(disc, detail);
+        BuildDiscObject(disc, burned);
 
         // Reset to Front face and animate open
         StopCaseShowcaseSpin();
@@ -153,6 +154,7 @@ public partial class CollectionWindow
         if (CaseOverlay.Visibility != Visibility.Visible)
             return;
         CaseOverlay.Visibility = Visibility.Collapsed;
+        CasePress.Children.Clear();
         ResetCaseCardTransforms();
         ClearSelectedCaseDisc();
     }
@@ -237,6 +239,13 @@ public partial class CollectionWindow
             return;
         StopCaseShowcaseSpin();
         _caseFace = face;
+        if (ObjectShown)
+        {
+            ShowFaceImmediate(face);
+            CaseObjectView.View(face);
+            return;
+        }
+        CaseObjectView.View(face, atOnce: true);
         if (!Motion.ShouldAnimate(CaseOverlay))
         {
             ShowFaceImmediate(face);
@@ -277,6 +286,11 @@ public partial class CollectionWindow
             return;
         }
 
+        if (ObjectShown)
+        {
+            CaseObjectView.Spinning = true;
+            return;
+        }
         _caseSpinning = true;
         _caseSpinAngle = _caseFace switch
         {
@@ -290,6 +304,7 @@ public partial class CollectionWindow
 
     private void StopCaseShowcaseSpin()
     {
+        CaseObjectView.Spinning = false;
         if (_caseSpinning)
         {
             _caseSpinning = false;
@@ -752,7 +767,7 @@ public partial class CollectionWindow
     {
         var totalPages = 1 + _caseBookletPages.Count; // page 0 = notes/credits, 1..N = scans
         _caseBookletIndex = Math.Clamp(_caseBookletIndex, 0, totalPages - 1);
-        CaseBookletNav.Visibility = _caseBookletPages.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        CaseBookletNav.Visibility = CaseObjectPages.Visibility = _caseBookletPages.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         CaseBookletPrev.IsEnabled = _caseBookletIndex > 0;
         CaseBookletNext.IsEnabled = _caseBookletIndex < totalPages - 1;
         CaseBookletPageText.Text = _caseBookletIndex == 0
@@ -952,6 +967,7 @@ public partial class CollectionWindow
         CaseOpenAlbumButton.Visibility = Visibility.Collapsed;
         CaseDetailsButton.Visibility = Visibility.Visible;
 
+        BuildTitleObject(item);
         StopCaseShowcaseSpin();
         ResetCaseCardTransforms();
         _caseFace = "Front";

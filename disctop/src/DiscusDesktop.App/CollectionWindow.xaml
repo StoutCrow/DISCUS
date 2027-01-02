@@ -725,9 +725,9 @@
     </DockPanel>
     <!-- Jewel-case / Digipak Flip & Detail overlay -->
     <Grid x:Name="CaseOverlay" Visibility="Collapsed" Background="#A8000000" MouseLeftButtonDown="CaseOverlay_BackdropClick">
-        <Border x:Name="CaseCard" Width="740" MaxHeight="560" Margin="24" Padding="20" CornerRadius="10"
+        <Border x:Name="CaseCard" Width="900" MaxHeight="680" VerticalAlignment="Stretch" Margin="24" Padding="20" CornerRadius="10"
                 Background="{DynamicResource BackdropBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1"
-                HorizontalAlignment="Center" VerticalAlignment="Center" CacheMode="BitmapCache" RenderTransformOrigin="0.5,0.5"
+                HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5"
                 MouseLeftButtonDown="CaseCard_MouseDown">
             <Border.RenderTransform>
                 <TransformGroup>
@@ -803,10 +803,23 @@
                         <Button x:Name="CasePlayOwnButton" Content="Play my own disc" Style="{StaticResource Btn}" Margin="0,0,8,0" Click="CasePlayOwn_Click"/>
                         <Button x:Name="CasePlayButton" Content="Play" Style="{StaticResource Pill}" Click="CasePlay_Click"/>
                     </StackPanel>
+                    <Button x:Name="CaseViewToggle" DockPanel.Dock="Left" Content="Text view" Style="{StaticResource Btn}" Margin="0,0,10,0" Click="CaseViewToggle_Click"/>
                     <TextBlock x:Name="CaseStatusText" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource SubtleFg}" TextTrimming="CharacterEllipsis"/>
                 </DockPanel>
                 <!-- Animated face container -->
-                <Grid x:Name="CaseContent" MinHeight="320">
+                <Grid x:Name="CaseContent">
+                    <Canvas x:Name="CasePress" Opacity="0" IsHitTestVisible="False"/>
+                    <Grid x:Name="CaseObjectHost" Visibility="Collapsed">
+                        <app:ObjectView x:Name="CaseObjectView" CornerRadius="8" AutomationProperties.Name="The case in 3D. Drag to turn, roll to come closer, double-click to open.">
+                        </app:ObjectView>
+                        <StackPanel x:Name="CaseObjectPages" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                            <Button Content="&#x2039; Page" Style="{StaticResource Btn}" Margin="0,0,6,0" Click="CaseBookletPrev_Click"/>
+                            <Button Content="Page &#x203A;" Style="{StaticResource Btn}" Click="CaseBookletNext_Click"/>
+                        </StackPanel>
+                        <TextBlock Text="Drag to turn &#x00B7; scroll to zoom &#x00B7; double-click to open" FontSize="11.5" IsHitTestVisible="False"
+                                   Foreground="{DynamicResource SubtleFg}" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+                    </Grid>
+                    <Grid x:Name="CaseFlat">
                     <!-- FRONT FACE -->
                     <Grid x:Name="FrontFace">
                         <Grid.ColumnDefinitions>
@@ -946,6 +959,7 @@
                                 </ScrollViewer>
                             </DockPanel>
                         </Border>
+                    </Grid>
                     </Grid>
                 </Grid>
             </DockPanel>

@@ -189,6 +189,7 @@ public partial class CollectionWindow : Window
     internal CollectionWindow(MainWindow main, LibraryService service)
     {
         InitializeComponent();
+        CaseObjectView.Opened += CaseObject_Opened;
         (_main, _service, _look) = (main, service, _lastFormat ?? MainWindow.LastLook);
         ApplyDress();
         Check(Formats, _look.ToString());
