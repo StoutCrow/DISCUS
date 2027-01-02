@@ -195,6 +195,15 @@ public sealed class AppSettings
     /// <summary>Complex mode without blur, glow shadows or visualizer, for a weak or troubled graphics chip.</summary>
     public bool ReducedEffects { get; set; }
 
+    /// <summary>Clicks, crackle and tape noises when handling a case.</summary>
+    public bool CaseSounds { get; set; } = true;
+
+    /// <summary>Tracking lines and static as a film on tape starts.</summary>
+    public bool TapeStatic { get; set; } = true;
+
+    /// <summary>The shelves dim in the evening.</summary>
+    public bool EveningShelves { get; set; } = true;
+
     /// <summary>The Lyrics page.</summary>
     public LyricSettings Lyrics { get; set; } = new();
 

@@ -13,6 +13,9 @@ internal enum Held { Record, Disc, Tape, Card }
 internal sealed record CaseObject(double Width, double Height, double Depth, Color Shell, Held Holds,
     FrameworkElement Front, FrameworkElement Back, FrameworkElement Lid, FrameworkElement Tray, FrameworkElement Spine, FrameworkElement Medium)
 {
+    /// <summary>A record's other side, drawn mirrored so that it reads right once turned over.</summary>
+    public FrameworkElement? MediumBack { get; init; }
+
     /// <summary>A cassette box hinges along its foot; everything else opens like a book.</summary>
     public bool HingeAtFoot => Holds == Held.Tape;
 }
@@ -30,6 +33,20 @@ internal sealed partial class ObjectView : Border
     private Model3DGroup? _body;
     private GeometryModel3D? _spine;
     private CaseObject? _case;
+    private readonly AxisAngleRotation3D _flip = new(new Vector3D(0, 1, 0), 0);
+    private readonly TranslateTransform3D _lift = new();
+    private readonly HashSet<Model3D> _inside = [], _pages = [];
+    private Point _pressed;
+    private Model3D? _under;
+
+    /// <summary>Which side of a record is up.</summary>
+    public bool SideB { get; set; }
+
+    /// <summary>The disc in an open case is being pulled out.</summary>
+    public event Action? TakenOut;
+
+    /// <summary>The booklet in an open case was clicked.</summary>
+    public event Action? BookletAsked;
 
     private double _toYaw, _toPitch, _open, _toOpen, _zoom = 1;
     private Point? _grip;
@@ -68,11 +85,17 @@ internal sealed partial class ObjectView : Border
     {
         _case = item;
         _scene.Children.Clear();
+        _inside.Clear();
+        _pages.Clear();
+        SideB = false;
+        _flip.Angle = 0;
+        _lift.OffsetZ = 0;
         double w = item.Width / 2, h = item.Height / 2, d = item.Depth / 2;
         var shell = Plain(item.Shell);
 
         var lid = new Model3DGroup();
         Box(lid, -w, w, -h, h, 0, d, Face(item.Front, 50), Face(item.Lid), shell, turnBack: item.HingeAtFoot);
+        _pages.Add(lid.Children[1]); // the inside of the lid
         _hinge.Axis = item.HingeAtFoot ? new Vector3D(1, 0, 0) : new Vector3D(0, 1, 0);
         LidParts(item, lid, w, h, d);
         lid.Transform = new RotateTransform3D(_hinge, item.HingeAtFoot ? new Point3D(0, -h, 0) : new Point3D(-w, 0, 0));
@@ -136,6 +159,12 @@ internal sealed partial class ObjectView : Border
         _yaw.Angle += (_toYaw - _yaw.Angle) * ease;
         _pitch.Angle += (_toPitch - _pitch.Angle) * ease;
         _open += (_toOpen - _open) * (1 - Math.Exp(-dt * 5));
+        if (_case?.Holds == Held.Record)
+        {
+            _flip.Angle += ((SideB ? 180 : 0) - _flip.Angle) * (1 - Math.Exp(-dt * 6));
+            // it comes up off the sleeve to turn over
+            _lift.OffsetZ = Math.Sin(_flip.Angle * Math.PI / 180) * _case.Width * 0.5;
+        }
         if (_case?.Holds is Held.Record or Held.Disc && _open > 0.9 && Motion.ShouldAnimate(this))
             _turning.Angle = (_turning.Angle - dt * (_case.Holds == Held.Record ? 60 : 24)) % 360;
         if (_case?.Holds is Held.Tape && _open > 0.9 && Motion.ShouldAnimate(this))
@@ -175,10 +204,12 @@ internal sealed partial class ObjectView : Border
         if (e.ClickCount == 2)
         {
             View(IsOpen ? "Front" : "Inside");
+            Sounds.Play("case");
             Opened?.Invoke(IsOpen);
             return;
         }
-        _grip = e.GetPosition(this);
+        _under = _open > 0.9 ? (VisualTreeHelper.HitTest(_viewport, e.GetPosition(_viewport)) as RayMeshGeometry3DHitTestResult)?.ModelHit : null;
+        _grip = _pressed = e.GetPosition(this);
         CaptureMouse();
     }
 
@@ -188,6 +219,16 @@ internal sealed partial class ObjectView : Border
         if (_grip is not { } from)
             return;
         var at = e.GetPosition(this);
+        if (_under is { } part && _inside.Contains(part) && TakenOut is not null)
+        {
+            if ((at - _pressed).Length < 8)
+                return;
+            _grip = null;
+            _under = null;
+            ReleaseMouseCapture();
+            TakenOut.Invoke();
+            return;
+        }
         _grip = at;
         _toYaw += (at.X - from.X) * 0.5;
         _toPitch = Math.Clamp(_toPitch + (at.Y - from.Y) * 0.4, -70, 70);
@@ -196,8 +237,12 @@ internal sealed partial class ObjectView : Border
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonUp(e);
+        var clicked = _grip is not null && (e.GetPosition(this) - _pressed).Length < 5 && _under is { } part && _pages.Contains(part);
         _grip = null;
+        _under = null;
         ReleaseMouseCapture();
+        if (clicked)
+            BookletAsked?.Invoke();
     }
 
     protected override void OnLostMouseCapture(MouseEventArgs e)
@@ -281,12 +326,16 @@ internal sealed partial class ObjectView : Border
                     ring.BackMaterial = Gloss(Color.FromRgb(196, 204, 218), 255);
                 if (item.Holds == Held.Record)
                     ring.BackMaterial = Plain(Color.FromRgb(14, 14, 16));
+                if (item.MediumBack is { } other)
+                    ring.BackMaterial = Face(other, 110);
                 ring.Transform = new RotateTransform3D(_turning);
                 group.Children.Add(ring);
+                _inside.Add(ring);
                 var sheen = Ring(Shine((byte)(item.Holds == Held.Record ? 90 : 60)), radius, radius * 0.34, 0.003);
                 sheen.BackMaterial = null;
                 group.Children.Add(sheen);
-                group.Transform = new Transform3DGroup { Children = { _slide, new TranslateTransform3D(0, 0, item.Holds == Held.Record ? 0.01 : 0.022) } };
+                _inside.Add(sheen);
+                group.Transform = new Transform3DGroup { Children = { new RotateTransform3D(_flip), _lift, _slide, new TranslateTransform3D(0, 0, item.Holds == Held.Record ? 0.01 : 0.022) } };
                 break;
             case Held.Tape:
                 Box(group, -w * 0.46, w * 0.46, -h * 0.45, h * 0.45, 0.002, d * 0.34, face, Plain(Colors.Black), Gloss(Color.FromRgb(28, 27, 30), 90));

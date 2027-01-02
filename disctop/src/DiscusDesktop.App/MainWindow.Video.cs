@@ -24,6 +24,14 @@ public partial class MainWindow
 
     internal void PlayVideo(OwnedTitle title, IReadOnlyList<VideoFile> files, VideoFile file, bool again = false, bool fromDetails = false)
     {
+        if (title.Format == "vhs" && App.Settings.TapeStatic && Content is System.Windows.FrameworkElement over)
+            Moments.TapeStatic(over, () => OpenVideo(title, files, file, again, fromDetails));
+        else
+            OpenVideo(title, files, file, again, fromDetails);
+    }
+
+    private void OpenVideo(OwnedTitle title, IReadOnlyList<VideoFile> files, VideoFile file, bool again, bool fromDetails)
+    {
         _video?.Close();
         _video = new VideoWindow(this, title, files, Math.Max(0, files.ToList().IndexOf(file)), again, fromDetails);
         ShowPage(_video);

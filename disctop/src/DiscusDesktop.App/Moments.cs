@@ -489,6 +489,7 @@ internal static class Moments
     {
         if (Layer(over) is not { } layer)
             return;
+        Sounds.Play("break");
         if (kind == "tape")
         {
             SpillTape(layer);
@@ -645,6 +646,105 @@ internal static class Moments
             loop.BeginAnimation(UIElement.OpacityProperty, Path((0, 0), (400 + i * 60, 0), (420 + i * 60, 1), (1600, 1), (2050, 0)));
         }
         Scatter(layer, new Rect(at.X + 130, at.Y, 40, at.Height), 26, Ink(60, 56, 62), 420, 20, -40, 220);
+    }
+
+    /// <summary>Tracking lines and snow, as a tape starts; <paramref name="then"/> runs when the picture has settled.</summary>
+    public static void TapeStatic(FrameworkElement over, Action then)
+    {
+        if (Layer(over) is not { } layer)
+        {
+            then();
+            return;
+        }
+        Sounds.Play("static");
+        var whole = new Rect(0, 0, layer.ActualWidth, layer.ActualHeight);
+        var random = new Random(5);
+        const int wide = 160, tall = 100;
+        var snow = new Image { Stretch = Stretch.Fill };
+        RenderOptions.SetBitmapScalingMode(snow, BitmapScalingMode.NearestNeighbor);
+        var frames = Enumerable.Range(0, 5).Select(_ =>
+        {
+            var grey = new byte[wide * tall];
+            for (var i = 0; i < grey.Length; i++)
+                grey[i] = (byte)random.Next(20, 150 + (i / wide % 2) * 60);
+            return BitmapSource.Create(wide, tall, 96, 96, PixelFormats.Gray8, null, grey, wide);
+        }).ToList();
+        snow.Source = frames[0];
+        var frame = 0;
+        var flicker = new System.Windows.Threading.DispatcherTimer { Interval = Ms(45) };
+        flicker.Tick += (_, _) => snow.Source = frames[++frame % frames.Count];
+        flicker.Start();
+        Put(layer, snow, whole, 1150);
+        snow.BeginAnimation(UIElement.OpacityProperty, Path((0, 0), (120, 0.94), (800, 0.9), (1100, 0)));
+
+        for (var i = 0; i < 3; i++) // the tracking bands rolling up
+        {
+            var band = new Rectangle { Fill = Ink(255, 255, 255, (byte)(60 + i * 30)) };
+            var roll = new TranslateTransform();
+            band.RenderTransform = roll;
+            Put(layer, band, new Rect(0, whole.Height, whole.Width, 8 + i * 14), 1100);
+            roll.BeginAnimation(TranslateTransform.YProperty, Move(-i * 60, -whole.Height - 60, 900, i * 90));
+        }
+        var play = new TextBlock { Text = "PLAY \u25B6", Foreground = Brushes.White, FontSize = 34, FontFamily = new FontFamily("Consolas"), Effect = Shadow(3) };
+        Put(layer, play, new Rect(48, 40, 240, 48), 1150);
+        var wait = new System.Windows.Threading.DispatcherTimer { Interval = Ms(800) };
+        wait.Tick += (_, _) =>
+        {
+            wait.Stop();
+            flicker.Stop();
+            then();
+        };
+        wait.Start();
+    }
+
+    /// <summary>The shelf packed away: things drop into a cardboard box, the flaps shut and tape goes over them.</summary>
+    public static void PackAway(FrameworkElement over)
+    {
+        if (Layer(over) is not { } layer)
+            return;
+        var middle = new Point(layer.ActualWidth / 2, layer.ActualHeight / 2 + 40);
+        var random = new Random();
+        Color[] spines = [Color.FromRgb(160, 60, 50), Color.FromRgb(52, 92, 130), Color.FromRgb(70, 120, 80), Color.FromRgb(190, 150, 70), Color.FromRgb(90, 70, 120)];
+        for (var i = 0; i < 9; i++)
+        {
+            var thing = new Border { Background = new SolidColorBrush(spines[i % spines.Length]), CornerRadius = new CornerRadius(3), BorderBrush = Ink(255, 255, 255, 80), BorderThickness = new Thickness(1) };
+            var drop = new TranslateTransform();
+            var tilt = new RotateTransform(random.Next(-25, 25), 13, 70);
+            thing.RenderTransform = new TransformGroup { Children = { tilt, drop } };
+            Put(layer, thing, new Rect(middle.X - 130 + i * 27, middle.Y - 20, 26, 130), 1500);
+            drop.BeginAnimation(TranslateTransform.YProperty, Path((0, -layer.ActualHeight), (i * 90, -layer.ActualHeight), (i * 90 + 320, 0)));
+            tilt.BeginAnimation(RotateTransform.AngleProperty, Path((i * 90, tilt.Angle), (i * 90 + 360, 0)));
+        }
+        var card = Ink(176, 134, 84);
+        var box = new Border { Background = card, BorderBrush = Ink(120, 88, 52), BorderThickness = new Thickness(3), Child = new TextBlock { Text = "DISCTOP \u00B7 SHELF\nTHIS WAY UP", Foreground = Ink(74, 52, 28), FontSize = 18, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
+        var leave = new TranslateTransform();
+        box.RenderTransform = leave;
+        Put(layer, box, new Rect(middle.X - 160, middle.Y + 20, 320, 160), 2700);
+        leave.BeginAnimation(TranslateTransform.XProperty, Path((1900, 0), (2600, layer.ActualWidth)));
+        foreach (var side in new[] { -1, 1 })
+        {
+            var flap = new Border { Background = Ink(190, 148, 96), BorderBrush = Ink(120, 88, 52), BorderThickness = new Thickness(2) };
+            var fold = new RotateTransform(side * 125, side < 0 ? 0 : 160, 14);
+            var go = new TranslateTransform();
+            flap.RenderTransform = new TransformGroup { Children = { fold, go } };
+            Put(layer, flap, new Rect(middle.X + (side < 0 ? -160 : 0), middle.Y + 8, 160, 14), 2700);
+            fold.BeginAnimation(RotateTransform.AngleProperty, Path((1150, side * 125), (1450, 0)));
+            go.BeginAnimation(TranslateTransform.XProperty, Path((1900, 0), (2600, layer.ActualWidth)));
+        }
+        var tape = new Rectangle { Fill = Ink(232, 206, 150, 200) };
+        var run = new ScaleTransform(0, 1);
+        var away = new TranslateTransform();
+        tape.RenderTransform = new TransformGroup { Children = { run, away } };
+        Put(layer, tape, new Rect(middle.X - 172, middle.Y + 9, 344, 12), 2700);
+        run.BeginAnimation(ScaleTransform.ScaleXProperty, Path((1500, 0), (1820, 1)));
+        away.BeginAnimation(TranslateTransform.XProperty, Path((1900, 0), (2600, layer.ActualWidth)));
+        var sound = new System.Windows.Threading.DispatcherTimer { Interval = Ms(1380) };
+        sound.Tick += (_, _) =>
+        {
+            sound.Stop();
+            Sounds.Play("box");
+        };
+        sound.Start();
     }
 
     /// <summary>A stage behind a song from a concert's setlist: lamps and beams that flare with the music, and a crowd that jumps on

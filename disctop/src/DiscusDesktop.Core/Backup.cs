@@ -99,7 +99,8 @@ public sealed partial class Backup
         nameof(AppSettings.StandbyMinutes), nameof(AppSettings.StandbyLook), nameof(AppSettings.StandbyClock), nameof(AppSettings.ScreenDetails),
         nameof(AppSettings.ScreenLyrics), nameof(AppSettings.ScreenQuality), nameof(AppSettings.ScreenNext), nameof(AppSettings.ScrollSpeed),
         nameof(AppSettings.HoverHints), nameof(AppSettings.EraDependentAnalog), nameof(AppSettings.ArtistIntentMode), nameof(AppSettings.AutoUpdateFromGitHub),
-        nameof(AppSettings.ShelfStickers), nameof(AppSettings.WornSleeves),
+        nameof(AppSettings.ShelfStickers), nameof(AppSettings.WornSleeves), nameof(AppSettings.CaseSounds), nameof(AppSettings.TapeStatic),
+        nameof(AppSettings.EveningShelves),
     };
 
     /// <summary>Logins, pairing, networks, and what only means something on this PC.</summary>

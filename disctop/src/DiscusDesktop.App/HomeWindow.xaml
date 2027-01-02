@@ -90,10 +90,10 @@
                         <TextBlock Text="Mixes &#x25BE;" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="StatsLink" AutomationProperties.Name="Listening stats" Style="{StaticResource HomeSecondaryPill}" Margin="0,0,8,8" Click="Stats_Click">
+                <Button x:Name="StatsLink" AutomationProperties.Name="History" Style="{StaticResource HomeSecondaryPill}" Margin="0,0,8,8" Click="Stats_Click">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE9D2;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                        <TextBlock Text="Listening stats" VerticalAlignment="Center"/>
+                        <TextBlock Text="History" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button x:Name="YearLink" AutomationProperties.Name="Year in music" Style="{StaticResource HomeSecondaryPill}" Margin="0,0,8,8" Click="Year_Click">

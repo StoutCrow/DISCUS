@@ -48,15 +48,162 @@ public partial class CollectionWindow
         if (!Rich)
             item = null;
         _hasObject = item is not null;
+        _held = item;
         CasePress.Children.Clear();
+        ShowHands();
         if (item is not null)
         {
             // the faces are laid out out of sight, so that covers load and text stays live while the object shows them
-            foreach (var face in new[] { item.Front, item.Back, item.Lid, item.Tray, item.Spine, item.Medium })
-                CasePress.Children.Add(face);
+            foreach (var face in new[] { item.Front, item.Back, item.Lid, item.Tray, item.Spine, item.Medium, item.MediumBack })
+                if (face is not null)
+                    CasePress.Children.Add(face);
             CaseObjectView.Show(item);
         }
         ShowCaseView();
+    }
+
+    // ---- by hand ----
+
+    private CaseObject? _held;
+
+    private void ShowHands()
+    {
+        CaseHands.Children.Clear();
+        foreach (var sheet in CaseContent.Children.OfType<Grid>().Where(g => g != CaseObjectHost && g != CaseFlat).ToList())
+            CaseContent.Children.Remove(sheet);
+        if (_held is not { } item)
+            return;
+        void Offer(string text, Action act)
+        {
+            var button = new Button { Content = text, Margin = new Thickness(0, 0, 6, 0) };
+            button.SetResourceReference(StyleProperty, "Btn");
+            button.Click += (_, _) =>
+            {
+                StopCaseShowcaseSpin();
+                act();
+            };
+            CaseHands.Children.Add(button);
+        }
+        Offer("Booklet", ShowBooklet);
+        if (item.Holds == Held.Record)
+            Offer("Flip the record", FlipRecord);
+        if (item.Holds == Held.Tape && _caseDisc is not null)
+            Offer("Rewind with a pencil", RewindTape);
+        if (item.Holds is Held.Record or Held.Disc)
+            Offer(item.Holds == Held.Record ? "Clean the record" : "Wipe the disc", WipeDisc);
+    }
+
+    private void OpenInside()
+    {
+        CaseObjectView.View("Inside");
+        CaseObject_Opened(true);
+    }
+
+    private void FlipRecord()
+    {
+        if (!CaseObjectView.IsOpen)
+            OpenInside();
+        CaseObjectView.SideB = !CaseObjectView.SideB;
+        Sounds.Play("crackle");
+        var side = CaseObjectView.SideB ? "B" : "A";
+        CaseStatusText.Text = $"Side {side} is up. Drag the record to the player to play it.";
+    }
+
+    // the sleeve notes, the track list and any scanned pages, as a booklet to leaf through
+    private void ShowBooklet()
+    {
+        if (_held is not { } item)
+            return;
+        var name = _caseDisc?.Name ?? _caseTitleItem?.Name ?? "";
+        var pages = new List<FrameworkElement>
+        {
+            new Rectangle { Width = 900, Height = 1000, Fill = new VisualBrush(item.Front) { Stretch = Stretch.Uniform } },
+        };
+        pages.Add(PrintPage(name, CaseLinerText.Text));
+        if (CaseTracklist.ItemsSource is IEnumerable<TrackRow> rows)
+            foreach (var part in rows.Select(r => r.Duration.Length > 0 ? $"{r.Title}   {r.Duration}" : r.Title).Chunk(18))
+                pages.Add(PrintPage("What is on it", string.Join("\n", part)));
+        foreach (var scan in CaseScans())
+            pages.Add(new Image { Source = scan, Width = 900, Height = 1000, Stretch = Stretch.Uniform });
+        pages.Add(PrintPage("This copy", $"{CaseFrontMeta.Text}\n{CaseFrontOwned.Text}"));
+        HandsOn.Booklet(CaseContent, pages);
+    }
+
+    private static FrameworkElement PrintPage(string heading, string text)
+    {
+        var words = new StackPanel { Width = 800 };
+        words.Children.Add(Words(heading, 46, Ink, bold: true));
+        words.Children.Add(new Rectangle { Height = 3, Fill = Ink, Margin = new Thickness(0, 14, 0, 22) });
+        words.Children.Add(Words(text, 32, Ink));
+        return new Grid
+        {
+            Width = 900, Height = 1000, Background = Paint(0xF6, 0xF0, 0xE0),
+            Children =
+            {
+                new Viewbox { Child = words, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(50) },
+                new Rectangle { Fill = Grain() },
+            },
+        };
+    }
+
+    private IEnumerable<ImageSource> CaseScans()
+    {
+        foreach (var path in _caseDisc is null ? [] : _caseBookletPages)
+            if (_main.MiniArtSource(path) is { } picture)
+                yield return picture;
+    }
+
+    private void RewindTape()
+    {
+        if (_caseDisc is not { } disc)
+            return;
+        HandsOn.Rewind(CaseContent, disc.Name, disc.Group.Artist, () =>
+        {
+            CaseStatusText.Text = "Rewound. Playing from the start.";
+            _ = PlayDiscFromShelfAsync(disc);
+        });
+    }
+
+    private void WipeDisc()
+    {
+        if (_held is not { } item)
+            return;
+        HandsOn.Wipe(CaseContent, item.Medium, item.Holds == Held.Record, _caseDisc?.Dusty == true, () => CaseStatusText.Text = "Wiped clean.");
+    }
+
+    private void CaseObject_TakenOut()
+    {
+        if (_held is not { Holds: Held.Record or Held.Disc } item || _caseDisc is not { } disc)
+            return;
+        var sideB = CaseObjectView.SideB;
+        StopCaseShowcaseSpin();
+        HandsOn.Carry(CaseObjectView, item.Medium, round: true, () =>
+        {
+            CloseCase();
+            _ = sideB ? PlaySideBAsync(disc) : PlayDiscFromShelfAsync(disc);
+        });
+    }
+
+    // the second half of the songs, by time where the times are known
+    private async Task PlaySideBAsync(Disc disc)
+    {
+        try
+        {
+            var result = await _service.GroupTracksAsync(disc.Group);
+            if (_closed || result.Tracks.Count == 0)
+                return;
+            var half = result.Tracks.Sum(t => t.Duration.TotalSeconds) / 2;
+            var from = 0;
+            for (var played = 0.0; from < result.Tracks.Count - 1 && played < half; from++)
+                played += result.Tracks[from].Duration.TotalSeconds;
+            if (half <= 0)
+                from = (result.Tracks.Count + 1) / 2;
+            await _main.PlayDiscAsync(result.Tracks.Skip(Math.Min(from, result.Tracks.Count - 1)).ToList(), disc.Look);
+        }
+        catch (Exception ex)
+        {
+            Status.Text = $"Could not play {disc.Name}: {ex.Message}";
+        }
     }
 
     // ---- music ----
@@ -102,8 +249,16 @@ public partial class CollectionWindow
 
         var medium = holds == Held.Tape ? Shell(disc.Name, disc.Group.Artist, w * px, h * px) : Pressed(Art(900, 900), disc.Name, disc.Group.Artist, format, holds == Held.Record, burned);
         front = Aged(front, w * px, h * px, ring: holds == Held.Record);
+        FrameworkElement? other = null;
+        if (holds == Held.Record)
+        {
+            var label = Pressed(Art(900, 900), disc.Name, disc.Group.Artist, "Side B", record: true, burned: false);
+            label.RenderTransformOrigin = new Point(0.5, 0.5);
+            label.RenderTransform = new ScaleTransform(-1, 1);
+            other = new Grid { Width = 900, Height = 900, Children = { label } };
+        }
         HoldObject(new CaseObject(w, h, d, shell, holds, front, BackSleeve(w * px, h * px, disc.Name, disc.Group.Artist, format),
-            NotesPage(w * px, h * px, disc.Name), TrayPage(w * px, h * px, holds), SpineStrip(d * px, h * px, disc.Spine), medium));
+            NotesPage(w * px, h * px, disc.Name), TrayPage(w * px, h * px, holds), SpineStrip(d * px, h * px, disc.Spine), medium) { MediumBack = other });
     }
 
     // ---- films and games ----

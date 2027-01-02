@@ -7,7 +7,9 @@ namespace DiscusDesktop.App;
 
 public partial class MainWindow
 {
-    private void YearButton_Click(object sender, RoutedEventArgs e) => ShowPage(_pages.Find(p => p.Source is YearWindow)?.Source ?? new YearWindow(this, _history));
+    private void YearButton_Click(object sender, RoutedEventArgs e) => ShowYear();
+
+    internal void ShowYear() => ShowPage(_pages.Find(p => p.Source is YearWindow)?.Source ?? new YearWindow(this, _history));
 
     private PlayMonths? _months;
 

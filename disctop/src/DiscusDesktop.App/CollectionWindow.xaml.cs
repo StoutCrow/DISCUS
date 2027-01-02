@@ -190,6 +190,8 @@ public partial class CollectionWindow : Window
     {
         InitializeComponent();
         CaseObjectView.Opened += CaseObject_Opened;
+        CaseObjectView.TakenOut += CaseObject_TakenOut;
+        CaseObjectView.BookletAsked += ShowBooklet;
         (_main, _service, _look) = (main, service, _lastFormat ?? MainWindow.LastLook);
         ApplyDress();
         Check(Formats, _look.ToString());
@@ -532,6 +534,7 @@ public partial class CollectionWindow : Window
     private void LendingButton_Click(object sender, RoutedEventArgs e) => _main.ShowChoices(ActionsButton,
     [
         ("Lent out...", _main.ShowLent),
+        ("Save a catalogue with pictures...", SaveCatalogue),
         ("Save insurance list...", () =>
         {
             // discs marked long ago get their lines while the albums load, and the list needs them

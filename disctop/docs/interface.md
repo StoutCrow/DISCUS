@@ -27,7 +27,7 @@ Tool groups (folding sidebar groups on PC; rows on Home or in Settings elsewhere
 | Group | Entries |
 |---|---|
 | Mixing | Mixes, Auto DJ, Mixtapes, Remix studio, Transitions |
-| Listening | Listening stats, Year in music, Concerts and events, Truck list |
+| Listening | History, Year in music, Concerts and events, Truck list |
 | Add music | Get music (only with its add-on), Add music folder, Scan a barcode, From other apps |
 | Tidy up | Edit song info, Missing lyrics, Clean up library |
 
@@ -201,3 +201,7 @@ Shelves are picked in the sidebar, with empty ones and your own collections unde
 - Things move as what they stand for (Moments.cs): a record flies from its sleeve to the player, a book opens, new items unwrap, a concert ticket has its stub torn off, photos develop, cut pieces are snipped out, devices wake, and unplayed records blow off their dust. Songs from a setlist get stage lights and a crowd that follow the loudness. All of it stays still when motion is turned down.
 - Records, CDs, cassettes, films and games open as 3D cases (ObjectView.cs): drag to turn, scroll to zoom, double-click or Inside to open; the faces are printed with the cover, notes, track list and what is known about the copy. Text view keeps the flat page.
 - Removing a disc, record or tape from the collection breaks it on screen. Simple mode has no 3D cases and none of these animations.
+- In a 3D case: "Booklet" turns pages, "Flip the record" shows side B, "Rewind with a pencil" winds a tape and plays it, "Wipe the disc" cleans it, and dragging a disc or record to the bottom of the window plays it. Not in Simple mode.
+- History (was Listening stats): a listening calendar and clock, shelf growth and what was paid over time, and a day-by-day list with "On this day".
+- Music discs, Actions: "Flip through the crate". "Lent and value": "Save a catalogue with pictures..." writes one web page and its pictures.
+- VHS films start with tracking static, "Back up now" packs a moving box, and the shelves dim in the evening. Sounds, static and dimming have switches in Settings, Graphics.

@@ -56,6 +56,7 @@ public partial class SettingsWindow : Window
         ArtistIntentOn.IsChecked = s.ArtistIntentMode;
         AutoUpdateGitHub.IsChecked = s.AutoUpdateFromGitHub;
         ReducedOn.IsChecked = s.ReducedEffects;
+        (SoundsOn.IsChecked, StaticOn.IsChecked, EveningOn.IsChecked) = (s.CaseSounds, s.TapeStatic, s.EveningShelves);
         ShowHoverHintsChoices();
         ShowIconChoices();
         void IconWasReset() => ((RadioButton)IconPanel.Children[Array.IndexOf(AppIcons.Colours.ToArray(), AppIcons.Default)]).IsChecked = true;
@@ -195,6 +196,13 @@ public partial class SettingsWindow : Window
             return;
         App.Settings.ReducedEffects = ReducedOn.IsChecked == true;
         App.SaveSettings(); // the Complex stage reads it on its next frame
+    }
+
+    private void Feel_Click(object sender, RoutedEventArgs e)
+    {
+        (App.Settings.CaseSounds, App.Settings.TapeStatic, App.Settings.EveningShelves) =
+            (SoundsOn.IsChecked == true, StaticOn.IsChecked == true, EveningOn.IsChecked == true);
+        App.SaveSettings();
     }
 
     // ---- sleep timer ----
@@ -459,7 +467,10 @@ public partial class SettingsWindow : Window
     {
         BackupNow.IsEnabled = false;
         BackupStatus.Text = "Backing up...";
-        BackupStatus.Text = await _main.BackUpAsync() ?? "";
+        var said = await _main.BackUpAsync();
+        BackupStatus.Text = said ?? "";
+        if (said is not null && !said.StartsWith("Could not", StringComparison.Ordinal))
+            Moments.PackAway(BackupNow);
         BackupNow.IsEnabled = true;
         ShowBackup();
     }

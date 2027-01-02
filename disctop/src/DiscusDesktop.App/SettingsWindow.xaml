@@ -147,7 +147,10 @@
                     <TextBlock Text="Graphics" FontWeight="SemiBold" FontSize="15"/>
             <CheckBox x:Name="ReducedOn" Content="Reduced effects" Margin="0,4,0,0" Checked="Reduced_Toggled" Unchecked="Reduced_Toggled"/>
             <TextBlock Text="Turns off the cover glow, visualizers and moving background in Complex mode. Lyrics keep their glow and blur. If drawing gets slow, the app turns effects off one at a time by itself and brings them back when it is fast again. The visualizer stays on and is drawn more simply."
-                       Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,0,0,20"/>
+                       Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+            <CheckBox x:Name="SoundsOn" Content="Case and deck sounds" Margin="0,0,0,6" Click="Feel_Click"/>
+            <CheckBox x:Name="StaticOn" Content="Static when a tape film starts" Margin="0,0,0,6" Click="Feel_Click"/>
+            <CheckBox x:Name="EveningOn" Content="Dim the shelves in the evening" Margin="0,0,0,12" Click="Feel_Click"/>
                 </StackPanel>
                 <TextBlock Text="Scroll speed" FontWeight="SemiBold" FontSize="15"/>
                 <TextBlock Text="How far the mouse wheel and the touchpad move a page." Foreground="{DynamicResource SubtleFg}" TextWrapping="Wrap"/>

@@ -125,6 +125,9 @@ public sealed partial class PlayHistory
     // a play is counted once, whichever files it is in: a restored backup repeats what the old device shared
     private IEnumerable<Play> All => _shared is null ? _plays : _plays.Concat(_shared.Others).DistinctBy(Same);
 
+    /// <summary>Every play since then, here and on the devices that share with this one.</summary>
+    public IReadOnlyList<Play> Since(DateTime since) => All.Where(p => p.At >= since).ToList();
+
     /// <summary>Records a play; the returned start time (made unique) names it for <see cref="Update"/>.</summary>
     public long Add(Track t, string? server, DateTimeOffset startedAt, TimeSpan played)
     {

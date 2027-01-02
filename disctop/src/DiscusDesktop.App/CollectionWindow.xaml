@@ -647,6 +647,8 @@
                     ToolTip="Pick up to 3 random owned discs from this shelf"/>
             <Button x:Name="WallButton" Content="Wall poster..." Style="{StaticResource Btn}" Margin="0,0,0,8" HorizontalAlignment="Left" Click="Wall_Click"
                     ToolTip="One picture of the cover of every disc you own"/>
+            <Button x:Name="CrateButton" Content="Flip through the crate" Visibility="{Binding Visibility, ElementName=WallButton}" Style="{StaticResource Btn}" Margin="0,0,0,8" HorizontalAlignment="Left" Click="Crate_Click"
+                    ToolTip="Go through this shelf one sleeve at a time"/>
             <Button x:Name="AudioFolder" Content="Audiobook folder..." Visibility="Collapsed" Style="{StaticResource Btn}" Margin="0,0,0,8" HorizontalAlignment="Left" Click="AudioFolder_Click"/>
                         </StackPanel>
                     </Border>
@@ -656,6 +658,7 @@
         <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="0,8" TextWrapping="Wrap" Foreground="{DynamicResource SubtleFg}"/>
         <app:TmdbCredit x:Name="PosterCredit" DockPanel.Dock="Bottom" Margin="0,0,0,8" Visibility="Collapsed"/>
         <!-- one item per shelf, so only the shelves on screen are built -->
+        <Grid Loaded="Evening_Loaded">
         <ListBox x:Name="Shelves" AutomationProperties.Name="Shelves" Background="Transparent" BorderThickness="0" SizeChanged="Shelves_SizeChanged"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel" KeyboardNavigation.TabNavigation="Continue">
             <ListBox.ItemContainerStyle>
@@ -722,6 +725,17 @@
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
+        <Border x:Name="Evening" IsHitTestVisible="False" Opacity="0">
+            <Border.Background>
+                <!-- a lamp over the shelves: warm in the middle, dark at the edges -->
+                <RadialGradientBrush Center="0.5,0.2" GradientOrigin="0.5,0.2" RadiusX="0.85" RadiusY="0.95">
+                    <GradientStop Color="#0CFFB45A" Offset="0"/>
+                    <GradientStop Color="#33140A04" Offset="0.55"/>
+                    <GradientStop Color="#8C0A0602" Offset="1"/>
+                </RadialGradientBrush>
+            </Border.Background>
+        </Border>
+        </Grid>
     </DockPanel>
     <!-- Jewel-case / Digipak Flip & Detail overlay -->
     <Grid x:Name="CaseOverlay" Visibility="Collapsed" Background="#A8000000" MouseLeftButtonDown="CaseOverlay_BackdropClick">
@@ -810,13 +824,14 @@
                 <Grid x:Name="CaseContent">
                     <Canvas x:Name="CasePress" Opacity="0" IsHitTestVisible="False"/>
                     <Grid x:Name="CaseObjectHost" Visibility="Collapsed">
-                        <app:ObjectView x:Name="CaseObjectView" CornerRadius="8" AutomationProperties.Name="The case in 3D. Drag to turn, roll to come closer, double-click to open.">
+                        <app:ObjectView x:Name="CaseObjectView" Margin="0,38,0,0" CornerRadius="8" AutomationProperties.Name="The case in 3D. Drag to turn, roll to come closer, double-click to open.">
                         </app:ObjectView>
+                        <StackPanel x:Name="CaseHands" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top"/>
                         <StackPanel x:Name="CaseObjectPages" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom">
                             <Button Content="&#x2039; Page" Style="{StaticResource Btn}" Margin="0,0,6,0" Click="CaseBookletPrev_Click"/>
                             <Button Content="Page &#x203A;" Style="{StaticResource Btn}" Click="CaseBookletNext_Click"/>
                         </StackPanel>
-                        <TextBlock Text="Drag to turn &#x00B7; scroll to zoom &#x00B7; double-click to open" FontSize="11.5" IsHitTestVisible="False"
+                        <TextBlock Text="Drag to turn &#x00B7; scroll to zoom &#x00B7; double-click to open &#x00B7; drag the disc out to play it" FontSize="11.5" IsHitTestVisible="False"
                                    Foreground="{DynamicResource SubtleFg}" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
                     </Grid>
                     <Grid x:Name="CaseFlat">
