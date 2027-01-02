@@ -2,7 +2,7 @@
 
 Newest first. Full notes for each version are in [docs/release-notes](docs/release-notes/).
 
-## 1.0.1 (not released yet)
+## 1.0.1
 
 ### Added
 - Disctop: 3D cases for records, CDs, tapes, films and games, with a booklet, side B, pencil rewind, disc wiping and drag to play.
@@ -14,6 +14,8 @@ Newest first. Full notes for each version are in [docs/release-notes](docs/relea
 - Web, TV, phone and Disctop share one collection through the shelf service.
 
 ### Changed
+- The phone and TV apps now show 1.0.1 as their version (they showed 4.9.0).
+- New posters by Claude Duet on the front page.
 - Disctop: plainer side menu, shelf controls in two menus, flat covers in Simple mode.
 - Web: redrawn discs and camera barcode scanning.
 

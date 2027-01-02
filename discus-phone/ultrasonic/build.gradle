@@ -38,8 +38,8 @@ android {
 
     defaultConfig {
         applicationId "org.moire.discus"
-        versionCode 131
-        versionName "4.9.0"
+        versionCode 132
+        versionName "1.0.1"
 
         minSdkVersion rootProject.ext.versions.minSdk
         targetSdkVersion rootProject.ext.versions.targetSdk

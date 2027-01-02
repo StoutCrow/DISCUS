@@ -2,9 +2,8 @@
 
 What is next for Disc. No dates are promised.
 
-## To release 1.0.1
-- Try by hand what only has automated tests: CD rip and burn, pairing, studio sound, photo editor, server connection, casting to a real TV, digitizing with a real player, a real Discogs export.
-- Publish the downloads and update the download links in the README.
+## Next: prove 1.0.1
+These have only automated tests, or none: CD rip and burn, pairing, studio sound, the photo editor, a server connection, casting to a real TV, digitizing with a real player, a real Discogs export.
 
 ## Later
 - Draw your record's surface, loud grooves bright and gaps dark (built once, set aside).

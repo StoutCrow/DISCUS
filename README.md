@@ -7,38 +7,27 @@
 > **AI-Coded (Claude & Gemini), Human-Backed.**
 
 <p align="center">
-  <img src="docs/posters/3d/discus-hero-poster.png" alt="DISCUS Hero Poster (3D & Real App Assets)" width="23%" />
-  &nbsp;
-  <img src="docs/posters/3d/discus-preservation-poster.png" alt="DISCUS Preservation Poster (3D & Real App Assets)" width="23%" />
-  &nbsp;
-  <img src="docs/posters/3d/discus-analog-decks-poster.png" alt="DISCUS Analog Decks Poster (3D & Real App Assets)" width="23%" />
-  &nbsp;
-  <img src="docs/posters/3d/discus-orbital-grooves-poster.png" alt="DISCUS Orbital Grooves Poster (3D & Real App Assets)" width="23%" />
+  <img src="docs/posters/duet/suite/play-what-you-own.jpg" alt="Discus poster: Play what you own" width="49%" />
+  <img src="docs/posters/duet/suite/flip-through-your-own-shelf.jpg" alt="Discus poster: Flip through your own shelf" width="49%" />
 </p>
 
 <p align="center">
-  <img src="docs/posters/discus-every-screen-poster.png" alt="DISCUS poster: one song in all four apps" width="30%" />
-  &nbsp;
-  <img src="docs/posters/discus-nine-visualizers-poster.png" alt="DISCUS poster: the nine visualizers" width="30%" />
+  <img src="docs/posters/duet/real/mind-the-needle.jpg" alt="Discus poster: Mind the needle" width="32%" />
+  <img src="docs/posters/duet/real/shiny-side-down.jpg" alt="Discus poster: Shiny side down" width="32%" />
+  <img src="docs/posters/duet/media/do-not-record-over.jpg" alt="Discus poster: Do not record over" width="32%" />
 </p>
 
 <p align="center">
-  <img src="docs/posters/discus-type-labels-poster.png" alt="DISCUS poster: type labels" width="30%" />
-  &nbsp;
-  <img src="docs/posters/discus-lyrics-poster.png" alt="DISCUS poster: synced lyrics" width="30%" />
+  <img src="docs/posters/duet/disc/your-year-in-rings.jpg" alt="Discus poster: Your year in rings" width="24%" />
+  <img src="docs/posters/duet/disc/paid-once.jpg" alt="Discus poster: Paid once" width="24%" />
+  <img src="docs/posters/duet/real/press-play-stay-a-while.jpg" alt="Discus poster: Press play, stay a while" width="24%" />
+  <img src="docs/posters/duet/media/you-were-there.jpg" alt="Discus poster: You were there" width="24%" />
 </p>
 
-<p align="center">
-  <img src="docs/posters/discus-orbital-matchbox-poster.png" alt="DISCUS poster: Orbital Grooves as a matchbox" width="30%" />
-  &nbsp;
-  <img src="docs/posters/discus-type-names-poster.png" alt="DISCUS poster: the type labels in big letters" width="30%" />
-  &nbsp;
-  <img src="docs/posters/discus-midnight-disc-poster.png" alt="DISCUS poster: a disc at midnight" width="30%" />
-</p>
+<p align="center"><a href="docs/posters/duet/README.md">All the Claude Duet posters</a> &middot; <a href="docs/posters/README.md">Earlier posters</a></p>
 
-<p align="center"><a href="docs/posters/README.md">See all the posters</a></p>
 
-> *Rendered deterministically (no AI image generation) from DISCUS's own procedural analog hardware art, SVG logo, 3D CSS/Canvas lighting, and copyright-free demo-library screenshots. Concept poster drafts are archived in [`docs/posters/`](docs/posters/), and CC0 3D models with studio-lit promotional annotated renders are in [`docs/3d-assets/`](docs/3d-assets/).*
+> *The songs and artists on the posters are made up. Earlier concept posters are in [`docs/posters/`](docs/posters/), and CC0 3D models with studio renders are in [`docs/3d-assets/`](docs/3d-assets/).*
 
 ---
 
