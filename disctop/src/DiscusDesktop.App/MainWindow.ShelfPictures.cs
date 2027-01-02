@@ -24,19 +24,6 @@ public partial class MainWindow
         new DigitizeWindow(this, music, Discs.All(), DiscDetails).Show();
     }
 
-    private ConvertWindow? _convert;
-
-    // one for as long as the app runs, so a long video keeps its place in the list
-    private void ConvertButton_Click(object sender, System.Windows.RoutedEventArgs e)
-    {
-        if (_convert is null)
-        {
-            _convert = new ConvertWindow();
-            _convert.Closed += (_, _) => _convert = null;
-        }
-        ShowPage(_convert);
-    }
-
     internal DiscDetails DiscDetails => _discDetails ??= new DiscDetails(App.SettingsDir, App.Settings.HistoryFolder);
 
     internal ShelfPhotos Photos => _shelfPhotos ??= new ShelfPhotos(App.SettingsDir, App.Settings.HistoryFolder);

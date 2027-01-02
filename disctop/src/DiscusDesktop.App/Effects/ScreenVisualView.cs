@@ -136,7 +136,7 @@ internal sealed class ScreenVisualView : Grid
             if (visual == ScreenVisual.MilkDrop)
             {
                 if (_milk is null)
-                    Children.Add(_milk = new MilkDropView());
+                    Children.Add(_milk = new MilkDropView(hint: IsHitTestVisible));
             }
             else
             {

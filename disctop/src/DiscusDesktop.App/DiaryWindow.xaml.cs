@@ -49,6 +49,16 @@ public partial class DiaryWindow : Window
 
     internal bool InEvent => _id is not null;
 
+    private void Media_Click(object sender, RoutedEventArgs e)
+    {
+        if (!Flush() || _id is not { } id)
+            return;
+        if (_main.Diary.Find(id) is { } concert)
+            _main.ShowConcertPhotos(concert);
+        else
+            Say("Give the event a title or artist first.");
+    }
+
     /// <summary>Something typed is not saved: the page is then kept when it is left, not closed.</summary>
     internal bool Unsaved => !Flush();
 

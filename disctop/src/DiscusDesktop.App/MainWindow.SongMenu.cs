@@ -150,6 +150,8 @@ public partial class MainWindow
         items.Add(("Add to playlist  \u25B8", () => RunAsync(() => PickPlaylistAsync(anchor, songs, place))));
         AddTapeItem(items, anchor, () => Task.FromResult(songs));
         items.Add(("Add to remix studio", () => ShowStudio(songs)));
+        if (one is not null)
+            items.Add(("Photos and videos", () => ShowSongPhotos(one)));
 
         // ---- where it comes from ----
         Line();

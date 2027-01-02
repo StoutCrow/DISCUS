@@ -83,6 +83,7 @@
                 <WrapPanel>
                     <Button x:Name="TicketButton" Content="Add tickets..." Style="{StaticResource Btn}" Click="Ticket_Click"/>
                     <Button x:Name="PhotoButton" Content="Add photos..." Style="{StaticResource Btn}" Click="Photo_Click"/>
+                    <Button x:Name="MediaButton" Content="Photos and videos" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Media_Click"/>
                 </WrapPanel>
 
                 <TextBlock Text="Songs played" Style="{StaticResource Section}"/>

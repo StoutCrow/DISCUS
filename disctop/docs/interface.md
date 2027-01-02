@@ -170,8 +170,17 @@ Ease in and out. Never block input while moving. With system animations off, eve
 
 ## Converting files
 
-"Convert files" under "Add music" turns audio and video into FLAC, MP3, AAC, Opus, WAV, MP4 or MKV with the FFmpeg installed on the computer. The originals are never changed, and an existing file is never overwritten.
+"Convert files" under "Media" turns audio and video into FLAC, MP3, AAC, Opus, WAV, MP4 or MKV with the FFmpeg installed on the computer. The originals are never changed, and an existing file is never overwritten.
 
 ## MilkDrop
 
-"MilkDrop" is one of the full-screen visuals and one of the visuals behind the player. It is drawn by [Butterchurn](https://github.com/jberg/butterchurn) (MIT) in a WebView2 view. The preset changes about every 20 seconds; in full screen, N or the visual's menu moves on at once. It is left out while effects are reduced.
+"MilkDrop" is one of the full-screen visuals and one of the visuals behind the player. It is drawn by [Butterchurn](https://github.com/jberg/butterchurn) (MIT) in a WebView2 view. Disctop ships no presets: drop a Butterchurn preset pack (.js) or a converted preset (.json) on the window to install it. The preset changes about every 20 seconds; in full screen, N or the visual's menu moves on at once. It is left out while effects are reduced.
+
+## Media
+
+Under "Media" in the sidebar:
+
+- "Read a book or comic": PDF, EPUB and CBZ files; a file can also be dropped on the window. The place in an EPUB or CBZ is kept.
+- "Photos and videos": from a folder, or from your own Immich server (address and an API key with asset.read, asset.view and album.read; the key is kept in Windows' credential store). It only reads. A photo or video can be linked to the song playing or to a concert. A song's menu and a concert's page have "Photos and videos", which also shows what Immich has from the concert's days. Links are kept on this PC only.
+- "Record the screen": the screen to MP4, with the computer's sound if ticked, never the microphone. Needs FFmpeg.
+- "Play on a TV": a video, song or photo to a DLNA TV on the same network.

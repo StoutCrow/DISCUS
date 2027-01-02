@@ -1,7 +1,10 @@
 using System.Globalization;
 using System.IO;
 using System.Windows;
+using System.Text.Json;
 using System.Windows.Controls;
+using System.Windows.Documents;
+using DiscusDesktop.Core;
 using System.Windows.Media;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
@@ -19,11 +22,63 @@ internal sealed class MilkDropView : Grid
     private readonly byte[] _sound = new byte[3 * 1024];
     private bool _starting, _ready;
 
-    public MilkDropView()
+    private readonly TextBlock _none = new()
     {
+        Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, MaxWidth = 520, TextAlignment = TextAlignment.Center,
+        HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed,
+    };
+    private readonly bool _hint;
+
+    /// <summary>Raised when presets have been installed, so a view already running takes them up.</summary>
+    internal static event Action? PresetsChanged;
+    internal static void Changed() => PresetsChanged?.Invoke();
+
+    /// <param name="hint">Says how to get presets when there are none; not wanted faintly behind the app.</param>
+    public MilkDropView(bool hint)
+    {
+        _hint = hint;
         Background = Brushes.Black;
         Children.Add(_web);
+        _none.Inlines.Add(new Run("MilkDrop has no presets yet. Disctop ships none, as most have no stated licence.\n\n"));
+        _none.Inlines.Add(Link("Get the preset pack", MilkDropPresets.PackFile));
+        _none.Inlines.Add(new Run(", save it (Ctrl+S), then drop the file on Disctop.\n\n"));
+        _none.Inlines.Add(Link("About the pack", MilkDropPresets.PackPage));
+        Children.Add(_none);
         Loaded += async (_, _) => await Start();
+        PresetsChanged += async () => await LoadPresets();
+
+        static Hyperlink Link(string text, string address)
+        {
+            var link = new Hyperlink(new Run(text)) { Foreground = Brushes.LightSkyBlue };
+            link.Click += (_, _) => OpenInBrowser(address);
+            return link;
+        }
+    }
+
+    internal static void OpenInBrowser(string address) =>
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(address) { UseShellExecute = true });
+
+    private async Task LoadPresets()
+    {
+        if (!_ready)
+            return;
+        var files = MilkDropPresets.Installed(App.SettingsDir);
+        _none.Visibility = _hint && files.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        try
+        {
+            // a pack is a script: it runs in this view only, which can reach neither the network nor the disk
+            foreach (var file in files)
+            {
+                var text = await File.ReadAllTextAsync(file);
+                await _web.CoreWebView2.ExecuteScriptAsync(file.EndsWith(".js", StringComparison.OrdinalIgnoreCase)
+                    ? text + "\n;addPacks();"
+                    : $"addPreset({JsonSerializer.Serialize(Path.GetFileNameWithoutExtension(file))}, {JsonSerializer.Serialize(JsonDocument.Parse(text).RootElement)});");
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            Fail($"A preset could not be read: {ex.Message}");
+        }
     }
 
     private async Task Start()
@@ -40,7 +95,11 @@ internal sealed class MilkDropView : Grid
             web.SetVirtualHostNameToFolderMapping(Host, Path.Combine(AppContext.BaseDirectory, "milkdrop"), CoreWebView2HostResourceAccessKind.Deny);
             web.NavigationStarting += (_, e) => e.Cancel = !e.Uri.StartsWith($"https://{Host}/", StringComparison.Ordinal);
             web.NewWindowRequested += (_, e) => e.Handled = true;
-            web.NavigationCompleted += (_, e) => _ready = e.IsSuccess;
+            web.NavigationCompleted += async (_, e) =>
+            {
+                _ready = e.IsSuccess;
+                await LoadPresets();
+            };
             web.ProcessFailed += (_, _) => Fail("MilkDrop stopped. Restart Disctop to try again.");
             web.Navigate($"https://{Host}/index.html");
         }

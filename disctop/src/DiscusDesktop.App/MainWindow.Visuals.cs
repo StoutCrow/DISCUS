@@ -176,7 +176,7 @@ public partial class MainWindow
         _visualPick.ToolTip = "Choose a visual ([ and ] step through them)";
         _visualPick.Click += (_, _) => ShowMenu(_visualPick, Enum.GetValues<ScreenVisual>()
             .Select(v => (Ticked(v == _visualView.Visual, ScreenVisuals.Name(v)), (Action)(() => PickVisual(v))))
-            .Concat(_visualView.Visual == ScreenVisual.MilkDrop ? [("Next MilkDrop preset (N)", (Action)_visualView.NextPreset)] : []).ToList());
+            .Concat(_visualView.Visual == ScreenVisual.MilkDrop ? [("Next MilkDrop preset (N)", (Action)_visualView.NextPreset), ("Get MilkDrop presets...", (Action)(() => MilkDropView.OpenInBrowser(MilkDropPresets.PackFile)))] : []).ToList());
         var scope = new StereoScope { Visibility = Visibility.Collapsed };
         var scopeButton = TopButton("Stereo scope", "Stereo scope");
         scopeButton.ToolTip = "Show left against right over the visual";

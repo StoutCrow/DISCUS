@@ -1,8 +1,9 @@
 // Draws one MilkDrop frame for each message from Disctop, which sends the sound as it is heard. Nothing runs on its own.
 "use strict";
 const api = window.butterchurn.default || window.butterchurn;
-const presets = (window.butterchurnPresets.default || window.butterchurnPresets).getPresets();
-const names = Object.keys(presets);
+// Disctop ships no presets: it hands over the ones the person installed, then calls these.
+const presets = {};
+let names = [];
 const canvas = document.querySelector("canvas");
 const size = () => {
   const scale = Math.min(window.devicePixelRatio, 1920 / Math.max(1, innerWidth));
@@ -13,13 +14,29 @@ const view = api.createVisualizer(new AudioContext(), canvas, { width: canvas.wi
 const every = 20, blend = 2.7; // seconds
 let at = -1, shown = 0;
 function next(seconds) {
+  if (!names.length) return;
   let pick = Math.floor(Math.random() * names.length);
   if (pick === at) pick = (pick + 1) % names.length;
   at = pick;
   shown = 0;
   view.loadPreset(presets[names[at]], seconds);
 }
-next(0);
+function ready() {
+  const first = !names.length;
+  names = Object.keys(presets);
+  if (first) next(0);
+}
+window.addPacks = () => {
+  for (const key of Object.keys(window).filter(k => k.startsWith("butterchurnPresets"))) {
+    const pack = window[key].default || window[key];
+    if (typeof pack.getPresets === "function") Object.assign(presets, pack.getPresets());
+  }
+  ready();
+};
+window.addPreset = (name, preset) => {
+  presets[name] = preset;
+  ready();
+};
 addEventListener("resize", () => {
   [canvas.width, canvas.height] = size();
   view.setRendererSize(canvas.width, canvas.height);

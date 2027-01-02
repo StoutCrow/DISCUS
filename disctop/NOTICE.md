@@ -71,11 +71,9 @@ Concentus.OggFile 1.0.7 - MIT licence. Copyright (c) Logan Stromberg, Andrew War
 
 ## Butterchurn (MilkDrop visuals)
 
-[Butterchurn](https://github.com/jberg/butterchurn) 2.6.7 and [butterchurn-presets](https://github.com/jberg/butterchurn-presets) 2.4.7,
-MIT licence, Copyright (c) 2013-2018 Jordan Berg. Licence texts: `src/DiscusDesktop.App/Assets/milkdrop`, which ships with the app.
+[Butterchurn](https://github.com/jberg/butterchurn) 2.6.7, MIT licence, Copyright (c) 2013-2018 Jordan Berg. Licence texts: `src/DiscusDesktop.App/Assets/milkdrop`, which ships with the app.
 
-The MIT licence covers the packaging. The presets themselves are the work of many MilkDrop authors (named in each preset's title),
-most of whom released them without any stated licence.
+Disctop ships no MilkDrop presets: most have no stated licence. It links to butterchurn-presets for the person to get.
 
 ## Microsoft Edge WebView2 SDK
 
