@@ -320,7 +320,8 @@
 
                         <!-- Books, pictures and files -->
                         <Border Style="{StaticResource SideDivider}"/>
-                        <TextBlock x:Name="MediaHeader" Text="MEDIA" Style="{StaticResource SideSectionLabel}" Margin="10,8,8,3"/>
+                        <Button x:Name="MediaGroup" Click="NavGroup_Click" Style="{StaticResource SideGroupHeader}"/>
+                        <StackPanel x:Name="MediaPanel">
                         <Button x:Name="ReadButton" Content="Reader" Click="ReadButton_Click" Style="{StaticResource SideSubBtn}"
                                 local:NavIcon.Data="M4 5 C7 4 10 4 12 6 C14 4 17 4 20 5 V19 C17 18 14 18 12 20 C10 18 7 18 4 19 Z M12 6 V20"
                                 ToolTip="PDF, EPUB and CBZ files"/>
@@ -336,6 +337,7 @@
                         <Button x:Name="ConvertButton" Content="Convert" Click="ConvertButton_Click" Style="{StaticResource SideSubBtn}"
                                 local:NavIcon.Data="M4 9 H18 L14 5 M20 15 H6 L10 19"
                                 ToolTip="Change the format of audio and video files"/>
+                        </StackPanel>
 
                         <!-- Import / Add -->
                         <Border Style="{StaticResource SideDivider}"/>

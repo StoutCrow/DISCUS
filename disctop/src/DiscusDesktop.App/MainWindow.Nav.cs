@@ -26,6 +26,7 @@ public partial class MainWindow
         (MixingGroup, MixingPanel, "Mixing", "Mixing"),
         (TidyGroup, TidyPanel, "Tidy up", "Tidy up"),
         (ListeningGroup, ListeningPanel, "Listening", "Listening"),
+        (MediaGroup, MediaPanel, "Media", "Media"),
         (AddGroup, AddPanel, "Add music", "Add music"),
     ];
 
@@ -60,8 +61,11 @@ public partial class MainWindow
         var open = App.Settings.OpenGroups;
         if (group.Items.Visibility == Visibility.Visible)
             open.Remove(group.Name);
-        else if (!open.Contains(group.Name))
+        else
+        {
+            open.Clear(); // one at a time keeps the sidebar short
             open.Add(group.Name);
+        }
         App.SaveSettings(); // a lost choice only means a folded group next time
         ApplyGroups();
     }
@@ -78,6 +82,11 @@ public partial class MainWindow
         CollectionStatsWindow => CollectionButton,
         TruckWindow => TruckButton,
         DiaryWindow => DiaryButton,
+        ReaderWindow => ReadButton,
+        PhotosWindow => PhotosButton,
+        RecordWindow => RecordButton,
+        CastWindow => CastButton,
+        ConvertWindow => ConvertButton,
         AccountsWindow => AccountsButton,
         BarcodeWindow => ScanBarcodeButton,
         LyricsPassWindow => LyricsPassButton,

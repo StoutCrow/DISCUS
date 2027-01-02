@@ -304,7 +304,7 @@
                                         </Grid>
                                     </Border>
                                     <!-- cover art -->
-                                    <Border DockPanel.Dock="Top" Height="78" Background="{DynamicResource CoverPlaceholderBg}">
+                                    <Border DockPanel.Dock="Top" Height="92" Background="{DynamicResource CoverPlaceholderBg}">
                                         <Grid>
                                             <app:CoverImage Subject="{Binding Cover}" Pixels="300" Stretch="UniformToFill"/>
                                             <app:AirArt Url="{Binding Picture}"/>
@@ -312,9 +312,8 @@
                                     </Border>
                                     <!-- J-card fold crease -->
                                     <Border DockPanel.Dock="Top" Height="1" Background="#2E000000"/>
-                                    <!-- cream J-card flap -->
-                                    <TextBlock Text="{Binding Name}" Foreground="#FF23211D" FontSize="10.5" FontWeight="SemiBold" TextWrapping="Wrap"
-                                               TextTrimming="CharacterEllipsis" Margin="6,3" MaxHeight="30"/>
+                                    <!-- cream J-card flap: blank, as the name is under the case -->
+                                    <Border/>
                                 </DockPanel>
                                 <!-- Norelco acrylic shell glare -->
                                 <Border IsHitTestVisible="False" CornerRadius="2">

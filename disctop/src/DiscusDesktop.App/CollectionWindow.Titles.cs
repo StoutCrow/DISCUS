@@ -378,6 +378,23 @@ public partial class CollectionWindow
         _main.ShowTitlePage(kind, item.Owned, item.Steam, audio: item.Audio);
     }
 
+    // the cropped copy is this title's alone: others that share the picture keep theirs
+    private void CropPhoto(OwnedTitle owned, string picture)
+    {
+        var editor = new PhotoEditWindow(picture, "Use this photo", 1200) { Owner = _main };
+        if (editor.ShowDialog() != true || editor.Result is not { } jpeg)
+            return;
+        try
+        {
+            _main.Titles.Correct(owned, owned with { Photo = _main.Photos.Keep(jpeg) });
+            RefreshTitles();
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            Status.Text = $"Could not keep the photo: {ex.Message}";
+        }
+    }
+
     private void EnsureQrMenuItem()
     {
         if (!_qrMenuAdded && Resources["OwnMenu"] is ContextMenu menu)

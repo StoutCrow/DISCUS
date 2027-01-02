@@ -23,6 +23,8 @@ public partial class CollectionWindow
             if (_main.VideoLinks.Of(work) is not null)
                 choices.Add((work.At(null)?.Seconds is null ? "Play" : "Resume", () => _main.PlayNextVideo(title)));
         }
+        if (item.Owned is { Photo: { } photo } owned && _main.Photos.PathOf(photo) is { } picture)
+            choices.Add(("Crop photo...", () => CropPhoto(owned, picture)));
         if (ProgressTracker.SupportsProgress(_kind))
         {
             void SetState(ProgressState state)
