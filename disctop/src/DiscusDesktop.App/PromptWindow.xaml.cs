@@ -40,6 +40,13 @@ public partial class PromptWindow : Window
         return w.ShowDialog() == true && w.Value.Length > 0 ? w.Value : null;
     }
 
+    /// <summary>As <see cref="AskName"/>, but an empty answer is an answer: null only when cancelled.</summary>
+    public static string? AskText(Window owner, string title, string message, string initial, string ok)
+    {
+        var w = new PromptWindow(owner, title, message, initial, ok);
+        return w.ShowDialog() == true ? w.Value : null;
+    }
+
     public static bool Confirm(Window owner, string title, string message, string ok) =>
         new PromptWindow(owner, title, message, null, ok).ShowDialog() == true;
 

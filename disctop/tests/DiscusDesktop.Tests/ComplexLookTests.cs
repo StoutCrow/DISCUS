@@ -145,7 +145,7 @@ public class ComplexLookTests
                 _ => p.ToString(),
             }));
         Assert.Equal(Enum.GetValues<VisualizerPreset>().Length, VisualizerPresets.InOrder.Distinct().Count());
-        Assert.Equal(Enum.GetValues<ScreenVisual>().Select(ScreenVisuals.Name), ["Grooves", "Orbital Grooves", "Landscape", "Ink", "Aurora", "Ripples", "LCD Pixels", "Particles", "Bars", "MilkDrop"]);
+        Assert.Equal(Enum.GetValues<ScreenVisual>().Select(ScreenVisuals.Name), ["Grooves", "Orbital Grooves", "Landscape", "Ink", "Aurora", "Ripples", "LCD Pixels", "Particles", "Bars", "MilkDrop", "Memories"]);
         Assert.True(VisualizerPresets.Gain(Reactivity.Calm) < 1 && VisualizerPresets.Gain(Reactivity.Vivid) > 1);
     }
 }

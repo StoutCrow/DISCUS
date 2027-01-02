@@ -29,6 +29,10 @@ internal sealed class ScreenVisualView : Grid
     private readonly EffectStepper[] _stepsOf = [.. Enum.GetValues<ScreenVisual>().Select(_ => new EffectStepper(Scales.Length - 1))]; // each has its own weight
     private readonly StageLog _log = new();
     private MilkDropView? _milk; // made when first shown, as it starts a browser
+    private MemoryView? _photos;
+
+    /// <summary>The photos "Memories" shows now.</summary>
+    public Func<IReadOnlyList<string>> Photos { get; init; } = () => [];
     private readonly double[] _colours = new double[12];
     private (byte R, byte G, byte B)[] _wanted = ScreenVisuals.Colours([], null);
     private bool _running, _hooked, _fresh = true;
@@ -138,13 +142,20 @@ internal sealed class ScreenVisualView : Grid
                 if (_milk is null)
                     Children.Add(_milk = new MilkDropView(hint: IsHitTestVisible));
             }
+            else if (visual == ScreenVisual.Memories)
+            {
+                if (_photos is null)
+                    Children.Add(_photos = new MemoryView(Photos));
+            }
             else
             {
                 _effect.Load(visual);
                 if (_plain is null)
                     _canvas.Effect = _effect; // only with a shader in it, or drawing it throws
             }
-            _host.Visibility = visual == ScreenVisual.MilkDrop ? Visibility.Hidden : Visibility.Visible;
+            _host.Visibility = visual is ScreenVisual.MilkDrop or ScreenVisual.Memories ? Visibility.Hidden : Visibility.Visible;
+            if (_photos is not null)
+                _photos.Visibility = visual == ScreenVisual.Memories ? Visibility.Visible : Visibility.Collapsed;
             if (_milk is not null)
                 _milk.Visibility = visual == ScreenVisual.MilkDrop ? Visibility.Visible : Visibility.Collapsed;
         });
@@ -230,6 +241,11 @@ internal sealed class ScreenVisualView : Grid
 
     private void Draw(double dt, bool playing, bool calm)
     {
+        if (Visual == ScreenVisual.Memories)
+        {
+            _photos?.Draw(dt, playing);
+            return;
+        }
         if (Visual == ScreenVisual.MilkDrop)
         {
             _milk?.Draw(dt, playing);

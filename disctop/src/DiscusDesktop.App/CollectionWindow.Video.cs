@@ -12,6 +12,62 @@ public partial class CollectionWindow
         : work?.EpisodesWatched is > 0 and var n ? $"{n} watched" : null;
 
     /// <summary>Right-click, the menu key or Shift+F10 on a shelf item: quick progress selector and video play.</summary>
+    private void FixPhoto(OwnedTitle owned, string picture, bool background)
+    {
+        var editor = new FixWindow(picture, background) { Owner = _main };
+        if (editor.ShowDialog() != true || editor.Result is not { } jpeg)
+            return;
+        try
+        {
+            _main.Titles.Correct(owned, owned with { Photo = _main.Photos.Keep(jpeg) });
+            RefreshTitles();
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            Status.Text = $"Could not keep the photo: {ex.Message}";
+        }
+    }
+
+    /// <summary>The kinds whose type needs no asking: it can be changed on the thing's own page.</summary>
+    private string? PlainFormat => ShelfKind.IsDevice(_kind) ? "other"
+        : _kind == OwnedTitle.Book ? "paperback"
+        : _kind == OwnedTitle.BoardGame ? "game"
+        : _kind == OwnedTitle.Item && _collection.Length > 0 ? _collection : null;
+
+    private void AddFromPhoto()
+    {
+        if (PlainFormat is not { } format)
+            return;
+        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "A photo of several things", Filter = "Pictures|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff;*.webp;*.heic" };
+        if (dialog.ShowDialog(_main) != true)
+            return;
+        try
+        {
+            if (DiaryPictures.Shrink(dialog.FileName, 2000) is not { } whole) // turned the right way up, without where it was taken
+            {
+                Status.Text = "This PC cannot read that picture.";
+                return;
+            }
+            var kept = _main.Photos.PathOf(_main.Photos.Keep(whole))!;
+            var cut = new CutWindow(kept, []) { Owner = _main };
+            cut.ShowDialog();
+            var kind = ShelfKind.KindFor(_kind, format);
+            foreach (var (name, jpeg) in cut.Named)
+            {
+                var title = new OwnedTitle(kind, format, name, Photo: _main.Photos.Keep(jpeg));
+                if (_main.Titles.Has(title))
+                    Status.Text = $"{name} is on the shelf already.";
+                else
+                    _main.Titles.Add(title);
+            }
+            RefreshTitles();
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            Status.Text = $"Could not add them: {ex.Message}";
+        }
+    }
+
     // the things that share one photo get a piece of it each
     private void CutOut(List<OwnedTitle> sharing, string picture)
     {
@@ -53,6 +109,8 @@ public partial class CollectionWindow
         if (item.Owned is { Photo: { } photo } owned && _main.Photos.PathOf(photo) is { } picture)
         {
             choices.Add(("Crop photo...", () => CropPhoto(owned, picture)));
+            choices.Add(("Straighten photo...", () => FixPhoto(owned, picture, background: false)));
+            choices.Add(("Remove background...", () => FixPhoto(owned, picture, background: true)));
             var sharing = _main.Titles.All().Where(o => o.Photo == owned.Photo).ToList();
             if (sharing.Count > 1)
                 choices.Add(($"Cut out all {sharing.Count} from this photo...", () => CutOut(sharing, picture)));

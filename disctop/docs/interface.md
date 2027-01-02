@@ -194,4 +194,7 @@ Shelves are picked in the sidebar, with empty ones and your own collections unde
 - A song, a movie and an open photo or video have Play on a TV.
 - The full player shows up to five photos and videos linked to the song, or to a concert it was played at, along the top.
 - Links to photos, videos and books are part of a backup. They are file paths of this PC, so they name its folders.
-- Motion (shelf arrival, unfolding sidebar groups, turning labels and reels) stops when Windows animations or effects are turned down.
+- Motion (shelf arrival, unfolding sidebar groups, turning labels and reels) stops when Windows animations or effects are turned down.- Actions, "Add from one photo": box and name each thing in a photo of several (devices, books, board games, a collection).
+- Straighten photo (four clicked corners) and Remove background (plain backgrounds only) are in a thing's right-click menu.
+- "Write a note" on a song; the note, the linked photos and the concert (date, venue, place in the setlist) show top right in the full player.
+- The "Memories" visual shows the linked photos of the song, or all linked photos, drifting slowly.

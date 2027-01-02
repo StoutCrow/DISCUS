@@ -152,6 +152,8 @@ public partial class MainWindow
         items.Add(("Add to remix studio", () => ShowStudio(songs)));
         if (one is not null)
             items.Add(("Photos and videos", () => ShowSongPhotos(one)));
+        if (one is not null)
+            items.Add(("Write a note...", () => WriteNote(one)));
         if (one is not null && (one.Source == TrackSource.Local ? one.Id : one.Copy?.Id) is { } onDisk && System.IO.File.Exists(onDisk))
             items.Add(("Play on a TV", () => PlayOnTv(onDisk)));
 

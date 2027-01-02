@@ -5,7 +5,7 @@ namespace DiscusDesktop.Core;
 /// <summary>One photo or video tied to one song or concert. <paramref name="Asset"/> is a file's path or "immich:id".</summary>
 public sealed record MediaLink(string Asset, bool Video, string Name, string Kind, string Target, string TargetName)
 {
-    public const string Song = "song", Concert = "event", Book = "book", Immich = "immich:";
+    public const string Song = "song", Concert = "event", Book = "book", Note = "note", Immich = "immich:";
 }
 
 /// <summary>The links between photos or videos and songs or concerts, kept on this PC.</summary>
@@ -40,6 +40,18 @@ public sealed class MediaLinks(string settingsDir)
     public IReadOnlyList<MediaLink> For(string kind, string target) => [.. Loaded.Where(l => l.Kind == kind && l.Target == target)];
 
     public IReadOnlyList<MediaLink> Of(string asset) => [.. Loaded.Where(l => l.Asset == asset)];
+
+    /// <summary>The words kept with a song; empty when there are none.</summary>
+    public string NoteOn(string songKey) => For(MediaLink.Note, songKey).FirstOrDefault()?.Name ?? "";
+
+    /// <summary>Nothing written takes the note away.</summary>
+    public void SetNote(string songKey, string title, string text)
+    {
+        foreach (var old in For(MediaLink.Note, songKey))
+            Remove(old);
+        if (text.Trim().Length > 0)
+            Add(new MediaLink(MediaLink.Note, false, text.Trim(), MediaLink.Note, songKey, title));
+    }
 
     public void Add(MediaLink link)
     {

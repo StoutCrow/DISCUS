@@ -173,31 +173,52 @@ public partial class MainWindow
         UpdateConcertIndicator();
     }
 
+    private StackPanel? _remembered;
     private WrapPanel? _memories;
+    private TextBlock? _note;
     private string _memoriesOf = "";
 
-    // what is linked to the song, or to a concert it was played at
+    private StackPanel Remembered
+    {
+        get
+        {
+            if (_remembered is null)
+            {
+                // along the top right: under the song it was behind "Up next"
+                _remembered = new StackPanel { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 14, 96, 0), MaxWidth = 380 };
+                _memories = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right };
+                _note = new TextBlock { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right, FontStyle = FontStyles.Italic, FontSize = 14, Margin = new Thickness(0, 8, 4, 0), Visibility = Visibility.Collapsed };
+                _remembered.Children.Add(_memories);
+                _remembered.Children.Add(_note);
+                FullPlayer.Children.Add(_remembered);
+            }
+            return _remembered;
+        }
+    }
+
+    // what is linked to the song, or to a concert it was played at, and what was written about it
     private void UpdateMemories()
     {
         var song = _playback.Current;
         List<MediaLink> links = [];
+        var note = "";
         if (song is not null)
         {
-            links.AddRange(Links.For(MediaLink.Song, MediaLinks.SongKey(song.Title, song.Artist)));
+            var key = MediaLinks.SongKey(song.Title, song.Artist);
+            note = Links.NoteOn(key);
+            links.AddRange(Links.For(MediaLink.Song, key));
             foreach (var concert in Diary.FindConcertsForSong(song.Title, song.Artist))
                 links.AddRange(Links.For(MediaLink.Concert, concert.Id));
             links = [.. links.DistinctBy(l => l.Asset).Take(5)];
         }
-        var now = string.Join("\n", links.Select(l => l.Asset));
+        var now = note + "\n" + string.Join("\n", links.Select(l => l.Asset));
         if (now == _memoriesOf)
             return;
         _memoriesOf = now;
-        if (_memories is null)
-        {
-            _memories = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 14, 96, 0) };
-            FullPlayer.Children.Add(_memories); // along the top: under the song it was behind "Up next"
-        }
-        _memories.Children.Clear();
+        var shown = Remembered;
+        _note!.Text = note;
+        _note.Visibility = note.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _memories!.Children.Clear();
         foreach (var link in links)
         {
             var image = new System.Windows.Controls.Image { Stretch = Stretch.UniformToFill };
@@ -221,11 +242,12 @@ public partial class MainWindow
             _memories.Children.Add(tile);
             _ = Fill(image, link.Asset);
         }
-        Motion.Enter(_memories, fromY: 12, ms: 260);
+        Motion.Enter(shown, fromY: 12, ms: 260);
 
-        static async Task Fill(System.Windows.Controls.Image image, string asset) => image.Source = await PhotosWindow.Thumbnail(asset);
+        static async Task Fill(System.Windows.Controls.Image image, string asset) => image.Source = await PhotosWindow.Picture(asset, large: false);
     }
 
+    // the concert the song was played at: what, where, and where in the night it came
     private void UpdateConcertIndicator()
     {
         UpdateMemories();
@@ -239,24 +261,25 @@ public partial class MainWindow
         }
         if (_concertButton is null)
         {
-            _concertButton = new Button
-            {
-                Background = Brushes.Transparent,
-                BorderThickness = new Thickness(0),
-                Padding = new Thickness(8, 2, 8, 2),
-                Margin = new Thickness(0, 6, 0, 0),
-                FontSize = 12,
-                Cursor = Cursors.Hand,
-                HorizontalAlignment = HorizontalAlignment.Center,
-            };
-            _concertButton.SetResourceReference(Control.ForegroundProperty, "SubtleFg");
+            _concertButton = new Button { Margin = new Thickness(3, 8, 3, 0), HorizontalAlignment = HorizontalAlignment.Right, Padding = new Thickness(12, 8, 12, 8), Cursor = Cursors.Hand };
+            _concertButton.SetResourceReference(StyleProperty, "Btn");
             _concertButton.Click += ConcertButton_Click;
-            NowExtra.Children.Add(_concertButton);
+            Remembered.Children.Add(_concertButton);
         }
-        _concertButton.Content = $"From your {_concertMatch.Name} setlist";
+        var info = _concertMatch.Info;
+        var at = _concertMatch.Songs.ToList().FindIndex(s => string.Equals(s.Title?.Trim(), current!.Title.Trim(), StringComparison.OrdinalIgnoreCase));
+        var words = new StackPanel();
+        words.Children.Add(new TextBlock { Text = _concertMatch.Name, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+        foreach (var line in new[]
+        {
+            string.Join(" \u00B7 ", new[] { info.Date, info.Venue, info.City }.Where(s => !string.IsNullOrWhiteSpace(s))),
+            at >= 0 ? $"Song {at + 1} of {_concertMatch.Songs.Count} that night" : "From your setlist",
+        }.Where(l => l.Length > 0))
+            words.Children.Add(new TextBlock { Text = line, FontSize = 12, Opacity = 0.75, TextTrimming = TextTrimming.CharacterEllipsis });
+        _concertButton.Content = words;
+        System.Windows.Automation.AutomationProperties.SetName(_concertButton, $"From your {_concertMatch.Name} setlist");
         _concertButton.Visibility = Visibility.Visible;
     }
-
     private void ConcertButton_Click(object sender, RoutedEventArgs e)
     {
         if (_concertMatch is not { } match)

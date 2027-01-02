@@ -13,6 +13,7 @@ public enum ScreenVisual
     Particles,
     Bars,
     MilkDrop,
+    Memories,
 }
 
 public static class ScreenVisuals

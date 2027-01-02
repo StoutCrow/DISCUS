@@ -631,8 +631,8 @@ internal sealed class PhotosWindow : MediaPage
         _play.Content = _timer.IsEnabled ? "Stop slideshow" : "Slideshow";
     }
 
-    /// <summary>The small picture of a linked photo, from disk or the connected server; null when there is none.</summary>
-    internal static async Task<BitmapSource?> Thumbnail(string asset)
+    /// <summary>A linked photo, small or large, from disk or the connected server; null when there is none.</summary>
+    internal static async Task<BitmapSource?> Picture(string asset, bool large)
     {
         try
         {
@@ -641,15 +641,15 @@ internal sealed class PhotosWindow : MediaPage
                 return await Task.Run(() =>
                 {
                     using var stream = File.OpenRead(asset);
-                    return Decode(stream, 240);
+                    return Decode(stream, large ? 2560 : 240);
                 });
             }
             if (!File.Exists(Server) || ImmichClient.Address(File.ReadAllText(Server)) is not { } address
                 || CredentialStore.Read(address.AbsoluteUri, KeyName) is not { } key)
                 return null;
             using var immich = new ImmichClient(address, key);
-            var bytes = await immich.Picture(asset[MediaLink.Immich.Length..], false);
-            return await Task.Run(() => Decode(new MemoryStream(bytes), 240));
+            var bytes = await immich.Picture(asset[MediaLink.Immich.Length..], large);
+            return await Task.Run(() => Decode(new MemoryStream(bytes), large ? 2560 : 240));
         }
         catch (Exception ex) when (IsTrouble(ex))
         {

@@ -166,6 +166,7 @@ public partial class MainWindow
     {
         _visualView = new ScreenVisualView
         {
+            Photos = MemoryPhotos,
             Playing = () => _playback.State == PlaybackState.Playing,
             SongSeconds = SongSeconds,
             Calm = () => App.Settings.ReducedEffects || !SystemParameters.ClientAreaAnimation,

@@ -89,7 +89,7 @@ public partial class CollectionWindow
         _kind = kind;
         var titles = _kind.Length > 0;
         foreach (var tool in Tools.Children.OfType<UIElement>().Concat(DisplayPanel.Children.OfType<UIElement>()).Concat(ActionsPanel.Children.OfType<UIElement>()))
-            tool.Visibility = tool == Menus || tool == SortBox || tool == LendingButton || tool == FindPart || tool == AddTitle || tool == _exportButton || (tool == AudioFolder ? _kind == OwnedTitle.Book : tool == RenameButton ? _kind == OwnedTitle.Item && _collection.Length > 0
+            tool.Visibility = tool == Menus || tool == SortBox || tool == LendingButton || tool == FindPart || tool == AddTitle || tool == _exportButton || (tool == _fromPhoto ? PlainFormat is not null : tool == AudioFolder ? _kind == OwnedTitle.Book : tool == RenameButton ? _kind == OwnedTitle.Item && _collection.Length > 0
                 : tool == ShelfStats ? _kind is OwnedTitle.Movie or OwnedTitle.Game or OwnedTitle.Book
                 : tool == ProgressBox ? ProgressTracker.SupportsProgress(_kind)
                 : tool == LentOnly ? titles
@@ -396,6 +396,8 @@ public partial class CollectionWindow
         }
     }
 
+    private Button? _fromPhoto;
+
     private void EnsureQrMenuItem()
     {
         if (!_qrMenuAdded && Resources["OwnMenu"] is ContextMenu menu)
@@ -430,6 +432,10 @@ public partial class CollectionWindow
             import.Click += ImportCsv_Click;
             import.Margin = new Thickness(0, 0, 0, 8);
             ActionsPanel.Children.Add(import);
+            _fromPhoto = new Button { Content = "Add from one photo...", Margin = new Thickness(0, 0, 0, 8), HorizontalContentAlignment = HorizontalAlignment.Left };
+            _fromPhoto.SetResourceReference(StyleProperty, "Btn");
+            _fromPhoto.Click += (_, _) => AddFromPhoto();
+            ActionsPanel.Children.Add(_fromPhoto);
         }
     }
 

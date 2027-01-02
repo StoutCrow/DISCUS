@@ -43,6 +43,38 @@ public partial class MainWindow
     internal void PauseMusic() => _playback.Pause();
     internal void ShowPageMenu(FrameworkElement anchor, List<(string Text, Action Run)> items, string title) => ShowMenu(anchor, items, null, title);
 
+    private void WriteNote(Track song)
+    {
+        var key = MediaLinks.SongKey(song.Title, song.Artist);
+        if (PromptWindow.AskText(this, "A note on this song", $"What {song.Title} reminds you of. It shows in the full player.", Links.NoteOn(key), "Keep") is not { } text)
+            return;
+        try
+        {
+            Links.SetNote(key, song.Title, text);
+            if (_full)
+                UpdateMemories();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            PromptWindow.Tell(this, "A note on this song", $"Could not keep it: {ex.Message}");
+        }
+    }
+
+    // photos for the "Memories" visual: this song's and its concerts', else everything linked
+    private IReadOnlyList<string> MemoryPhotos()
+    {
+        var links = new List<MediaLink>();
+        if (_playback.Current is { } song)
+        {
+            links.AddRange(Links.For(MediaLink.Song, MediaLinks.SongKey(song.Title, song.Artist)));
+            foreach (var concert in Diary.FindConcertsForSong(song.Title, song.Artist))
+                links.AddRange(Links.For(MediaLink.Concert, concert.Id));
+        }
+        if (!links.Any(l => !l.Video))
+            links = [.. Links.All.Where(l => l.Kind is MediaLink.Song or MediaLink.Concert)];
+        return [.. links.Where(l => !l.Video).Select(l => l.Asset).Distinct()];
+    }
+
     internal void ShowSongPhotos(Track song) => _ = OpenPhotos().ShowSong(song.Title, song.Artist);
     internal void ShowConcertPhotos(DiaryEvent concert) => _ = OpenPhotos().ShowConcert(concert);
     private void RecordButton_Click(object sender, RoutedEventArgs e) => Keep(ref _record, () => new RecordWindow(), () => _record = null);

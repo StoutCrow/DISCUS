@@ -24,6 +24,11 @@ internal sealed class CutWindow : Window
     /// <summary>A JPEG for each name, null for one that was skipped.</summary>
     public byte[]?[] Results { get; }
 
+    /// <summary>With no names given: what was boxed and named, to be added.</summary>
+    public List<(string Name, byte[] Jpeg)> Named { get; } = [];
+    private readonly TextBox _name = new() { Width = 240, VerticalAlignment = VerticalAlignment.Center };
+    private bool Naming => _names.Count == 0;
+
     public CutWindow(string path, IReadOnlyList<string> names)
     {
         _names = names;
@@ -70,9 +75,17 @@ internal sealed class CutWindow : Window
             row.Children.Add(button);
             return button;
         }
-        _use = Add("Use this box", Use);
-        Add("Skip", Next);
-        Add("Stop here", () => DialogResult = true).IsCancel = true;
+        if (Naming)
+        {
+            System.Windows.Automation.AutomationProperties.SetName(_name, "Name of the thing in the box");
+            row.Children.Add(new TextBlock { Text = "Name", Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(_name);
+        }
+        _use = Add(Naming ? "Add it" : "Use this box", Use);
+        _use.IsDefault = true;
+        if (!Naming)
+            Add("Skip", Next);
+        Add(Naming ? "Done" : "Stop here", () => DialogResult = true).IsCancel = true;
 
         var page = new DockPanel { Margin = new Thickness(20) };
         DockPanel.SetDock(_ask, Dock.Top);
@@ -95,7 +108,10 @@ internal sealed class CutWindow : Window
 
     private void Ask()
     {
-        _ask.Text = $"Drag a box around: {_names[_at]}  ({_at + 1} of {_names.Count})";
+        _ask.Text = Naming
+            ? "Drag a box around one thing, type its name and press Add it. Then the next one. Press Done at the end."
+                + (Named.Count > 0 ? $"  Added: {string.Join(", ", Named.Select(n => n.Name))}." : "")
+            : $"Drag a box around: {_names[_at]}  ({_at + 1} of {_names.Count})";
         _over.Children.Remove(_box);
         _use.IsEnabled = false;
     }
@@ -107,12 +123,23 @@ internal sealed class CutWindow : Window
         var top = (int)(Canvas.GetTop(_box) * scale);
         var wide = Math.Min((int)(_box.Width * scale), _photo.PixelWidth - left);
         var high = Math.Min((int)(_box.Height * scale), _photo.PixelHeight - top);
-        if (wide < 1 || high < 1)
+        if (wide < 1 || high < 1 || Naming && _name.Text.Trim().Length == 0)
+        {
+            if (Naming)
+                _name.Focus();
             return;
+        }
         var encoder = new JpegBitmapEncoder { QualityLevel = 90 };
         encoder.Frames.Add(BitmapFrame.Create(new CroppedBitmap(_photo, new Int32Rect(left, top, wide, high))));
         using var bytes = new MemoryStream();
         encoder.Save(bytes);
+        if (Naming)
+        {
+            Named.Add((_name.Text.Trim(), bytes.ToArray()));
+            _name.Clear();
+            Ask();
+            return;
+        }
         Results[_at] = bytes.ToArray();
         Next();
     }
