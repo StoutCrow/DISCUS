@@ -294,6 +294,7 @@ public partial class CollectionWindow : Window
             _ = FindHues(shown);
         var records = _main.Discs.All().Where(d => d.Format == FormatName).ToDictionary(d => d.Key);
         var pulledToday = _main.PulledTodayAlbumKeys();
+        Arrive();
         Shelves.ItemsSource = DiscShelves.Arrange(shown, _sort, _perShelf, g => Of(g)?.Place, g => _hues.GetValueOrDefault(g, DiscShelves.NoCover))
             .Select(s => new Row(s.Heading, s.Albums.Select(g =>
             {
@@ -609,6 +610,9 @@ public partial class CollectionWindow : Window
     private static void Move(Button button, bool away)
     {
         var content = (FrameworkElement)button.Content;
+        Turn(content, "RecordLabel", away, 1.8);
+        Turn(content, "ReelLeft", away, 1.2);
+        Turn(content, "ReelRight", away, 1.2);
         var record = LogicalTreeHelper.FindLogicalNode(content, "Record") as FrameworkElement;
         var part = record ?? LogicalTreeHelper.FindLogicalNode(content, "Edge") as FrameworkElement;
         if (part is null)
@@ -624,6 +628,48 @@ public partial class CollectionWindow : Window
         shift.BeginAnimation(property, new DoubleAnimation(to, time) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
         if (record is null && LogicalTreeHelper.FindLogicalNode(content, "SpineShadow") is FrameworkElement shadow)
             shadow.BeginAnimation(OpacityProperty, new DoubleAnimation(away ? 0.65 : button.DataContext is Disc { PulledToday: true } ? 0.35 : 0.0, time) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+    }
+
+    // round and round while pointed at; it stops where it is
+    private static void Turn(FrameworkElement content, string name, bool on, double seconds)
+    {
+        if (LogicalTreeHelper.FindLogicalNode(content, name) is not FrameworkElement part)
+            return;
+        if (part.RenderTransform is not RotateTransform { IsFrozen: false } spin)
+            part.RenderTransform = spin = new RotateTransform();
+        var angle = spin.Angle % 360;
+        spin.BeginAnimation(RotateTransform.AngleProperty, null);
+        spin.Angle = angle;
+        if (on && Motion.ShouldAnimate(part))
+            spin.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(angle, angle + 360, TimeSpan.FromSeconds(seconds)) { RepeatBehavior = RepeatBehavior.Forever });
+    }
+
+    private string _risen = "";
+
+    // a shelf newly turned to arrives one thing after another; refilling the same one does not
+    private void Arrive()
+    {
+        var shelf = $"{_kind}|{_collection}|{_look}|{_spines}";
+        if (shelf == _risen)
+            return;
+        _risen = shelf;
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+        {
+            var next = 0;
+            Walk(Shelves);
+
+            void Walk(DependencyObject at)
+            {
+                for (var i = 0; i < VisualTreeHelper.GetChildrenCount(at) && next < 30; i++)
+                {
+                    var child = VisualTreeHelper.GetChild(at, i);
+                    if (child is Button { DataContext: Disc or TitleItem } tile)
+                        Motion.Rise(tile, next++ * 24);
+                    else
+                        Walk(child);
+                }
+            }
+        });
     }
 
     /// <summary>A click opens the jewel-case / digipak detail view, or marks it while marking.</summary>

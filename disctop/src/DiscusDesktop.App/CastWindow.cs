@@ -36,6 +36,15 @@ internal sealed class CastWindow : MediaPage
         Closed += (_, _) => _server?.Dispose();
     }
 
+    /// <summary>A file sent from elsewhere in Disctop: the TVs are looked for at once.</summary>
+    public void Choose(string file)
+    {
+        _file = file;
+        _chosen.Text = $"{Path.GetFileName(file)}. Now press the TV's name.";
+        if (_find.IsEnabled)
+            _ = Find();
+    }
+
     private void Pick()
     {
         var dialog = new OpenFileDialog { Title = "Play on a TV", Filter = "Video, music and photos|*.mp4;*.m4v;*.mkv;*.mov;*.avi;*.webm;*.mp3;*.flac;*.m4a;*.wav;*.ogg;*.opus;*.jpg;*.jpeg;*.png" };

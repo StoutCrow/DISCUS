@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using DiscusDesktop.Core;
 using Track = DiscusDesktop.Core.Track;
@@ -46,6 +47,45 @@ public partial class MainWindow
     internal void ShowConcertPhotos(DiaryEvent concert) => _ = OpenPhotos().ShowConcert(concert);
     private void RecordButton_Click(object sender, RoutedEventArgs e) => Keep(ref _record, () => new RecordWindow(), () => _record = null);
     private void CastButton_Click(object sender, RoutedEventArgs e) => Keep(ref _cast, () => new CastWindow(), () => _cast = null);
+
+    private static string BookKey(OwnedTitle book) => $"{book.Title}\n{book.Year}".ToLowerInvariant();
+
+    internal string? BookFileOf(OwnedTitle book) =>
+        Links.For(MediaLink.Book, BookKey(book)).Select(l => l.Asset).FirstOrDefault(File.Exists);
+
+    /// <summary>Opens the book's file; asks for it the first time.</summary>
+    internal void ReadBook(OwnedTitle book, bool again = false)
+    {
+        var file = again ? null : BookFileOf(book);
+        if (file is null)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog { Title = $"The file of {book.Title}", Filter = "Books and comics|*.pdf;*.epub;*.cbz" };
+            if (dialog.ShowDialog(this) != true)
+                return;
+            file = dialog.FileName;
+            try
+            {
+                foreach (var old in Links.For(MediaLink.Book, BookKey(book)))
+                    Links.Remove(old);
+                Links.Add(new MediaLink(file, false, Path.GetFileName(file), MediaLink.Book, BookKey(book), book.Title));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // it opens now and is asked for again
+        }
+        OpenBook(file);
+    }
+
+    internal void PlayOnTv(string file) => Keep(ref _cast, () => new CastWindow(), () => _cast = null).Choose(file);
+
+    /// <summary>The movie, or the episode that is next.</summary>
+    internal async void CastVideo(OwnedTitle title)
+    {
+        var path = VideoLinks.Of(VideoOf(title));
+        var files = path is null ? null : await Task.Run(() => OwnVideo.Look(path));
+        if (files is { Count: > 0 } && VideoOf(title).Next(files) is { } next)
+            PlayOnTv(next.Path);
+        else
+            ShowTitlePage(title.Kind, title); // it says what is wrong
+    }
 
     private void OpenBook(string file) => _ = Keep(ref _reader, () => new ReaderWindow(), () => _reader = null).Open(file);
 }

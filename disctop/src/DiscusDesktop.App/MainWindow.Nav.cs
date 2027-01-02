@@ -68,6 +68,8 @@ public partial class MainWindow
         }
         App.SaveSettings(); // a lost choice only means a folded group next time
         ApplyGroups();
+        if (group.Items.Visibility == Visibility.Visible)
+            Motion.Enter((FrameworkElement)group.Items, fromY: -8, ms: 200);
     }
 
     private ButtonBase? PlaceOf(Window? w) => w switch

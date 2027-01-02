@@ -366,6 +366,17 @@ public sealed partial class Backup
 
         try
         {
+            var links = new MediaLinks(folder).All;
+            if (links.Count > 0)
+                backup.PutText("media-links.json", JsonSerializer.Serialize(links));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            notSaved.Add("Linked photos, videos and books: the file could not be read");
+        }
+
+        try
+        {
             backup.PutText("truck.jsonl", new TruckList(folder, settings.HistoryFolder).Export());
         }
         catch (IOException)
@@ -543,7 +554,7 @@ public sealed partial class Backup
         && endings.Any(e => name.EndsWith(e, StringComparison.OrdinalIgnoreCase));
 
     private static bool Known(string name) => name is "backup.json" or "likes.json" or "playlists.json" or "made.json" or "remixes.json" or "discs.jsonl" or "disc-details.jsonl" or "titles.jsonl" or "title-notes.jsonl" or "watch.jsonl" or "belongings.jsonl" or "diary.jsonl"
-        or "wishes.jsonl" or "truck.jsonl" or "barcodes.jsonl" or "disc-songs.json" or "photo-filters.json" or "history.jsonl" or "air.json" or "followed.json" or "disctop.json"
+        or "media-links.json" or "wishes.jsonl" or "truck.jsonl" or "barcodes.jsonl" or "disc-songs.json" or "photo-filters.json" or "history.jsonl" or "air.json" or "followed.json" or "disctop.json"
         || name.StartsWith("tapes/", StringComparison.Ordinal) && Plain(name[6..], ".jpg", ".png")
         || name.StartsWith("lyrics/", StringComparison.Ordinal) && Plain(name[7..], ".lrc")
         || name.StartsWith("shelf-photos/", StringComparison.Ordinal) && Plain(name[13..], ".jpg")

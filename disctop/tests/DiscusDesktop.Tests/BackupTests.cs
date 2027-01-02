@@ -10,7 +10,7 @@ namespace DiscusDesktop.Tests;
 public sealed class BackupTests : IDisposable
 {
     private const string Secret = "SENTINEL";
-    private static readonly string[] AllKinds = ["likes", "transitions", "smart", "tapes", "remixes", "lyrics", "discs", "discDetails", "titles", "titleNotes", "watch", "belongings", "wishes", "truck", "diary", "plays", "air", "followed", "settings"];
+    private static readonly string[] AllKinds = ["likes", "transitions", "smart", "tapes", "remixes", "lyrics", "discs", "discDetails", "titles", "titleNotes", "watch", "belongings", "wishes", "truck", "mediaLinks", "diary", "plays", "air", "followed", "settings"];
     private readonly string _dir = Directory.CreateTempSubdirectory("backup-").FullName;
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
@@ -75,6 +75,7 @@ public sealed class BackupTests : IDisposable
         new Belongings(folder).Set(new Belonging("movie", "vhs", "Heat", Year: 1995), "Person A", new DateOnly(2000, 1, 2), null, 1m, "USD", null);
         new SteamList(folder, null, share: true).Keep([new SteamGame(620, Secret)], share: true);
         new TruckList(folder).Add("album", "al-1", "Album", "Band");
+        new MediaLinks(folder).Add(new MediaLink("immich:p1", false, "photo.jpg", MediaLink.Concert, "e1", "Gig"));
         new Diary(folder).Put(new DiaryLine(DiaryLine.EventLine, "e1", Artist: "Band", Date: "2026-05-17"));
         new Diary(folder).AddPicture("e1", [1, 2, 3], DiaryLine.Photo);
         var watched = new WatchList(folder);

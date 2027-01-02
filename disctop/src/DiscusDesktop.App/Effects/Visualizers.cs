@@ -230,35 +230,50 @@ internal static class Visualizer
         }
     }
 
-    /// <summary>Stacked wavy lines: each is a moment of the spectrum, the newest in front, mirrored so the middle stands tallest.</summary>
+    /// <summary>Stacked wavy lines: each is a moment of the spectrum, the newest in front, mirrored so the middle stands tallest.
+    /// They travel back continuously, and the front one is the sound as it is now.</summary>
     private sealed class StackedWaves : IVisualizer
     {
-        private const int Rows = 18;
-        private const int Points = 48;
+        private const int Rows = 30;
+        private const int Points = 96;
+        private const double Every = 0.07; // seconds between one line and the next
         private readonly float[][] _history = [.. Enumerable.Range(0, Rows).Select(_ => new float[SpectrumAnalyzer.Bands])];
+        private readonly float[] _live = new float[SpectrumAnalyzer.Bands];
         private double _since;
+        private int _made;
 
         public void Draw(DrawingContext dc, VisualFrame f)
         {
-            _since += f.Dt;
-            if (_since >= 0.055 && f.Playing)
+            if (f.Playing)
             {
-                _since = 0;
-                var oldest = _history[0];
-                Array.Copy(_history, 1, _history, 0, Rows - 1);
-                Array.Copy(f.Spectrum.Levels, oldest, SpectrumAnalyzer.Bands);
-                _history[Rows - 1] = oldest;
+                var ease = (float)Math.Min(1, f.Dt * 20);
+                for (var b = 0; b < _live.Length; b++)
+                    _live[b] += (f.Spectrum.Levels[b] - _live[b]) * ease;
+                _since += f.Dt;
+                if (_since >= Every)
+                {
+                    _since = Math.Min(_since - Every, Every); // a long pause does not pile lines up
+                    var oldest = _history[0];
+                    Array.Copy(_history, 1, _history, 0, Rows - 1);
+                    Array.Copy(_live, oldest, _live.Length);
+                    _history[Rows - 1] = oldest;
+                    _made++;
+                }
             }
-            var width = f.Width * 0.64;
+            var travelled = Math.Min(1, _since / Every);
+            var width = f.Width * 0.72;
             var left = (f.Width - width) / 2;
-            var top = f.Height * 0.19;
-            var gap = f.Height * 0.64 / Rows;
+            var top = f.Height * 0.16;
+            var gap = f.Height * 0.68 / Rows;
             var baseLine = f.Dark ? Colors.White : Color.FromRgb(20, 20, 26);
             var under = f.Dark ? Color.FromRgb(10, 10, 15) : Color.FromRgb(241, 242, 248);
             var fill = Solid(under, 0.58); // hides most of the lines behind
-            for (var row = 0; row < Rows; row++)
+            for (var row = 0; row <= Rows; row++)
             {
-                var y = top + (row + 1) * gap;
+                var levels = row == Rows ? _live : _history[row];
+                var seed = _made + row;
+                var y = top + (row + 1 - travelled) * gap;
+                var depth = Math.Min(1, (row + 1 - travelled) / Rows);
                 var geometry = new StreamGeometry();
                 using (var g = geometry.Open())
                 {
@@ -267,16 +282,25 @@ internal static class Visualizer
                     {
                         var t = i / (double)Points;
                         var fromMiddle = Math.Abs(t - 0.5) * 2;
-                        var band = (int)(fromMiddle * (SpectrumAnalyzer.Bands * 0.72));
+                        var at = fromMiddle * (SpectrumAnalyzer.Bands * 0.72);
+                        var low = (int)at;
+                        var high = Math.Min(low + 1, SpectrumAnalyzer.Bands - 1);
+                        var level = levels[low] + (levels[high] - levels[low]) * (at - low);
                         var envelope = Math.Pow(Math.Max(0, 1 - fromMiddle), 0.78);
-                        var ripple = 0.76 + 0.24 * Math.Sin(i * 1.5 + row * 2.1);
-                        g.LineTo(new Point(left + t * width, y - _history[row][band] * envelope * ripple * gap * 4.8), true, true);
+                        var ripple = 0.8 + 0.2 * Math.Sin(i * 0.7 + seed * 2.1);
+                        g.LineTo(new Point(left + t * width, y - level * envelope * ripple * gap * 8), true, true);
                     }
                 }
                 geometry.Freeze();
-                var depth = row / (double)(Rows - 1);
-                var tint = Mix(baseLine, f.Colours[row % 4], 0.25 + 0.45 * depth * (0.4 + 0.6 * f.Spectrum.Beat));
-                var pen = new Pen(Solid(tint, 0.15 + 0.45 * depth), row >= Rows - 3 ? 1.8 : 1.3);
+                var fade = row == 0 ? 1 - travelled : row == Rows ? Math.Max(0.35, travelled) : 1; // in at the front, out at the back
+                var tint = Mix(baseLine, f.Colours[seed % 4], 0.25 + 0.55 * depth * (0.4 + 0.6 * f.Spectrum.Beat));
+                if (row == Rows)
+                {
+                    var glow = new Pen(Solid(tint, 0.18 + 0.3 * f.Spectrum.Beat), 7);
+                    glow.Freeze();
+                    dc.DrawGeometry(null, glow, geometry);
+                }
+                var pen = new Pen(Solid(tint, (0.12 + 0.55 * depth) * fade), row >= Rows - 2 ? 1.9 : 1.2);
                 pen.Freeze();
                 dc.DrawGeometry(fill, pen, geometry);
             }

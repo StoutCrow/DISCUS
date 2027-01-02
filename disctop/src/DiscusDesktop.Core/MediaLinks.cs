@@ -5,7 +5,7 @@ namespace DiscusDesktop.Core;
 /// <summary>One photo or video tied to one song or concert. <paramref name="Asset"/> is a file's path or "immich:id".</summary>
 public sealed record MediaLink(string Asset, bool Video, string Name, string Kind, string Target, string TargetName)
 {
-    public const string Song = "song", Concert = "event", Immich = "immich:";
+    public const string Song = "song", Concert = "event", Book = "book", Immich = "immich:";
 }
 
 /// <summary>The links between photos or videos and songs or concerts, kept on this PC.</summary>

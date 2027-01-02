@@ -35,7 +35,8 @@ internal sealed class PhotosWindow : MediaPage
     private readonly StackPanel _connect = new() { Visibility = Visibility.Collapsed, MaxWidth = 460, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly TextBox _address = new() { Margin = new Thickness(0, 4, 0, 10) };
     private readonly PasswordBox _key = new() { Margin = new Thickness(0, 4, 0, 10) };
-    private readonly Button _up, _albums, _back, _on, _play, _all, _link;
+    private readonly Button _up, _albums, _back, _on, _play, _all, _link, _tv;
+    private static string ForTv => Path.Combine(App.SettingsDir, "cast-cache");
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(4) };
     private readonly List<Item> _items = [];
     private ImmichClient? _immich;
@@ -65,6 +66,7 @@ internal sealed class PhotosWindow : MediaPage
             Sync();
         });
         _link = Add("Link to...", LinkMenu);
+        _tv = Add("Play on a TV", () => _ = SendToTv());
 
         _scroll = new ScrollViewer { Content = _grid, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
         _large.Children.Add(_image);
@@ -459,7 +461,11 @@ internal sealed class PhotosWindow : MediaPage
                 if (load != _load)
                     return;
                 if (await Read(tile.item, large: false) is { } small)
-                    tile.face.Children.Insert(0, new Image { Source = small, Stretch = Stretch.UniformToFill });
+                {
+                    var picture = new Image { Source = small, Stretch = Stretch.UniformToFill };
+                    tile.face.Children.Insert(0, picture);
+                    Motion.Rise(picture, 0);
+                }
                 else if (!tile.item.Video)
                     tile.face.Children.Add(Mark(tile.item));
             }
@@ -563,6 +569,33 @@ internal sealed class PhotosWindow : MediaPage
             + (links.Count > 0 ? $" \u00B7 linked to {string.Join(", ", links)}" : "");
     }
 
+    // a file on this PC goes as it is; one from Immich is fetched first, into a place that is emptied for the next one
+    private async Task SendToTv()
+    {
+        var item = _items[_at];
+        var file = item.Asset;
+        try
+        {
+            if (item.Id is { } id)
+            {
+                Said.Text = $"Getting {item.Name}\u2026";
+                if (Directory.Exists(ForTv))
+                    Directory.Delete(ForTv, true);
+                Directory.CreateDirectory(ForTv);
+                file = Path.Combine(ForTv, Guid.NewGuid().ToString("N") + (item.Video ? ".mp4" : ".jpg"));
+                if (item.Video)
+                    await _immich!.Video(id, file);
+                else
+                    await File.WriteAllBytesAsync(file, await _immich!.Picture(id, true));
+            }
+            _main.PlayOnTv(file);
+        }
+        catch (Exception ex) when (IsTrouble(ex))
+        {
+            Said.Text = $"Could not get it: {ex.Message}";
+        }
+    }
+
     private void Quiet_()
     {
         _timer.Stop();
@@ -593,9 +626,35 @@ internal sealed class PhotosWindow : MediaPage
         var large = _large.Visibility == Visibility.Visible;
         _albums.IsEnabled = _immich is not null;
         _up.IsEnabled = _folder is not null && _root is not null && !string.Equals(_folder, _root, StringComparison.OrdinalIgnoreCase);
-        _all.IsEnabled = _back.IsEnabled = _on.IsEnabled = _link.IsEnabled = large;
+        _all.IsEnabled = _back.IsEnabled = _on.IsEnabled = _link.IsEnabled = _tv.IsEnabled = large;
         _play.IsEnabled = _items.Count > 1;
         _play.Content = _timer.IsEnabled ? "Stop slideshow" : "Slideshow";
+    }
+
+    /// <summary>The small picture of a linked photo, from disk or the connected server; null when there is none.</summary>
+    internal static async Task<BitmapSource?> Thumbnail(string asset)
+    {
+        try
+        {
+            if (!asset.StartsWith(MediaLink.Immich, StringComparison.Ordinal))
+            {
+                return await Task.Run(() =>
+                {
+                    using var stream = File.OpenRead(asset);
+                    return Decode(stream, 240);
+                });
+            }
+            if (!File.Exists(Server) || ImmichClient.Address(File.ReadAllText(Server)) is not { } address
+                || CredentialStore.Read(address.AbsoluteUri, KeyName) is not { } key)
+                return null;
+            using var immich = new ImmichClient(address, key);
+            var bytes = await immich.Picture(asset[MediaLink.Immich.Length..], false);
+            return await Task.Run(() => Decode(new MemoryStream(bytes), 240));
+        }
+        catch (Exception ex) when (IsTrouble(ex))
+        {
+            return null;
+        }
     }
 
     private async Task<BitmapSource?> Read(Item item, bool large)

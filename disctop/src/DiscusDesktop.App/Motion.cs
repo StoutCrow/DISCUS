@@ -110,6 +110,25 @@ internal static class Motion
         }
     }
 
+    /// <summary>Fades in from a little below after <paramref name="delayMs"/>; nothing is held on the element afterwards.</summary>
+    public static void Rise(FrameworkElement element, int delayMs)
+    {
+        if (!ShouldAnimate(element))
+            return;
+        var shift = new TranslateTransform();
+        element.RenderTransform = shift;
+        DoubleAnimationUsingKeyFrames Wait(double from, double to)
+        {
+            var path = new DoubleAnimationUsingKeyFrames { FillBehavior = FillBehavior.Stop };
+            path.KeyFrames.Add(new DiscreteDoubleKeyFrame(from, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+            path.KeyFrames.Add(new DiscreteDoubleKeyFrame(from, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(delayMs))));
+            path.KeyFrames.Add(new EasingDoubleKeyFrame(to, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(delayMs + 260)), QuintOut));
+            return path;
+        }
+        element.BeginAnimation(UIElement.OpacityProperty, Wait(0, 1));
+        shift.BeginAnimation(TranslateTransform.YProperty, Wait(14, 0));
+    }
+
     public static void ClearEnter(FrameworkElement element)
     {
         element.BeginAnimation(UIElement.OpacityProperty, null);

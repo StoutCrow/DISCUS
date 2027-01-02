@@ -130,7 +130,8 @@
                                 <Ellipse Canvas.Left="30" Canvas.Top="30" Width="66" Height="66" Stroke="#20FFFFFF" StrokeThickness="0.7"/>
                                 <Ellipse Canvas.Left="35" Canvas.Top="35" Width="56" Height="56" Stroke="#FF2B2A2F" StrokeThickness="1"/>
                                 <!-- center label + inner ring + spindle hole -->
-                                <Ellipse Canvas.Left="41" Canvas.Top="41" Width="44" Height="44">
+                                <Canvas x:Name="RecordLabel" Canvas.Left="41" Canvas.Top="41" Width="44" Height="44" RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse Width="44" Height="44">
                                     <Ellipse.Fill>
                                         <RadialGradientBrush GradientOrigin="0.35,0.35">
                                             <GradientStop Color="#FFA84938" Offset="0"/>
@@ -139,6 +140,10 @@
                                         </RadialGradientBrush>
                                     </Ellipse.Fill>
                                 </Ellipse>
+                                    <!-- printing on the label, so that its turning can be seen -->
+                                    <Rectangle Canvas.Left="13" Canvas.Top="8" Width="18" Height="2" Fill="#99F1E9DA"/>
+                                    <Rectangle Canvas.Left="17" Canvas.Top="33" Width="10" Height="1.5" Fill="#66F1E9DA"/>
+                                </Canvas>
                                 <Ellipse Canvas.Left="44" Canvas.Top="44" Width="38" Height="38" Stroke="#38FFFFFF" StrokeThickness="0.8"/>
                                 <Ellipse Canvas.Left="56" Canvas.Top="56" Width="14" Height="14" Stroke="#30000000" StrokeThickness="1"/>
                                 <Ellipse Canvas.Left="60" Canvas.Top="60" Width="6" Height="6" Fill="#FF0A0A0B" Stroke="#44FFFFFF" StrokeThickness="0.6"/>
@@ -291,11 +296,11 @@
                                                     <!-- magnetic tape strip -->
                                                     <Rectangle Height="8" VerticalAlignment="Center" Margin="10,0" Fill="#FF2D1D15"/>
                                                     <!-- dual tape reel spools -->
-                                                    <Grid Width="12" Height="12" HorizontalAlignment="Left" Margin="5,0,0,0">
+                                                    <Grid x:Name="ReelLeft" RenderTransformOrigin="0.5,0.5" Width="12" Height="12" HorizontalAlignment="Left" Margin="5,0,0,0">
                                                         <Ellipse Stroke="#FFD8D2C5" StrokeThickness="1.6" StrokeDashArray="1.4,1.2"/>
                                                         <Ellipse Width="4" Height="4" Fill="#FF11100F" Stroke="#88D8D2C5" StrokeThickness="0.7"/>
                                                     </Grid>
-                                                    <Grid Width="12" Height="12" HorizontalAlignment="Right" Margin="0,0,5,0">
+                                                    <Grid x:Name="ReelRight" RenderTransformOrigin="0.5,0.5" Width="12" Height="12" HorizontalAlignment="Right" Margin="0,0,5,0">
                                                         <Ellipse Stroke="#FFD8D2C5" StrokeThickness="1.6" StrokeDashArray="1.4,1.2"/>
                                                         <Ellipse Width="4" Height="4" Fill="#FF11100F" Stroke="#88D8D2C5" StrokeThickness="0.7"/>
                                                     </Grid>

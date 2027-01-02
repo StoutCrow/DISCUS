@@ -186,3 +186,12 @@ Under "Media" in the sidebar:
 - "Play on a TV": a video, song or photo to a DLNA TV on the same network.
 
 Shelves are picked in the sidebar, with empty ones and your own collections under "More shelves". In Simple mode the shelves show flat covers; planks, discs and walls are Complex mode's.
+
+## Shortcuts between shelves, media and the player
+
+- A book's right-click menu has Read: it asks for the PDF, EPUB or CBZ the first time and remembers it.
+- A thing with a photo has Crop photo. When several share one photo, "Cut out all" asks for a box around each in turn.
+- A song, a movie and an open photo or video have Play on a TV.
+- The full player shows up to five photos and videos linked to the song, or to a concert it was played at, along the top.
+- Links to photos, videos and books are part of a backup. They are file paths of this PC, so they name its folders.
+- Motion (shelf arrival, unfolding sidebar groups, turning labels and reels) stops when Windows animations or effects are turned down.

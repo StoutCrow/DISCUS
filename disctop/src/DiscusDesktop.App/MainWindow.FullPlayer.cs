@@ -173,8 +173,62 @@ public partial class MainWindow
         UpdateConcertIndicator();
     }
 
+    private WrapPanel? _memories;
+    private string _memoriesOf = "";
+
+    // what is linked to the song, or to a concert it was played at
+    private void UpdateMemories()
+    {
+        var song = _playback.Current;
+        List<MediaLink> links = [];
+        if (song is not null)
+        {
+            links.AddRange(Links.For(MediaLink.Song, MediaLinks.SongKey(song.Title, song.Artist)));
+            foreach (var concert in Diary.FindConcertsForSong(song.Title, song.Artist))
+                links.AddRange(Links.For(MediaLink.Concert, concert.Id));
+            links = [.. links.DistinctBy(l => l.Asset).Take(5)];
+        }
+        var now = string.Join("\n", links.Select(l => l.Asset));
+        if (now == _memoriesOf)
+            return;
+        _memoriesOf = now;
+        if (_memories is null)
+        {
+            _memories = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 14, 96, 0) };
+            FullPlayer.Children.Add(_memories); // along the top: under the song it was behind "Up next"
+        }
+        _memories.Children.Clear();
+        foreach (var link in links)
+        {
+            var image = new System.Windows.Controls.Image { Stretch = Stretch.UniformToFill };
+            var face = new Grid();
+            face.Children.Add(image);
+            if (link.Video)
+                face.Children.Add(new TextBlock { Text = "\u25B6", Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
+            var tile = new Button
+            {
+                Content = face, Width = 56, Height = 56, Padding = new Thickness(0), Margin = new Thickness(3), ToolTip = link.Name, ClipToBounds = true,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch,
+            };
+            tile.SetResourceReference(StyleProperty, "Btn");
+            System.Windows.Automation.AutomationProperties.SetName(tile, link.Name);
+            tile.Click += (_, _) =>
+            {
+                CloseFullPlayer();
+                if (_playback.Current is { } playing)
+                    ShowSongPhotos(playing);
+            };
+            _memories.Children.Add(tile);
+            _ = Fill(image, link.Asset);
+        }
+        Motion.Enter(_memories, fromY: 12, ms: 260);
+
+        static async Task Fill(System.Windows.Controls.Image image, string asset) => image.Source = await PhotosWindow.Thumbnail(asset);
+    }
+
     private void UpdateConcertIndicator()
     {
+        UpdateMemories();
         var current = _playback.Current;
         _concertMatch = current is null ? null : Diary.FindConcertsForSong(current.Title, current.Artist).FirstOrDefault();
         if (_concertMatch is null)

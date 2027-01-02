@@ -33,6 +33,7 @@ public static partial class BackupRestore
         ("belongings", "Loans and prices paid", "belongings.jsonl"),
         ("wishes", "Wish list", "wishes.jsonl"),
         ("truck", "Truck list", "truck.jsonl"),
+        ("mediaLinks", "Photos, videos and books you linked", "media-links.json"),
         ("diary", "Concerts and events", "diary.jsonl"),
         ("sides", "Record sides", "disc-songs.json"),
         ("photoFilters", "Your photo filters", "photo-filters.json"),
@@ -192,11 +193,25 @@ public static partial class BackupRestore
             "truck" => backup.Lines<TruckPick>("truck.jsonl", "discus-truck") is { } picks
                 ? (new TruckList(folder, _settings.HistoryFolder).PutBack(picks, into), 0, 0) : null,
             "diary" => Events(),
+            "mediaLinks" => Keyed("media-links.json", LinkedMedia(), l => $"{l.Kind}\n{l.Target}\n{l.Asset}", _ => "", new JsonSerializerOptions()),
             "plays" => Plays(),
             "air" => Air(),
             "followed" => Keyed("watchlist.json", FollowedLists(), Backup.FollowedId, _ => ""),
             _ => Settings(),
         };
+
+        private List<MediaLink>? LinkedMedia()
+        {
+            try
+            {
+                return backup.Bytes("media-links.json") is { } bytes
+                    ? [.. (JsonSerializer.Deserialize<List<MediaLink?>>(bytes) ?? []).OfType<MediaLink>().Where(l => l is { Asset: not null, Kind: not null, Target: not null })] : null;
+            }
+            catch (JsonException)
+            {
+                return [];
+            }
+        }
 
         private List<JsonObject>? FollowedLists()
         {

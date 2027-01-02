@@ -210,6 +210,7 @@ public partial class CollectionWindow
             _ => [(Heading: "", Items: shown)],
         };
         var template = (DataTemplate)Resources["Title"]!;
+        Arrive();
         Shelves.ItemsSource = sections.SelectMany(s => s.Items.Chunk(_perShelf)
             .Select((plank, i) => new Row(i == 0 && s.Heading.Length > 0 ? s.Heading : null, plank, template))).ToList();
 
